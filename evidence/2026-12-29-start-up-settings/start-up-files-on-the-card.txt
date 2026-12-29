@@ -1,0 +1,28 @@
+# The running system's kernel files and settings file on the memory card
+# Read on 2026-12-29, 17:54 UTC. State of the robot: computer on its own supply; the control board reported 3.45 V on its supply, so the battery was not feeding it or the servos; a card reader with an empty memory card that is not part of the robot was plugged in; robot not moving
+# Commands, typed by hand and not kept word for word: date -u; uname -a; cat /proc/version; sha256sum and the size
+#   in bytes of /boot/Image and /boot/initrd; then /boot/extlinux/extlinux.conf without its comment and empty lines
+# Cleaned as CONTRIBUTING.md says.
+
+Tue Dec 29 17:54:40 UTC 2026
+Linux jetauto 4.9.337-tegra #1 SMP PREEMPT Tue Jun 11 16:07:05 PDT 2024 aarch64 aarch64 aarch64 GNU/Linux
+Linux version 4.9.337-tegra (buildbrain@mobile-u64-5496-d8000) (gcc version 7.3.1 20180425 [linaro-7.3-2018.05 revision d29120a424ecfbc167ef90065c0eeb7f91977701] (Linaro GCC 7.3-2018.05) ) #1 SMP PREEMPT Tue Jun 11 16:07:05 PDT 2024
+63fff7ba49e14a445e45fb26b1b48097a6af20320fb5fee014104100751eb42b  /boot/Image
+0a5f86c9507afdc52d5cd335be3a62304a841a263d9de14ccc5062f086432451  /boot/initrd
+34707464 /boot/Image
+7160200 /boot/initrd
+
+TIMEOUT 30
+DEFAULT primary
+MENU TITLE L4T boot options
+LABEL primary
+      MENU LABEL primary kernel
+      LINUX /boot/Image
+      INITRD /boot/initrd
+      APPEND ${cbootargs} quiet root=/dev/mmcblk0p1 rw rootwait rootfstype=ext4 console=ttyS0,115200n8 console=tty0 fbcon=map:0 net.ifnames=0
+LABEL JetsonIO
+	MENU LABEL Custom Header Config: <HDR40 User Custom [2022-08-12-174544]>
+	LINUX /boot/Image
+	FDT /boot/kernel_tegra210-p3448-0000-p3449-0000-b00-user-custom.dtb
+	INITRD /boot/initrd
+	APPEND ${cbootargs} quiet root=/dev/mmcblk0p1 rw rootwait rootfstype=ext4 console=ttyS0,115200n8 console=tty0 fbcon=map:0 net.ifnames=0

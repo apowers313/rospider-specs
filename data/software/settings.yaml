@@ -692,8 +692,8 @@ records:
     value_if_missing: {unknown: not-findable, note: "a wrong or missing file can keep the computer from starting; not tried"}
     read_by: "the start-up program U-Boot"
     effect: "Names the kernel file and the kernel's options. The card's copy has NVIDIA's stock entry primary (/boot/Image, /boot/initrd, system partition /dev/mmcblk0p1, messages also to the serial port ttyS0, a wait of 3 s), which is not what the robot runs with; the line it runs with is on rebuild/computer-system-image.md. A second entry, made by NVIDIA's tool for the pins of the 40-pin header, is not the default."
-    other_copies: {value: "one in the folder /boot of the built-in memory's system partition", known_by: inferred, reason: "The kernel was started with options that the card's copy does not hold.", evidence: ["pending: reading of 2026-12-29, the kernel's messages (not published)", "robot:/boot/extlinux/extlinux.conf"]}
-    which_copy_wins: {value: "The one of the built-in memory.", known_by: inferred, reason: "The kernel's options are not those of the card's copy.", evidence: ["pending: reading of 2026-12-29, the kernel's messages (not published)", "robot:/boot/extlinux/extlinux.conf"]}
+    other_copies: {value: "one in the folder /boot of the built-in memory's system partition, with the one entry primary", known_by: measured, evidence: ["evidence/2026-12-29-start-up-settings/start-up-files-in-the-built-in-memory.txt"]}
+    which_copy_wins: {value: "The one of the built-in memory: its line of options is word for word what the kernel was started with.", known_by: measured, evidence: ["evidence/2026-12-29-start-up-settings/kernel-command-line.txt", "evidence/2026-12-29-start-up-settings/start-up-files-in-the-built-in-memory.txt", "evidence/2026-12-29-start-up-settings/start-up-files-on-the-card.txt"]}
     takes_effect: "restarting the computer"
     survives_new_container: "n/a"
     origin: off-the-shelf

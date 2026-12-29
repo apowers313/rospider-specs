@@ -139,7 +139,7 @@ If the maker of your carrier board publishes a finished device tree, prefer that
    - **You do not know it:** add the empty property `non-removable`, which `fdtput FILE /sdhci@700b0400 non-removable` does, because without a value the command makes an empty property. The kernel then looks for the card once, at the start, which is enough for a card that holds the system. NVIDIA's staff give the same advice for a fixed card.
 4. If your carrier board has a switch for the card's supply, make the property `vmmc-supply` name it.
 
-This one file is enough. `flash.sh` writes it into the partitions from which the start-up code takes the device tree, and puts a copy into `/boot` and `/boot/dtb` of the system partition by itself. Nothing reads those copies, because no line `FDT` in `extlinux.conf` names them (inferred).
+This one file is enough. `flash.sh` writes it into the partitions from which the start-up code takes the device tree, and puts a copy into `/boot` and `/boot/dtb` of the system partition by itself. Nothing reads those copies (inferred): the entry in the built-in memory's `extlinux.conf` has no line `FDT` that would name them.
 
 ### How far the robot's own device tree is known
 
@@ -244,8 +244,8 @@ The table explains the line part by part. Two parts matter most: `root=/dev/mmcb
 
 A word `quiet` stands also directly after `${cbootargs}`, as in NVIDIA's file.
 
-How this is known: the options measured (`/proc/cmdline`). That they come from this file and in this split is inferred from the order in which they appear and from NVIDIA's `p3449-0000+p3448-0002.conf` in the
-[driver package](../overview/references.md#nvidia-jetson-linux-r3275-package). The file itself was not read on the robot.
+How this is known: the options measured ([`/proc/cmdline`](../evidence/2026-12-29-start-up-settings/kernel-command-line.txt)), and the line read in the file of the built-in memory on 2026-12-29 ([reading](../evidence/2026-12-29-start-up-settings/start-up-files-in-the-built-in-memory.txt)). Which options `${cbootargs}` hands on is inferred from the order in which they appear and from NVIDIA's `p3449-0000+p3448-0002.conf` in the
+[driver package](../overview/references.md#nvidia-jetson-linux-r3275-package).
 
 ## Bring the packages up to date
 
@@ -488,7 +488,7 @@ The recipe leads to a system that the robot's programs cannot tell from the orig
 
 - TODO(robot-on): **Switch on the card slot:** read the robot's own device tree with `dtc -I fs /proc/device-tree` and compare it with NVIDIA's file of R32.7.5: first `cd-gpios` and `vmmc-supply` of `sdhci@700b0400`, then every other difference. The first alone: `xxd /proc/device-tree/sdhci@700b0400/cd-gpios`, whose second four bytes are the pin.
 - TODO(teardown-photo): **Switch on the card slot:** read the name of the carrier board, and look for its maker's device tree.
-- TODO(robot-on): **Start from the card:** read `/boot/extlinux/extlinux.conf` and `/etc/nv_tegra_release` in the system partition of the built-in memory, `/dev/mmcblk0p1`.
+- TODO(robot-on): **Start from the card:** read `/etc/nv_tegra_release` and the checksum of `/boot/initrd` in the system partition of the built-in memory, `/dev/mmcblk0p1`.
 - TODO(robot-on): **Write the card:** print names and start sectors with `sudo sfdisk -d /dev/mmcblk1`.
 - TODO(robot-on): **Swap and power:** find what holds the processor clock at 1200 MHz or more: read the lower limit, stop `nvphs.service` for a minute, read it again, and start the service.
 - TODO(robot-on): **Account, names and places:** print `/etc/default/locale`, and look whether any file sets `LC_ALL`: `grep -r LC_ALL /etc/default /etc/environment /etc/profile.d ~/.zshrc ~/.profile`.

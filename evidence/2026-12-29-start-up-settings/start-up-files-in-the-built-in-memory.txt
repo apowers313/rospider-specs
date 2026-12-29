@@ -1,0 +1,18 @@
+# The settings file and the kernel files in the system partition of the built-in memory, /dev/mmcblk0p1
+# Read on 2026-12-29 between 17:49 and 17:52 UTC. State of the robot: computer on its own supply; the control board reported 3.45 V on its supply, so the battery was not feeding it or the servos; a card reader with an empty memory card that is not part of the robot was plugged in; robot not moving
+# Commands, typed by hand and not kept word for word: /boot/extlinux/extlinux.conf of that partition without its
+#   comment and empty lines; sha256sum of its /boot/Image; the sizes from a listing of its /boot folder
+# Cleaned as CONTRIBUTING.md says.
+
+TIMEOUT 30
+DEFAULT primary
+MENU TITLE L4T boot options
+LABEL primary
+      MENU LABEL primary kernel
+      LINUX /boot/Image
+      INITRD /boot/initrd
+      APPEND ${cbootargs} quiet root=/dev/mmcblk1p1 rw rootwait rootfstype=ext4 console=tty0,115200n8,115200n8,115200n8 console=tty0 fbcon=map:0 net.ifnames=0 sdhci_tegra.en_boot_part_access=1 quiet splash
+
+sha256 of /boot/Image in the built-in memory: 190adf3d22853f495b43cdc3333f40ba3274e7cf1a6140ad0acd360cdd851d86
+size of /boot/Image: 34707464 bytes; size of /boot/initrd: 7160200 bytes (from the folder listing)
+sha256 of /boot/initrd in the built-in memory: not read

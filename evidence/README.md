@@ -7,6 +7,8 @@ and summaries of recordings. One folder per capture:
   ROS 2 container reported, with the computer on wall power, the control board alive over USB only, and nothing
   driving the servos. Readings that depend on battery power (servo states, the motion sensor, the battery voltage) are
   not what a robot on its battery reports.
+- [2026-12-29, start-up settings](2026-12-29-start-up-settings/README.md): the options the kernel was started with, and the
+  settings file and kernel files in each of the computer's two memories.
 - [2026-12-28, walks](2026-12-28-walks/README.md): what the walking program sent to the leg servos while the robot walked on
   the floor on its battery.
 

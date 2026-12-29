@@ -200,7 +200,7 @@ These are the longer tasks, more than 400 of them. They stand in the order of th
 rebuild, software, teardown. Read the section that a line names before you try it, because its hazards and commands stand there.
 
 <!-- BEGIN GENERATED unknowns files=data/references.yaml todos=all how=robot-on -->
-**Read it from the robot while it is switched on** (450)
+**Read it from the robot while it is switched on** (449)
 
 - [api/control-board-reports.md](../api/control-board-reports.md): **What arrives, and when:** save the raw bytes of one report, with those around the payload; the readings of 2026-12-28 kept only decoded values and the gamepad's payload.
 - [api/control-board-serial-protocol.md](../api/control-board-serial-protocol.md): **Link settings:** measure the signal level at the control board's end of the line, for the record of the serial line.
@@ -425,7 +425,7 @@ rebuild, software, teardown. Read the section that a line names before you try i
 - [rebuild/commissioning.md](../rebuild/commissioning.md): **8. Join everything with the programs off:** robot on a stand, arm supported, hands clear, programs kept from starting: does a servo hold, move or hang loose between power-on and its first command.
 - [rebuild/commissioning.md](../rebuild/commissioning.md): **10. First start on the stand:** the times of light, start pose and beep, taken from the power switch with a stop watch, on the battery.
 - [rebuild/computer-system-image.md](../rebuild/computer-system-image.md): **Switch on the card slot:** read the robot's own device tree with `dtc -I fs /proc/device-tree` and compare it with NVIDIA's file of R32.7.5: first `cd-gpios` and `vmmc-supply` of `sdhci@700b0400`, then every other difference. The first alone: `xxd /proc/device-tree/sdhci@700b0400/cd-gpios`, whose second four bytes are the pin.
-- [rebuild/computer-system-image.md](../rebuild/computer-system-image.md): **Start from the card:** read `/boot/extlinux/extlinux.conf` and `/etc/nv_tegra_release` in the system partition of the built-in memory, `/dev/mmcblk0p1`.
+- [rebuild/computer-system-image.md](../rebuild/computer-system-image.md): **Start from the card:** read `/etc/nv_tegra_release` and the checksum of `/boot/initrd` in the system partition of the built-in memory, `/dev/mmcblk0p1`.
 - [rebuild/computer-system-image.md](../rebuild/computer-system-image.md): **Write the card:** print names and start sectors with `sudo sfdisk -d /dev/mmcblk1`.
 - [rebuild/computer-system-image.md](../rebuild/computer-system-image.md): **Swap and power:** find what holds the processor clock at 1200 MHz or more: read the lower limit, stop `nvphs.service` for a minute, read it again, and start the service.
 - [rebuild/computer-system-image.md](../rebuild/computer-system-image.md): **Account, names and places:** print `/etc/default/locale`, and look whether any file sets `LC_ALL`: `grep -r LC_ALL /etc/default /etc/environment /etc/profile.d ~/.zshrc ~/.profile`.
@@ -634,7 +634,6 @@ rebuild, software, teardown. Read the section that a line names before you try i
 - [software/startup.md](../software/startup.md): list the running programs several times after one start, and explain any that appear or end later.
 - [software/startup.md](../software/startup.md): record what happens when the control board, the lidar or the camera is not connected at power-on.
 - [software/startup.md](../software/startup.md): **How to tell that the robot is ready:** measure the time from the power switch to the start pose, to the beep and to the full list of programs, on the battery.
-- [software/storage-and-boot.md](../software/storage-and-boot.md): **What starts from where:** compare `/boot/extlinux/extlinux.conf` in the system partition of the built-in memory (partition `/dev/mmcblk0p1`) with `/proc/cmdline`. If the root device agrees, the kernel's options come from there.
 - [software/storage-and-boot.md](../software/storage-and-boot.md): **What starts from where:** say what the computer does when it is started with its removable memory card taken out.
 - [software/storage-and-boot.md](../software/storage-and-boot.md): test a restore on a second memory card and record whether the robot starts from it.
 - [software/storage-and-boot.md](../software/storage-and-boot.md): **Partitions:** list the top folders of the system partition of the built-in memory, and try whether the computer starts from it when `extlinux.conf` there names it as root.

@@ -63,7 +63,7 @@ running robot, an opened one, or only documents.
 |---|---|
 | Photograph it during the teardown | 290 |
 | Measure it during the teardown | 166 |
-| Read it from the robot while it is switched on | 623 |
+| Read it from the robot while it is switched on | 622 |
 | Write it up from the author's saved copies | 51 |
 | Look it up in the part maker's documents | 41 |
 | Ask Hiwonder | 100 |
@@ -77,7 +77,7 @@ Open points also decide how far you can trust a whole page. A page counts as "ch
 repository and nothing on it is open ([status of a page](conventions.md#status-of-a-page)). This is how far the pages are:
 
 <!-- BEGIN GENERATED progress -->
-155 of the 156 pages outside the overview hold more than an outline, and none is checked against evidence kept here. [1279 open points](open-questions.md) are listed.
+155 of the 156 pages outside the overview hold more than an outline, and none is checked against evidence kept here. [1278 open points](open-questions.md) are listed.
 <!-- END GENERATED -->
 
 So judge a fact by the mark beside it, not by the page it stands on.

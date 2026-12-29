@@ -103,12 +103,13 @@ content. What the card's small partitions hold is inferred, because their number
 
 ## What starts from where
 
-If you plan to change the kernel or its options, you need to know which copy counts. Nobody has watched the first stages of the start, but three readings say that they come
+If you plan to change the kernel or its options, you need to know which copy counts. Nobody has watched the first stages of the start, but four readings say that they come
 from the built-in memory:
 
 1. The module reports itself as P3448-0002, the kind with built-in memory. NVIDIA keeps the start-up code of this kind there.
 2. The kernel in use is the one of NVIDIA's release R32.7.5, while the card holds R32.7.6.
 3. The kernel was told to use the card as its root. The card's own settings file, `/boot/extlinux/extlinux.conf`, names another root, the built-in memory. So the options did not come from that file.
+4. The settings file in the built-in memory has one entry, and its line of options is word for word what the kernel was started with. The kernel file beside it is not the card's: both are 34,707,464 bytes long, but their checksums differ.
 
 So be careful with a kernel update. A kernel package is installed on the memory card, and the kernel in the built-in memory stays as it was. If the package has the same version
 number, the update may change nothing; [limits and known problems](#limits-and-known-problems) has the check to make. If it has another number, the card's
@@ -119,7 +120,7 @@ NVIDIA's stock files alone do not make such a start. They leave the card slot of
 therefore a changed one (inferred). If you write that memory again, you need the change too. How to make it is on
 [computer system image](../rebuild/computer-system-image.md#switch-on-the-card-slot), and so is [why the two memories hold different releases](../rebuild/computer-system-image.md#how-the-system-came-to-be).
 
-How this is known: the readings were made on 2026-12-29; that the first stages come from the built-in memory is inferred from them and from the
+How this is known: the readings were made on 2026-12-29, the fourth as the [reading of the start-up settings](../evidence/2026-12-29-start-up-settings/README.md); that the first stages and the kernel file come from the built-in memory is inferred from them and from the
 [Jetson Linux developer guide](../overview/references.md#nvidia-jetson-linux-developer-guide) topic "Partition Configuration". The stages are also described, for a carrier board that
 is not NVIDIA's, in the [Jetson Nano bring-up guide](../overview/references.md#nvidia-jetson-nano-bring-up-guide).
 
@@ -352,7 +353,6 @@ and do not count on a restore that nobody has tested.
 
 - TODO(saved-files): **Off the shelf or custom:** add rows in `data/components.yaml` for the start-up code (boot loader) and for the maker's system image.
 - TODO(teardown-photo): **Memory devices:** photograph every removable memory card and its slot, and enter the card's make, capacity and speed class; cover its serial number.
-- TODO(robot-on): **What starts from where:** compare `/boot/extlinux/extlinux.conf` in the system partition of the built-in memory (partition `/dev/mmcblk0p1`) with `/proc/cmdline`. If the root device agrees, the kernel's options come from there.
 - TODO(part-document): **What starts from where:** link the computer manufacturer's description of each stage and of its recovery mode.
 - TODO(robot-on): **What starts from where:** say what the computer does when it is started with its removable memory card taken out.
 - TODO(robot-on): test a restore on a second memory card and record whether the robot starts from it.
