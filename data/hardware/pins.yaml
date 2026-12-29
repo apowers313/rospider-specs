@@ -1,0 +1,1709 @@
+about: "One record per pin of a connector; connectors shown to have the same pins share one set of records. The colors of the wires are in data/hardware/connections.yaml. The board list is the same in chips.yaml, connectors.yaml, pins.yaml and controls-and-lights.yaml; add a new board to all four."
+fields:
+  connector: {type: string, required: true, ref: "data/hardware/connectors.yaml#pin_table", meaning: "The connector the pin belongs to: the pin_table name given in data/hardware/connectors.yaml."}
+  pin: {type: string, required: true, meaning: "The pin's number or letter, in quotes, counted from the pin 1 mark described in data/hardware/connectors.yaml. Records are kept in pin order."}
+  board: {type: string, required: true, values: [control-board, computer-module, computer-carrier, expansion-board, radio-card, lidar, depth-camera, sound-device, servo, battery, charger], meaning: "The board or device the connector is mounted on."}
+  signal: {type: string, required: true, meaning: "What the pin carries, by its printed name or its name in the maker's schematic."}
+  direction: {type: string, values: [in, out, both, power-in, power-out, ground, not-connected], meaning: "As seen from the board the connector is mounted on: 'out' and 'power-out' leave that board."}
+  voltage_mv: {type: integer, label: Voltage (mV), meaning: "Nominal voltage of a supply pin, or the high level of a signal pin, against ground. For a pin that follows the battery, the battery's nominal voltage, with a note saying so."}
+  max_voltage_mv: {type: integer, label: Highest allowed (mV), meaning: "The highest voltage against ground that the pin tolerates from outside, only where a source states it. Never worked out from the nominal voltage."}
+  max_current_ma: {type: integer, label: May supply (mA), meaning: "The most current that may be drawn from the pin, only where a source states it."}
+  goes_to: {type: string, meaning: "Where the pin leads on its own board: a chip and its pin, a supply rail, or another connector and pin."}
+  used_by: {type: string, meaning: "What uses the pin on the examined robot, or 'free' if it was shown that nothing does."}
+  software_name: {type: string, label: Name in programs, meaning: "The number or name by which a program on the computer reaches this pin, saying which numbering it is; n/a if no program can."}
+records:
+  - id: computer-header-01
+    connector: computer-header
+    pin: "1"
+    board: computer-carrier
+    signal: 3.3 V
+    direction: power-out
+    voltage_mv: 3300
+    software_name: n/a
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout"]
+
+  - id: computer-header-02
+    connector: computer-header
+    pin: "2"
+    board: computer-carrier
+    signal: 5 V
+    direction: power-out
+    voltage_mv: 5000
+    software_name: n/a
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout"]
+
+  - id: computer-header-03
+    connector: computer-header
+    pin: "3"
+    board: computer-carrier
+    signal: I2C_2_SDA
+    direction: both
+    voltage_mv: 3300
+    used_by: {value: "no device answers", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt probe of the header buses"]}
+    software_name: /dev/i2c-1
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-nano-developer-kit-user-guide page 4"]
+
+  - id: computer-header-04
+    connector: computer-header
+    pin: "4"
+    board: computer-carrier
+    signal: 5 V
+    direction: power-out
+    voltage_mv: 5000
+    software_name: n/a
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout"]
+
+  - id: computer-header-05
+    connector: computer-header
+    pin: "5"
+    board: computer-carrier
+    signal: I2C_2_SCL
+    direction: both
+    voltage_mv: 3300
+    used_by: {value: "no device answers", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt probe of the header buses"]}
+    software_name: /dev/i2c-1
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-nano-developer-kit-user-guide page 4"]
+
+  - id: computer-header-06
+    connector: computer-header
+    pin: "6"
+    board: computer-carrier
+    signal: ground
+    direction: ground
+    software_name: n/a
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout"]
+
+  - id: computer-header-07
+    connector: computer-header
+    pin: "7"
+    board: computer-carrier
+    signal: AUDIO_MCLK
+    direction: in
+    voltage_mv: 3300
+    goes_to: signal GPIO9 of the module
+    used_by: {value: "button KEY2 of the expansion board", known_by: maker-code, evidence: ["source:maker-code src/driver/sdk/sdk/button.py KEY2_PIN", "robot:/home/ubuntu/wifi_manager/button_scan.py key2_pin"]}
+    software_name: BCM 4 in Jetson.GPIO; gpio216 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header, gpio216"]
+
+  - id: computer-header-08
+    connector: computer-header
+    pin: "8"
+    board: computer-carrier
+    signal: UART_2_TX
+    direction: out
+    voltage_mv: 3300
+    used_by: {unknown: teardown-measure, note: "the lidar only sends, so it needs no data from here"}
+    software_name: /dev/ttyTHS1
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-nano-developer-kit-user-guide page 4"]
+
+  - id: computer-header-09
+    connector: computer-header
+    pin: "9"
+    board: computer-carrier
+    signal: ground
+    direction: ground
+    software_name: n/a
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout"]
+
+  - id: computer-header-10
+    connector: computer-header
+    pin: "10"
+    board: computer-carrier
+    signal: UART_2_RX
+    direction: in
+    voltage_mv: 3300
+    used_by: {value: "data from the lidar", known_by: inferred, reason: "The lidar's data arrives on ttyTHS1, which is on this pin on NVIDIA's own carrier board; the wire has not been traced.", evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt serial ports, /dev/lidar"]}
+    software_name: /dev/ttyTHS1, /dev/lidar
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-nano-developer-kit-user-guide page 4"]
+
+  - id: computer-header-11
+    connector: computer-header
+    pin: "11"
+    board: computer-carrier
+    signal: UART_2_RTS
+    direction: both
+    voltage_mv: 3300
+    goes_to: signal UART1_RTS of the module
+    used_by: {value: "no program seen", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header"]}
+    software_name: BCM 17 in Jetson.GPIO; gpio50 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+
+  - id: computer-header-12
+    connector: computer-header
+    pin: "12"
+    board: computer-carrier
+    signal: I2S_4_SCLK
+    direction: both
+    voltage_mv: 3300
+    goes_to: signal I2S0_SCLK of the module
+    used_by: {value: "no program seen", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header"]}
+    software_name: BCM 18 in Jetson.GPIO; gpio79 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+
+  - id: computer-header-13
+    connector: computer-header
+    pin: "13"
+    board: computer-carrier
+    signal: SPI_2_SCK
+    direction: both
+    voltage_mv: 3300
+    goes_to: signal SPI1_SCK of the module
+    used_by: {value: "no program seen", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header"]}
+    software_name: BCM 27 in Jetson.GPIO; gpio14 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+
+  - id: computer-header-14
+    connector: computer-header
+    pin: "14"
+    board: computer-carrier
+    signal: ground
+    direction: ground
+    software_name: n/a
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout"]
+
+  - id: computer-header-15
+    connector: computer-header
+    pin: "15"
+    board: computer-carrier
+    signal: LCD_TE
+    direction: both
+    voltage_mv: 3300
+    goes_to: signal GPIO12 of the module
+    used_by: {value: "no program seen", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header"]}
+    software_name: BCM 22 in Jetson.GPIO; gpio194 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+
+  - id: computer-header-16
+    connector: computer-header
+    pin: "16"
+    board: computer-carrier
+    signal: SPI_2_CS1
+    direction: both
+    voltage_mv: 3300
+    goes_to: signal SPI1_CS1 of the module
+    used_by: {value: "no program seen", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header"]}
+    software_name: BCM 23 in Jetson.GPIO; gpio232 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+
+  - id: computer-header-17
+    connector: computer-header
+    pin: "17"
+    board: computer-carrier
+    signal: 3.3 V
+    direction: power-out
+    voltage_mv: 3300
+    software_name: n/a
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout"]
+
+  - id: computer-header-18
+    connector: computer-header
+    pin: "18"
+    board: computer-carrier
+    signal: SPI_2_CS0
+    direction: out
+    voltage_mv: 3300
+    goes_to: signal SPI1_CS0 of the module
+    used_by: {value: "light LED1 of the expansion board", known_by: maker-code, evidence: ["source:maker-code src/driver/sdk/sdk/led.py LED_PIN", "robot:/home/ubuntu/wifi_manager/wifi.py led_pin"]}
+    software_name: BCM 24 in Jetson.GPIO; gpio15 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header, gpio15"]
+
+  - id: computer-header-19
+    connector: computer-header
+    pin: "19"
+    board: computer-carrier
+    signal: SPI_1_MOSI
+    direction: both
+    voltage_mv: 3300
+    goes_to: signal SPI0_MOSI of the module
+    used_by: {value: "no program seen", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header"]}
+    software_name: BCM 10 in Jetson.GPIO; gpio16 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+
+  - id: computer-header-20
+    connector: computer-header
+    pin: "20"
+    board: computer-carrier
+    signal: ground
+    direction: ground
+    software_name: n/a
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout"]
+
+  - id: computer-header-21
+    connector: computer-header
+    pin: "21"
+    board: computer-carrier
+    signal: SPI_1_MISO
+    direction: both
+    voltage_mv: 3300
+    goes_to: signal SPI0_MISO of the module
+    used_by: {value: "no program seen", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header"]}
+    software_name: BCM 9 in Jetson.GPIO; gpio17 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+
+  - id: computer-header-22
+    connector: computer-header
+    pin: "22"
+    board: computer-carrier
+    signal: SPI_2_MISO
+    direction: in
+    voltage_mv: 3300
+    goes_to: signal SPI1_MISO of the module
+    used_by: {value: "button KEY1 of the expansion board", known_by: maker-code, evidence: ["source:maker-code src/driver/sdk/sdk/button.py KEY1_PIN", "robot:/home/ubuntu/wifi_manager/button_scan.py key1_pin"]}
+    software_name: BCM 25 in Jetson.GPIO; gpio13 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header, gpio13"]
+
+  - id: computer-header-23
+    connector: computer-header
+    pin: "23"
+    board: computer-carrier
+    signal: SPI_1_SCK
+    direction: both
+    voltage_mv: 3300
+    goes_to: signal SPI0_SCK of the module
+    used_by: {value: "no program seen", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header"]}
+    software_name: BCM 11 in Jetson.GPIO; gpio18 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+
+  - id: computer-header-24
+    connector: computer-header
+    pin: "24"
+    board: computer-carrier
+    signal: SPI_1_CS0
+    direction: both
+    voltage_mv: 3300
+    goes_to: signal SPI0_CS0 of the module
+    used_by: {value: "no program seen", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header"]}
+    software_name: BCM 8 in Jetson.GPIO; gpio19 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+
+  - id: computer-header-25
+    connector: computer-header
+    pin: "25"
+    board: computer-carrier
+    signal: ground
+    direction: ground
+    software_name: n/a
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout"]
+
+  - id: computer-header-26
+    connector: computer-header
+    pin: "26"
+    board: computer-carrier
+    signal: SPI_1_CS1
+    direction: both
+    voltage_mv: 3300
+    goes_to: signal SPI0_CS1 of the module
+    used_by: {value: "no program seen", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header"]}
+    software_name: BCM 7 in Jetson.GPIO; gpio20 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+
+  - id: computer-header-27
+    connector: computer-header
+    pin: "27"
+    board: computer-carrier
+    signal: I2C_1_SDA
+    direction: both
+    voltage_mv: 3300
+    used_by: {value: "no device answers", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt probe of the header buses"]}
+    software_name: /dev/i2c-0
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-nano-developer-kit-user-guide page 4"]
+
+  - id: computer-header-28
+    connector: computer-header
+    pin: "28"
+    board: computer-carrier
+    signal: I2C_1_SCL
+    direction: both
+    voltage_mv: 3300
+    used_by: {value: "no device answers", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt probe of the header buses"]}
+    software_name: /dev/i2c-0
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-nano-developer-kit-user-guide page 4"]
+
+  - id: computer-header-29
+    connector: computer-header
+    pin: "29"
+    board: computer-carrier
+    signal: CAM_AF_EN
+    direction: both
+    voltage_mv: 3300
+    goes_to: signal GPIO01 of the module
+    used_by: {value: "no program seen", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header"]}
+    software_name: BCM 5 in Jetson.GPIO; gpio149 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+
+  - id: computer-header-30
+    connector: computer-header
+    pin: "30"
+    board: computer-carrier
+    signal: ground
+    direction: ground
+    software_name: n/a
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout"]
+
+  - id: computer-header-31
+    connector: computer-header
+    pin: "31"
+    board: computer-carrier
+    signal: GPIO_PZ0
+    direction: both
+    voltage_mv: 3300
+    goes_to: signal GPIO11 of the module
+    used_by: {value: "no program seen", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header"]}
+    software_name: BCM 6 in Jetson.GPIO; gpio200 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+
+  - id: computer-header-32
+    connector: computer-header
+    pin: "32"
+    board: computer-carrier
+    signal: LCD_BL_PWM
+    direction: both
+    voltage_mv: 3300
+    goes_to: signal GPIO07 of the module
+    used_by: {value: "no program seen", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header"]}
+    software_name: BCM 12 in Jetson.GPIO; gpio168 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+
+  - id: computer-header-33
+    connector: computer-header
+    pin: "33"
+    board: computer-carrier
+    signal: GPIO_PE6
+    direction: both
+    voltage_mv: 3300
+    goes_to: signal GPIO13 of the module
+    used_by: {value: "no program seen", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header"]}
+    software_name: BCM 13 in Jetson.GPIO; gpio38 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+
+  - id: computer-header-34
+    connector: computer-header
+    pin: "34"
+    board: computer-carrier
+    signal: ground
+    direction: ground
+    software_name: n/a
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout"]
+
+  - id: computer-header-35
+    connector: computer-header
+    pin: "35"
+    board: computer-carrier
+    signal: I2S_4_LRCK
+    direction: both
+    voltage_mv: 3300
+    goes_to: signal I2S0_FS of the module
+    used_by: {value: "no program seen", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header"]}
+    software_name: BCM 19 in Jetson.GPIO; gpio76 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+
+  - id: computer-header-36
+    connector: computer-header
+    pin: "36"
+    board: computer-carrier
+    signal: UART_2_CTS
+    direction: both
+    voltage_mv: 3300
+    goes_to: signal UART1_CTS of the module
+    used_by: {value: "no program seen", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header"]}
+    software_name: BCM 16 in Jetson.GPIO; gpio51 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+
+  - id: computer-header-37
+    connector: computer-header
+    pin: "37"
+    board: computer-carrier
+    signal: SPI_2_MOSI
+    direction: both
+    voltage_mv: 3300
+    goes_to: signal SPI1_MOSI of the module
+    used_by: {value: "no program seen", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header"]}
+    software_name: BCM 26 in Jetson.GPIO; gpio12 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+
+  - id: computer-header-38
+    connector: computer-header
+    pin: "38"
+    board: computer-carrier
+    signal: I2S_4_SDIN
+    direction: both
+    voltage_mv: 3300
+    goes_to: signal I2S0_DIN of the module
+    used_by: {value: "no program seen", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header"]}
+    software_name: BCM 20 in Jetson.GPIO; gpio77 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+
+  - id: computer-header-39
+    connector: computer-header
+    pin: "39"
+    board: computer-carrier
+    signal: ground
+    direction: ground
+    software_name: n/a
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout"]
+
+  - id: computer-header-40
+    connector: computer-header
+    pin: "40"
+    board: computer-carrier
+    signal: I2S_4_SDOUT
+    direction: both
+    voltage_mv: 3300
+    goes_to: signal I2S0_DOUT of the module
+    used_by: {value: "no program seen", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header"]}
+    software_name: BCM 21 in Jetson.GPIO; gpio78 in the kernel
+    known_by: inferred
+    reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
+    evidence: ["source:jetsonhacks-jetson-nano-header-pinout", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+
+  - id: computer-supply-input-center
+    connector: computer-supply-input
+    pin: center contact
+    board: computer-carrier
+    signal: {unknown: teardown-measure, note: "whether this contact is 5 V or ground"}
+    direction: {unknown: teardown-measure}
+    voltage_mv: {unknown: teardown-measure}
+    max_voltage_mv: {unknown: teardown-photo, note: "the carrier board's maker and documents"}
+    software_name: n/a
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.1, figure of the Jetson Nano"]
+    note: On NVIDIA's own board the center contact is positive; do not assume it here. The module itself takes 4.75 V to 5.25 V.
+
+  - id: computer-supply-input-outer
+    connector: computer-supply-input
+    pin: outer contact
+    board: computer-carrier
+    signal: {unknown: teardown-measure, note: "whether this contact is 5 V or ground"}
+    direction: {unknown: teardown-measure}
+    voltage_mv: {unknown: teardown-measure}
+    max_voltage_mv: {unknown: teardown-photo, note: "the carrier board's maker and documents"}
+    software_name: n/a
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.1, figure of the Jetson Nano"]
+
+  - id: computer-module-edge-208
+    connector: computer-module-edge
+    pin: "208"
+    board: computer-module
+    signal: GPIO08, fan speed input
+    direction: in
+    voltage_mv: 1800
+    known_by: part-datasheet
+    evidence: ["source:nvidia-jetson-nano-module-data-sheet table 25"]
+
+  - id: computer-module-edge-214
+    connector: computer-module-edge
+    pin: "214"
+    board: computer-module
+    signal: FORCE_RECOVERY*
+    direction: in
+    voltage_mv: 1800
+    goes_to: strap that puts the module into recovery mode
+    known_by: part-datasheet
+    evidence: ["source:nvidia-jetson-nano-module-data-sheet table 1"]
+    note: "Only some of the 260 contacts are listed here: the supply, reset, recovery, fan and debug contacts. The data sheet has them all."
+
+  - id: computer-module-edge-230
+    connector: computer-module-edge
+    pin: "230"
+    board: computer-module
+    signal: GPIO14, fan control output
+    direction: out
+    voltage_mv: 1800
+    known_by: part-datasheet
+    evidence: ["source:nvidia-jetson-nano-module-data-sheet table 25"]
+
+  - id: computer-module-edge-235
+    connector: computer-module-edge
+    pin: "235"
+    board: computer-module
+    signal: PMIC_BBAT, supply of the clock while the module is off
+    direction: both
+    max_voltage_mv: 6000
+    goes_to: power management chip
+    known_by: part-datasheet
+    evidence: ["source:nvidia-jetson-nano-module-data-sheet tables 1 and 28"]
+
+  - id: computer-module-edge-236
+    connector: computer-module-edge
+    pin: "236"
+    board: computer-module
+    signal: UART2_TXD, debug console output
+    direction: out
+    voltage_mv: 1800
+    known_by: part-datasheet
+    evidence: ["source:nvidia-jetson-nano-module-data-sheet table 26"]
+
+  - id: computer-module-edge-238
+    connector: computer-module-edge
+    pin: "238"
+    board: computer-module
+    signal: UART2_RXD, debug console input
+    direction: in
+    voltage_mv: 1800
+    known_by: part-datasheet
+    evidence: ["source:nvidia-jetson-nano-module-data-sheet table 26"]
+
+  - id: computer-module-edge-239
+    connector: computer-module-edge
+    pin: "239"
+    board: computer-module
+    signal: SYS_RESET*
+    direction: both
+    voltage_mv: 1800
+    known_by: part-datasheet
+    evidence: ["source:nvidia-jetson-nano-module-data-sheet table 1"]
+
+  - id: computer-module-edge-251
+    connector: computer-module-edge
+    pin: 251 to 260
+    board: computer-module
+    signal: VDD_IN, the module's only supply
+    direction: power-in
+    voltage_mv: 5000
+    max_voltage_mv: 5500
+    known_by: part-datasheet
+    evidence: ["source:nvidia-jetson-nano-module-data-sheet tables 1, 27 and 28"]
+    note: NVIDIA allows 4.75 V to 5.25 V in use; 5.5 V is the limit beyond which damage may follow. The module may draw up to 5 A.
+
+  - id: lidar-connector-1
+    connector: lidar-connector
+    pin: "1"
+    board: lidar
+    signal: Tx, data from the lidar
+    direction: out
+    voltage_mv: 3300
+    max_voltage_mv: n/a
+    used_by: {value: "the computer's serial port /dev/ttyTHS1", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt serial ports, /dev/lidar"]}
+    known_by: part-datasheet
+    evidence: ["source:ldrobot-ld19-development-manual section 2"]
+
+  - id: lidar-connector-2
+    connector: lidar-connector
+    pin: "2"
+    board: lidar
+    signal: PWM, speed control of the motor
+    direction: in
+    max_voltage_mv: 3300
+    used_by: {unknown: teardown-measure}
+    known_by: part-datasheet
+    evidence: ["source:ldrobot-ld19-development-manual section 2"]
+    note: Must be connected to ground when it is not used; the lidar then turns at its own 10 turns a second.
+
+  - id: lidar-connector-3
+    connector: lidar-connector
+    pin: "3"
+    board: lidar
+    signal: ground
+    direction: ground
+    known_by: part-datasheet
+    evidence: ["source:ldrobot-ld19-development-manual section 2"]
+
+  - id: lidar-connector-4
+    connector: lidar-connector
+    pin: "4"
+    board: lidar
+    signal: P5V, supply
+    direction: power-in
+    voltage_mv: 5000
+    max_voltage_mv: 5500
+    known_by: part-datasheet
+    evidence: ["source:ldrobot-ld19-development-manual section 2"]
+    note: The lidar works from 4.5 V to 5.5 V.
+
+  - id: depth-camera-connector-1
+    connector: depth-camera-connector
+    pin: "1"
+    board: depth-camera
+    signal: VBUS, supply
+    direction: power-in
+    voltage_mv: 5000
+    max_voltage_mv: 5500
+    known_by: part-datasheet
+    evidence: ["source:deptrum-aurora-930-data-sheet section 5.1", "source:deptrum-aurora-930-data-sheet page 4"]
+    note: The camera takes 5 V plus or minus 10 percent and asks for a supply that can give 1.5 A.
+
+  - id: depth-camera-connector-2
+    connector: depth-camera-connector
+    pin: "2"
+    board: depth-camera
+    signal: VBUS, supply
+    direction: power-in
+    voltage_mv: 5000
+    max_voltage_mv: 5500
+    known_by: part-datasheet
+    evidence: ["source:deptrum-aurora-930-data-sheet section 5.1", "source:deptrum-aurora-930-data-sheet page 4"]
+
+  - id: depth-camera-connector-3
+    connector: depth-camera-connector
+    pin: "3"
+    board: depth-camera
+    signal: USB D+
+    direction: both
+    known_by: part-datasheet
+    evidence: ["source:deptrum-aurora-930-data-sheet section 5.1"]
+
+  - id: depth-camera-connector-4
+    connector: depth-camera-connector
+    pin: "4"
+    board: depth-camera
+    signal: USB D-
+    direction: both
+    known_by: part-datasheet
+    evidence: ["source:deptrum-aurora-930-data-sheet section 5.1"]
+
+  - id: depth-camera-connector-5
+    connector: depth-camera-connector
+    pin: "5"
+    board: depth-camera
+    signal: ground
+    direction: ground
+    known_by: part-datasheet
+    evidence: ["source:deptrum-aurora-930-data-sheet section 5.1"]
+
+  - id: depth-camera-connector-6
+    connector: depth-camera-connector
+    pin: "6"
+    board: depth-camera
+    signal: ground
+    direction: ground
+    known_by: part-datasheet
+    evidence: ["source:deptrum-aurora-930-data-sheet section 5.1"]
+
+  - id: control-board-servo-sockets-1
+    connector: control-board-servo-sockets
+    pin: "1"
+    board: control-board
+    signal: ground
+    direction: ground
+    goes_to: ground
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, P1 to P10"]
+
+  - id: control-board-servo-sockets-2
+    connector: control-board-servo-sockets
+    pin: "2"
+    board: control-board
+    signal: VIN
+    direction: power-out
+    voltage_mv: 11100
+    goes_to: VIN, the battery behind the power switch
+    used_by: servos
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, P1 to P10"]
+    note: Follows the battery; 11.1 V is the nominal voltage of the pack and about 12.6 V the voltage of a full one. No fuse or current limit is drawn. With only the data cable plugged in, about 3.4 V was reported on this supply.
+
+  - id: control-board-servo-sockets-3
+    connector: control-board-servo-sockets
+    pin: "3"
+    board: control-board
+    signal: SERVO_SIGNAL
+    direction: both
+    voltage_mv: {value: 3300, known_by: inferred, reason: "The wire is pulled up to 3V3 through the diode D4 and clamped with a 3.3 V zener diode, so its high level is a little below 3.3 V.", evidence: ["source:maker-schematic sheet 2, R23, D4, Q2 and D2"]}
+    goes_to: through R8 (100 ohm) to U2 pins 3 and 5
+    used_by: servo bus
+    software_name: servo ID on the servo bus
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, P1 to P10"]
+
+  - id: control-board-battery-input-1
+    connector: control-board-battery-input
+    pin: "1"
+    board: control-board
+    signal: battery plus
+    direction: power-in
+    voltage_mv: 11100
+    goes_to: power switch S1 and pin 1 of DC-IN
+    used_by: battery
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, J8"]
+    note: Follows the battery; 11.1 V is the nominal voltage of the pack and about 12.6 V the voltage of a full one.
+
+  - id: control-board-battery-input-2
+    connector: control-board-battery-input
+    pin: "2"
+    board: control-board
+    signal: ground
+    direction: ground
+    goes_to: ground
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, J8"]
+
+  - id: control-board-charger-jack-1
+    connector: control-board-charger-jack
+    pin: "1"
+    board: control-board
+    signal: charger plus
+    direction: power-in
+    voltage_mv: {value: 12600, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.1.2"]}
+    goes_to: J8 pin 1, the battery, with nothing between
+    used_by: charger
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, DC-IN"]
+    note: The voltage is that of the charger. Without the charger the pin carries the battery voltage, at all times.
+
+  - id: control-board-charger-jack-2
+    connector: control-board-charger-jack
+    pin: "2"
+    board: control-board
+    signal: ground (sleeve)
+    direction: ground
+    goes_to: ground
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, DC-IN"]
+
+  - id: control-board-charger-jack-3
+    connector: control-board-charger-jack
+    pin: "3"
+    board: control-board
+    signal: ground (switched contact of the sleeve)
+    direction: ground
+    goes_to: ground
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, DC-IN"]
+
+  - id: control-board-computer-supply-a1
+    connector: control-board-computer-supply
+    pin: A1
+    board: control-board
+    signal: GND1
+    direction: ground
+    goes_to: ground through R47 (0.01 ohm)
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, 5V5A-OUT"]
+
+  - id: control-board-computer-supply-a4
+    connector: control-board-computer-supply
+    pin: A4
+    board: control-board
+    signal: VBUS
+    direction: power-out
+    voltage_mv: 5000
+    goes_to: 5V5A, through the link PP1
+    used_by: computer
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, 5V5A-OUT"]
+    note: By its resistors the converter gives about 5.2 V.
+
+  - id: control-board-computer-supply-a9
+    connector: control-board-computer-supply
+    pin: A9
+    board: control-board
+    signal: VBUS
+    direction: power-out
+    voltage_mv: 5000
+    goes_to: 5V5A, through the link PP1
+    used_by: computer
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, 5V5A-OUT"]
+    note: By its resistors the converter gives about 5.2 V.
+
+  - id: control-board-computer-supply-a5
+    connector: control-board-computer-supply
+    pin: A5
+    board: control-board
+    signal: CC1
+    direction: both
+    goes_to: U4 pin 17
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, 5V5A-OUT"]
+
+  - id: control-board-computer-supply-a6
+    connector: control-board-computer-supply
+    pin: A6
+    board: control-board
+    signal: DP
+    direction: not-connected
+    goes_to: R54, not fitted
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, 5V5A-OUT"]
+
+  - id: control-board-computer-supply-a7
+    connector: control-board-computer-supply
+    pin: A7
+    board: control-board
+    signal: DM
+    direction: not-connected
+    goes_to: R55, not fitted
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, 5V5A-OUT"]
+
+  - id: control-board-computer-supply-a8
+    connector: control-board-computer-supply
+    pin: A8
+    board: control-board
+    signal: SBU1
+    direction: not-connected
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, 5V5A-OUT"]
+
+  - id: control-board-computer-supply-a12
+    connector: control-board-computer-supply
+    pin: A12
+    board: control-board
+    signal: GND1
+    direction: ground
+    goes_to: ground through R47 (0.01 ohm)
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, 5V5A-OUT"]
+
+  - id: control-board-computer-supply-b5
+    connector: control-board-computer-supply
+    pin: B5
+    board: control-board
+    signal: CC2
+    direction: both
+    goes_to: U4 pin 14
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, 5V5A-OUT"]
+
+  - id: control-board-computer-supply-b6
+    connector: control-board-computer-supply
+    pin: B6
+    board: control-board
+    signal: DP
+    direction: not-connected
+    goes_to: R54, not fitted
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, 5V5A-OUT"]
+
+  - id: control-board-computer-supply-b7
+    connector: control-board-computer-supply
+    pin: B7
+    board: control-board
+    signal: DM
+    direction: not-connected
+    goes_to: R55, not fitted
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, 5V5A-OUT"]
+
+  - id: control-board-computer-supply-b8
+    connector: control-board-computer-supply
+    pin: B8
+    board: control-board
+    signal: SBU2
+    direction: not-connected
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, 5V5A-OUT"]
+
+  - id: control-board-computer-data-a1
+    connector: control-board-computer-data
+    pin: A1
+    board: control-board
+    signal: ground
+    direction: ground
+    goes_to: ground
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART, D3 and U12"]
+
+  - id: control-board-computer-data-a4
+    connector: control-board-computer-data
+    pin: A4
+    board: control-board
+    signal: VBUS
+    direction: power-in
+    voltage_mv: 5000
+    goes_to: 5V, through the diode D3
+    used_by: computer's USB port
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART, D3 and U12"]
+
+  - id: control-board-computer-data-a9
+    connector: control-board-computer-data
+    pin: A9
+    board: control-board
+    signal: VBUS
+    direction: power-in
+    voltage_mv: 5000
+    goes_to: 5V, through the diode D3
+    used_by: computer's USB port
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART, D3 and U12"]
+
+  - id: control-board-computer-data-a5
+    connector: control-board-computer-data
+    pin: A5
+    board: control-board
+    signal: CC1
+    direction: in
+    goes_to: ground through R15 (5.1 kohm)
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART, D3 and U12"]
+    note: Marks the board as a device that takes 5 V.
+
+  - id: control-board-computer-data-a6
+    connector: control-board-computer-data
+    pin: A6
+    board: control-board
+    signal: USB1_D+
+    direction: both
+    goes_to: U12 pin 3
+    used_by: control board serial link
+    software_name: "/dev/rrc"
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART, D3 and U12"]
+
+  - id: control-board-computer-data-a7
+    connector: control-board-computer-data
+    pin: A7
+    board: control-board
+    signal: USB1_D-
+    direction: both
+    goes_to: U12 pin 4
+    used_by: control board serial link
+    software_name: "/dev/rrc"
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART, D3 and U12"]
+
+  - id: control-board-computer-data-a8
+    connector: control-board-computer-data
+    pin: A8
+    board: control-board
+    signal: SBU1
+    direction: not-connected
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART, D3 and U12"]
+
+  - id: control-board-computer-data-a12
+    connector: control-board-computer-data
+    pin: A12
+    board: control-board
+    signal: ground
+    direction: ground
+    goes_to: ground
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART, D3 and U12"]
+
+  - id: control-board-computer-data-b5
+    connector: control-board-computer-data
+    pin: B5
+    board: control-board
+    signal: CC2
+    direction: in
+    goes_to: ground through R25 (5.1 kohm)
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART, D3 and U12"]
+    note: Marks the board as a device that takes 5 V.
+
+  - id: control-board-computer-data-b6
+    connector: control-board-computer-data
+    pin: B6
+    board: control-board
+    signal: USB1_D+
+    direction: both
+    goes_to: U12 pin 3
+    used_by: control board serial link
+    software_name: "/dev/rrc"
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART, D3 and U12"]
+
+  - id: control-board-computer-data-b7
+    connector: control-board-computer-data
+    pin: B7
+    board: control-board
+    signal: USB1_D-
+    direction: both
+    goes_to: U12 pin 4
+    used_by: control board serial link
+    software_name: "/dev/rrc"
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART, D3 and U12"]
+
+  - id: control-board-computer-data-b8
+    connector: control-board-computer-data
+    pin: B8
+    board: control-board
+    signal: SBU2
+    direction: not-connected
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART, D3 and U12"]
+
+  - id: control-board-usb-host-1
+    connector: control-board-usb-host
+    pin: "1"
+    board: control-board
+    signal: VCC
+    direction: power-out
+    voltage_mv: 5000
+    goes_to: 5V
+    used_by: receiver of the gamepad
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, USB-1"]
+
+  - id: control-board-usb-host-2
+    connector: control-board-usb-host
+    pin: "2"
+    board: control-board
+    signal: D-
+    direction: both
+    goes_to: PB14 through RU1 (0 ohm)
+    used_by: receiver of the gamepad
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, USB-1"]
+
+  - id: control-board-usb-host-3
+    connector: control-board-usb-host
+    pin: "3"
+    board: control-board
+    signal: D+
+    direction: both
+    goes_to: PB15 through RU2 (0 ohm)
+    used_by: receiver of the gamepad
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, USB-1"]
+
+  - id: control-board-usb-host-4
+    connector: control-board-usb-host
+    pin: "4"
+    board: control-board
+    signal: GND
+    direction: ground
+    goes_to: ground
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, USB-1"]
+
+  - id: control-board-i2c-p01-1
+    connector: control-board-i2c-p01
+    pin: "1"
+    board: control-board
+    signal: 5V
+    direction: power-out
+    voltage_mv: 5000
+    goes_to: 5V
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, P01"]
+    note: The signals of this header are 3.3 V.
+
+  - id: control-board-i2c-p01-2
+    connector: control-board-i2c-p01
+    pin: "2"
+    board: control-board
+    signal: ground
+    direction: ground
+    goes_to: ground
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, P01"]
+
+  - id: control-board-i2c-p01-3
+    connector: control-board-i2c-p01
+    pin: "3"
+    board: control-board
+    signal: SDA1
+    direction: both
+    voltage_mv: 3300
+    goes_to: PB7
+    used_by: {value: "nothing in the maker's firmware file", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080087F8, PB10 and PB11 set up; PB6 and PB7 are not"]}
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, P01"]
+
+  - id: control-board-i2c-p01-4
+    connector: control-board-i2c-p01
+    pin: "4"
+    board: control-board
+    signal: SCL1
+    direction: both
+    voltage_mv: 3300
+    goes_to: PB6
+    used_by: {value: "nothing in the maker's firmware file", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080087F8, PB10 and PB11 set up; PB6 and PB7 are not"]}
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, P01"]
+
+  - id: control-board-i2c-p02-1
+    connector: control-board-i2c-p02
+    pin: "1"
+    board: control-board
+    signal: 5V
+    direction: power-out
+    voltage_mv: 5000
+    goes_to: 5V
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, P02"]
+    note: "The signals of this header are 3.3 V. A module that pulls them up to its 5 V supply does not fit: the motion sensor hangs on the same two wires."
+
+  - id: control-board-i2c-p02-2
+    connector: control-board-i2c-p02
+    pin: "2"
+    board: control-board
+    signal: ground
+    direction: ground
+    goes_to: ground
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, P02"]
+
+  - id: control-board-i2c-p02-3
+    connector: control-board-i2c-p02
+    pin: "3"
+    board: control-board
+    signal: SDA
+    direction: both
+    voltage_mv: 3300
+    goes_to: PB11
+    used_by: {value: display and motion sensor, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080087F8, PB10 and PB11 set up; PB6 and PB7 are not"]}
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, P02"]
+
+  - id: control-board-i2c-p02-4
+    connector: control-board-i2c-p02
+    pin: "4"
+    board: control-board
+    signal: SCL
+    direction: both
+    voltage_mv: 3300
+    goes_to: PB10
+    used_by: {value: display and motion sensor, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080087F8, PB10 and PB11 set up; PB6 and PB7 are not"]}
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, P02"]
+
+  - id: control-board-debug-header-1
+    connector: control-board-debug-header
+    pin: "1"
+    board: control-board
+    signal: 3V3
+    direction: power-out
+    voltage_mv: 3300
+    max_voltage_mv: {value: 3600, known_by: part-datasheet, evidence: ["source:qst-qmi8658a-data-sheet table 5", "source:st-stm32f407-data-sheet table 11"], note: "the limit of the motion sensor on the same supply, by the data sheet of its A type; the microcontroller's own is 4000 mV"}
+    goes_to: 3V3
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, J1"]
+    note: "For the debug probe's level sensing. Do not put 5 V on it: the pin is the supply of the microcontroller and of the motion sensor."
+
+  - id: control-board-debug-header-2
+    connector: control-board-debug-header
+    pin: "2"
+    board: control-board
+    signal: ground
+    direction: ground
+    goes_to: ground
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, J1"]
+
+  - id: control-board-debug-header-3
+    connector: control-board-debug-header
+    pin: "3"
+    board: control-board
+    signal: SWDIO
+    direction: both
+    voltage_mv: 3300
+    goes_to: PA13
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, J1"]
+
+  - id: control-board-debug-header-4
+    connector: control-board-debug-header
+    pin: "4"
+    board: control-board
+    signal: SWDCLK
+    direction: in
+    voltage_mv: 3300
+    goes_to: PA14
+    software_name: n/a
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, J1"]
+
+  - id: expansion-board-io-1-1
+    connector: expansion-board-io-1
+    pin: "1"
+    board: expansion-board
+    signal: IO20
+    direction: both
+    voltage_mv: 3300
+    goes_to: probably pin 38 of the computer's header
+    software_name: BCM 20 in Jetson.GPIO; gpio77 in the kernel
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen. The header pin follows from the printed name, taken as a BCM number; it has not been measured.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+    note: Counted from the end of the socket away from the buttons, because no pin 1 mark has been read.
+
+  - id: expansion-board-io-1-2
+    connector: expansion-board-io-1
+    pin: "2"
+    board: expansion-board
+    signal: IO26
+    direction: both
+    voltage_mv: 3300
+    goes_to: probably pin 37 of the computer's header
+    software_name: BCM 26 in Jetson.GPIO; gpio12 in the kernel
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen. The header pin follows from the printed name, taken as a BCM number; it has not been measured.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+    note: Counted from the end of the socket away from the buttons, because no pin 1 mark has been read.
+
+  - id: expansion-board-io-1-3
+    connector: expansion-board-io-1
+    pin: "3"
+    board: expansion-board
+    signal: GND
+    direction: ground
+    goes_to: ground of the computer's header
+    software_name: n/a
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+    note: Counted from the end of the socket away from the buttons, because no pin 1 mark has been read.
+
+  - id: expansion-board-io-1-4
+    connector: expansion-board-io-1
+    pin: "4"
+    board: expansion-board
+    signal: 5V
+    direction: power-out
+    voltage_mv: 5000
+    goes_to: probably a 5 V pin of the computer's header
+    software_name: n/a
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+    note: Counted from the end of the socket away from the buttons, because no pin 1 mark has been read.
+
+  - id: expansion-board-io-2-1
+    connector: expansion-board-io-2
+    pin: "1"
+    board: expansion-board
+    signal: IO6
+    direction: both
+    voltage_mv: 3300
+    goes_to: probably pin 31 of the computer's header
+    software_name: BCM 6 in Jetson.GPIO; gpio200 in the kernel
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen. The header pin follows from the printed name, taken as a BCM number; it has not been measured.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+    note: Counted from the end of the socket away from the buttons, because no pin 1 mark has been read.
+
+  - id: expansion-board-io-2-2
+    connector: expansion-board-io-2
+    pin: "2"
+    board: expansion-board
+    signal: IO10
+    direction: both
+    voltage_mv: 3300
+    goes_to: probably pin 19 of the computer's header
+    software_name: BCM 10 in Jetson.GPIO; gpio16 in the kernel
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen. The header pin follows from the printed name, taken as a BCM number; it has not been measured.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+    note: Counted from the end of the socket away from the buttons, because no pin 1 mark has been read.
+
+  - id: expansion-board-io-2-3
+    connector: expansion-board-io-2
+    pin: "3"
+    board: expansion-board
+    signal: GND
+    direction: ground
+    goes_to: ground of the computer's header
+    software_name: n/a
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+    note: Counted from the end of the socket away from the buttons, because no pin 1 mark has been read.
+
+  - id: expansion-board-io-2-4
+    connector: expansion-board-io-2
+    pin: "4"
+    board: expansion-board
+    signal: 5V
+    direction: power-out
+    voltage_mv: 5000
+    goes_to: probably a 5 V pin of the computer's header
+    software_name: n/a
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]
+    note: Counted from the end of the socket away from the buttons, because no pin 1 mark has been read.
+
+  - id: expansion-board-i2c-1
+    connector: expansion-board-i2c
+    pin: "1"
+    board: expansion-board
+    signal: SCL
+    direction: both
+    voltage_mv: 3300
+    goes_to: {unknown: teardown-measure, note: "pin 5 or pin 28 of the computer's header"}
+    software_name: {unknown: teardown-measure, note: "/dev/i2c-1 or /dev/i2c-0"}
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]
+    note: Counted from the end of the socket away from the buttons, because no pin 1 mark has been read.
+
+  - id: expansion-board-i2c-2
+    connector: expansion-board-i2c
+    pin: "2"
+    board: expansion-board
+    signal: SDA
+    direction: both
+    voltage_mv: 3300
+    goes_to: {unknown: teardown-measure, note: "pin 3 or pin 27 of the computer's header"}
+    software_name: {unknown: teardown-measure, note: "/dev/i2c-1 or /dev/i2c-0"}
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]
+    note: Counted from the end of the socket away from the buttons, because no pin 1 mark has been read.
+
+  - id: expansion-board-i2c-3
+    connector: expansion-board-i2c
+    pin: "3"
+    board: expansion-board
+    signal: GND
+    direction: ground
+    goes_to: ground of the computer's header
+    software_name: n/a
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]
+    note: Counted from the end of the socket away from the buttons, because no pin 1 mark has been read.
+
+  - id: expansion-board-i2c-4
+    connector: expansion-board-i2c
+    pin: "4"
+    board: expansion-board
+    signal: 5V
+    direction: power-out
+    voltage_mv: 5000
+    goes_to: probably a 5 V pin of the computer's header
+    software_name: n/a
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]
+    note: Counted from the end of the socket away from the buttons, because no pin 1 mark has been read.
+
+  - id: expansion-board-lidar-1
+    connector: expansion-board-lidar
+    pin: "1"
+    board: expansion-board
+    signal: 5V
+    direction: power-out
+    voltage_mv: 5000
+    goes_to: probably a 5 V pin of the computer's header
+    software_name: n/a
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt serial ports, /dev/lidar"]
+    note: Counted from the end of the socket away from the buttons, because no pin 1 mark has been read.
+
+  - id: expansion-board-lidar-2
+    connector: expansion-board-lidar
+    pin: "2"
+    board: expansion-board
+    signal: GND
+    direction: ground
+    goes_to: ground of the computer's header
+    software_name: n/a
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt serial ports, /dev/lidar"]
+    note: Counted from the end of the socket away from the buttons, because no pin 1 mark has been read.
+
+  - id: expansion-board-lidar-3
+    connector: expansion-board-lidar
+    pin: "3"
+    board: expansion-board
+    signal: RX
+    direction: in
+    voltage_mv: 3300
+    goes_to: probably pin 10 of the computer's header
+    software_name: "/dev/ttyTHS1, /dev/lidar"
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt serial ports, /dev/lidar"]
+    note: Counted from the end of the socket away from the buttons, because no pin 1 mark has been read.
+
+  - id: expansion-board-lidar-4
+    connector: expansion-board-lidar
+    pin: "4"
+    board: expansion-board
+    signal: TX
+    direction: out
+    voltage_mv: 3300
+    goes_to: probably pin 8 of the computer's header
+    software_name: "/dev/ttyTHS1"
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt serial ports, /dev/lidar"]
+    note: Counted from the end of the socket away from the buttons, because no pin 1 mark has been read.
+
+  - id: expansion-board-supply-pins-1
+    connector: expansion-board-supply-pins
+    pin: "1"
+    board: expansion-board
+    signal: GND
+    direction: ground
+    goes_to: ground of the computer's header
+    software_name: n/a
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]
+    note: Contacts of a 2 x 2 header, numbered here row by row from the end away from the buttons, left to right with the buttons toward you.
+
+  - id: expansion-board-supply-pins-2
+    connector: expansion-board-supply-pins
+    pin: "2"
+    board: expansion-board
+    signal: 5V
+    direction: power-out
+    voltage_mv: 5000
+    goes_to: probably a 5 V pin of the computer's header
+    software_name: n/a
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]
+    note: Contacts of a 2 x 2 header, numbered here row by row from the end away from the buttons, left to right with the buttons toward you.
+
+  - id: expansion-board-supply-pins-3
+    connector: expansion-board-supply-pins
+    pin: "3"
+    board: expansion-board
+    signal: GND
+    direction: ground
+    goes_to: ground of the computer's header
+    software_name: n/a
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]
+    note: Contacts of a 2 x 2 header, numbered here row by row from the end away from the buttons, left to right with the buttons toward you.
+
+  - id: expansion-board-supply-pins-4
+    connector: expansion-board-supply-pins
+    pin: "4"
+    board: expansion-board
+    signal: 3.3V
+    direction: power-out
+    voltage_mv: 3300
+    goes_to: probably a 3.3 V pin of the computer's header
+    software_name: n/a
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]
+    note: Contacts of a 2 x 2 header, numbered here row by row from the end away from the buttons, left to right with the buttons toward you.
+
+  - id: servo-hx-35h-socket-1
+    connector: servo-hx-35h-socket
+    pin: "1"
+    board: servo
+    signal: GND
+    direction: ground
+    goes_to: ground of the servo
+    used_by: servo bus
+    software_name: n/a
+    known_by: maker-document
+    evidence: ["source:maker-hx-35h-user-manual pages 3 to 5"]
+
+  - id: servo-hx-35h-socket-2
+    connector: servo-hx-35h-socket
+    pin: "2"
+    board: servo
+    signal: VIN
+    direction: power-in
+    voltage_mv: 11100
+    max_voltage_mv: 12600
+    goes_to: motor and electronics of the servo
+    used_by: servo bus
+    software_name: n/a
+    known_by: maker-document
+    evidence: ["source:maker-hx-35h-user-manual pages 3 to 5"]
+
+  - id: servo-hx-35h-socket-3
+    connector: servo-hx-35h-socket
+    pin: "3"
+    board: servo
+    signal: SIG
+    direction: both
+    goes_to: the servo bus, one wire for both directions
+    used_by: servo bus
+    software_name: n/a
+    known_by: maker-document
+    evidence: ["source:maker-hx-35h-user-manual pages 3 to 5"]
+
+  - id: servo-hts-20h-socket-1
+    connector: servo-hts-20h-socket
+    pin: "1"
+    board: servo
+    signal: GND
+    direction: ground
+    goes_to: ground of the servo
+    used_by: servo bus
+    software_name: n/a
+    known_by: maker-document
+    evidence: ["source:maker-hts-20h-user-manual pages 4 to 6"]
+
+  - id: servo-hts-20h-socket-2
+    connector: servo-hts-20h-socket
+    pin: "2"
+    board: servo
+    signal: VIN
+    direction: power-in
+    voltage_mv: 11100
+    max_voltage_mv: 12600
+    goes_to: motor and electronics of the servo
+    used_by: servo bus
+    software_name: n/a
+    known_by: maker-document
+    evidence: ["source:maker-hts-20h-user-manual pages 4 to 6"]
+
+  - id: servo-hts-20h-socket-3
+    connector: servo-hts-20h-socket
+    pin: "3"
+    board: servo
+    signal: SIG
+    direction: both
+    goes_to: the servo bus, one wire for both directions
+    used_by: servo bus
+    software_name: n/a
+    known_by: maker-document
+    evidence: ["source:maker-hts-20h-user-manual pages 4 to 6"]
+
+  - id: servo-hx-12h-socket-1
+    connector: servo-hx-12h-socket
+    pin: "1"
+    board: servo
+    signal: GND
+    direction: ground
+    goes_to: ground of the servo
+    used_by: servo bus
+    software_name: n/a
+    known_by: maker-document
+    evidence: ["source:maker-hx-12h-user-manual pages 2 and 5"]
+
+  - id: servo-hx-12h-socket-2
+    connector: servo-hx-12h-socket
+    pin: "2"
+    board: servo
+    signal: VIN
+    direction: power-in
+    voltage_mv: 11100
+    max_voltage_mv: 12600
+    goes_to: motor and electronics of the servo
+    used_by: servo bus
+    software_name: n/a
+    known_by: maker-document
+    evidence: ["source:maker-hx-12h-user-manual pages 2 and 5"]
+
+  - id: servo-hx-12h-socket-3
+    connector: servo-hx-12h-socket
+    pin: "3"
+    board: servo
+    signal: SIG
+    direction: both
+    goes_to: the servo bus, one wire for both directions
+    used_by: servo bus
+    software_name: n/a
+    known_by: maker-document
+    evidence: ["source:maker-hx-12h-user-manual pages 2 and 5"]

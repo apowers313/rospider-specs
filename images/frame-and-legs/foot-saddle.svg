@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 938" width="900" height="938" font-family="sans-serif" font-size="13">
+<title>Foot saddle: flat faces and cross-sections</title>
+<desc>Measured from the shapes in the maker's robot model (Hiwonder/ROSpider, MIT License), not from a real part. Every panel is a map of two coordinates in millimeters of the frame tibla_LF. The path data inside each panel is in millimeters. The model draws the part turned by 0.0068 rad about z; here it is turned back about its own middle.</desc>
+<rect width="900" height="938" fill="#ffffff"/>
+<text x="14" y="24" font-size="17" font-weight="bold" fill="#111111">Foot saddle, 1.5 mm thick, coordinates of tibla_LF in mm</text>
+<text x="14" y="56" font-weight="bold" fill="#111111">Face 1: x = 113.69</text><text x="14" y="72" font-size="12" fill="#444444">right = y, up = z</text>
+<g transform="translate(270.76 248.24) scale(12.0000 -12.0000)"><path d="M -6.23 -11.14 L -13.23 -11.14 L -13.23 -10.56 A 4.00 4.00 0 0 0 -17.23 -6.56 L -17.23 -4.36 A 2.49 2.49 0 0 1 -17.70 -3.00 A 9.00 9.00 0 0 0 -18.73 1.41 A 9.00 9.00 0 0 0 -17.51 5.73 L -17.31 6.19 L -17.23 6.73 L -17.23 8.94 A 4.00 4.00 0 0 0 -13.23 12.94 L -13.23 13.52 L -6.23 13.52 L -6.23 12.94 A 4.00 4.00 0 0 0 -2.23 8.94 L -2.23 6.73 A 2.49 2.49 0 0 1 -1.77 5.38 A 9.00 9.00 0 0 0 -0.74 0.97 A 9.00 9.00 0 0 0 -1.96 -3.35 L -2.16 -3.82 L -2.23 -4.36 L -2.23 -6.56 A 4.00 4.00 0 0 0 -6.23 -10.56 L -6.23 -11.14 Z M -11.53 1.19 A 1.80 1.80 0 1 1 -7.93 1.19 A 1.80 1.80 0 1 1 -11.53 1.19 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line y1="248.2" y2="248.2" x1="40.0" x2="268.0" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="46.0" y="401.9">-18.73</text><text x="262.0" y="401.9" text-anchor="end">-0.73</text><text x="268.0" y="381.9">-11.14</text><text x="268.0" y="96.0">13.52</text></g>
+<text x="154.0" y="238.0" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+<text x="322" y="56" font-weight="bold" fill="#111111">Face 2: z = -13.06</text><text x="322" y="72" font-size="12" fill="#444444">right = x, up = y</text>
+<g transform="translate(-884.28 11.24) scale(12.0000 -12.0000)"><path d="M 113.19 -6.23 L 113.19 -13.23 L 106.19 -13.23 A 3.00 3.00 0 0 0 103.19 -10.23 A 4.56 4.56 0 0 0 103.49 -7.92 A 3.00 3.00 0 0 0 106.19 -6.23 L 113.19 -6.23 Z M 109.39 -9.73 A 1.30 1.30 0 1 1 111.99 -9.73 A 1.30 1.30 0 1 1 109.39 -9.73 Z M 104.39 -9.73 A 1.30 1.30 0 1 1 106.99 -9.73 A 1.30 1.30 0 1 1 104.39 -9.73 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<g font-size="12" fill="#203a70"><text x="354.0" y="190.0">103.19</text><text x="474.0" y="190.0" text-anchor="end">113.19</text><text x="480.0" y="170.0">-13.23</text><text x="480.0" y="96.0">-6.23</text></g>
+<text x="444.0" y="132.0" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+<text x="384.0" y="132.0" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+<text x="14" y="474" font-weight="bold" fill="#111111">Face 3: z = 15.44</text><text x="14" y="490" font-size="12" fill="#444444">right = x, up = y</text>
+<g transform="translate(-1192.28 429.16) scale(12.0000 -12.0000)"><path d="M 113.19 -6.23 L 113.19 -13.23 L 106.19 -13.23 A 3.00 3.00 0 0 0 103.19 -10.23 L 103.19 -9.23 A 3.00 3.00 0 0 0 106.19 -6.23 L 113.19 -6.23 Z M 109.39 -9.73 A 1.30 1.30 0 1 1 111.99 -9.73 A 1.30 1.30 0 1 1 109.39 -9.73 Z M 104.39 -9.73 A 1.30 1.30 0 1 1 106.99 -9.73 A 1.30 1.30 0 1 1 104.39 -9.73 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<g font-size="12" fill="#203a70"><text x="46.0" y="607.9">103.19</text><text x="166.0" y="607.9" text-anchor="end">113.19</text><text x="172.0" y="587.9">-13.23</text><text x="172.0" y="513.9">-6.23</text></g>
+<text x="136.0" y="549.9" font-size="12" text-anchor="middle" fill="#8a1f1f">C</text>
+<text x="76.0" y="549.9" font-size="12" text-anchor="middle" fill="#8a1f1f">C</text>
+<text x="314" y="474" font-weight="bold" fill="#111111">Cut at y = -11.41</text><text x="314" y="490" font-size="12" fill="#444444">right = x, up = z</text>
+<g transform="translate(-895.40 689.20) scale(12.0000 -12.0000)"><path d="M 115.19 13.44 L 115.19 1.77 L 113.69 1.77 L 113.69 13.44 A 0.50 0.50 0 0 1 113.19 13.94 L 103.45 13.94 L 103.45 15.44 L 113.19 15.44 A 2.00 2.00 0 0 0 115.19 13.44 Z M 115.19 0.61 L 115.19 -11.06 A 2.00 2.00 0 0 0 113.19 -13.06 L 103.46 -13.06 L 103.46 -11.56 L 113.19 -11.56 A 0.50 0.50 0 0 1 113.69 -11.06 L 113.69 0.61 L 115.19 0.61 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line y1="689.2" y2="689.2" x1="340.0" x2="492.9" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="346.0" y="865.9">103.45</text><text x="486.9" y="865.9" text-anchor="end">115.19</text><text x="492.9" y="845.9">-13.06</text><text x="492.9" y="513.9">15.44</text></g>
+</svg>

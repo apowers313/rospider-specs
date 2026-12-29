@@ -1,0 +1,144 @@
+about: One record per unit inside the control board's microcontroller that the robot uses. The record's known_by covers the unit's base address, looked up in the manual of the chip's manufacturer; used_for comes from elsewhere and carries its own known_by. The pins of each unit are in data/hardware/mcu-pins.yaml.
+fields:
+  peripheral: {type: string, required: true, label: Unit, meaning: "The unit's name in the manual of the chip's manufacturer."}
+  chip: {type: string, required: true, ref: "data/hardware/chips.yaml#id", meaning: "The id of the microcontroller's record in data/hardware/chips.yaml."}
+  base_address: {type: string, required: true, label: Base address, meaning: "The address at which the unit's registers begin, in hexadecimal and in quotes, like \"0x2A\"."}
+  used_for: {type: string, required: true, label: Used for, meaning: "What the robot uses it for; for a unit that runs a bus, the bus's name as in data/hardware/buses.yaml."}
+  datasheet_place: {type: string, required: true, label: Place in the manual, meaning: "The place that gives the base address, as a pointer 'source:<id> <section, table or page>'; the id is in data/references.yaml."}
+records:
+  - id: mcu-usart1
+    peripheral: USART1
+    chip: control-board-microcontroller
+    base_address: "0x40011000"
+    used_for: {value: "control board serial link, 1000000 bit/s, data moved by DMA2", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08008E22", "source:maker-control-board-firmware address 0x080066F8"]}
+    datasheet_place: "source:st-stm32f407-reference-manual table 1, page 66"
+    known_by: part-datasheet
+    evidence: ["source:st-stm32f407-reference-manual table 1, page 66"]
+
+  - id: mcu-usart6
+    peripheral: USART6
+    chip: control-board-microcontroller
+    base_address: "0x40011400"
+    used_for: {value: "servo bus, 115200 bit/s, byte by byte with interrupts", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08008E96", "source:maker-control-board-firmware address 0x08013FE8"]}
+    datasheet_place: "source:st-stm32f407-reference-manual table 1, page 66"
+    known_by: part-datasheet
+    evidence: ["source:st-stm32f407-reference-manual table 1, page 66"]
+
+  - id: mcu-adc1
+    peripheral: ADC1
+    chip: control-board-microcontroller
+    base_address: "0x40012000"
+    used_for: {value: "Battery voltage: measures the chip's own reference (channel 17), then pin PB0 (channel 8)", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800838A", "source:maker-control-board-firmware address 0x080083C4"]}
+    datasheet_place: "source:st-stm32f407-reference-manual table 1, page 66"
+    known_by: part-datasheet
+    evidence: ["source:st-stm32f407-reference-manual table 1, page 66"]
+
+  - id: mcu-tim12
+    peripheral: TIM12
+    chip: control-board-microcontroller
+    base_address: "0x40001800"
+    used_for: {value: "Tone of the buzzer: counts 100000 steps a second; its interrupt switches pin PA8", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08008BA4", "source:maker-control-board-firmware address 0x08009220"]}
+    datasheet_place: "source:st-stm32f407-reference-manual table 1, page 67"
+    known_by: part-datasheet
+    evidence: ["source:st-stm32f407-reference-manual table 1, page 67"]
+
+  - id: mcu-tim14
+    peripheral: TIM14
+    chip: control-board-microcontroller
+    base_address: "0x40002000"
+    used_for: {value: "Clock of the chip maker's program library", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800423E", "source:maker-control-board-firmware address 0x08009294"]}
+    datasheet_place: "source:st-stm32f407-reference-manual table 1, page 67"
+    known_by: part-datasheet
+    evidence: ["source:st-stm32f407-reference-manual table 1, page 67"]
+
+  - id: mcu-usb-otg-hs
+    peripheral: USB OTG HS
+    chip: control-board-microcontroller
+    base_address: "0x40040000"
+    used_for: {value: "control board USB host, at full speed (12 Mbit/s)", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800BF70", "source:maker-control-board-firmware address 0x08004054"]}
+    datasheet_place: "source:st-stm32f407-reference-manual table 1, page 65"
+    known_by: part-datasheet
+    evidence: ["source:st-stm32f407-reference-manual table 1, page 65"]
+
+  - id: mcu-exti
+    peripheral: EXTI
+    chip: control-board-microcontroller
+    base_address: "0x40013C00"
+    used_for: {value: "Signal of the motion sensor for each new reading, on line 12", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080088AE"]}
+    datasheet_place: "source:st-stm32f407-reference-manual table 1, page 66"
+    known_by: part-datasheet
+    evidence: ["source:st-stm32f407-reference-manual table 1, page 66"]
+
+  - id: mcu-dma2
+    peripheral: DMA2
+    chip: control-board-microcontroller
+    base_address: "0x40026400"
+    used_for: {value: Moves the bytes of USART1 (streams 5 and 7) and the readings of ADC1 (stream 0) to and from memory, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080066F8", "source:maker-control-board-firmware address 0x0800674C", "source:maker-control-board-firmware address 0x08002A26"]}
+    datasheet_place: "source:st-stm32f407-reference-manual table 1, page 65"
+    known_by: part-datasheet
+    evidence: ["source:st-stm32f407-reference-manual table 1, page 65"]
+
+  - id: mcu-gpioa
+    peripheral: GPIOA
+    chip: control-board-microcontroller
+    base_address: "0x40020000"
+    used_for: {value: "Pin of the buzzer; pins of USART1", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08009244", "source:maker-control-board-firmware address 0x080066E4"]}
+    datasheet_place: "source:st-stm32f407-reference-manual table 1, page 65"
+    known_by: part-datasheet
+    evidence: ["source:st-stm32f407-reference-manual table 1, page 65"]
+
+  - id: mcu-gpiob
+    peripheral: GPIOB
+    chip: control-board-microcontroller
+    base_address: "0x40020400"
+    used_for: {value: "Pins of the I2C bus of motion sensor and display, switched by the program; pins PB0, PB12, PB14 and PB15", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080087F8", "source:maker-control-board-firmware address 0x080088AE"]}
+    datasheet_place: "source:st-stm32f407-reference-manual table 1, page 65"
+    known_by: part-datasheet
+    evidence: ["source:st-stm32f407-reference-manual table 1, page 65"]
+
+  - id: mcu-gpioc
+    peripheral: GPIOC
+    chip: control-board-microcontroller
+    base_address: "0x40020800"
+    used_for: {value: Pins of USART6, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08006804"]}
+    datasheet_place: "source:st-stm32f407-reference-manual table 1, page 65"
+    known_by: part-datasheet
+    evidence: ["source:st-stm32f407-reference-manual table 1, page 65"]
+
+  - id: mcu-gpiod
+    peripheral: GPIOD
+    chip: control-board-microcontroller
+    base_address: "0x40020C00"
+    used_for: {value: Pin of the light LED1, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800FB8E"]}
+    datasheet_place: "source:st-stm32f407-reference-manual table 1, page 65"
+    known_by: part-datasheet
+    evidence: ["source:st-stm32f407-reference-manual table 1, page 65"]
+
+  - id: mcu-gpioe
+    peripheral: GPIOE
+    chip: control-board-microcontroller
+    base_address: "0x40021000"
+    used_for: {value: "Direction pins of the servo bus; pins of the buttons K1 and K2", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08013FF8", "source:maker-control-board-firmware address 0x0800F42E"]}
+    datasheet_place: "source:st-stm32f407-reference-manual table 1, page 65"
+    known_by: part-datasheet
+    evidence: ["source:st-stm32f407-reference-manual table 1, page 65"]
+
+  - id: mcu-usart2
+    peripheral: USART2
+    chip: control-board-microcontroller
+    base_address: "0x40004400"
+    used_for: {value: Nothing on this board. Set up at 9600 bit/s for a Bluetooth module that the board has no socket for, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08008E5E"]}
+    datasheet_place: "source:st-stm32f407-reference-manual table 1, page 67"
+    known_by: part-datasheet
+    evidence: ["source:st-stm32f407-reference-manual table 1, page 67"]
+    note: "Left over from the maker's other control boards: its pins PD5 and PD6 lead nowhere in the schematic."
+
+  - id: mcu-uart5
+    peripheral: UART5
+    chip: control-board-microcontroller
+    base_address: "0x40005000"
+    used_for: {value: Nothing on this board. Set up at 100000 bit/s for a radio receiver (SBUS) that the board has no socket for, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08008DDA"]}
+    datasheet_place: "source:st-stm32f407-reference-manual table 1, page 67"
+    known_by: part-datasheet
+    evidence: ["source:st-stm32f407-reference-manual table 1, page 67"]
+    note: "Left over from the maker's other control boards: its pins PC12 and PD2 lead nowhere in the schematic."

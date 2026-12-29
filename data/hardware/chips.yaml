@@ -1,0 +1,545 @@
+about: "One record per chip found on any board of the robot, and per empty place on a board where a chip could sit. The board list is the same in chips.yaml, connectors.yaml, pins.yaml and controls-and-lights.yaml; add a new board to all four."
+index: part_number
+require: [origin]
+fields:
+  designator: {type: string, required: true, meaning: "The name printed on the board beside the chip. Names repeat from board to board, so the record's id starts with the board's name. If nothing is printed, a short description of the place."}
+  board: {type: string, required: true, values: [control-board, computer-module, computer-carrier, expansion-board, radio-card, lidar, depth-camera, sound-device, servo, battery, charger], meaning: "The board or device the chip sits on."}
+  side: {type: string, values: [top, bottom], meaning: "The side of the board, as named in the photographs of that board."}
+  callout: {type: integer, label: No. in picture, meaning: "The number that marks the chip in the annotated photograph of its side of the board."}
+  function: {type: string, required: true, meaning: "What the chip does on this board, in plain words."}
+  marking_as_read: {type: string, label: Marking as read, meaning: "The text on top of the chip exactly as read, lines separated by ' / ', with '?' for each character that cannot be read. Never corrected or completed from other sources. Leave out any code that identifies this one unit."}
+  part_number: {type: string, meaning: "The part number the chip is identified as. When it comes from the maker's schematic or is reasoned from the marking, the value says so with its own known_by."}
+  made_by: {type: string, meaning: "The company that makes the chip."}
+  package: {type: string, meaning: "Package type and number of pins or pads."}
+  fitted: {type: boolean, meaning: "False if the place on the board is empty."}
+  bus: {type: list, label: On bus, ref: "data/hardware/buses.yaml#name", meaning: "The buses through which the chip is reached, named as in data/hardware/buses.yaml; n/a if it is on none. Its address there is in data/hardware/bus-devices.yaml only."}
+  supply: {type: list, label: Fed by, ref: "data/hardware/rails.yaml#name", meaning: "The supply rails that feed it, named as in data/hardware/rails.yaml."}
+  references: {type: list, label: Documents, ref: "data/references.yaml#id", meaning: "The data sheets, manuals and other documents about it, by their ids in data/references.yaml. They say where to read more; what a value rests on goes in evidence."}
+records:
+  - id: computer-module-processor
+    designator: processor (printed name not read)
+    board: computer-module
+    function: "Runs all programs of the computer: four Cortex-A57 cores (revision r1p1, at most 1479 MHz) and a graphics processor."
+    marking_as_read: {unknown: teardown-photo}
+    part_number: Tegra X1 (T210, chip identity 0x21)
+    made_by: NVIDIA
+    package: {unknown: teardown-photo}
+    fitted: true
+    bus: ["computer I2C bus 4", "computer I2C bus 6", "computer PCI Express, radio", "computer PCI Express, Ethernet", "computer USB 2.0 bus", "computer USB 3 bus"]
+    references: [nvidia-jetson-nano-module-data-sheet, nvidia-tegra-x1-white-paper]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/board-release.txt TEGRA_CHIPID and BOARD", "evidence/2026-12-29-computer-and-container/board-device-tree.txt compatible", "evidence/2026-12-29-computer-and-container/cpu.txt"]
+    note: The system calls the chip tegra210; the name Tegra X1 comes from the PCI numbers of its two built-in ports (10de:0fae and 10de:0faf) in the PCI ID database. The list of buses leaves out those that lead nowhere on this robot.
+
+  - id: computer-module-memory
+    designator: working memory (printed names not read)
+    board: computer-module
+    function: {value: "Working memory of 4 GB, of which the system can use 3963 MiB.", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/memory.txt"]}
+    marking_as_read: {unknown: teardown-photo}
+    part_number: {unknown: teardown-photo}
+    made_by: {unknown: teardown-photo}
+    package: {unknown: teardown-photo}
+    fitted: true
+    bus: n/a
+    references: [nvidia-jetson-nano-module-data-sheet]
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:nvidia-jetson-nano-module-data-sheet page 10"]
+    note: The size was read from the system. That the memory is of the LPDDR4 type, 64 bits wide in all, is NVIDIA's statement about the module. The number of chips has not been counted.
+
+  - id: computer-module-emmc
+    designator: built-in storage (printed name not read)
+    board: computer-module
+    function: Built-in storage (eMMC) of 14.7 GiB. It holds a second set of system partitions; the robot does not run from it.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: {value: "DG4016", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/storage.txt line /sys/block/mmcblk0/device"], note: "the name the chip reports; the order code may be longer"}
+    made_by: {unknown: teardown-photo, note: "the chip reports the manufacturer number 0x45"}
+    package: {unknown: teardown-photo}
+    fitted: true
+    bus: ["computer eMMC bus"]
+    references: [nvidia-jetson-nano-module-data-sheet]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt line /sys/block/mmcblk0/device", "pending: kernel messages of the computer read on 2026-12-29, mmc0"]
+    note: Never erase it, although the robot runs from the memory card. Its small partitions carry the names of NVIDIA's start-up code, and the computer most likely starts from them.
+
+  - id: computer-module-power-management
+    designator: power management chip (printed name not read)
+    board: computer-module
+    function: Makes most of the module's supply voltages. It also holds a clock, a watchdog, eight more signal pins and the temperature sensor that the system lists as PMIC-Die.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: MAX77620
+    made_by: {value: "Maxim", known_by: inferred, reason: "the description of the Linux driver names this maker for the part", evidence: ["source:linux-max77620-binding line 1"]}
+    package: {unknown: teardown-photo}
+    fitted: true
+    bus: ["computer I2C bus 4"]
+    references: [linux-max77620-binding]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt line 4-003c", "evidence/2026-12-29-computer-and-container/platform-devices.txt max77620", "pending: kernel messages of the computer read on 2026-12-29, max77620 probe successful"]
+    note: The part number is the one the system's driver was set to and found working; the marking has not been read.
+
+  - id: computer-module-power-monitor
+    designator: power monitor (printed name not read)
+    board: {value: computer-module, known_by: part-datasheet, evidence: ["source:nvidia-jetson-nano-power-guide section \"Power Monitor Information\""]}
+    function: {value: "Measures voltage and current on three supplies of the module: its 5 V input, the graphics processor and the processor cores.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-nano-power-guide section \"Power Monitor Information\""]}
+    marking_as_read: {unknown: teardown-photo}
+    part_number: INA3221
+    made_by: {value: "Texas Instruments", known_by: part-datasheet, evidence: ["source:ti-ina3221-data-sheet page 1"]}
+    package: {unknown: teardown-photo}
+    fitted: true
+    bus: ["computer I2C bus 6"]
+    references: [ti-ina3221-data-sheet, nvidia-jetson-nano-power-guide]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt line 6-0040"]
+    note: The system's driver is attached to the chip, but the reading of 2026-12-29, made without administrator rights, got no voltage or current from it, and NVIDIA's `tegrastats` printed none.
+
+  - id: computer-module-ethernet
+    designator: Ethernet controller (printed name not read)
+    board: {value: computer-module, known_by: part-datasheet, evidence: ["source:nvidia-jetson-nano-module-data-sheet section 4.7.4"]}
+    function: {value: "Wired network at 10, 100 or 1000 Mbit/s, network device `eth0`.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-nano-module-data-sheet section 4.7.4"]}
+    marking_as_read: {unknown: teardown-photo}
+    part_number: {value: "RTL8119I-CG", known_by: inferred, reason: "The chip reports the numbers of the family RTL8111/8168/8411 (10ec:8168, revision 19). NVIDIA's data sheet prints RTL81119ICG, which looks like a misprint; a forum post that cites NVIDIA's design guide gives RTL8119I-CG.", evidence: ["evidence/2026-12-29-computer-and-container/pci.txt 02:00.0", "source:nvidia-jetson-nano-ethernet-chip-thread", "source:nvidia-jetson-nano-module-data-sheet section 4.7.4"]}
+    made_by: Realtek
+    package: {unknown: teardown-photo}
+    fitted: true
+    bus: ["computer PCI Express, Ethernet"]
+    references: [nvidia-jetson-nano-module-data-sheet, nvidia-jetson-nano-ethernet-chip-thread, pci-id-database]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/pci.txt 02:00.0", "evidence/2026-12-29-computer-and-container/network-hardware.txt driver r8168"]
+    note: No network cable was plugged in at the reading, so the speed of 100 Mbit/s that the system lists for it is not a measured link.
+
+  - id: computer-module-identity-memory
+    designator: identity memory (printed name not read)
+    board: computer-module
+    function: Small memory (EEPROM) that holds the module's part number and its network addresses.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: {unknown: teardown-photo}
+    made_by: {unknown: teardown-photo}
+    package: {unknown: teardown-photo}
+    bus: ["computer I2C bus 2"]
+    references: [nvidia-jetson-eeprom-layout, nvidia-jetson-nano-eeprom-thread]
+    origin: off-the-shelf
+    known_by: inferred
+    reason: At start-up the system had the module's number 3448-0002-402. NVIDIA describes a small memory on the module that holds it; the chip itself was not addressed in the reading.
+    evidence: ["evidence/2026-12-29-computer-and-container/board-device-tree.txt plugin-manager ids", "source:nvidia-jetson-eeprom-layout section \"Jetson Module EEPROM Layout\""]
+    note: NVIDIA's own carrier board has a second such memory with the number 3449. The examined computer lists only the module's number, one sign that its carrier is another maker's.
+
+  - id: computer-carrier-usb-hub
+    designator: USB hub (printed name not read)
+    board: {value: computer-carrier, known_by: inferred, reason: "NVIDIA's data sheet gives the module one USB 3.0 port and three USB 2.0 ports and names no hub; on NVIDIA's own kit the hub is built into the carrier board.", evidence: ["source:nvidia-jetson-nano-module-data-sheet tables 7 and 8", "source:nvidia-jetson-nano-developer-kit-user-guide page 3"]}
+    function: Makes the four USB sockets from one USB port of the module. The system sees it twice, once for USB 2 and once for USB 3.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: {value: "RTS5411", known_by: inferred, reason: "The Linux kernel assigns the USB numbers 0bda:5411 and 0bda:0411 to this hub; the letter that ends the full part number does not show in them.", evidence: ["evidence/2026-12-29-computer-and-container/usb-devices.txt", "source:linux-rts5411-binding section compatible"]}
+    made_by: Realtek
+    package: {unknown: teardown-photo}
+    fitted: true
+    bus: ["computer USB 2.0 bus", "computer USB 3 bus"]
+    references: [linux-rts5411-binding]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/usb-devices.txt 0bda:5411 and 0bda:0411", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt lines 1-2 and 2-1"]
+
+  - id: radio-card-wifi-bluetooth
+    designator: radio chip (printed name not read)
+    board: {value: radio-card, known_by: inferred, reason: "The module has no radio of its own, and NVIDIA's own carrier takes a plug-in card for it. Whether this carrier has a card or the radio is soldered to it has not been seen.", evidence: ["evidence/2026-12-29-computer-and-container/pci.txt", "source:nvidia-jetson-nano-developer-kit-user-guide page 3"]}
+    function: Wi-Fi in the 2.4 GHz and 5 GHz bands, two streams, up to 867 Mbit/s; and Bluetooth.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: RTL8822CE
+    made_by: Realtek
+    package: {unknown: teardown-photo}
+    fitted: true
+    bus: ["computer PCI Express, radio", "computer USB 2.0 bus"]
+    references: [pci-id-database]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/pci.txt 01:00.0", "evidence/2026-12-29-computer-and-container/usb-devices.txt 0bda:c822", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt radios"]
+    note: "One chip on two buses: Wi-Fi is on PCI Express, Bluetooth on USB. The part number is the name that the PCI ID database gives to 10ec:c822."
+
+  - id: control-board-microcontroller
+    designator: U1
+    board: control-board
+    side: {value: top, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: "Runs the board: carries out the computer's commands, talks to the servos, reads the motion sensor, the battery voltage, the buttons and the gamepad, and drives the display, the buzzer and a light."
+    marking_as_read: {unknown: teardown-photo}
+    part_number: STM32F407VET6
+    made_by: {value: STMicroelectronics, known_by: part-datasheet, evidence: ["source:st-stm32f407-data-sheet section 8"]}
+    package: {value: "LQFP100, 100 pins", known_by: part-datasheet, evidence: ["source:st-stm32f407-data-sheet figure 13"]}
+    fitted: true
+    bus: [servo bus, control board I2C bus, control board second I2C bus, control board serial link, control board USB host]
+    supply: ["3V3", VDDA]
+    references: [st-stm32f407-data-sheet, st-stm32f407-reference-manual, st-stm32f407-errata, st-cortex-m4-programming-manual, maker-control-board-firmware]
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1"]
+    note: It runs at 168 MHz, made from the 16 MHz crystal Y1 by the settings in the maker's firmware file (address 0x0800918C). The program for the maker's general-purpose board version 1.1 expects an 8 MHz crystal and does not fit this board.
+
+  - id: control-board-servo-bus-buffer
+    designator: U2
+    board: control-board
+    side: {value: top, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: Joins the microcontroller's separate send and receive lines to the one wire of the servo bus. Two of its four gates are used; each passes a signal while its enable input is high.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: 74HC126D
+    made_by: {unknown: teardown-photo, note: several companies make this type}
+    package: {value: "14 pins; the letter D stands for the narrow SO package", known_by: inferred, reason: "The drawing shows 14 pins, and the photograph shows a 14-pin chip of that shape.", evidence: ["source:maker-schematic sheet 2, U2", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    fitted: true
+    bus: [servo bus]
+    supply: ["3V3"]
+    references: [ti-cd74hc126-data-sheet]
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, U2"]
+    note: Its supply comes from 3V3 through the diode D4 and the resistor R34. The drawing marks R34 "NC/0R", which leaves open whether it is fitted; without it the chip has no direct supply. The linked data sheet is one maker's for the same type.
+
+  - id: control-board-imu
+    designator: U3
+    board: control-board
+    side: {value: top, known_by: inferred, reason: "The maker's photograph of the top shows a part of this shape between its neighbors of the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: "Motion sensor: measures acceleration and turning rate along three axes each."
+    marking_as_read: {unknown: teardown-photo}
+    part_number: QMI8658
+    made_by: {value: QST, known_by: inferred, reason: "The schematic gives only the type number; this company makes a part of that type.", evidence: ["source:qst-qmi8658a-data-sheet page 1"]}
+    package: {value: "LGA, 14 contacts, 2.5 mm x 3 mm", known_by: part-datasheet, evidence: ["source:qst-qmi8658a-data-sheet page 1"]}
+    fitted: true
+    bus: [control board I2C bus]
+    supply: ["3V3"]
+    references: [qst-qmi8658a-data-sheet, maker-rrc-qmi8658-lesson, lewisxhe-sensorlib-source]
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, U3"]
+    note: The schematic prints no letter after the number. There is an A and a C type with different data rates for the same setting; which one is fitted is not known. This spec cites the data sheet of the A type.
+
+  - id: control-board-usb-pd-controller
+    designator: U4
+    board: control-board
+    side: {value: top, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: Control chip of the USB-C socket that supplies the computer. It answers a plugged-in device over the two CC lines, measures the output current across R47, and is drawn with a link to the voltage setting of the converter U6.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: IP2723T
+    made_by: {value: Injoinic, known_by: part-datasheet, evidence: ["source:injoinic-ip2723t-data-sheet page 1"]}
+    package: {value: QFN24, known_by: part-datasheet, evidence: ["source:injoinic-ip2723t-data-sheet page 1"]}
+    fitted: true
+    bus: n/a
+    supply: ["5V5A"]
+    references: [injoinic-ip2723t-data-sheet]
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U4"]
+    note: "The output is live without its help: the transistor U8, with which the chip would switch the output, is left out and bridged by the copper link PP1. The two USB data lines are not connected to it, because R54 and R55 are marked as not fitted."
+
+  - id: control-board-computer-supply-converter
+    designator: U6
+    board: control-board
+    side: {value: top, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: Step-down converter that makes the supply of the computer (5V5A) from the switched battery voltage.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: SY8370-CU
+    made_by: {value: Silergy, known_by: part-datasheet, evidence: ["source:silergy-sy8370-product-page section \"Parameters\""]}
+    package: {value: "QFN 3 mm x 4 mm, 13 contacts", known_by: part-datasheet, evidence: ["source:silergy-sy8370-product-page section \"Features\""]}
+    fitted: true
+    bus: n/a
+    supply: [VIN]
+    references: [silergy-sy8370-product-page, silergy-sy8370-data-sheet]
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, U6"]
+    note: "By its manufacturer's page it switches itself off and stays off after a short circuit, too high an output voltage or overheating. The page lists it as SY8370TMC, the only type of this name there, so order that one; the ending CU in the drawing is not explained there, but by the chip's data sheet (page 2) the print on top of it begins with these two letters. Its enable input hangs on VIN, so the power switch turned off and on again starts it. Pull the data cable too: with it plugged in, about 3.4 V stay on VIN after the switch is off, which can keep the converter's enable input high and the shut-off in force (inferred, not tried)."
+
+  - id: control-board-5v-converter
+    designator: U7
+    board: control-board
+    side: {value: top, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: Step-down converter that makes the board's own 5 V from the switched battery voltage.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: RT8289GSP
+    made_by: {value: Richtek, known_by: part-datasheet, evidence: ["source:richtek-rt8289-data-sheet page 1"]}
+    package: {value: SOP-8 with exposed pad, known_by: part-datasheet, evidence: ["source:richtek-rt8289-data-sheet page 1"]}
+    fitted: true
+    bus: n/a
+    supply: [VIN]
+    references: [richtek-rt8289-data-sheet]
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, U7"]
+
+  - id: control-board-output-switch-place
+    designator: U8
+    board: control-board
+    side: {value: top, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: Empty place for a transistor (NCEP3040Q) with which U4 could switch the computer's supply. A copper link (PP1) bridges it.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: {value: "none; the drawing names NCEP3040Q", known_by: maker-schematic, evidence: ["source:maker-schematic sheet 1, U8"]}
+    made_by: n/a
+    package: {value: "DFN 3.3 mm x 3.3 mm, 8 contacts", known_by: part-datasheet, evidence: ["source:nce-ncep3040q-data-sheet page 1"]}
+    fitted: false
+    bus: n/a
+    supply: n/a
+    references: [nce-ncep3040q-data-sheet]
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U8 and PP1", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+    note: The drawing marks the part "NC", which means not fitted. The maker's photograph shows bare pads near the computer's supply socket.
+
+  - id: control-board-3v3-regulator
+    designator: U11
+    board: control-board
+    side: {value: top, known_by: inferred, reason: "The maker's photograph of the top shows a part of this shape between its neighbors of the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: Makes 3.3 V for the microcontroller, the motion sensor and the lights from the board's 5 V.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: RT9013-33GB
+    made_by: {value: Richtek, known_by: part-datasheet, evidence: ["source:richtek-rt9013-data-sheet page 1"]}
+    package: {value: SOT-23-5, known_by: part-datasheet, evidence: ["source:richtek-rt9013-data-sheet page 1"]}
+    fitted: true
+    bus: n/a
+    supply: ["5V"]
+    references: [richtek-rt9013-data-sheet]
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, U11"]
+
+  - id: control-board-usb-serial
+    designator: U12
+    board: control-board
+    side: {value: top, known_by: inferred, reason: "The maker's photograph of the top shows a part of this shape between its neighbors of the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: Turns the serial port of the microcontroller into a USB serial port for the computer.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: CH9102F
+    made_by: {value: WCH, known_by: part-datasheet, evidence: ["source:wch-ch9102-data-sheet page 1"]}
+    package: {value: "QFN24, 4 mm x 4 mm", known_by: part-datasheet, evidence: ["source:wch-ch9102-data-sheet page 2"]}
+    fitted: true
+    bus: [control board serial link, computer USB 2.0 bus]
+    supply: ["5V"]
+    references: [wch-ch9102-data-sheet, wch-ch343ser-linux-source]
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U12", "evidence/2026-12-29-computer-and-container/usb-devices.txt 1a86:55d4"]
+    note: Its DTR and RTS outputs also lead, through Q5 and Q4, to the reset pin and the BOOT0 pin of the microcontroller.
+
+  - id: control-board-servo-bus-clamp
+    designator: Q2
+    board: control-board
+    side: {value: top, known_by: inferred, reason: "The maker's photograph of the top shows a part of this shape between its neighbors of the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: "Two diodes that keep voltage spikes on the servo bus wire away from U2: one leads to ground, the other to the 3.3 V zener diode D2."
+    marking_as_read: {unknown: teardown-photo}
+    part_number: BAT54S
+    made_by: {unknown: teardown-photo}
+    package: {value: SOT-23, known_by: part-datasheet, evidence: ["source:onsemi-bat54s-data-sheet page 1"]}
+    fitted: true
+    bus: [servo bus]
+    supply: n/a
+    references: [onsemi-bat54s-data-sheet]
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, Q2"]
+    note: It is a pair of diodes although its name begins with Q. The linked data sheet is one maker's for the same type.
+
+  - id: control-board-buzzer-transistor
+    designator: Q3
+    board: control-board
+    side: {value: top, known_by: inferred, reason: "The maker's photograph of the top shows a part of this shape between its neighbors of the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: Switches the buzzer on and off for pin PA8 of the microcontroller.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: S8050
+    made_by: {unknown: teardown-photo}
+    package: {value: "SOT-23", known_by: inferred, reason: "Read off the size and shape of the part in the maker's photograph; which part it is follows from its neighbors in the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    fitted: true
+    bus: n/a
+    supply: n/a
+    references: {unknown: part-document}
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, Q3"]
+
+  - id: control-board-boot-transistor
+    designator: Q4
+    board: control-board
+    side: {value: top, known_by: inferred, reason: "The maker's photograph of the top shows a part of this shape between its neighbors of the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: Pulls the BOOT0 pin of the microcontroller up when the RTS output of U12 is low.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: S8550
+    made_by: {unknown: teardown-photo}
+    package: {value: "SOT-23", known_by: inferred, reason: "Read off the size and shape of the part in the maker's photograph; which part it is follows from its neighbors in the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    fitted: true
+    bus: n/a
+    supply: n/a
+    references: {unknown: part-document}
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, Q4"]
+
+  - id: control-board-reset-transistor
+    designator: Q5
+    board: control-board
+    side: {value: top, known_by: inferred, reason: "The maker's photograph of the top shows a part of this shape between its neighbors of the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: Pulls the reset pin of the microcontroller low, through D5, when the DTR output of U12 is high and its RTS output is low.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: S8050
+    made_by: {unknown: teardown-photo}
+    package: {value: "SOT-23", known_by: inferred, reason: "Read off the size and shape of the part in the maker's photograph; which part it is follows from its neighbors in the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    fitted: true
+    bus: n/a
+    supply: n/a
+    references: {unknown: part-document}
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, Q5"]
+
+  - id: control-board-usb-protection
+    designator: D1
+    board: control-board
+    side: {value: top, known_by: inferred, reason: "The maker's photograph of the top shows a part of this shape between its neighbors of the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: "Protects the data socket against static discharge: clamps its two data lines and its supply contact."
+    marking_as_read: {unknown: teardown-photo}
+    part_number: TPPRTR5V0U2X
+    made_by: {value: TECH PUBLIC, known_by: part-datasheet, evidence: ["source:tech-public-tpprtr5v0u2x-data-sheet page 1"]}
+    package: {value: "SOT-143, 4 contacts", known_by: part-datasheet, evidence: ["source:tech-public-tpprtr5v0u2x-data-sheet page 1"]}
+    fitted: true
+    bus: n/a
+    supply: n/a
+    references: [tech-public-tpprtr5v0u2x-data-sheet]
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, D1"]
+
+  - id: control-board-servo-bus-zener
+    designator: D2
+    board: control-board
+    side: {value: top, known_by: inferred, reason: "The maker's photograph of the top shows a part of this shape between its neighbors of the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: 3.3 V zener diode; with Q2 it sets the upper limit of the servo bus wire.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: BZT52B3V3JS
+    made_by: {value: MCC, known_by: inferred, reason: "The schematic gives only the type number; this company makes a part of that type.", evidence: ["source:mcc-bzt52b3v3js-data-sheet page 1"]}
+    package: {value: SOD-323, known_by: part-datasheet, evidence: ["source:mcc-bzt52b3v3js-data-sheet page 1"]}
+    fitted: true
+    bus: n/a
+    supply: n/a
+    references: [mcc-bzt52b3v3js-data-sheet]
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, D2"]
+
+  - id: control-board-usb-supply-diode
+    designator: D3
+    board: control-board
+    side: {value: top, known_by: inferred, reason: "The maker's photograph of the top shows a part of this shape between its neighbors of the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: Lets the computer's USB supply feed the board's 5 V, and keeps the board from feeding the computer's USB port.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: 1N5819 (printed IN5819)
+    made_by: {unknown: teardown-photo}
+    package: {value: "SOD-123", known_by: inferred, reason: "Read off the size and shape of the part in the maker's photograph; which part it is follows from its neighbors in the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    fitted: true
+    bus: n/a
+    supply: n/a
+    references: [vishay-1n5819-data-sheet]
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, D3"]
+    note: Because of it the board's logic runs as soon as the data cable is plugged in, also with the power switch off. The linked data sheet is one maker's for the same type.
+
+  - id: control-board-servo-bus-supply-diode
+    designator: D4
+    board: control-board
+    side: {value: top, known_by: inferred, reason: "The maker's photograph of the top shows a part of this shape between its neighbors of the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: Feeds the servo bus buffer and the pull-up of the bus wire from 3V3, with no way back.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: "5819"
+    made_by: {unknown: teardown-photo}
+    package: {value: "SOD-323", known_by: inferred, reason: "Read off the size and shape of the part in the maker's photograph; which part it is follows from its neighbors in the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    fitted: true
+    bus: n/a
+    supply: n/a
+    references: [vishay-1n5819-data-sheet]
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, D4"]
+
+  - id: control-board-reset-diode
+    designator: D5
+    board: control-board
+    side: {value: top, known_by: inferred, reason: "The maker's photograph of the top shows a part of this shape between its neighbors of the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: Lets Q5 pull the reset line low but not up.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: 1N4148 (printed IN4148)
+    made_by: {unknown: teardown-photo}
+    package: {value: "SOD-323", known_by: inferred, reason: "Read off the size and shape of the part in the maker's photograph; which part it is follows from its neighbors in the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    fitted: true
+    bus: n/a
+    supply: n/a
+    references: [vishay-1n4148-data-sheet]
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, D5"]
+
+  - id: control-board-5v-converter-diode
+    designator: D6
+    board: control-board
+    side: {value: top, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: Diode of the converter U7.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: SS54
+    made_by: {unknown: teardown-photo}
+    package: {value: "SMB", known_by: inferred, reason: "Read off the size and shape of the part in the maker's photograph; which part it is follows from its neighbors in the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    fitted: true
+    bus: n/a
+    supply: n/a
+    references: {unknown: part-document}
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, D6"]
+
+  - id: control-board-3v3-surge-protector
+    designator: D8
+    board: control-board
+    side: {value: top, known_by: inferred, reason: "The maker's photograph of the top shows a part of this shape between its neighbors of the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: Clamps short voltage spikes on 3V3.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: SMBJ3.3A
+    made_by: {unknown: teardown-photo}
+    package: {value: "SOD-123", known_by: inferred, reason: "Read off the size and shape of the part in the maker's photograph; which part it is follows from its neighbors in the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    fitted: true
+    bus: n/a
+    supply: n/a
+    references: [vishay-smbj3v3-data-sheet]
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, D8"]
+    note: "The linked data sheet is of the nearest type found, SMBJ3V3. A part of that name has the larger SMB package, so the part in the maker's photograph may be another type."
+
+  - id: control-board-3v3-fuse
+    designator: F1
+    board: control-board
+    side: {value: top, known_by: inferred, reason: "The maker's photograph of the top shows a part of this shape between its neighbors of the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: Fuse that resets itself, between the regulator U11 and 3V3. It is the only fuse in the drawing.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: BSMD0603-050-6V
+    made_by: {value: BHFUSE, known_by: part-datasheet, evidence: ["source:bhfuse-bsmd0603-data-sheet page 2"]}
+    package: {value: "1206, 3.2 mm x 1.6 mm", known_by: inferred, reason: "Read off the size and shape of the part in the maker's photograph; which part it is follows from its neighbors in the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    fitted: true
+    bus: n/a
+    supply: n/a
+    references: [bhfuse-bsmd0603-data-sheet]
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, F1"]
+    note: "By its data sheet (page 2) it holds 0.5 A and trips at 1 A. The part in the maker's photograph is larger than the 0603 size of the type in the drawing."
+
+  - id: control-board-crystal
+    designator: Y1
+    board: control-board
+    side: {value: top, known_by: inferred, reason: "The maker's photograph of the top shows a part of this shape between its neighbors of the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    function: 16 MHz crystal, the clock of the microcontroller.
+    marking_as_read: {unknown: teardown-photo}
+    part_number: 16 MHz, 10 pF, 20 ppm
+    made_by: {unknown: teardown-photo}
+    package: {value: "3.2 mm x 2.5 mm, 4 contacts", known_by: inferred, reason: "Read off the size and shape of the part in the maker's photograph; which part it is follows from its neighbors in the circuit.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    fitted: true
+    bus: n/a
+    supply: n/a
+    references: {unknown: part-document}
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, Y1"]

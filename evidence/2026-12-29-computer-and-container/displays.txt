@@ -1,0 +1,13 @@
+# Display outputs and desktop
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: for d in /sys/class/drm/*; do printf "%s status=%s\n" "$(basename $d)" "$(cat $d/status 2>/dev/null)"; done; cat /etc/X11/default-display-manager 2>&1; systemctl get-default; ls /usr/share/xsessions 2>&1
+# Cleaned as CONTRIBUTING.md says.
+
+version status=
+/usr/sbin/gdm3
+graphical.target
+ubuntu-communitheme-snap.desktop
+unity.desktop
+ux-LXDE.desktop
+ux-openbox.desktop
+ux-ubuntu.desktop

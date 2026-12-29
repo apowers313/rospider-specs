@@ -1,0 +1,880 @@
+about: One record per command the computer can send to the control board, and per report the control board sends to the computer.
+index: name
+require: [origin]
+fields:
+  name: {type: string, required: true, label: Command, meaning: "The command or report, spelled as in the maker's code."}
+  function_number: {type: string, required: true, label: Function, meaning: "The function number carried in the packet, in hexadecimal with two digits and in quotes (without quotes YAML turns it into another number)."}
+  subcommand_number: {type: string, required: true, label: Subcommand, meaning: "The second number, inside the payload, that selects one action of the function, written like function_number; n/a if the function has no subcommands."}
+  direction: {type: string, required: true, values: [computer-to-board, board-to-computer, both], meaning: "Who sends it; 'both' means a request that is answered with the same function number."}
+  trigger: {type: string, label: Sent when, meaning: "What makes it be sent: a program asks, a fixed interval, or an event such as a pressed button."}
+  purpose: {type: string, required: true, meaning: "What it does or reports, in one sentence."}
+  rate_hz: {type: number, label: Rate (Hz), meaning: "Measured packets per second on the serial line, for a report that repeats by itself; n/a for all others. The rate of a topic made from it is in data/api/topics.yaml."}
+  payload_length_bytes: {type: string, label: Payload length (bytes), meaning: "Number of payload bytes, or the rule for working it out when it varies."}
+  payload: {type: string, label: Payload bytes, meaning: "The payload bytes in order, by field name; each field has a record in packet-fields.yaml."}
+  reply: {type: string, meaning: "What comes back and in which bytes; 'none' if the board does not answer."}
+  stored_when_off: {type: boolean, label: Kept when power is off, meaning: "True if what it sets is still set after the power was switched off."}
+  moves_robot: {type: boolean, required: true, label: Moves the robot, meaning: "True if using it can make any joint move or let any joint go limp, directly or by starting or commanding something that does."}
+  hazards: {type: list, ref: "data/hazards.yaml#id", meaning: "Ids of the records in data/hazards.yaml that apply to using this. Read them before you use it."}
+  risk: {type: string, meaning: "What can go wrong for the robot or a person when it is sent; 'none known' if nothing is known."}
+  library_function: {type: string, label: Library function, meaning: "The function of the maker's Python library that sends or reads it; 'none' if the library has none."}
+  firmware_file: {type: string, label: In the published firmware file, meaning: "What the maker's published firmware file for this board does with it, by its code. The examined board does not run exactly that file, so this is no proof of what a board does."}
+  used_on_robot: {type: string, label: Used on the robot, meaning: "How it was used on the examined robot and what came of it; 'none' if it was not used there."}
+  example_frame: {type: string, label: Example packet, meaning: "One or more whole packets in hexadecimal, with what each says in parentheses. Worked out from the layout and the checksum, not captured."}
+records:
+  - id: packet-report-sys
+    name: "packet_report_sys"
+    function_number: "0x00"
+    subcommand_number: "0x04"
+    direction: board-to-computer
+    trigger: "by itself at a fixed interval"
+    purpose: "Reports the supply voltage of the control board."
+    rate_hz: {value: 1, known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, packets_per_second"], note: "3 and 4 packets in two readings of 3.5 seconds."}
+    payload_length_bytes: "3"
+    payload: "sub_command, voltage"
+    reply: n/a
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: ["low-battery-only-beeps"]
+    risk: "none known"
+    library_function: "get_battery"
+    firmware_file: {value: "Sent every 1.05 s: every 21st run of a 50 ms timer.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800F0D4"]}
+    used_on_robot: {value: "Received on battery power (11031 to 11296 mV) and on USB power alone (3410 mV).", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, battery_mv", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery"]}
+    example_frame: "AA 55 00 03 04 17 2B 97 (11031 mV)"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_battery", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, battery_mv", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery"]
+    note: "A comment in the library calls the unit mAh; the value is the voltage in mV. The sister board's protocol document does not describe function 0."
+
+  - id: set-led
+    name: "set_led"
+    function_number: "0x01"
+    subcommand_number: n/a
+    direction: computer-to-board
+    trigger: "a program asks"
+    purpose: {value: "Blinks, lights or darkens the light LED1 of the control board.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0801146C, light 1 only, and 0x0800FB80, the pin PD9", "source:maker-schematic sheet 1, LED1"]}
+    rate_hz: n/a
+    payload_length_bytes: "7"
+    payload: "led_id, on_time, off_time, repeat"
+    reply: "none"
+    stored_when_off: {value: false, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08000000, the whole file: no code that unlocks the chip's own flash memory for writing"]}
+    moves_robot: false
+    hazards: ["beep-time-out-of-range"]
+    risk: "none known"
+    library_function: "set_led"
+    firmware_file: {value: "Handled for light 1 only, but the file looks for the three times one byte later than the library puts them (from payload byte 2 instead of 1), so with this file the library would set wrong times and a wrong number of blinks.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0801149E, the loads of the three times", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_led"]}
+    used_on_robot: "none"
+    example_frame: "AA 55 01 07 01 64 00 84 03 03 00 30 (light 1: three times 100 ms on, 900 ms off)"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_led", "source:maker-rrc-host-protocol page 2"]
+    note: "Which byte order the examined board expects has not been tried; the packets here follow the library. The published file counts these times in steps of 30 ms."
+
+  - id: set-buzzer
+    name: "set_buzzer"
+    function_number: "0x02"
+    subcommand_number: n/a
+    direction: computer-to-board
+    trigger: "a program asks"
+    purpose: "Sounds the buzzer with a chosen pitch, length and number of beeps."
+    rate_hz: n/a
+    payload_length_bytes: "8"
+    payload: "freq, on_time, off_time, repeat"
+    reply: "none"
+    stored_when_off: {value: false, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08000000, the whole file: no code that unlocks the chip's own flash memory for writing"]}
+    moves_robot: false
+    hazards: ["beep-time-out-of-range"]
+    risk: "By the published firmware file, with repeat 0 or off_time 0 the tone does not end by itself; send freq 0 and on_time 0 to stop it."
+    library_function: "set_buzzer"
+    firmware_file: {value: "Handled as the library sends it.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080112A8"]}
+    used_on_robot: {value: "Sent once at every start by the maker's start-up program (1900 Hz, 0.2 s); whether it sounded was not recorded.", known_by: maker-code, evidence: ["source:maker-code src/bringup/bringup/startup_check.py, function main"]}
+    example_frame: "AA 55 02 08 6C 07 C8 00 0A 00 01 00 54 (one beep of 1900 Hz, 200 ms); AA 55 02 08 00 00 00 00 00 00 00 00 D8 (silence)"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_buzzer", "source:maker-rrc-host-protocol page 4", "source:maker-control-board-firmware address 0x0800F3AC, the click, and 0x0800F16E, the battery alarm"]
+    note: "By the published firmware file the board also sounds without a command: 2000 Hz for 50 ms at a click of K1 or K2, and five tones of 1900 Hz when the battery stays below 9600 mV for about 10 seconds."
+
+  - id: motor-single-speed
+    name: "PACKET_FUNC_MOTOR 00"
+    function_number: "0x03"
+    subcommand_number: "0x00"
+    direction: computer-to-board
+    trigger: "a program asks"
+    purpose: "Sets the speed of one wheel motor; the ROSpider has none."
+    rate_hz: n/a
+    payload_length_bytes: "6"
+    payload: "sub_command, motor_id, speed"
+    reply: "none"
+    stored_when_off: {value: false, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08000000, the whole file: no code that unlocks the chip's own flash memory for writing"]}
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    library_function: "none"
+    firmware_file: {value: "Ignored: the file has code for functions 1, 2, 5 and 10 only.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080113C0, the list of functions with a handler"]}
+    used_on_robot: "none"
+    example_frame: "AA 55 03 06 00 01 00 00 80 BF DA (motor 1, one revolution per second backward)"
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-rrc-host-protocol page 5"]
+    reason: "Listed only in the maker's document for a sister board; the ROSpider's library never sends it and it was not tried."
+    note: "The board has no motor socket; nothing on the ROSpider is driven by it."
+
+  - id: set-motor-speed
+    name: "set_motor_speed"
+    function_number: "0x03"
+    subcommand_number: "0x01"
+    direction: computer-to-board
+    trigger: "a program asks"
+    purpose: "Sets the speed of several wheel motors; the ROSpider has none."
+    rate_hz: n/a
+    payload_length_bytes: "2 + 5 for each motor"
+    payload: "sub_command, motor_count, then motor_id and speed for each motor"
+    reply: "none"
+    stored_when_off: {value: false, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08000000, the whole file: no code that unlocks the chip's own flash memory for writing"]}
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    library_function: "set_motor_speed"
+    firmware_file: {value: "Ignored: the file has code for functions 1, 2, 5 and 10 only.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080113C0, the list of functions with a handler"]}
+    used_on_robot: {value: "Sent by the maker's driver node at every start, with speed 0 for motors 1 to 4; no effect is known.", known_by: maker-code, evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, class RosRobotController, function __init__"]}
+    example_frame: "AA 55 03 07 01 01 00 00 00 00 00 2F (motor 1, speed 0, as the library sends it)"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_motor_speed", "source:maker-schematic sheet 2, servo sockets P1 to P10 and the lack of any other actuator socket", "source:maker-rrc-host-protocol page 6"]
+    note: "The board has no motor socket; nothing on the ROSpider is driven by it. The library sends the motor number less 1 where the sister board's document shows the number itself."
+
+  - id: motor-single-stop
+    name: "PACKET_FUNC_MOTOR 02"
+    function_number: "0x03"
+    subcommand_number: "0x02"
+    direction: computer-to-board
+    trigger: "a program asks"
+    purpose: "Stops one wheel motor; the ROSpider has none."
+    rate_hz: n/a
+    payload_length_bytes: "2"
+    payload: "sub_command, motor_id"
+    reply: "none"
+    stored_when_off: {value: false, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08000000, the whole file: no code that unlocks the chip's own flash memory for writing"]}
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    library_function: "none"
+    firmware_file: {value: "Ignored: the file has code for functions 1, 2, 5 and 10 only.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080113C0, the list of functions with a handler"]}
+    used_on_robot: "none"
+    example_frame: "AA 55 03 02 02 01 08 (motor 1)"
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-rrc-host-protocol page 7"]
+    reason: "Listed only in the maker's document for a sister board; the ROSpider's library never sends it and it was not tried."
+    note: "The board has no motor socket; nothing on the ROSpider is driven by it."
+
+  - id: motor-multi-stop
+    name: "PACKET_FUNC_MOTOR 03"
+    function_number: "0x03"
+    subcommand_number: "0x03"
+    direction: computer-to-board
+    trigger: "a program asks"
+    purpose: "Stops several wheel motors at once; the ROSpider has none."
+    rate_hz: n/a
+    payload_length_bytes: "2"
+    payload: "sub_command, motor_mask"
+    reply: "none"
+    stored_when_off: {value: false, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08000000, the whole file: no code that unlocks the chip's own flash memory for writing"]}
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    library_function: "none"
+    firmware_file: {value: "Ignored: the file has code for functions 1, 2, 5 and 10 only.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080113C0, the list of functions with a handler"]}
+    used_on_robot: "none"
+    example_frame: "AA 55 03 02 03 05 AD (motors 0 and 2)"
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-rrc-host-protocol page 7"]
+    reason: "Listed only in the maker's document for a sister board; the ROSpider's library never sends it and it was not tried."
+    note: "The board has no motor socket; nothing on the ROSpider is driven by it."
+
+  - id: pwm-servo-set-position
+    name: "pwm_servo_set_position"
+    function_number: "0x04"
+    subcommand_number: "0x01"
+    direction: computer-to-board
+    trigger: "a program asks"
+    purpose: "Moves hobby servos (servos steered by pulse width); the ROSpider has none."
+    rate_hz: n/a
+    payload_length_bytes: "4 + 3 for each servo"
+    payload: "sub_command, duration, servo_count, then servo_id and pulse_width for each servo"
+    reply: "none"
+    stored_when_off: {value: false, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08000000, the whole file: no code that unlocks the chip's own flash memory for writing"]}
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    library_function: "pwm_servo_set_position"
+    firmware_file: {value: "Ignored: the file has code for functions 1, 2, 5 and 10 only.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080113C0, the list of functions with a handler"]}
+    used_on_robot: "none"
+    example_frame: "AA 55 04 07 01 E8 03 01 01 DC 05 87 (output 1 to 1500 us in 1000 ms)"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_set_position", "source:maker-schematic sheet 2, servo sockets P1 to P10 and the lack of any other actuator socket", "source:maker-rrc-host-protocol page 8 and 9"]
+    note: "The board has no socket for hobby servos. The sister board's document leaves the servo count out of its list and its length, though the library sends it."
+
+  - id: pwm-servo-single-position
+    name: "PACKET_FUNC_PWM_SERVO 03"
+    function_number: "0x04"
+    subcommand_number: "0x03"
+    direction: computer-to-board
+    trigger: "a program asks"
+    purpose: "Moves one hobby servo; the ROSpider has none."
+    rate_hz: n/a
+    payload_length_bytes: "6"
+    payload: "sub_command, duration, servo_id, pulse_width"
+    reply: "none"
+    stored_when_off: {value: false, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08000000, the whole file: no code that unlocks the chip's own flash memory for writing"]}
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    library_function: "none"
+    firmware_file: {value: "Ignored: the file has code for functions 1, 2, 5 and 10 only.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080113C0, the list of functions with a handler"]}
+    used_on_robot: "none"
+    example_frame: "AA 55 04 06 03 E8 03 01 DC 05 2F (output 1 to 1500 us in 1000 ms)"
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-rrc-host-protocol page 9"]
+    reason: "Listed only in the maker's document for a sister board; the ROSpider's library never sends it and it was not tried."
+    note: "The board has no socket for hobby servos."
+
+  - id: pwm-servo-read-position
+    name: "pwm_servo_read_position"
+    function_number: "0x04"
+    subcommand_number: "0x05"
+    direction: both
+    trigger: "a program asks"
+    purpose: "Reads the pulse width of a hobby servo output; the ROSpider has no such servos."
+    rate_hz: n/a
+    payload_length_bytes: "2"
+    payload: "sub_command, servo_id"
+    reply: "Function 0x04: servo ID, 0x05, pulse width as uint16; there is no status byte."
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: ["servo-state-request-ends-driver"]
+    risk: "With a firmware that does not answer, the library waits without end and blocks every later servo read of the same program."
+    library_function: "pwm_servo_read_position"
+    firmware_file: {value: "Ignored: the file has code for functions 1, 2, 5 and 10 only.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080113C0, the list of functions with a handler"]}
+    used_on_robot: {value: "Read for outputs 1 to 4 in two readings; all answered with 1500.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, pwm_servo_outputs"]}
+    example_frame: "AA 55 04 02 05 01 E0 (output 1)"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_read_position", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, pwm_servo_outputs"]
+    conflict: "The published firmware file has no code that answers this function; the examined board answered it, so its program is not exactly that file."
+    note: "The board has no socket for hobby servos."
+
+  - id: pwm-servo-set-offset
+    name: "pwm_servo_set_offset"
+    function_number: "0x04"
+    subcommand_number: "0x07"
+    direction: computer-to-board
+    trigger: "a program asks"
+    purpose: "Sets the correction of a hobby servo output; the ROSpider has no such servos."
+    rate_hz: n/a
+    payload_length_bytes: "3"
+    payload: "sub_command, servo_id, offset"
+    reply: "none"
+    stored_when_off: {unknown: robot-on, note: "the outputs have no use on this robot"}
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    library_function: "pwm_servo_set_offset"
+    firmware_file: {value: "Ignored: the file has code for functions 1, 2, 5 and 10 only.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080113C0, the list of functions with a handler"]}
+    used_on_robot: {value: "Sent by the maker's driver node at every start, offset 0 for output 1.", known_by: maker-code, evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, class RosRobotController, function __init__"]}
+    example_frame: "AA 55 04 03 07 01 00 29 (output 1, offset 0)"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_set_offset", "source:maker-rrc-host-protocol page 11", "source:maker-schematic sheet 2, servo sockets P1 to P10 and the lack of any other actuator socket"]
+    note: "The board has no socket for hobby servos."
+
+  - id: pwm-servo-read-offset
+    name: "pwm_servo_read_offset"
+    function_number: "0x04"
+    subcommand_number: "0x09"
+    direction: both
+    trigger: "a program asks"
+    purpose: "Reads the offset of a hobby servo output; the ROSpider has no such servos."
+    rate_hz: n/a
+    payload_length_bytes: "2"
+    payload: "sub_command, servo_id"
+    reply: "Function 0x04: servo ID, 0x09, offset as int8; there is no status byte."
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: ["servo-state-request-ends-driver"]
+    risk: "With a firmware that does not answer, the library waits without end and blocks every later servo read of the same program."
+    library_function: "pwm_servo_read_offset"
+    firmware_file: {value: "Ignored: the file has code for functions 1, 2, 5 and 10 only.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080113C0, the list of functions with a handler"]}
+    used_on_robot: {value: "Read for outputs 1 to 4 in two readings; all answered with 0.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, pwm_servo_outputs"]}
+    example_frame: "AA 55 04 02 09 01 AD (output 1)"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_read_offset", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, pwm_servo_outputs"]
+    conflict: "The published firmware file has no code that answers this function; the examined board answered it, so its program is not exactly that file."
+    note: "The board has no socket for hobby servos. The sister board's document prints subcommand 0x05 for this answer; the examined board sent 0x09."
+
+  - id: bus-servo-set-position
+    name: "bus_servo_set_position"
+    function_number: "0x05"
+    subcommand_number: "0x01"
+    direction: computer-to-board
+    trigger: "a program asks"
+    purpose: "Moves one or more servos to a position within a given time."
+    rate_hz: n/a
+    payload_length_bytes: "4 + 3 for each servo"
+    payload: "sub_command, duration, servo_count, then servo_id and position for each servo"
+    reply: "none"
+    stored_when_off: n/a
+    moves_robot: true
+    hazards: n/a
+    risk: "The joint moves at once, however far it is; a time of 0 or a short time makes a fast, strong movement."
+    library_function: "bus_servo_set_position"
+    firmware_file: {value: "Handled, but the file looks for time, count and servos in other bytes than the library puts them, so with this file the library would move wrong servos to wrong positions.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080117DE to 0x080117F8, the loads of count, servo ID, position and time", "source:maker-rrc-v1-2-firmware-source file Hiwonder/System/packet_handle.c, where the same structures are declared without gaps", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_position"]}
+    used_on_robot: {value: "Used for every walk of 2026-12-28; the robot walked, so the examined board reads the packet as the library sends it.", known_by: measured, evidence: ["pending: reading of 2026-12-28, runs/walk-1 to walk-3", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_position"]}
+    example_frame: "AA 55 05 07 01 E8 03 01 17 F4 01 6E (servo 23 to 500 in 1000 ms; it moves the arm)"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_position", "pending: reading of 2026-12-28, runs/walk-1 to walk-3", "source:maker-rrc-host-protocol page 12"]
+    conflict: "The maker's published firmware file reads this packet with a different layout. The examined robot walks on the library's packets, so its board does not run exactly that file."
+    note: "There is no answer, and the board does not say whether a servo reached the position. By the published firmware file it sends one packet after another on the servo bus, so many servos do not start together."
+
+  - id: bus-servo-stop
+    name: "bus_servo_stop"
+    function_number: "0x05"
+    subcommand_number: "0x03"
+    direction: computer-to-board
+    trigger: "a program asks"
+    purpose: "Stops servos where they are."
+    rate_hz: n/a
+    payload_length_bytes: "2 + number of servos"
+    payload: "sub_command, servo_count, then servo_id for each servo"
+    reply: "none"
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "Stopping some legs in the middle of a step can leave the robot badly supported; other programs may send the next position at once."
+    library_function: "bus_servo_stop"
+    firmware_file: {value: "Handled as the library sends it.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011808"]}
+    used_on_robot: "none"
+    example_frame: "AA 55 05 03 03 01 17 64 (servo 23)"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_stop"]
+    note: "The sister board's protocol document does not list this subcommand."
+
+  - id: bus-servo-read-position
+    name: "bus_servo_read_position"
+    function_number: "0x05"
+    subcommand_number: "0x05"
+    direction: both
+    trigger: "a program asks"
+    purpose: "Reads the present position from a servo."
+    rate_hz: n/a
+    payload_length_bytes: "2"
+    payload: "sub_command, servo_id"
+    reply: "Function 0x05, 5 bytes: servo ID, 0x05, status, then position as int16."
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none for the robot; the library waits without end if no answer comes"
+    library_function: "bus_servo_read_position"
+    firmware_file: {value: "Handled as the library sends it; answers with status -1 when the servo is silent.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011838"]}
+    used_on_robot: {value: "Read from all 24 servos in two readings.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]}
+    example_frame: "AA 55 05 02 05 01 6F (servo 1); an answer: AA 55 05 05 01 05 00 F4 01 92 (position 500)"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_position", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-rrc-host-protocol page 13"]
+
+  - id: bus-servo-read-vin
+    name: "bus_servo_read_vin"
+    function_number: "0x05"
+    subcommand_number: "0x07"
+    direction: both
+    trigger: "a program asks"
+    purpose: "Reads the supply voltage from a servo."
+    rate_hz: n/a
+    payload_length_bytes: "2"
+    payload: "sub_command, servo_id"
+    reply: "Function 0x05, 5 bytes: servo ID, 0x07, status, then voltage as uint16."
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: ["servo-state-request-ends-driver"]
+    risk: "none for the robot; the library waits without end if no answer comes"
+    library_function: "bus_servo_read_vin"
+    firmware_file: {value: "Handled as the library sends it; answers with status -1 when the servo is silent.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011876"]}
+    used_on_robot: {value: "Read from all 24 servos in two readings.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]}
+    example_frame: "AA 55 05 02 07 01 FE (servo 1); an answer: AA 55 05 05 01 07 00 F8 2A DB (11000 mV)"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_vin", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-rrc-host-protocol page 13 and 14"]
+    note: "The arm servos 21 to 24 reported whole steps of 100 mV only."
+
+  - id: bus-servo-read-temp
+    name: "bus_servo_read_temp"
+    function_number: "0x05"
+    subcommand_number: "0x09"
+    direction: both
+    trigger: "a program asks"
+    purpose: "Reads the inside temperature from a servo."
+    rate_hz: n/a
+    payload_length_bytes: "2"
+    payload: "sub_command, servo_id"
+    reply: "Function 0x05, 4 bytes: servo ID, 0x09, status, then temperature as uint8."
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none for the robot; the library waits without end if no answer comes"
+    library_function: "bus_servo_read_temp"
+    firmware_file: {value: "Handled as the library sends it; answers with status -1 when the servo is silent.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080118B4"]}
+    used_on_robot: {value: "Read from all 24 servos in two readings.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]}
+    example_frame: "AA 55 05 02 09 01 22 (servo 1); an answer: AA 55 05 04 01 09 00 28 14 (40 degrees C)"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_temp", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-rrc-host-protocol page 14"]
+
+  - id: bus-servo-enable-torque-true
+    name: "bus_servo_enable_torque (true)"
+    function_number: "0x05"
+    subcommand_number: "0x0B"
+    direction: computer-to-board
+    trigger: "a program asks"
+    purpose: {value: "Releases a servo, so that the joint goes limp.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080118F2", "source:maker-rrc-host-protocol page 14 and 15", "source:maker-servo-bus-protocol section 4, command 31"]}
+    rate_hz: n/a
+    payload_length_bytes: "2"
+    payload: "sub_command, servo_id"
+    reply: "none"
+    stored_when_off: {unknown: robot-on, note: "the servo's document gives 0, released, as the default and does not say whether the state is stored"}
+    moves_robot: true
+    hazards: ["servos-go-limp", "enable-torque-releases-servo"]
+    risk: "The joint goes limp and the robot can fall. Undo with subcommand 0x0C."
+    library_function: "bus_servo_enable_torque with enable true"
+    firmware_file: {value: "Handled: sends servo bus command 31 with 0.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080118F2"]}
+    used_on_robot: "none"
+    example_frame: "AA 55 05 02 0B 01 B3 (servo 1; a leg joint goes limp)"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_enable_torque"]
+    note: "The library's name says the opposite of what the packet does: by the published firmware file and the sister board's document 0x0B releases the servo and 0x0C makes it hold. Neither was tried on the robot."
+
+  - id: bus-servo-enable-torque-false
+    name: "bus_servo_enable_torque (false)"
+    function_number: "0x05"
+    subcommand_number: "0x0C"
+    direction: computer-to-board
+    trigger: "a program asks"
+    purpose: {value: "Makes a servo hold its position again.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011904", "source:maker-rrc-host-protocol page 15", "source:maker-servo-bus-protocol section 4, command 31"]}
+    rate_hz: n/a
+    payload_length_bytes: "2"
+    payload: "sub_command, servo_id"
+    reply: "none"
+    stored_when_off: {unknown: robot-on, note: "the servo's document gives 0, released, as the default and does not say whether the state is stored"}
+    moves_robot: true
+    hazards: n/a
+    risk: "A limp joint becomes stiff; whether it stays where it is or moves to an older target is not known."
+    library_function: "bus_servo_enable_torque with enable false"
+    firmware_file: {value: "Handled: sends servo bus command 31 with 1.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011904"]}
+    used_on_robot: "none"
+    example_frame: "AA 55 05 02 0C 01 DD (servo 1; a leg joint becomes stiff)"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_enable_torque"]
+    note: "The library's name says the opposite of what the packet does: by the published firmware file and the sister board's document 0x0B releases the servo and 0x0C makes it hold. Neither was tried on the robot."
+
+  - id: bus-servo-read-torque-state
+    name: "bus_servo_read_torque_state"
+    function_number: "0x05"
+    subcommand_number: "0x0D"
+    direction: both
+    trigger: "a program asks"
+    purpose: "Reads the holding state from a servo."
+    rate_hz: n/a
+    payload_length_bytes: "2"
+    payload: "sub_command, servo_id"
+    reply: "Function 0x05, 4 bytes: servo ID, 0x0D, status, then torque_state as int8."
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: ["servo-state-request-ends-driver"]
+    risk: "none for the robot; the library waits without end if no answer comes"
+    library_function: "bus_servo_read_torque_state"
+    firmware_file: {value: "Handled as the library sends it; answers with status -1 when the servo is silent.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011916"]}
+    used_on_robot: {value: "Read from all 24 servos in two readings.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]}
+    example_frame: "AA 55 05 02 0D 01 19 (servo 1); an answer: AA 55 05 04 01 0D 00 01 35 (holds)"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_torque_state", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+    note: "The sister board's protocol document does not list this subcommand; the examined board answered it."
+
+  - id: bus-servo-set-id
+    name: "bus_servo_set_id"
+    function_number: "0x05"
+    subcommand_number: "0x10"
+    direction: computer-to-board
+    trigger: "a program asks"
+    purpose: "Gives a servo another ID."
+    rate_hz: n/a
+    payload_length_bytes: "3"
+    payload: "sub_command, servo_id, new_id"
+    reply: "none"
+    stored_when_off: {value: true, known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, command 13"], note: "The servo stores it, not the control board."}
+    moves_robot: false
+    hazards: ["servo-id-write-reaches-all"]
+    risk: "Two servos with one ID move together and spoil each other's answers; sent to ID 254 it renumbers every servo. Connect only the servo that is to be changed."
+    library_function: "bus_servo_set_id"
+    firmware_file: {value: "Handled as the library sends it.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0801194E"]}
+    used_on_robot: "none"
+    example_frame: "AA 55 05 03 10 01 01 8A (servo 1 keeps ID 1)"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_id", "source:maker-rrc-host-protocol page 15"]
+
+  - id: bus-servo-read-id
+    name: "bus_servo_read_id"
+    function_number: "0x05"
+    subcommand_number: "0x12"
+    direction: both
+    trigger: "a program asks"
+    purpose: "Reads the ID from a servo."
+    rate_hz: n/a
+    payload_length_bytes: "2"
+    payload: "sub_command, servo_id"
+    reply: "Function 0x05, 4 bytes: servo ID, 0x12, status, then present_id as uint8."
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "With ID 254, which the library uses if none is given, every servo answers at once and the answers spoil each other; use 254 only with a single servo connected."
+    library_function: "bus_servo_read_id"
+    firmware_file: {value: "Handled as the library sends it; answers with status -1 when the servo is silent.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011960"]}
+    used_on_robot: {value: "Read from all 24 servos in two readings.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]}
+    example_frame: "AA 55 05 02 12 01 ED (servo 1); an answer: AA 55 05 04 01 12 00 01 20 (ID 1)"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_id", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-rrc-host-protocol page 16"]
+
+  - id: bus-servo-set-offset
+    name: "bus_servo_set_offset"
+    function_number: "0x05"
+    subcommand_number: "0x20"
+    direction: computer-to-board
+    trigger: "a program asks"
+    purpose: {value: "Shifts the zero point of a servo for trying; the servo turns by the difference at once.", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, command 17"]}
+    rate_hz: n/a
+    payload_length_bytes: "3"
+    payload: "sub_command, servo_id, offset"
+    reply: "none"
+    stored_when_off: {value: false, known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, command 17"]}
+    moves_robot: true
+    hazards: n/a
+    risk: "The joint moves at once. Write down the old offset first; it is different for every servo."
+    library_function: "bus_servo_set_offset"
+    firmware_file: {value: "Handled as the library sends it.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011998"]}
+    used_on_robot: "none"
+    example_frame: "AA 55 05 03 20 01 00 0A (servo 1, offset 0; the joint moves if its offset was not 0)"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_offset", "source:maker-rrc-host-protocol page 16"]
+
+  - id: bus-servo-read-offset
+    name: "bus_servo_read_offset"
+    function_number: "0x05"
+    subcommand_number: "0x22"
+    direction: both
+    trigger: "a program asks"
+    purpose: "Reads the offset from a servo."
+    rate_hz: n/a
+    payload_length_bytes: "2"
+    payload: "sub_command, servo_id"
+    reply: "Function 0x05, 4 bytes: servo ID, 0x22, status, then offset as int8."
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none for the robot; the library waits without end if no answer comes"
+    library_function: "bus_servo_read_offset"
+    firmware_file: {value: "Handled as the library sends it; answers with status -1 when the servo is silent.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080119AA"]}
+    used_on_robot: {value: "Read from all 24 servos in two readings.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]}
+    example_frame: "AA 55 05 02 22 01 C0 (servo 1); an answer: AA 55 05 04 01 22 00 00 A0 (offset 0)"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_offset", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-rrc-host-protocol page 16 and 17"]
+
+  - id: bus-servo-save-offset
+    name: "bus_servo_save_offset"
+    function_number: "0x05"
+    subcommand_number: "0x24"
+    direction: computer-to-board
+    trigger: "a program asks"
+    purpose: "Stores the offset that a servo uses at the moment."
+    rate_hz: n/a
+    payload_length_bytes: "2"
+    payload: "sub_command, servo_id"
+    reply: "none"
+    stored_when_off: {value: true, known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, command 18"], note: "The servo stores it, not the control board."}
+    moves_robot: false
+    hazards: n/a
+    risk: "Overwrites the stored offset; the old one is lost unless you wrote it down."
+    library_function: "bus_servo_save_offset"
+    firmware_file: {value: "Handled as the library sends it.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080119E8"]}
+    used_on_robot: "none"
+    example_frame: "AA 55 05 02 24 01 6A (servo 1)"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_save_offset", "source:maker-rrc-host-protocol page 17"]
+
+  - id: bus-servo-set-angle-limit
+    name: "bus_servo_set_angle_limit"
+    function_number: "0x05"
+    subcommand_number: "0x30"
+    direction: computer-to-board
+    trigger: "a program asks"
+    purpose: "Sets the range of positions within which a servo moves."
+    rate_hz: n/a
+    payload_length_bytes: "6"
+    payload: "sub_command, servo_id, position_low, position_high"
+    reply: "none"
+    stored_when_off: {value: true, known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, command 20"], note: "The servo stores it, not the control board."}
+    moves_robot: {value: true, known_by: inferred, evidence: ["source:maker-servo-bus-protocol section 4, command 20"], reason: "The servo's document does not say what a servo does that stands outside its new limits; it is treated as able to move until that has been tried."}
+    hazards: n/a
+    risk: "Wrong limits stop a joint short of where the gait needs it; note the old ones first."
+    library_function: "bus_servo_set_angle_limit"
+    firmware_file: {value: "Handled as the library sends it; values above 1000 become 1000 and the smaller one is put first.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080119F8"]}
+    used_on_robot: "none"
+    example_frame: "AA 55 05 06 30 01 00 00 E8 03 19 (servo 1, 0 to 1000)"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_angle_limit", "source:maker-rrc-host-protocol page 17 and 18"]
+
+  - id: bus-servo-read-angle-limit
+    name: "bus_servo_read_angle_limit"
+    function_number: "0x05"
+    subcommand_number: "0x32"
+    direction: both
+    trigger: "a program asks"
+    purpose: "Reads the position limits from a servo."
+    rate_hz: n/a
+    payload_length_bytes: "2"
+    payload: "sub_command, servo_id"
+    reply: "Function 0x05, 7 bytes: servo ID, 0x32, status, then position_low as uint16 and position_high as uint16."
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none for the robot; the library waits without end if no answer comes"
+    library_function: "bus_servo_read_angle_limit"
+    firmware_file: {value: "Handled as the library sends it; answers with status -1 when the servo is silent.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011A0C"]}
+    used_on_robot: {value: "Read from all 24 servos in two readings.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]}
+    example_frame: "AA 55 05 02 32 01 2C (servo 1); an answer: AA 55 05 07 01 32 00 00 00 E8 03 89 (0 to 1000)"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_angle_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-rrc-host-protocol page 18"]
+
+  - id: bus-servo-set-vin-limit
+    name: "bus_servo_set_vin_limit"
+    function_number: "0x05"
+    subcommand_number: "0x34"
+    direction: computer-to-board
+    trigger: "a program asks"
+    purpose: {value: "Sets the supply voltages between which a servo works.", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, command 22"]}
+    rate_hz: n/a
+    payload_length_bytes: "6"
+    payload: "sub_command, servo_id, voltage_low, voltage_high"
+    reply: "none"
+    stored_when_off: {value: true, known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, command 22"], note: "The servo stores it, not the control board."}
+    moves_robot: true
+    hazards: ["servos-go-limp", "hot-servo-lets-go"]
+    risk: "A servo whose supply is outside the limits goes limp, so a lower limit above the battery voltage drops the robot. An upper limit below it does the same: a full battery gives about 12600 mV, more than the 12000 that the document of the servo bus allows as the highest value. Note the old limits first."
+    library_function: "bus_servo_set_vin_limit"
+    firmware_file: {value: "Handled as the library sends it. The first number is raised to 4500 if it is smaller, the second cut to 14000 if it is larger, and then the smaller of the two is put first. So a first number above 14000 or a second one below 4500 passes unlimited.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011A44"]}
+    used_on_robot: "none"
+    example_frame: "AA 55 05 06 34 01 94 11 B0 36 4B (servo 1, 4500 to 14000 mV)"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_vin_limit", "source:maker-rrc-host-protocol page 18 and 19", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+    note: "The document of the servo bus gives 12000 mV as the highest value; the servos of the examined robot hold 4500 to 14000."
+
+  - id: bus-servo-read-vin-limit
+    name: "bus_servo_read_vin_limit"
+    function_number: "0x05"
+    subcommand_number: "0x36"
+    direction: both
+    trigger: "a program asks"
+    purpose: "Reads the voltage limits from a servo."
+    rate_hz: n/a
+    payload_length_bytes: "2"
+    payload: "sub_command, servo_id"
+    reply: "Function 0x05, 7 bytes: servo ID, 0x36, status, then voltage_low as uint16 and voltage_high as uint16."
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none for the robot; the library waits without end if no answer comes"
+    library_function: "bus_servo_read_vin_limit"
+    firmware_file: {value: "Handled as the library sends it; answers with status -1 when the servo is silent.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011A58"]}
+    used_on_robot: {value: "Read from all 24 servos in two readings.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]}
+    example_frame: "AA 55 05 02 36 01 17 (servo 1); an answer: AA 55 05 07 01 36 00 94 11 B0 36 DB (4500 to 14000 mV)"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_vin_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-rrc-host-protocol page 19"]
+
+  - id: bus-servo-set-temp-limit
+    name: "bus_servo_set_temp_limit"
+    function_number: "0x05"
+    subcommand_number: "0x38"
+    direction: computer-to-board
+    trigger: "a program asks"
+    purpose: {value: "Sets the inside temperature at which a servo switches itself off.", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, command 24"]}
+    rate_hz: n/a
+    payload_length_bytes: "3"
+    payload: "sub_command, servo_id, temperature_limit"
+    reply: "none"
+    stored_when_off: {value: true, known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, command 24"], note: "The servo stores it, not the control board."}
+    moves_robot: true
+    hazards: ["servos-go-limp", "hot-servo-lets-go"]
+    risk: "A limit below the present temperature makes the servo limp at once; a high one lets it overheat. The four small arm servos were at 70 on the examined robot, all others at 85."
+    library_function: "bus_servo_set_temp_limit"
+    firmware_file: {value: "Handled as the library sends it; a value above 100 becomes 100.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011A90"]}
+    used_on_robot: "none"
+    example_frame: "AA 55 05 03 38 01 55 81 (servo 1, 85 degrees C)"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_temp_limit", "source:maker-rrc-host-protocol page 19 and 20", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: bus-servo-read-temp-limit
+    name: "bus_servo_read_temp_limit"
+    function_number: "0x05"
+    subcommand_number: "0x3A"
+    direction: both
+    trigger: "a program asks"
+    purpose: "Reads the temperature limit from a servo."
+    rate_hz: n/a
+    payload_length_bytes: "2"
+    payload: "sub_command, servo_id"
+    reply: "Function 0x05, 4 bytes: servo ID, 0x3A, status, then temperature_limit as uint8."
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none for the robot; the library waits without end if no answer comes"
+    library_function: "bus_servo_read_temp_limit"
+    firmware_file: {value: "Handled as the library sends it; answers with status -1 when the servo is silent.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011AA2"]}
+    used_on_robot: {value: "Read from all 24 servos in two readings.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]}
+    example_frame: "AA 55 05 02 3A 01 5A (servo 1); an answer: AA 55 05 04 01 3A 00 55 2B (85 degrees C)"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_temp_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-rrc-host-protocol page 20"]
+
+  - id: packet-report-key
+    name: "packet_report_key"
+    function_number: "0x06"
+    subcommand_number: n/a
+    direction: board-to-computer
+    trigger: "a button is pressed, held or released"
+    purpose: "Reports what happened to one of the buttons K1 and K2 of the control board."
+    rate_hz: n/a
+    payload_length_bytes: "2"
+    payload: "key_id, event"
+    reply: n/a
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    library_function: "get_button"
+    firmware_file: {value: "Sent at every event of a button.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800F38C"]}
+    used_on_robot: "none"
+    example_frame: "AA 55 06 02 01 01 DC (K1 pressed)"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_button", "source:maker-rrc-host-protocol page 26"]
+    note: "The library passes on only pressed (as 1) and click (as 0); its comment gives these two the other way round."
+
+  - id: packet-report-imu
+    name: "packet_report_imu"
+    function_number: "0x07"
+    subcommand_number: n/a
+    direction: board-to-computer
+    trigger: "by itself with every sensor sample"
+    purpose: "Reports one sample of the motion sensor on the control board."
+    rate_hz: {value: 114, known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_samples"], note: "Two readings brought 401 and 400 packets. The reading program had been collecting for half a second when its count of 3 s began, so they came in 3.5 s."}
+    payload_length_bytes: "24"
+    payload: "accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z"
+    reply: n/a
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    library_function: "get_imu"
+    firmware_file: {value: "Sent for each sample that the sensor announces.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800FB40"]}
+    used_on_robot: {value: "Received with the robot on its battery; on 2026-12-29, with the board on USB power alone, none arrived within 8 seconds.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/imu_raw"]}
+    example_frame: "AA 55 07 18 00 00 00 00 00 00 00 00 00 00 80 3F 00 00 00 00 00 00 00 00 00 00 00 00 90 (1 g along z, no turning)"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_imu", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest"]
+    note: "The values are raw: at rest the turning rates were about -5.2, 3.3 and -0.3 degrees per second. Why no packets came on USB power is not known."
+
+  - id: packet-report-gamepad
+    name: "packet_report_gamepad"
+    function_number: "0x08"
+    subcommand_number: n/a
+    direction: board-to-computer
+    trigger: "by itself while a receiver is plugged in"
+    purpose: "Reports the state of the gamepad whose receiver is plugged into the control board."
+    rate_hz: {value: 20, known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, packets_per_second"], note: "71 and 70 packets in two readings of 3.5 s each."}
+    payload_length_bytes: "7"
+    payload: "buttons, hat, lx, ly, rx, ry"
+    reply: n/a
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: ["gamepad-moves-robot"]
+    risk: "none on this line; the maker's program /joystick_control turns these reports into movements"
+    library_function: "get_gamepad"
+    firmware_file: {value: "Sent for each report of the receiver, from a receiver with the USB numbers 2563:0526 or 2563:0575 only.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800A944", "source:maker-control-board-firmware address 0x0800AED6 to 0x0800AEFA"]}
+    used_on_robot: {value: "Received with nothing pressed: every byte 0.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex"]}
+    example_frame: "AA 55 08 07 00 00 00 00 00 00 00 8D (nothing pressed); AA 55 08 07 08 00 00 00 00 00 00 7C (START pressed)"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_gamepad", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex", "source:maker-rrc-host-protocol page 27 and 28"]
+
+  - id: packet-report-sbus
+    name: "packet_report_sbus"
+    function_number: "0x09"
+    subcommand_number: n/a
+    direction: board-to-computer
+    trigger: "a radio receiver delivers a frame"
+    purpose: "Reports the channels of a model aircraft radio receiver; the ROSpider has no socket for one."
+    rate_hz: n/a
+    payload_length_bytes: "36"
+    payload: "channels, channel_17, channel_18, signal_loss, fail_safe"
+    reply: n/a
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    library_function: "get_sbus"
+    firmware_file: {value: "Would be sent for each frame of a receiver.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0801371E"]}
+    used_on_robot: {value: "None received in the readings of 2026-12-28 and 2026-12-29.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, packets_per_second", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/sbus"]}
+    example_frame: "AA 55 09 24 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 00 00 00 00 FF (all channels in the middle)"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_sbus", "source:maker-rrc-host-protocol page 28"]
+    note: "The schematic shows no input for such a receiver."
+
+  - id: set-oled-text
+    name: "set_oled_text"
+    function_number: "0x0A"
+    subcommand_number: n/a
+    direction: computer-to-board
+    trigger: "a program asks"
+    purpose: {value: "Writes one of the two free text lines of the small display.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080114B0"]}
+    rate_hz: n/a
+    payload_length_bytes: "2 + number of characters"
+    payload: "line, text_length, text"
+    reply: "none"
+    stored_when_off: {value: false, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08000000, the whole file: no code that unlocks the chip's own flash memory for writing"]}
+    moves_robot: false
+    hazards: n/a
+    risk: "More than 23 characters overrun the memory that the published firmware file keeps for a line."
+    library_function: "set_oled_text"
+    firmware_file: {value: "Handled as the library sends it.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080114B0"]}
+    used_on_robot: {value: "Sent at every start by the maker's programs (a network name on line 1, a network address on line 2); the display was not looked at.", known_by: maker-code, evidence: ["source:maker-code src/driver/controller/controller/oled_show.py, function main", "source:maker-code src/bringup/bringup/startup_check.py, function main"]}
+    example_frame: "AA 55 0A 07 01 05 48 45 4C 4C 4F E7 (HELLO on line 1); AA 55 0A 02 01 00 90 (line 1 empty)"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_oled_text"]
+    note: "The sister board's protocol document does not have this function. By the published firmware file the third line shows the battery voltage and cannot be set, and nothing is answered, so a program cannot tell whether a display is there."

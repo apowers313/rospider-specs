@@ -1,0 +1,32 @@
+# Voltage regulators the kernel reports
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: for r in /sys/class/regulator/regulator.*; do printf "%s name=%s state=%s microvolts=%s type=%s users=%s\n" "$(basename $r)" "$(cat $r/name 2>/dev/null)" "$(cat $r/state 2>/dev/null)" "$(cat $r/microvolts 2>/dev/null)" "$(cat $r/type 2>/dev/null)" "$(cat $r/num_users 2>/dev/null)"; done
+# Cleaned as CONTRIBUTING.md says.
+
+regulator.0 name=regulator-dummy state= microvolts= type=voltage users=0
+regulator.1 name=vdd-ac-bat state= microvolts=5000000 type=voltage users=0
+regulator.10 name=vdd-pre-reg-1v35 state=enabled microvolts=1350000 type=voltage users=0
+regulator.11 name=vdd-1v8 state=enabled microvolts=1800000 type=voltage users=0
+regulator.12 name=avdd-sys-1v2 state=enabled microvolts=1200000 type=voltage users=1
+regulator.13 name=vdd-pex-1v0 state=enabled microvolts=1050000 type=voltage users=0
+regulator.14 name=vddio-sdmmc-ap state=disabled microvolts=3300000 type=voltage users=0
+regulator.15 name=max77620-ldo3 state=enabled microvolts=3100000 type=voltage users=0
+regulator.16 name=vdd-rtc state=enabled microvolts=1000000 type=voltage users=0
+regulator.17 name=max77620-ldo5 state=enabled microvolts=3100000 type=voltage users=0
+regulator.18 name=vddio-sdmmc3-ap state=enabled microvolts=1800000 type=voltage users=1
+regulator.19 name=avdd-1v05-pll state=enabled microvolts=1050000 type=voltage users=0
+regulator.2 name=vdd-5v0-sys state= microvolts=5000000 type=voltage users=13
+regulator.20 name=avdd-io-hdmi-dp state=enabled microvolts=1050000 type=voltage users=0
+regulator.21 name=vdd-3v3-sys state=enabled microvolts=3300000 type=voltage users=7
+regulator.22 name=vdd-3v3-sd state=disabled microvolts=3300000 type=voltage users=0
+regulator.23 name=avdd-io-edp-1v05 state=disabled microvolts=1050000 type=voltage users=0
+regulator.24 name=vdd-usb-hub-en state= microvolts=5000000 type=voltage users=0
+regulator.25 name=vdd-cpu state=enabled microvolts=708000 type=voltage users=0
+regulator.26 name=vdd-gpu state=disabled microvolts=818772 type=voltage users=0
+regulator.3 name=vdd-5v0-hdmi state= microvolts=5000000 type=voltage users=2
+regulator.4 name=vdd-1v8-sys state= microvolts=1800000 type=voltage users=1
+regulator.5 name=vdd-fan state= microvolts=5000000 type=voltage users=1
+regulator.6 name=vdd-usb-vbus state= microvolts=5000000 type=voltage users=0
+regulator.7 name=vdd-usb-vbus2 state= microvolts=5000000 type=voltage users=0
+regulator.8 name=vdd-core state=enabled microvolts=900000 type=voltage users=0
+regulator.9 name=vdd-ddr-1v1 state=enabled microvolts=1150000 type=voltage users=0

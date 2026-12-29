@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480" font-family="sans-serif" fill="#222">
+<title>One packet of the lidar, byte by byte</title>
+<desc>A packet of 47 bytes as a row of byte boxes, with the 30 bytes of points 1 to 10 left out and drawn as one dashed box. 54, the header; 2C, ver_len; 10 0E, the speed 3600 degrees per second; 3C 8C, the start angle 359.00 degrees; E8 03 C8, point 0 with distance 1000 mm and intensity 200; the dashed box; 56 04 D3, point 11 with distance 1110 mm and intensity 211; B4 02, the end angle 6.92 degrees; D2 04, the time 1234 ms; EE, the checksum. A bracket shows that the checksum covers all 46 bytes before it, the header included.</desc>
+<rect width="900" height="480" fill="#fff"/>
+<text x="450" y="30" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">The lidar sends 12 points in one packet of 47 bytes</text>
+<path d="M 47 102 V 90 H 833 V 102" fill="none" stroke="#0b4f8a" stroke-width="3"/>
+<text x="440" y="80" font-size="16" text-anchor="middle" fill="#0b4f8a" font-weight="bold">the checksum covers all 46 bytes before it, the header included</text>
+<text x="38" y="121" font-size="13" text-anchor="end" fill="#222">byte</text>
+<rect x="44" y="130" width="43" height="52" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="65.5" y="162.84" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">54</text>
+<text x="65.5" y="121" font-size="13" text-anchor="middle" fill="#222">0</text>
+<rect x="87" y="130" width="43" height="52" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="108.5" y="162.84" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">2C</text>
+<text x="108.5" y="121" font-size="13" text-anchor="middle" fill="#222">1</text>
+<rect x="130" y="130" width="43" height="52" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="151.5" y="162.84" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">10</text>
+<text x="151.5" y="121" font-size="13" text-anchor="middle" fill="#222">2</text>
+<rect x="173" y="130" width="43" height="52" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="194.5" y="162.84" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">0E</text>
+<text x="194.5" y="121" font-size="13" text-anchor="middle" fill="#222">3</text>
+<rect x="216" y="130" width="43" height="52" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="237.5" y="162.84" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">3C</text>
+<text x="237.5" y="121" font-size="13" text-anchor="middle" fill="#222">4</text>
+<rect x="259" y="130" width="43" height="52" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="280.5" y="162.84" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">8C</text>
+<text x="280.5" y="121" font-size="13" text-anchor="middle" fill="#222">5</text>
+<rect x="302" y="130" width="43" height="52" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="323.5" y="162.84" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">E8</text>
+<text x="323.5" y="121" font-size="13" text-anchor="middle" fill="#222">6</text>
+<rect x="345" y="130" width="43" height="52" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="366.5" y="162.84" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">03</text>
+<text x="366.5" y="121" font-size="13" text-anchor="middle" fill="#222">7</text>
+<rect x="388" y="130" width="43" height="52" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="409.5" y="162.84" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">C8</text>
+<text x="409.5" y="121" font-size="13" text-anchor="middle" fill="#222">8</text>
+<rect x="535" y="130" width="43" height="52" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="556.5" y="162.84" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">56</text>
+<text x="556.5" y="121" font-size="13" text-anchor="middle" fill="#222">39</text>
+<rect x="578" y="130" width="43" height="52" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="599.5" y="162.84" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">04</text>
+<text x="599.5" y="121" font-size="13" text-anchor="middle" fill="#222">40</text>
+<rect x="621" y="130" width="43" height="52" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="642.5" y="162.84" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">D3</text>
+<text x="642.5" y="121" font-size="13" text-anchor="middle" fill="#222">41</text>
+<rect x="664" y="130" width="43" height="52" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="685.5" y="162.84" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">B4</text>
+<text x="685.5" y="121" font-size="13" text-anchor="middle" fill="#222">42</text>
+<rect x="707" y="130" width="43" height="52" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="728.5" y="162.84" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">02</text>
+<text x="728.5" y="121" font-size="13" text-anchor="middle" fill="#222">43</text>
+<rect x="750" y="130" width="43" height="52" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="771.5" y="162.84" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">D2</text>
+<text x="771.5" y="121" font-size="13" text-anchor="middle" fill="#222">44</text>
+<rect x="793" y="130" width="43" height="52" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="814.5" y="162.84" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">04</text>
+<text x="814.5" y="121" font-size="13" text-anchor="middle" fill="#222">45</text>
+<rect x="836" y="130" width="43" height="52" fill="#ffe9a8" stroke="#222" stroke-width="2"/>
+<text x="857.5" y="162.84" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">EE</text>
+<text x="857.5" y="121" font-size="13" text-anchor="middle" fill="#222">46</text>
+<rect x="431" y="130" width="104" height="52" fill="#dcebf8" stroke="#222" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="483" y="121" font-size="13" text-anchor="middle" fill="#222">9 to 38</text>
+<text x="483" y="153" font-size="13" text-anchor="middle" fill="#222">30 bytes</text>
+<text x="483" y="170" font-size="13" text-anchor="middle" fill="#222">left out here</text>
+<path d="M 49 188 V 195 H 82 V 188 M 65.5 195 V 203" fill="none" stroke="#222" stroke-width="2"/>
+<text x="65.5" y="220" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">header</text>
+<text x="65.5" y="239" font-size="13" text-anchor="middle" fill="#222">1 byte</text>
+<text x="65.5" y="258" font-size="13" text-anchor="middle" fill="#222">always 54</text>
+<path d="M 92 188 V 195 H 125 V 188 M 108.5 195 V 313" fill="none" stroke="#222" stroke-width="2"/>
+<text x="108.5" y="330" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">ver_len</text>
+<text x="108.5" y="349" font-size="13" text-anchor="middle" fill="#222">1 byte</text>
+<text x="108.5" y="368" font-size="13" text-anchor="middle" fill="#222">always 2C:</text>
+<text x="108.5" y="387" font-size="13" text-anchor="middle" fill="#222">12 points</text>
+<path d="M 135 188 V 195 H 211 V 188 M 173 195 V 203" fill="none" stroke="#222" stroke-width="2"/>
+<text x="173" y="220" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">speed</text>
+<text x="173" y="239" font-size="13" text-anchor="middle" fill="#222">2 bytes</text>
+<text x="173" y="258" font-size="13" text-anchor="middle" fill="#222">3600 degrees</text>
+<text x="173" y="277" font-size="13" text-anchor="middle" fill="#222">per second</text>
+<path d="M 221 188 V 195 H 297 V 188 M 259 195 V 313" fill="none" stroke="#222" stroke-width="2"/>
+<text x="259" y="330" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">start_angle</text>
+<text x="259" y="349" font-size="13" text-anchor="middle" fill="#222">2 bytes</text>
+<text x="259" y="368" font-size="13" text-anchor="middle" fill="#222">359.00 degrees</text>
+<text x="259" y="387" font-size="13" text-anchor="middle" fill="#222">(point 0)</text>
+<path d="M 307 188 V 195 H 383 V 188 M 345 195 V 203" fill="none" stroke="#222" stroke-width="2"/>
+<text x="345" y="220" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">distance</text>
+<text x="345" y="239" font-size="13" text-anchor="middle" fill="#222">2 bytes</text>
+<text x="345" y="258" font-size="13" text-anchor="middle" fill="#222">point 0:</text>
+<text x="345" y="277" font-size="13" text-anchor="middle" fill="#222">1000 mm</text>
+<path d="M 393 188 V 195 H 426 V 188 M 409.5 195 V 313" fill="none" stroke="#222" stroke-width="2"/>
+<text x="409.5" y="330" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">intensity</text>
+<text x="409.5" y="349" font-size="13" text-anchor="middle" fill="#222">1 byte</text>
+<text x="409.5" y="368" font-size="13" text-anchor="middle" fill="#222">point 0:</text>
+<text x="409.5" y="387" font-size="13" text-anchor="middle" fill="#222">200</text>
+<path d="M 540 188 V 195 H 616 V 188 M 578 195 V 203" fill="none" stroke="#222" stroke-width="2"/>
+<text x="578" y="220" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">distance</text>
+<text x="578" y="239" font-size="13" text-anchor="middle" fill="#222">2 bytes</text>
+<text x="578" y="258" font-size="13" text-anchor="middle" fill="#222">point 11:</text>
+<text x="578" y="277" font-size="13" text-anchor="middle" fill="#222">1110 mm</text>
+<path d="M 626 188 V 195 H 659 V 188 M 642.5 195 V 313" fill="none" stroke="#222" stroke-width="2"/>
+<text x="642.5" y="330" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">intensity</text>
+<text x="642.5" y="349" font-size="13" text-anchor="middle" fill="#222">1 byte</text>
+<text x="642.5" y="368" font-size="13" text-anchor="middle" fill="#222">point 11:</text>
+<text x="642.5" y="387" font-size="13" text-anchor="middle" fill="#222">211</text>
+<path d="M 669 188 V 195 H 745 V 188 M 707 195 V 203" fill="none" stroke="#222" stroke-width="2"/>
+<text x="707" y="220" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">end_angle</text>
+<text x="707" y="239" font-size="13" text-anchor="middle" fill="#222">2 bytes</text>
+<text x="707" y="258" font-size="13" text-anchor="middle" fill="#222">6.92 degrees</text>
+<text x="707" y="277" font-size="13" text-anchor="middle" fill="#222">(point 11)</text>
+<path d="M 755 188 V 195 H 831 V 188 M 793 195 V 313" fill="none" stroke="#222" stroke-width="2"/>
+<text x="793" y="330" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">timestamp</text>
+<text x="793" y="349" font-size="13" text-anchor="middle" fill="#222">2 bytes</text>
+<text x="793" y="368" font-size="13" text-anchor="middle" fill="#222">1234 ms</text>
+<path d="M 841 188 V 195 H 874 V 188 M 857.5 195 V 203" fill="none" stroke="#222" stroke-width="2"/>
+<text x="857.5" y="220" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">crc8</text>
+<text x="857.5" y="239" font-size="13" text-anchor="middle" fill="#222">1 byte</text>
+<text x="857.5" y="258" font-size="13" text-anchor="middle" fill="#222">the</text>
+<text x="857.5" y="277" font-size="13" text-anchor="middle" fill="#222">checksum</text>
+<path d="M 436 188 V 195 H 530 V 188 M 483 195 V 203" fill="none" stroke="#222" stroke-width="2"/>
+<text x="483" y="220" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">points 1 to 10</text>
+<text x="483" y="239" font-size="13" text-anchor="middle" fill="#222">3 bytes each:</text>
+<text x="483" y="258" font-size="13" text-anchor="middle" fill="#222">distance,</text>
+<text x="483" y="277" font-size="13" text-anchor="middle" fill="#222">intensity</text>
+<text x="450" y="434" font-size="14" text-anchor="middle" fill="#222">Two-byte numbers are sent lowest byte first: 10 0E is 0x0E10 = 3600. Angles are in hundredths of a degree.</text>
+<text x="450" y="460" font-size="14" text-anchor="middle" fill="#222">Values in the boxes are hexadecimal. A made-up test packet with a right checksum, not captured from the robot.</text>
+</svg>

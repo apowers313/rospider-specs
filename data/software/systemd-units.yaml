@@ -1,0 +1,557 @@
+about: One record per systemd unit on the computer that the maker added, or that a programmer needs to know about; it is not a list of all units.
+index: unit
+complete: true
+require: [origin]
+fields:
+  unit: {type: string, required: true, meaning: "The unit's full name, with its ending (.service, .timer, .mount)."}
+  group: {type: string, required: true, values: [maker, unused, stock, owner], meaning: "maker: put there by the maker and in use. unused: put there by the maker but does nothing useful on this robot. stock: comes with the operating system or with another publisher's software. owner: added after delivery."}
+  purpose: {type: string, required: true, meaning: "What it does, in one sentence."}
+  state_as_shipped: {type: string, required: true, values: [enabled, disabled, static, masked, generated], label: State as shipped, meaning: "What systemd reports for the unit on the robot as delivered."}
+  at_boot: {type: string, values: [keeps-running, runs-once, first-boot-only, not-started, fails], label: At start-up, meaning: "What happens to it in a normal start of the robot as shipped."}
+  command: {type: string, meaning: "The program or script it starts, with its path. What a script does is in data/software/scripts.yaml."}
+  starts_after: {type: string, meaning: "The units it waits for or needs, as written in the unit file."}
+  restart_policy: {type: string, label: Restarts, meaning: "What systemd does when the program ends: the unit's Restart setting, with its delay if it has one."}
+  safe_to_stop: {type: boolean, required: true, meaning: "True if it can be stopped on a standing robot without making a joint move or go limp, and without losing motion control, the network login or stored settings."}
+  stops_working: {type: string, label: What stops working without it, meaning: "What a user or program loses while it is stopped."}
+  log: {type: string, meaning: "Where its messages go: the system journal or a file path."}
+  unit_file: {type: string, meaning: "Path of the unit file on the computer. The file is described here, not copied."}
+  page: {type: string, ref: page, meaning: "The page of this spec that describes the program it starts."}
+records:
+  - id: start-app-node
+    unit: "start_app_node.service"
+    group: maker
+    purpose: "Starts the robot's programs: it runs the maker's start script, which starts Docker again and then the ROS 2 launch file in the container."
+    state_as_shipped: enabled
+    at_boot: keeps-running
+    safe_to_stop: {value: false, known_by: inferred, reason: "Stopping it ends the start script and the command that holds the robot's programs; whether the programs in the container end too was not tried. Without them there is no motion control.", evidence: ["robot:/etc/systemd/system/start_app_node.service", "robot:/home/ubuntu/software/start_node.sh"]}
+    command: "/bin/bash /home/ubuntu/software/start_node.sh"
+    starts_after: "NetworkManager.service, time-sync.target"
+    restart_policy: "no (a delay of 30 s is also set, but has no effect without restarts)"
+    stops_working: "Walking, the arm, all sensors in ROS, the phone app's modes and the gamepad."
+    log: "nowhere: the unit throws away what its program prints; the robot's programs write logs under /home/ubuntu/.ros/log in the container"
+    unit_file: "/etc/systemd/system/start_app_node.service"
+    page: "software/startup.md"
+    conflict: "Hiwonder's public code has a unit of the same name (src/bringup/scripts/start_app_node.service) that starts the launch file directly and restarts it always. It is made for a robot without a container, so do not use it on this one."
+    note: "To bring the robot's programs back after the stop script, Hiwonder's manual uses sudo systemctl restart start_app_node.service (chapter 1, page 90). HAZARD: the legs and the arm then move to the start pose, as after switching the robot on; put it on the floor or on a support first. The restart also starts Docker again, so every terminal that is open in the container ends (inferred from the start script). The manual also gives sudo systemctl stop start_app_node.service as a second way to stop the programs."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/etc/systemd/system/start_app_node.service", "robot:/home/ubuntu/software/start_node.sh", "source:maker-manual-chapter-1 page 90", "source:maker-manual-chapter-6 page 3"]
+
+  - id: wifi
+    unit: "wifi.service"
+    group: maker
+    purpose: "Opens the robot's hotspot or joins your network at power-on, and drives the blue network light."
+    state_as_shipped: enabled
+    at_boot: keeps-running
+    safe_to_stop: {value: true, known_by: inferred, reason: "Once the network is set up only the part that drives the light goes on running, so a stop should freeze the light and leave the network as it is. Starting it again takes the network down and sets it up anew, which ends a login over Wi-Fi.", evidence: ["robot:/etc/systemd/system/wifi.service", "robot:/home/ubuntu/wifi_manager/wifi.py"]}
+    command: "/home/ubuntu/wifi_manager/wifi.py"
+    starts_after: "NetworkManager.service"
+    restart_policy: "none set (systemd's default is no restart)"
+    stops_working: "The network light; if it is stopped before the network is up, the hotspot or the connection to your network."
+    log: "/home/ubuntu/wifi_manager/wifi.log on the computer (the program's own file); what it prints is thrown away"
+    unit_file: "/etc/systemd/system/wifi.service"
+    page: "software/network.md"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/etc/systemd/system/wifi.service", "robot:/home/ubuntu/wifi_manager/wifi.py"]
+
+  - id: button-scan
+    unit: "button_scan.service"
+    group: maker
+    purpose: "Watches the two buttons of the expansion board: one goes back to the hotspot, the other halts the computer."
+    state_as_shipped: enabled
+    at_boot: keeps-running
+    safe_to_stop: {value: true, known_by: inferred, reason: "The program only reads two pins and beeps; no other program depends on it.", evidence: ["robot:/etc/systemd/system/button_scan.service", "robot:/home/ubuntu/wifi_manager/button_scan.py"]}
+    command: "/home/ubuntu/wifi_manager/button_scan.py"
+    starts_after: "NetworkManager.service"
+    restart_policy: "always, after 5 s"
+    stops_working: "Both buttons."
+    log: "nowhere: the unit throws away what its program prints"
+    unit_file: "/etc/systemd/system/button_scan.service"
+    page: "hardware/expansion-board.md"
+    note: "The program also opens the control board's serial port, to sound the buzzer, and keeps it open beside the robot's driver. A program of your own that needs the port alone must stop this service too. Without the control board on USB the program ends at once and is started again every 5 s, and both buttons are dead (inferred from its code)."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/etc/systemd/system/button_scan.service", "robot:/home/ubuntu/wifi_manager/button_scan.py"]
+
+  - id: find-device
+    unit: "find_device.service"
+    group: maker
+    purpose: "Lets the maker's phone app find the robot in the network."
+    state_as_shipped: enabled
+    at_boot: keeps-running
+    safe_to_stop: {value: true, known_by: inferred, reason: "No program on the robot depends on it.", evidence: ["robot:/etc/systemd/system/find_device.service", "robot:/home/ubuntu/wifi_manager/find_device.py"]}
+    command: "/home/ubuntu/wifi_manager/find_device.py"
+    starts_after: "NetworkManager.service"
+    restart_policy: "always, after 5 s"
+    stops_working: "The phone app no longer finds the robot."
+    log: "nowhere: the unit throws away what its program prints"
+    unit_file: "/etc/systemd/system/find_device.service"
+    page: "software/network.md"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/etc/systemd/system/find_device.service", "robot:/home/ubuntu/wifi_manager/find_device.py"]
+
+  - id: remote
+    unit: "remote.service"
+    group: maker
+    purpose: "Lets the phone app choose the robot's network."
+    state_as_shipped: enabled
+    at_boot: keeps-running
+    safe_to_stop: {value: true, known_by: inferred, reason: "No program on the robot depends on it.", evidence: ["robot:/etc/systemd/system/remote.service", "robot:/home/ubuntu/wifi_manager/remote.py"]}
+    command: "/home/ubuntu/wifi_manager/remote.py"
+    starts_after: "NetworkManager.service"
+    restart_policy: "always, after 5 s"
+    stops_working: "Choosing the robot's network with the phone app; changing it by hand still works."
+    log: "nowhere: the unit throws away what its program prints"
+    unit_file: "/etc/systemd/system/remote.service"
+    page: "software/network.md"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/etc/systemd/system/remote.service", "robot:/home/ubuntu/wifi_manager/remote.py"]
+
+  - id: expand-rootfs
+    unit: "expand_rootfs.service"
+    group: maker
+    purpose: "At the first start of a freshly written image, makes the system partition fill the memory card, then switches itself off and restarts the computer."
+    state_as_shipped: disabled
+    at_boot: {value: first-boot-only, known_by: inferred, reason: "The script it starts ends by disabling this unit, and the unit was disabled on the examined robot with the partition already filling the card.", evidence: ["robot:/home/ubuntu/software/.expand_rootfs.sh", "evidence/2026-12-29-computer-and-container/storage.txt /dev/mmcblk1p1"]}
+    safe_to_stop: {value: false, known_by: inferred, reason: "It does not run after the first start. While it runs it rewrites the partition table, which must not be interrupted.", evidence: ["robot:/etc/systemd/system/expand_rootfs.service", "robot:/home/ubuntu/software/.expand_rootfs.sh"]}
+    command: "/home/ubuntu/software/.expand_rootfs.sh"
+    starts_after: "NetworkManager.service, time-sync.target"
+    restart_policy: "none set (systemd's default is no restart)"
+    stops_working: "Nothing after the first start."
+    log: "nowhere: the unit throws away what its program prints"
+    unit_file: "/etc/systemd/system/expand_rootfs.service"
+    page: "software/storage-and-boot.md"
+    note: "Hiwonder's public code has a unit of the same name that points at a script in the ROS 2 workspace instead."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/etc/systemd/system/expand_rootfs.service", "robot:/home/ubuntu/software/.expand_rootfs.sh"]
+
+  - id: hw-button-scan
+    unit: "hw_button_scan.service"
+    group: unused
+    purpose: "Older form of button_scan.service, from the maker's JetAuto robot. It does nothing on this robot: the program's folder belongs to another of the maker's robots."
+    state_as_shipped: enabled
+    at_boot: {value: fails, known_by: inferred, reason: "The unit asks for the folder /home/jetauto, which belongs to another of the maker's robots.", evidence: ["robot:/etc/systemd/system/hw_button_scan.service"]}
+    safe_to_stop: {value: true, known_by: inferred, reason: "Its program cannot be started on this robot.", evidence: ["robot:/etc/systemd/system/hw_button_scan.service"]}
+    command: "/home/jetauto/hiwonder-toolbox/hw_button_scan.py"
+    starts_after: "NetworkManager.service (required)"
+    restart_policy: "always, after 5 s"
+    stops_working: "Nothing."
+    log: "nowhere: the unit throws away what its program prints"
+    unit_file: "/etc/systemd/system/hw_button_scan.service"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/etc/systemd/system/hw_button_scan.service"]
+
+  - id: hw-find
+    unit: "hw_find.service"
+    group: unused
+    purpose: "Older form of find_device.service, from the maker's JetAuto robot. It does nothing on this robot: the program's folder belongs to another of the maker's robots."
+    state_as_shipped: enabled
+    at_boot: {value: fails, known_by: inferred, reason: "The unit asks for the folder /home/jetauto, which belongs to another of the maker's robots.", evidence: ["robot:/etc/systemd/system/hw_find.service"]}
+    safe_to_stop: {value: true, known_by: inferred, reason: "Its program cannot be started on this robot.", evidence: ["robot:/etc/systemd/system/hw_find.service"]}
+    command: "/home/jetauto/hiwonder-toolbox/hw_find.py"
+    starts_after: "NetworkManager.service (required)"
+    restart_policy: "always, after 5 s"
+    stops_working: "Nothing."
+    log: "nowhere: the unit throws away what its program prints"
+    unit_file: "/etc/systemd/system/hw_find.service"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/etc/systemd/system/hw_find.service"]
+
+  - id: hw-remote
+    unit: "hw_remote.service"
+    group: unused
+    purpose: "Older form of remote.service, from the maker's JetAuto robot. It does nothing on this robot: the program's folder belongs to another of the maker's robots."
+    state_as_shipped: enabled
+    at_boot: {value: fails, known_by: inferred, reason: "The unit asks for the folder /home/jetauto, which belongs to another of the maker's robots.", evidence: ["robot:/etc/systemd/system/hw_remote.service"]}
+    safe_to_stop: {value: true, known_by: inferred, reason: "Its program cannot be started on this robot.", evidence: ["robot:/etc/systemd/system/hw_remote.service"]}
+    command: "/home/jetauto/hiwonder-toolbox/hw_remote.py"
+    starts_after: "NetworkManager.service (required)"
+    restart_policy: "always, after 5 s"
+    stops_working: "Nothing."
+    log: "nowhere: the unit throws away what its program prints"
+    unit_file: "/etc/systemd/system/hw_remote.service"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/etc/systemd/system/hw_remote.service"]
+
+  - id: hw-wifi
+    unit: "hw_wifi.service"
+    group: unused
+    purpose: "Older form of wifi.service, from the maker's JetAuto robot. It does nothing on this robot: the program's folder belongs to another of the maker's robots."
+    state_as_shipped: enabled
+    at_boot: {value: fails, known_by: inferred, reason: "The unit asks for the folder /home/jetauto, which belongs to another of the maker's robots.", evidence: ["robot:/etc/systemd/system/hw_wifi.service"]}
+    safe_to_stop: {value: true, known_by: inferred, reason: "Its program cannot be started on this robot.", evidence: ["robot:/etc/systemd/system/hw_wifi.service"]}
+    command: "/home/jetauto/hiwonder-toolbox/hw_wifi.py"
+    starts_after: "NetworkManager.service (required)"
+    restart_policy: "always, after 5 s"
+    stops_working: "Nothing."
+    log: "nowhere: the unit throws away what its program prints"
+    unit_file: "/etc/systemd/system/hw_wifi.service"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/etc/systemd/system/hw_wifi.service"]
+
+  - id: clear-log
+    unit: "clear_log.service"
+    group: unused
+    purpose: "By its name it clears log files, on the maker's JetAuto robot. It does nothing on this robot: the program's folder belongs to another of the maker's robots."
+    state_as_shipped: enabled
+    at_boot: {value: fails, known_by: inferred, reason: "The unit asks for the folder /home/jetauto, which belongs to another of the maker's robots.", evidence: ["robot:/etc/systemd/system/clear_log.service"]}
+    safe_to_stop: {value: true, known_by: inferred, reason: "Its program cannot be started on this robot.", evidence: ["robot:/etc/systemd/system/clear_log.service"]}
+    command: "/home/jetauto/jetauto_ws/src/jetauto_bringup/scripts/clear_log.py"
+    starts_after: nothing
+    restart_policy: "always, after 10 s"
+    stops_working: "Nothing."
+    log: "nowhere: the unit throws away what its program prints"
+    unit_file: "/etc/systemd/system/clear_log.service"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/etc/systemd/system/clear_log.service"]
+
+  - id: jupyter
+    unit: "jupyter.service"
+    group: unused
+    purpose: "Would start the notebook program JupyterLab in the home folder of the maker's JetAuto robot. It does nothing on this robot: the program's folder belongs to another of the maker's robots."
+    state_as_shipped: enabled
+    at_boot: {value: fails, known_by: inferred, reason: "The unit asks for the folder /home/jetauto, which belongs to another of the maker's robots.", evidence: ["robot:/etc/systemd/system/jupyter.service"]}
+    safe_to_stop: {value: true, known_by: inferred, reason: "Its program cannot be started on this robot.", evidence: ["robot:/etc/systemd/system/jupyter.service"]}
+    command: "/usr/local/bin/jupyter-lab"
+    starts_after: nothing
+    restart_policy: "none set (systemd's default is no restart)"
+    stops_working: "Nothing."
+    log: "nowhere: the unit throws away what its program prints"
+    unit_file: "/etc/systemd/system/jupyter.service"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/etc/systemd/system/jupyter.service"]
+
+  - id: pulseaudio-system
+    unit: "pulseaudio.service"
+    group: unused
+    purpose: "Would run the sound program PulseAudio for the whole system. The robot does not use it: the container's settings send its sound to the PulseAudio of a desktop session."
+    state_as_shipped: disabled
+    at_boot: not-started
+    safe_to_stop: {value: true, known_by: inferred, reason: "It is disabled.", evidence: ["robot:/etc/systemd/system/pulseaudio.service", "robot:systemctl list-unit-files, on the computer, pulseaudio.service"]}
+    command: "/usr/bin/pulseaudio, for the whole system"
+    starts_after: nothing
+    restart_policy: "none set (systemd's default is no restart)"
+    stops_working: "Nothing."
+    unit_file: "/etc/systemd/system/pulseaudio.service"
+    page: "hardware/sound.md"
+    note: "Who added the file is not recorded; it is dated 2022-08-16."
+    origin: unknown
+    known_by: measured
+    evidence: ["robot:/etc/systemd/system/pulseaudio.service", "robot:systemctl list-unit-files, on the computer, pulseaudio.service"]
+
+  - id: docker
+    unit: "docker.service"
+    group: stock
+    purpose: "Runs Docker, and with it the container that holds ROS 2 and all of the robot's programs."
+    state_as_shipped: enabled
+    at_boot: keeps-running
+    safe_to_stop: {value: false, known_by: inferred, reason: "Stopping it ends the container and every program in it.", evidence: ["pending: reading of 2026-12-29, set-up of the container (not published)"]}
+    stops_working: "Everything that needs ROS 2."
+    page: "software/container.md"
+    note: "The maker's start script restarts it at every power-on, so the container starts twice."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer, docker.service", "robot:systemctl list-units, on the computer, docker.service"]
+
+  - id: containerd
+    unit: "containerd.service"
+    group: stock
+    purpose: "Works under Docker: it starts and watches the processes of containers."
+    state_as_shipped: enabled
+    at_boot: keeps-running
+    safe_to_stop: {value: false, known_by: inferred, reason: "Docker needs it.", evidence: ["robot:systemctl list-units, on the computer, containerd.service"]}
+    stops_working: "New containers cannot be started."
+    page: "software/container.md"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer, containerd.service", "robot:systemctl list-units, on the computer, containerd.service"]
+
+  - id: network-manager
+    unit: "NetworkManager.service"
+    group: stock
+    purpose: "Manages the network connections; the maker's Wi-Fi program gives it its orders."
+    state_as_shipped: enabled
+    at_boot: keeps-running
+    safe_to_stop: {value: false, known_by: inferred, reason: "Hotspot, Wi-Fi connection and any login over them depend on it.", evidence: ["robot:/home/ubuntu/wifi_manager/wifi.py"]}
+    stops_working: "The hotspot and the connection to your network."
+    page: "software/network.md"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer, NetworkManager.service", "robot:systemctl list-units, on the computer, NetworkManager.service", "robot:/home/ubuntu/wifi_manager/wifi.py"]
+
+  - id: wpa-supplicant
+    unit: "wpa_supplicant.service"
+    group: stock
+    purpose: "Handles the protected Wi-Fi link under NetworkManager."
+    state_as_shipped: enabled
+    at_boot: keeps-running
+    safe_to_stop: {value: false, known_by: inferred, reason: "The Wi-Fi link depends on it.", evidence: ["robot:systemctl list-units, on the computer, wpa_supplicant.service"]}
+    stops_working: "Wi-Fi."
+    page: "software/network.md"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer, wpa_supplicant.service", "robot:systemctl list-units, on the computer, wpa_supplicant.service"]
+
+  - id: ssh
+    unit: "ssh.service"
+    group: stock
+    purpose: "Lets you log in on the command line over the network."
+    state_as_shipped: enabled
+    at_boot: keeps-running
+    safe_to_stop: {value: false, known_by: inferred, reason: "It is the network login.", evidence: ["robot:systemctl list-units, on the computer, ssh.service"]}
+    stops_working: "New logins over SSH."
+    page: "software/network.md"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer, ssh.service", "robot:systemctl list-units, on the computer, ssh.service"]
+
+  - id: gdm
+    unit: "gdm.service"
+    group: stock
+    purpose: "Starts the graphical desktop."
+    state_as_shipped: static
+    at_boot: keeps-running
+    safe_to_stop: {value: true, known_by: inferred, reason: "The robot's programs run in the container and do not need the desktop.", evidence: ["pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)"]}
+    stops_working: "The desktop, and remote desktop with it."
+    page: "software/operating-system.md"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer, gdm.service", "robot:systemctl list-units, on the computer, gdm.service", "pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)"]
+
+  - id: nxserver
+    unit: "nxserver.service"
+    group: stock
+    purpose: "NoMachine, a remote desktop program."
+    state_as_shipped: enabled
+    at_boot: keeps-running
+    safe_to_stop: {value: true, known_by: inferred, reason: "The robot's programs do not use it.", evidence: ["pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)", "source:maker-manual-chapter-1 section 1.7.1"]}
+    stops_working: "Remote desktop with NoMachine, which the maker's manual uses."
+    page: "software/network.md"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer, nxserver.service", "robot:systemctl list-units, on the computer, nxserver.service", "pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)", "source:maker-manual-chapter-1 section 1.7.1"]
+
+  - id: bluetooth
+    unit: "bluetooth.service"
+    group: stock
+    purpose: "Runs the computer's Bluetooth."
+    state_as_shipped: enabled
+    at_boot: keeps-running
+    safe_to_stop: {value: true, known_by: inferred, reason: "The gamepad reaches the robot through the control board, not through the computer's Bluetooth.", evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function packet_report_gamepad"]}
+    stops_working: "Bluetooth devices attached to the computer."
+    page: "software/operating-system.md"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer, bluetooth.service", "robot:systemctl list-units, on the computer, bluetooth.service"]
+
+  - id: jtop
+    unit: "jtop.service"
+    group: stock
+    purpose: "Collects processor, graphics, temperature and power readings for the monitoring program jtop."
+    state_as_shipped: enabled
+    at_boot: keeps-running
+    safe_to_stop: {value: true, known_by: inferred, reason: "Nothing of the robot's programs reads from it.", evidence: ["robot:/etc/systemd/system/jtop.service"]}
+    stops_working: "The program jtop on the computer."
+    command: "/usr/local/bin/jtop --force"
+    starts_after: "multi-user.target"
+    restart_policy: "on failure, after 10 s"
+    unit_file: "/etc/systemd/system/jtop.service"
+    page: "software/operating-system.md"
+    note: "Installed with the Python package jetson-stats, not by NVIDIA."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer, jtop.service", "robot:systemctl list-units, on the computer, jtop.service", "robot:/etc/systemd/system/jtop.service"]
+
+  - id: nvpmodel
+    unit: "nvpmodel.service"
+    group: stock
+    purpose: "Sets NVIDIA's power mode at every start, from /etc/nvpmodel.conf."
+    state_as_shipped: enabled
+    at_boot: runs-once
+    safe_to_stop: {value: true, known_by: inferred, reason: "It has ended by the time anybody can stop it.", evidence: ["robot:/etc/systemd/system/nvpmodel.service"]}
+    stops_working: "The computer keeps the mode it starts with."
+    command: "/usr/sbin/nvpmodel -f /etc/nvpmodel.conf"
+    starts_after: "nv.service (required)"
+    restart_policy: "none set (systemd's default is no restart)"
+    unit_file: "/etc/systemd/system/nvpmodel.service"
+    page: "software/operating-system.md"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer, nvpmodel.service", "robot:systemctl list-units, on the computer, nvpmodel.service", "robot:/etc/systemd/system/nvpmodel.service"]
+
+  - id: nvzramconfig
+    unit: "nvzramconfig.service"
+    group: stock
+    purpose: "Makes the four compressed swap areas in working memory at every start."
+    state_as_shipped: enabled
+    at_boot: runs-once
+    safe_to_stop: {value: true, known_by: inferred, reason: "It has ended by the time anybody can stop it; the swap areas stay.", evidence: ["robot:/etc/systemd/system/nvzramconfig.service", "evidence/2026-12-29-computer-and-container/memory.txt /dev/zram0"]}
+    stops_working: "If it does not run at the start, only the swap file is left."
+    command: "/etc/systemd/nvzramconfig.sh"
+    starts_after: "nv.service, nvpmodel.service"
+    restart_policy: "none set (systemd's default is no restart)"
+    unit_file: "/etc/systemd/system/nvzramconfig.service"
+    page: "software/storage-and-boot.md"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer, nvzramconfig.service", "robot:systemctl list-units, on the computer, nvzramconfig.service", "robot:/etc/systemd/system/nvzramconfig.service", "evidence/2026-12-29-computer-and-container/memory.txt /dev/zram0"]
+
+  - id: nv
+    unit: "nv.service"
+    group: stock
+    purpose: "NVIDIA's set-up of the hardware at every start; most of NVIDIA's other services wait for it."
+    state_as_shipped: enabled
+    at_boot: runs-once
+    safe_to_stop: {value: true, known_by: inferred, reason: "It has ended by the time anybody can stop it.", evidence: ["robot:/etc/systemd/system/nv.service"]}
+    stops_working: "If it does not run at the start: not known."
+    command: "/etc/systemd/nv.sh"
+    starts_after: "nvfb.service"
+    restart_policy: "none set (systemd's default is no restart)"
+    unit_file: "/etc/systemd/system/nv.service"
+    page: "software/operating-system.md"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer, nv.service", "robot:systemctl list-units, on the computer, nv.service", "robot:/etc/systemd/system/nv.service"]
+
+  - id: nvargus-daemon
+    unit: "nvargus-daemon.service"
+    group: stock
+    purpose: "NVIDIA's camera service, for cameras on the ribbon cable sockets."
+    state_as_shipped: enabled
+    at_boot: keeps-running
+    safe_to_stop: {value: true, known_by: inferred, reason: "The robot's camera is a USB device and does not use it.", evidence: ["robot:/etc/systemd/system/nvargus-daemon.service", "evidence/2026-12-29-computer-and-container/usb-devices.txt the camera's entry"]}
+    stops_working: "Nothing on this robot."
+    command: "/usr/sbin/nvargus-daemon"
+    starts_after: "nv.service, nvpmodel.service, network-online.target"
+    restart_policy: "on failure"
+    unit_file: "/etc/systemd/system/nvargus-daemon.service"
+    page: "software/operating-system.md"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer, nvargus-daemon.service", "robot:systemctl list-units, on the computer, nvargus-daemon.service", "robot:/etc/systemd/system/nvargus-daemon.service", "evidence/2026-12-29-computer-and-container/usb-devices.txt the camera's entry"]
+
+  - id: nvgetty
+    unit: "nvgetty.service"
+    group: stock
+    purpose: "Would offer a login console on a serial port of the 40-pin header."
+    state_as_shipped: disabled
+    at_boot: not-started
+    safe_to_stop: {value: true, known_by: inferred, reason: "It does not run.", evidence: ["robot:/etc/systemd/system/nvgetty.service"]}
+    stops_working: "Nothing."
+    command: "/etc/systemd/nvgetty.sh"
+    starts_after: "nv.service, nvpmodel.service, getty.target"
+    restart_policy: "none set (systemd's default is no restart)"
+    unit_file: "/etc/systemd/system/nvgetty.service"
+    page: "hardware/lidar.md"
+    note: "Leave it disabled: the lidar is connected to a serial port of the computer, ttyTHS1. NVIDIA's script opens exactly that port on this processor, at 115200 baud, and NVIDIA's own image has the service enabled, so switch it off after a fresh installation, and again whenever the package nvidia-l4t-init was updated, because the package carries the link that enables it. The unit's description names another port, ttyTHS0, which this computer does not have."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer, nvgetty.service", "robot:systemctl list-units, on the computer, nvgetty.service", "robot:/etc/systemd/system/nvgetty.service", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt /dev/lidar", "source:nvidia-jetpack-461-card-image section \"/etc/systemd/nvgetty.sh\"", "source:nvidia-l4t-r3276-packages section \"nvidia-l4t-init\""]
+
+  - id: "nv-l4t-usb-device-mode"
+    unit: "nv-l4t-usb-device-mode.service"
+    group: stock
+    purpose: "Makes the computer appear as a USB device, with a network and a serial console, to another computer that is connected to its USB device socket."
+    state_as_shipped: enabled
+    at_boot: runs-once
+    safe_to_stop: {value: true, known_by: inferred, reason: "The robot's programs do not use it.", evidence: ["source:maker-manual-chapter-1 section 1.4.2.3", "robot:systemctl list-units, on the computer, serial-getty@ttyGS0.service"]}
+    stops_working: "A login over a USB cable."
+    unit_file: "/opt/nvidia/l4t-usb-device-mode/nv-l4t-usb-device-mode.service"
+    page: "software/network.md"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer, nv-l4t-usb-device-mode.service", "robot:systemctl list-units, on the computer, nv-l4t-usb-device-mode.service", "source:maker-manual-chapter-1 section 1.4.2.3", "robot:systemctl list-units, on the computer, serial-getty@ttyGS0.service"]
+
+  - id: "nv-l4t-bootloader-config"
+    unit: "nv-l4t-bootloader-config.service"
+    group: stock
+    purpose: "Would set up start-up code that is kept in a separate flash chip."
+    state_as_shipped: enabled
+    at_boot: fails
+    safe_to_stop: {value: true, known_by: inferred, reason: "It does not run.", evidence: ["robot:systemctl status nv-l4t-bootloader-config.service", "evidence/2026-12-29-computer-and-container/board-release.txt TNSPEC"]}
+    stops_working: "Nothing that was noticed."
+    unit_file: "/opt/nvidia/l4t-bootloader-config/nv-l4t-bootloader-config.service"
+    page: "software/storage-and-boot.md"
+    note: "It failed on 2026-12-29. Its description is about a flash chip of type QSPI. The settings file /etc/nv_boot_control.conf names the set-up for a module with such a chip and a memory card (jetson-nano-qspi-sd), while this module has built-in memory. By NVIDIA's script the service then asks that chip for the version of its start-up code and ends with an error when it gets none; so this is the likely cause, though the messages of the failure were not read."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer, nv-l4t-bootloader-config.service", "robot:systemctl list-units, on the computer, nv-l4t-bootloader-config.service", "robot:systemctl status nv-l4t-bootloader-config.service", "evidence/2026-12-29-computer-and-container/board-release.txt TNSPEC"]
+
+  - id: modem-manager
+    unit: "ModemManager.service"
+    group: stock
+    purpose: "Looks for mobile phone modems among the USB and serial devices."
+    state_as_shipped: enabled
+    at_boot: keeps-running
+    safe_to_stop: {value: true, known_by: inferred, reason: "No part of the robot is a modem.", evidence: ["robot:/etc/udev/rules.d/99-ttyACM0.rules"]}
+    stops_working: "Mobile phone modems."
+    page: "software/operating-system.md"
+    note: "One of the maker's device rules is meant to keep it away from the control board's serial port."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer, ModemManager.service", "robot:systemctl list-units, on the computer, ModemManager.service", "robot:/etc/udev/rules.d/99-ttyACM0.rules"]
+
+  - id: timesyncd
+    unit: "systemd-timesyncd.service"
+    group: stock
+    purpose: "Sets the clock from the network."
+    state_as_shipped: enabled
+    at_boot: keeps-running
+    safe_to_stop: {value: true, known_by: inferred, reason: "No motion control depends on it.", evidence: ["evidence/2026-12-29-computer-and-container/operating-system.txt systemd-timesyncd.service active", "pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)", "robot:/etc/systemd/system/wifi.service, the start time that systemd recorded"]}
+    stops_working: "The clock is no longer corrected."
+    page: "software/operating-system.md"
+    note: "At each start the clock is wrong until the network is up. On 2026-12-29 it jumped forward by 2 hours and 27 minutes between 20 and 40 seconds after the kernel started, so times in log files before and after the jump do not fit together. The package ntp is also installed; its service is enabled and was not running."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer, systemd-timesyncd.service", "robot:systemctl list-units, on the computer, systemd-timesyncd.service", "evidence/2026-12-29-computer-and-container/operating-system.txt systemd-timesyncd.service active", "pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)", "robot:/etc/systemd/system/wifi.service, the start time that systemd recorded"]
+
+  - id: apt-daily-timer
+    unit: "apt-daily.timer"
+    group: stock
+    purpose: "Lets Ubuntu fetch the lists of new packages by itself: twice a day, and also 15 to 45 minutes after a start."
+    state_as_shipped: enabled
+    at_boot: keeps-running
+    safe_to_stop: {value: true, known_by: inferred, reason: "No program of the robot depends on it.", evidence: ["evidence/2026-12-29-computer-and-container/service-timers.txt apt-daily.timer"]}
+    stops_working: "New package lists are not fetched by themselves."
+    page: "software/operating-system.md"
+    note: "The run after a start comes from a settings file of NVIDIA's package nvidia-l4t-configs (/etc/systemd/system/apt-daily.timer.d/override.conf); apt-daily-upgrade.timer has the same."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer, apt-daily.timer", "robot:systemctl list-units, on the computer, apt-daily.timer", "evidence/2026-12-29-computer-and-container/service-timers.txt apt-daily.timer", "source:nvidia-l4t-r3276-packages section \"nvidia-l4t-configs\""]
+
+  - id: apt-daily-upgrade-timer
+    unit: "apt-daily-upgrade.timer"
+    group: stock
+    purpose: "Starts Ubuntu's own installing of updates once a day; without the package unattended-upgrades it installs nothing."
+    state_as_shipped: enabled
+    at_boot: keeps-running
+    safe_to_stop: {value: true, known_by: inferred, reason: "No program of the robot depends on it.", evidence: ["evidence/2026-12-29-computer-and-container/service-timers.txt apt-daily-upgrade.timer"]}
+    stops_working: "Nothing on this robot, because the package that would install the updates is missing."
+    page: "software/operating-system.md"
+    note: "The package unattended-upgrades is not among the computer's packages, so the timer installs nothing (inferred)."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer, apt-daily-upgrade.timer", "robot:systemctl list-units, on the computer, apt-daily-upgrade.timer", "evidence/2026-12-29-computer-and-container/service-timers.txt apt-daily-upgrade.timer"]
+
+  - id: snapd
+    unit: "snapd.service"
+    group: stock
+    purpose: "Manages programs in Ubuntu's snap format; none is installed."
+    state_as_shipped: enabled
+    at_boot: runs-once
+    safe_to_stop: {value: true, known_by: inferred, reason: "No snap is installed.", evidence: ["evidence/2026-12-29-computer-and-container/packages-other.txt No snaps are installed"]}
+    stops_working: "Installing snaps."
+    page: "software/operating-system.md"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer, snapd.service", "robot:systemctl list-units, on the computer, snapd.service", "evidence/2026-12-29-computer-and-container/packages-other.txt No snaps are installed"]

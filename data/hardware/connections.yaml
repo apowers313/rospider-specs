@@ -1,0 +1,634 @@
+about: One record per cable, from connector to connector. Only for a cable that is not wired pin to pin (straight or crossed) one further record per wire is added. What each pin carries, and at which voltage, is in data/hardware/pins.yaml.
+require: [origin]
+fields:
+  cable: {type: string, required: true, meaning: "The cable's name in this spec: what it joins. The records of single wires repeat the name of their cable."}
+  covers: {type: string, required: true, label: Record covers, values: [cable, wire], meaning: "cable: the whole cable. wire: one wire of a cable whose pin_order is see-wires."}
+  group: {type: string, required: true, values: [power, servo-bus, data], meaning: "The kind of cable. power: only brings a supply. servo-bus: joins servos to the control board or to each other. data: every other cable, also when it carries a supply beside the data."}
+  callout: {type: integer, label: No. in picture, meaning: "The number of the cable's tag in the photographs of the wiring; n/a in the record of a single wire."}
+  from_board: {type: string, required: true, label: From, meaning: "The board or device at the end nearer the battery (supply cables) or nearer the computer (all others), by the word used for it in data/hardware/connectors.yaml; a servo is written servo- and its ID."}
+  from_connector: {type: string, required: true, label: Connector, meaning: "The connector there, by its designator in data/hardware/connectors.yaml, or by its position if nothing is printed."}
+  to_board: {type: string, required: true, label: To, meaning: "The board or device at the other end, written in the same way."}
+  to_connector: {type: string, required: true, label: Connector there, meaning: "The connector at the other end, written in the same way; 'soldered' if there is none."}
+  wires: {type: integer, label: Wires, meaning: "Number of wires in the cable; n/a in the record of a single wire."}
+  pin_order: {type: string, required: true, label: Pin order, values: [straight, crossed, see-wires], meaning: "straight: pin 1 goes to pin 1 and so on. crossed: pin 1 goes to the last pin and so on. see-wires: neither; each wire has a record of its own. n/a in the record of a single wire."}
+  wire_colors: {type: list, label: Wire colors, meaning: "Color of the insulation of each wire as seen, in words, in the order of the pins at the 'from' end; one color in the record of a single wire."}
+  wire_gauge_awg: {type: integer, label: Wire gauge (AWG), meaning: "Thickness printed on the wires or found with a gauge."}
+  length_mm: {type: integer, label: Length (mm), meaning: "Length of the cable between its plugs."}
+  plug_shapes: {type: string, label: Plugs, meaning: "What the plugs at both ends look like, the 'from' end first: kind, straight or angled, and anything on the cable such as a ferrite sleeve."}
+  route: {type: string, label: Route, meaning: "Where the cable runs in the robot and what holds it."}
+  from_pin: {type: string, label: From pin, meaning: "Single wire only: the pin's number or name at the 'from' end, in quotes; n/a for a whole cable."}
+  to_pin: {type: string, label: To pin, meaning: "Single wire only: the pin at the other end, in quotes, or 'not connected'; n/a for a whole cable."}
+records:
+  - id: computer-supply-cable
+    cable: computer supply cable
+    covers: cable
+    group: power
+    from_board: control-board
+    from_connector: 5V5A-OUT
+    to_board: computer-carrier
+    to_connector: round supply socket (barrel jack)
+    wires: {unknown: teardown-photo}
+    pin_order: {unknown: teardown-measure}
+    wire_colors: {unknown: teardown-photo}
+    length_mm: {unknown: teardown-measure, note: "no document states it; the two sockets are about 100 mm apart in a straight line"}
+    plug_shapes: {value: "USB-C plug, angled so that the cable leaves toward the robot's rear; round plug, angled", known_by: maker-document, evidence: ["source:maker-control-board-installation-guide page 3, cables for the Jetson Nano", "pending: photograph of the examined robot from its left side, 2026-12-27"]}
+    route: {value: "From the left side of the control board under or behind the computer to its right side, where the round socket is the rearmost one.", known_by: inferred, reason: "The two sockets lie on opposite sides of the robot in the maker's drawings; the cable itself is not drawn in place.", evidence: ["source:maker-manual-chapter-1 section 1.2.1.2, figures of the control board's cable", "source:maker-control-board-installation-guide page 3"]}
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4", "source:maker-manual-chapter-1 section 1.2.2.1, figure of the Jetson Nano", "source:maker-control-board-installation-guide page 3, cables for the Jetson Nano"]
+    note: A cable from USB-C to a round plug. Not the socket that the manual lists for Jetson Orin computers. At the reading of 2026-12-29 this cable did not feed the computer; a wall supply did.
+
+  - id: control-board-data-cable
+    cable: control board data cable
+    covers: cable
+    group: data
+    from_board: computer-carrier
+    from_connector: USB socket, upper right
+    to_board: control-board
+    to_connector: UART
+    wires: {unknown: teardown-photo}
+    pin_order: {unknown: teardown-measure}
+    wire_colors: {unknown: teardown-photo}
+    length_mm: {value: 220, known_by: inferred, reason: "Read against the squares of the cutting mat on which the cable lies in the maker's video, taken as 10 mm; about 20 mm uncertain. The robot in the video has a Jetson Orin computer.", evidence: ["source:maker-assembly-videos video 1, 0:07"]}
+    plug_shapes: {value: "USB-A plug, angled so that the cable leaves upward; USB-C plug, angled so that it leaves toward the front; a ferrite sleeve near the USB-A plug", known_by: seen, evidence: ["pending: photograph of the examined robot from its left side, 2026-12-27", "source:maker-control-board-installation-guide page 3, cables for the Jetson Nano"]}
+    route: {value: "From the socket UART on the left side forward, between the turntable's housing and the boards to the right side, over the front right corner of the top plate, and from above into the computer.", known_by: seen, evidence: ["pending: photograph of the examined robot from its left side, 2026-12-27"]}
+    conflict: "The manual's figure and video 3 (1:11 to 1:45) lay this cable the other way, from UART to the rear and through the gap between the computer and the plate under it; the USB-C plug is then turned round. The robot in the video has a Jetson Orin computer."
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.2.1.2", "source:maker-control-board-installation-guide page 3, cables for the Jetson Nano", "evidence/2026-12-29-computer-and-container/usb-devices.txt 1a86:55d4"]
+    note: The computer sees the control board on port 3 of its USB hub. The manual calls the socket on the control board its front Type-C port. It also carries 5 V from the computer to the control board, which then runs without the battery.
+
+  - id: depth-camera-cable
+    cable: depth camera cable
+    covers: cable
+    group: data
+    from_board: computer-carrier
+    from_connector: USB socket, upper left
+    to_board: depth-camera
+    to_connector: USB socket of the camera
+    wires: {unknown: teardown-photo}
+    pin_order: {unknown: teardown-measure}
+    wire_colors: {unknown: teardown-photo}
+    length_mm: {value: 550, known_by: inferred, reason: "The kits with this camera hold one data cable of 550 mm, and no other cable for it is listed.", evidence: ["source:maker-manual-chapter-1 section 1.1.2"]}
+    plug_shapes: {value: "USB-A plug, angled so that the cable leaves upward; white plug with six contacts for the camera", known_by: maker-document, evidence: ["source:maker-assembly-videos video 2, 0:20 to 1:00", "pending: photograph of the examined robot from its left side, 2026-12-27"]}
+    route: {value: "From the upper left USB socket up, through the gap between the top plate and the housing of the turntable on the right side, along the right side of the arm, through the window of the camera bracket from behind into the camera. Two cable ties hold it to the arm, with a loop left at each joint.", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.1.2, figure of the camera's cable", "source:maker-assembly-videos video 2, 0:12 to 0:40", "source:maker-assembly-videos video 3, 2:59 to 3:45"]}
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.2.1.2", "evidence/2026-12-29-computer-and-container/usb-devices.txt 3251:1930"]
+    note: The computer sees the camera on port 1 of its USB hub.
+
+  - id: lidar-cable
+    cable: lidar cable
+    covers: cable
+    group: data
+    from_board: expansion-board
+    from_connector: lidar socket
+    to_board: lidar
+    to_connector: lidar socket
+    wires: {value: 4, known_by: seen, evidence: ["pending: photograph of the examined robot from its left side, 2026-12-27"], note: "counted at the expansion board, where all four places of the plug hold a wire"}
+    pin_order: {unknown: teardown-measure}
+    wire_colors: {value: [black, black, black, black], known_by: seen, evidence: ["pending: photograph of the examined robot from its left side, 2026-12-27"], note: "all alike, so only a meter tells which is which"}
+    length_mm: {unknown: teardown-measure, note: "the two sockets are about 120 mm apart in a straight line, by the robot model and the maker's pictures"}
+    plug_shapes: {value: "white plug with four contacts, 1.5 mm apart (ZH kind), at both ends", known_by: inferred, reason: "At the expansion board the plug and its cream-colored socket are seen, and their shape is that of the ZH kind. The lidar's end follows from its data sheet.", evidence: ["pending: photograph of the examined robot from its left side, 2026-12-27", "source:ldrobot-stl-19p-data-sheet section 5.3"]}
+    route: {unknown: teardown-photo, note: "from the left end of the expansion board forward to the lidar behind the front of the body"}
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.8.2.1", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt serial ports, /dev/lidar"]
+    note: The lidar's data reaches the computer on the serial port ttyTHS1, not over USB. The lidar's own socket has four contacts.
+
+  - id: battery-cable
+    cable: battery cable
+    covers: cable
+    group: power
+    from_board: battery
+    from_connector: plug between the battery and the robot
+    to_board: control-board
+    to_connector: J8
+    wires: {value: 2, known_by: maker-document, evidence: ["source:maker-assembly-videos video 3, 2:34 to 2:38"]}
+    pin_order: {value: straight, known_by: maker-document, evidence: ["source:maker-assembly-videos video 3, 2:34 to 2:38"], note: "red meets red and black meets black at the plug; check the polarity with a meter all the same"}
+    wire_colors: {value: [red, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the lights"]}
+    length_mm: {unknown: teardown-measure, note: "in the maker's video the plug can be drawn out of the battery bay by about 80 mm"}
+    plug_shapes: {value: "black two-way in-line plug with a clip; bare wire ends under the two screws, each with a short sleeve of its color", known_by: maker-document, evidence: ["source:maker-assembly-videos video 3, 2:34 to 2:38", "source:maker-manual-chapter-1 section 1.3.1.2, photograph of the charger jack"]}
+    route: {value: "From J8 down through the opening of the deck beside it, on the right side, into the battery bay. The joined plug and the slack are pushed in beside the pack on the robot's left, past the edge of the opening, between bottom plate and deck.", known_by: maker-document, evidence: ["source:maker-assembly-videos video 3, 2:33 to 2:42", "source:maker-manual-chapter-1 section 1.3.1.2, photograph of the charger jack"], note: "In the same video the pack's leads leave it at its front end, at the corner on the robot's left."}
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4", "source:maker-manual-chapter-1 section 1.3.1.2"]
+    note: The manual's photographs show the red wire at the screw next to the charger jack and the black one at the other screw. The pictures are of the maker's robots, not of the examined one.
+
+  - id: arm-servo-cable
+    cable: arm servo cable
+    covers: cable
+    group: servo-bus
+    from_board: control-board
+    from_connector: {value: "P1 to P10: of the four on the top, the front one of the outer two", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.1.2, figure of the arm's cable"]}
+    to_board: {value: servo-20, known_by: inferred, reason: "The figure shows the cable at the servo that stands on the turntable of the arm; which ID it has follows from its place.", evidence: ["source:maker-manual-chapter-1 section 1.2.1.2, figure of the arm's cable"]}
+    to_connector: servo socket
+    wires: {value: 3, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.1.2"]}
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.1.2, figure of the arm's cable"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "about 100 mm of it hang out of the body in the maker's video while the arm is off"}
+    plug_shapes: {value: "PH2.0 plug at the board; white 5264 plug at servo 20", known_by: inferred, reason: "The sockets on the top of the board have contacts 2.0 mm apart in the maker's photograph; servo 20 is an HX-35H, whose sockets are 5264.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-hx-35h-user-manual page 3", "source:maker-assembly-videos video 1, 0:07"]}
+    route: {value: "Up through the gap between the top plate and the housing of the turntable, behind the arm on the left side. It must allow the whole turn of the turntable.", known_by: maker-document, evidence: ["source:maker-assembly-videos video 1, 0:07 and 1:04 to 1:20"]}
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.2.1.2"]
+    note: Carries battery voltage, ground and the servo bus to the whole arm.
+    conflict: "This row follows the manual's figure. On the examined robot servo 20 is fed from servo 19 instead: two loose cables come from under the turntable, one with a PH2.0 plug for the board and one with a 5264 plug for servo 20. Joined in this way the robot works. So board, servo 19, servo 20 and the rest of the arm are one chain there, and the first cable carries the current of six servos."
+
+  - id: display-cable
+    cable: display cable
+    covers: cable
+    group: data
+    from_board: control-board
+    from_connector: {value: P02, known_by: inferred, reason: The firmware file writes to the display on the two pins that lead to P02 only., evidence: ["source:maker-schematic sheet 2, P02", "source:maker-control-board-firmware address 0x08007F10"]}
+    to_board: display
+    to_connector: {unknown: teardown-photo}
+    wires: {value: 4, known_by: inferred, reason: "Both sockets have four contacts and the module needs all four.", evidence: ["source:maker-schematic sheet 2, P02", "source:maker-oled-module-schematic"]}
+    pin_order: {value: straight, known_by: inferred, reason: "By the two schematics contact 1 is 5 V, 2 ground, 3 SDA and 4 SCL at both ends.", evidence: ["source:maker-schematic sheet 2, P02", "source:maker-oled-module-schematic"]}
+    wire_colors: {unknown: teardown-photo}
+    length_mm: {unknown: teardown-measure, note: "the two sockets are about 160 mm apart in a straight line, by the robot model and the maker's pictures"}
+    plug_shapes: {value: "four contacts at both ends; at the display a socket 12.5 mm long, as a four-way XH socket has it", known_by: inferred, reason: "Worked out from the display module drawn in the maker's robot model.", evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL", "source:maker-schematic sheet 2, P02"]}
+    route: {unknown: teardown-photo, note: "from the rear edge of the control board down through the deck and forward to the front plate; the display's socket is at its end on the robot's right"}
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.8.1"]
+    note: The manual's block diagram joins the display to the control board by I2C; the cable has not been seen.
+
+  - id: voice-device-cable
+    cable: voice device cable
+    covers: cable
+    group: data
+    from_board: computer-carrier
+    from_connector: USB, lower right socket
+    to_board: sound-device
+    to_connector: {value: USB-C, known_by: maker-document, evidence: ["source:maker-wonderecho-pro-flashing-guide page 1", "source:maker-manual-chapter-1 page 24"]}
+    wires: {unknown: teardown-photo}
+    pin_order: straight
+    wire_colors: {unknown: teardown-photo}
+    length_mm: {value: 280, known_by: inferred, reason: "The kits with a voice device list a USB-C cable of 280 mm, and no other use for it is named.", evidence: ["source:maker-manual-chapter-1 section 1.1.2"]}
+    origin: off-the-shelf
+    known_by: maker-document
+    plug_shapes: {value: "USB-A plug, angled; USB-C plug", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 pages 24 and 27"]}
+    route: {value: "From the right side of the computer up to the device on the top plate.", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 pages 24 and 27"]}
+    evidence: ["source:maker-manual-chapter-1 page 27"]
+    note: "One cable, for the Advanced and the Ultimate kit alike; the array's housing has one USB-C socket underneath, although its bare boards have two USB connections. Not plugged in on the examined robot."
+
+  - id: leg-1-cable-1
+    cable: leg 1 (left front), board to hip
+    covers: cable
+    group: servo-bus
+    from_board: control-board
+    from_connector: "P1 to P10: one of the three underneath on the robot's left"
+    to_board: servo-5
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "5264 at both ends"
+    route: "Over the deck, under the board, to the notch above the hip servo, whose sockets face up just below the deck."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "The board has six sockets underneath, three on each side, and the robot six legs with three servos each; every servo has two sockets, one in and one on. The maker's photographs show flat black cables that run from the body to each hip and from joint to joint. No picture shows a plug in the board."
+    evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"]
+
+  - id: leg-1-cable-2
+    cable: leg 1 (left front), hip to upper leg
+    covers: cable
+    group: servo-bus
+    from_board: servo-5
+    from_connector: servo socket
+    to_board: servo-3
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "5264 at both ends"
+    route: "Over the hip joint, with a loop that lets the leg swing."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Each servo has two sockets, and the maker's photographs show a loop of flat black cable at each joint. The order follows the leg outward; it was not seen plug by plug."
+    evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"]
+
+  - id: leg-1-cable-3
+    cable: leg 1 (left front), upper to lower leg
+    covers: cable
+    group: servo-bus
+    from_board: servo-3
+    from_connector: servo socket
+    to_board: servo-1
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "5264 at both ends"
+    route: "Past the knee, with a loop on the open side of the leg."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Each servo has two sockets, and the maker's photographs show a loop of flat black cable at each joint. The order follows the leg outward; it was not seen plug by plug."
+    evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"]
+
+  - id: leg-2-cable-1
+    cable: leg 2 (left middle), board to hip
+    covers: cable
+    group: servo-bus
+    from_board: control-board
+    from_connector: "P1 to P10: one of the three underneath on the robot's left"
+    to_board: servo-11
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "5264 at both ends"
+    route: "Over the deck, under the board, to the notch above the hip servo, whose sockets face up just below the deck."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "The board has six sockets underneath, three on each side, and the robot six legs with three servos each; every servo has two sockets, one in and one on. The maker's photographs show flat black cables that run from the body to each hip and from joint to joint. No picture shows a plug in the board."
+    evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"]
+
+  - id: leg-2-cable-2
+    note: "Seen on the examined robot (photograph of 2026-12-27): both sockets of this hip servo hold a white plug with three black wires, and one of the two cables leads over the edge of the deck to the leg."
+    cable: leg 2 (left middle), hip to upper leg
+    covers: cable
+    group: servo-bus
+    from_board: servo-11
+    from_connector: servo socket
+    to_board: servo-9
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "5264 at both ends"
+    route: "Over the hip joint, with a loop that lets the leg swing."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Each servo has two sockets, and the maker's photographs show a loop of flat black cable at each joint. The order follows the leg outward; it was not seen plug by plug."
+    evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"]
+
+  - id: leg-2-cable-3
+    cable: leg 2 (left middle), upper to lower leg
+    covers: cable
+    group: servo-bus
+    from_board: servo-9
+    from_connector: servo socket
+    to_board: servo-7
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "5264 at both ends"
+    route: "Past the knee, with a loop on the open side of the leg."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Each servo has two sockets, and the maker's photographs show a loop of flat black cable at each joint. The order follows the leg outward; it was not seen plug by plug."
+    evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"]
+
+  - id: leg-3-cable-1
+    cable: leg 3 (left rear), board to hip
+    covers: cable
+    group: servo-bus
+    from_board: control-board
+    from_connector: "P1 to P10: one of the three underneath on the robot's left"
+    to_board: servo-17
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "5264 at both ends"
+    route: "Over the deck, under the board, to the notch above the hip servo, whose sockets face up just below the deck."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "The board has six sockets underneath, three on each side, and the robot six legs with three servos each; every servo has two sockets, one in and one on. The maker's photographs show flat black cables that run from the body to each hip and from joint to joint. No picture shows a plug in the board."
+    evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"]
+
+  - id: leg-3-cable-2
+    cable: leg 3 (left rear), hip to upper leg
+    covers: cable
+    group: servo-bus
+    from_board: servo-17
+    from_connector: servo socket
+    to_board: servo-15
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "5264 at both ends"
+    route: "Over the hip joint, with a loop that lets the leg swing."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Each servo has two sockets, and the maker's photographs show a loop of flat black cable at each joint. The order follows the leg outward; it was not seen plug by plug."
+    evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"]
+
+  - id: leg-3-cable-3
+    cable: leg 3 (left rear), upper to lower leg
+    covers: cable
+    group: servo-bus
+    from_board: servo-15
+    from_connector: servo socket
+    to_board: servo-13
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "5264 at both ends"
+    route: "Past the knee, with a loop on the open side of the leg."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Each servo has two sockets, and the maker's photographs show a loop of flat black cable at each joint. The order follows the leg outward; it was not seen plug by plug."
+    evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"]
+
+  - id: leg-4-cable-1
+    cable: leg 4 (right rear), board to hip
+    covers: cable
+    group: servo-bus
+    from_board: control-board
+    from_connector: "P1 to P10: one of the three underneath on the robot's right"
+    to_board: servo-18
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "5264 at both ends"
+    route: "Over the deck, under the board, to the notch above the hip servo, whose sockets face up just below the deck."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "The board has six sockets underneath, three on each side, and the robot six legs with three servos each; every servo has two sockets, one in and one on. The maker's photographs show flat black cables that run from the body to each hip and from joint to joint. No picture shows a plug in the board."
+    evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"]
+
+  - id: leg-4-cable-2
+    cable: leg 4 (right rear), hip to upper leg
+    covers: cable
+    group: servo-bus
+    from_board: servo-18
+    from_connector: servo socket
+    to_board: servo-16
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "5264 at both ends"
+    route: "Over the hip joint, with a loop that lets the leg swing."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Each servo has two sockets, and the maker's photographs show a loop of flat black cable at each joint. The order follows the leg outward; it was not seen plug by plug."
+    evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"]
+
+  - id: leg-4-cable-3
+    cable: leg 4 (right rear), upper to lower leg
+    covers: cable
+    group: servo-bus
+    from_board: servo-16
+    from_connector: servo socket
+    to_board: servo-14
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "5264 at both ends"
+    route: "Past the knee, with a loop on the open side of the leg."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Each servo has two sockets, and the maker's photographs show a loop of flat black cable at each joint. The order follows the leg outward; it was not seen plug by plug."
+    evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"]
+
+  - id: leg-5-cable-1
+    cable: leg 5 (right middle), board to hip
+    covers: cable
+    group: servo-bus
+    from_board: control-board
+    from_connector: "P1 to P10: one of the three underneath on the robot's right"
+    to_board: servo-12
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "5264 at both ends"
+    route: "Over the deck, under the board, to the notch above the hip servo, whose sockets face up just below the deck."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "The board has six sockets underneath, three on each side, and the robot six legs with three servos each; every servo has two sockets, one in and one on. The maker's photographs show flat black cables that run from the body to each hip and from joint to joint. No picture shows a plug in the board."
+    evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"]
+
+  - id: leg-5-cable-2
+    cable: leg 5 (right middle), hip to upper leg
+    covers: cable
+    group: servo-bus
+    from_board: servo-12
+    from_connector: servo socket
+    to_board: servo-10
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "5264 at both ends"
+    route: "Over the hip joint, with a loop that lets the leg swing."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Each servo has two sockets, and the maker's photographs show a loop of flat black cable at each joint. The order follows the leg outward; it was not seen plug by plug."
+    evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"]
+
+  - id: leg-5-cable-3
+    cable: leg 5 (right middle), upper to lower leg
+    covers: cable
+    group: servo-bus
+    from_board: servo-10
+    from_connector: servo socket
+    to_board: servo-8
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "5264 at both ends"
+    route: "Past the knee, with a loop on the open side of the leg."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Each servo has two sockets, and the maker's photographs show a loop of flat black cable at each joint. The order follows the leg outward; it was not seen plug by plug."
+    evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"]
+
+  - id: leg-6-cable-1
+    cable: leg 6 (right front), board to hip
+    covers: cable
+    group: servo-bus
+    from_board: control-board
+    from_connector: "P1 to P10: one of the three underneath on the robot's right"
+    to_board: servo-6
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "5264 at both ends"
+    route: "Over the deck, under the board, to the notch above the hip servo, whose sockets face up just below the deck."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "The board has six sockets underneath, three on each side, and the robot six legs with three servos each; every servo has two sockets, one in and one on. The maker's photographs show flat black cables that run from the body to each hip and from joint to joint. No picture shows a plug in the board."
+    evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"]
+
+  - id: leg-6-cable-2
+    cable: leg 6 (right front), hip to upper leg
+    covers: cable
+    group: servo-bus
+    from_board: servo-6
+    from_connector: servo socket
+    to_board: servo-4
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "5264 at both ends"
+    route: "Over the hip joint, with a loop that lets the leg swing."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Each servo has two sockets, and the maker's photographs show a loop of flat black cable at each joint. The order follows the leg outward; it was not seen plug by plug."
+    evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"]
+
+  - id: leg-6-cable-3
+    cable: leg 6 (right front), upper to lower leg
+    covers: cable
+    group: servo-bus
+    from_board: servo-4
+    from_connector: servo socket
+    to_board: servo-2
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "5264 at both ends"
+    route: "Past the knee, with a loop on the open side of the leg."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Each servo has two sockets, and the maker's photographs show a loop of flat black cable at each joint. The order follows the leg outward; it was not seen plug by plug."
+    evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"]
+
+  - id: turntable-servo-cable
+    cable: turntable servo cable
+    covers: cable
+    group: servo-bus
+    from_board: control-board
+    from_connector: "P1 to P10: one of the four on the top"
+    to_board: servo-19
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "PH2.0 at both ends"
+    route: "Inside the body, from the control board forward to the housing under the turntable."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Servo 19 sits in the body and does not turn with the arm; it is an HTS-20H, whose sockets are PH2.0 like those on the top of the board. The maker's documents do not show its cable; on the examined robot a cable with a PH2.0 plug comes from under the turntable."
+    note: "On the examined robot a second cable leads from servo 19 on to servo 20, so this one feeds the whole arm there."
+    evidence: ["pending: photograph of the examined robot from its left side, 2026-12-27","source:maker-schematic sheet 2, P1 to P10", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-hts-20h-user-manual page 4"]
+
+  - id: arm-cable-21
+    cable: arm, servo 20 to servo 21
+    covers: cable
+    group: servo-bus
+    from_board: servo-20
+    from_connector: servo socket
+    to_board: servo-21
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "5264 at servo 20; the plug that fits the HX-12H at servo 21"
+    route: "Along the left side of the arm, with a loop at the joint."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Each servo has two sockets, and the maker's videos show a loop of flat black cable at each joint of the arm, all on the arm's left side. The order follows the arm outward; it was not seen plug by plug."
+    evidence: ["source:maker-assembly-videos video 1, 0:07 to 0:46", "source:maker-assembly-videos video 3, 1:11"]
+    note: "Whether the HX-12H has PH2.0 or 5264 sockets is not settled; if they are PH2.0, this is a cable with two different plugs."
+
+  - id: arm-cable-22
+    cable: arm, servo 21 to servo 22
+    covers: cable
+    group: servo-bus
+    from_board: servo-21
+    from_connector: servo socket
+    to_board: servo-22
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "the plug that fits the HX-12H, at both ends"
+    route: "Along the left side of the arm, with a loop at the joint."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Each servo has two sockets, and the maker's videos show a loop of flat black cable at each joint of the arm, all on the arm's left side. The order follows the arm outward; it was not seen plug by plug."
+    evidence: ["source:maker-assembly-videos video 1, 0:07 to 0:46", "source:maker-assembly-videos video 3, 1:11"]
+
+  - id: arm-cable-23
+    cable: arm, servo 22 to servo 23
+    covers: cable
+    group: servo-bus
+    from_board: servo-22
+    from_connector: servo socket
+    to_board: servo-23
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "the plug that fits the HX-12H, at both ends"
+    route: "Along the left side of the arm, with a loop at the joint."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Each servo has two sockets, and the maker's videos show a loop of flat black cable at each joint of the arm, all on the arm's left side. The order follows the arm outward; it was not seen plug by plug."
+    evidence: ["source:maker-assembly-videos video 1, 0:07 to 0:46", "source:maker-assembly-videos video 3, 1:11"]
+
+  - id: arm-cable-24
+    cable: arm, servo 23 to servo 24
+    covers: cable
+    group: servo-bus
+    from_board: servo-23
+    from_connector: servo socket
+    to_board: servo-24
+    to_connector: servo socket
+    wires: 3
+    pin_order: {value: straight, known_by: inferred, reason: "Contact 1 is ground, 2 the supply and 3 the signal at both ends by the schematic and the servo manuals, so only a cable that joins equal numbers can work.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-hx-35h-user-manual page 3"]}
+    wire_colors: {value: [black, black, black], known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the standing robot"], note: "all three alike, so nothing but the plug tells the contacts apart"}
+    length_mm: {unknown: teardown-measure, note: "the maker's spare cables are 160 and 200 mm long"}
+    plug_shapes: "the plug that fits the HX-12H, at both ends"
+    route: "Along the left side of the arm, with a loop at the joint."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Each servo has two sockets, and the maker's videos show a loop of flat black cable at each joint of the arm, all on the arm's left side. The order follows the arm outward; it was not seen plug by plug."
+    evidence: ["source:maker-assembly-videos video 1, 0:07 to 0:46", "source:maker-assembly-videos video 3, 1:11"]
+    note: "This cable passes the wrist, which turns; it needs the longest loop."
+
+  - id: antenna-cable
+    cable: antenna lead of the radio card
+    covers: cable
+    group: data
+    from_board: radio-card
+    from_connector: antenna socket
+    to_board: antenna plate
+    to_connector: {unknown: teardown-photo}
+    wires: {unknown: teardown-photo, note: "number of leads: one or two"}
+    pin_order: n/a
+    wire_colors: {unknown: teardown-photo}
+    length_mm: {unknown: teardown-measure}
+    plug_shapes: {unknown: teardown-photo}
+    route: {value: "From the radio card under the computer to the flat antenna plate that stands on two standoffs at the rear end of the computer, below the top plate.", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 page 10", "source:maker-control-board-installation-guide page 3"]}
+    origin: unknown
+    known_by: inferred
+    reason: "The maker's manual mounts an antenna plate beside the computer, and the only radio of the robot is the card in the carrier board. The leads themselves are not drawn."
+    evidence: ["source:maker-manual-chapter-1 page 10", "evidence/2026-12-29-computer-and-container/pci.txt 01:00.0"]

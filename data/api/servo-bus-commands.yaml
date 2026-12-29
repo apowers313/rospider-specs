@@ -1,0 +1,556 @@
+about: One record per command that can be sent to a servo on the servo bus.
+index: name
+require: [origin]
+complete: true
+fields:
+  name: {type: string, required: true, label: Command, meaning: "The command, spelled as in the published description of the protocol."}
+  command_number: {type: string, required: true, label: Number, meaning: "The command number carried in the packet, in hexadecimal with two digits and in quotes (without quotes YAML turns it into another number)."}
+  direction: {type: string, required: true, values: [to-servo, to-servo-and-back], meaning: "to-servo: the servo is only told something. to-servo-and-back: the servo answers with a packet of its own."}
+  purpose: {type: string, required: true, meaning: "What it sets, starts or reads, in one sentence."}
+  payload_length_bytes: {type: string, label: Payload length (bytes), meaning: "Number of parameter bytes, without header, ID, length, command number and checksum."}
+  payload: {type: string, label: Payload bytes, meaning: "The parameter bytes in order, by field name; each field has a record in packet-fields.yaml."}
+  reply: {type: string, meaning: "What the servo sends back and in which bytes; 'none' if it does not answer."}
+  to_all_servos: {type: boolean, label: Can go to all servos, meaning: "True if it can be sent once to every servo on the bus."}
+  stored_when_off: {type: boolean, label: Kept when power is off, meaning: "True if the servo still has the setting after its power was switched off."}
+  moves_robot: {type: boolean, required: true, label: Moves the robot, meaning: "True if using it can make any joint move or let any joint go limp, directly or by starting or commanding something that does."}
+  hazards: {type: list, ref: "data/hazards.yaml#id", meaning: "Ids of the records in data/hazards.yaml that apply to using this. Read them before you use it."}
+  risk: {type: string, meaning: "What can go wrong for the robot or a person when it is sent; 'none known' if nothing is known."}
+  control_board_command: {type: string, ref: "data/api/control-board-commands.yaml#name", label: Sent through, meaning: "The control board command (a name in control-board-commands.yaml) that makes the board send it; n/a if the maker's library offers no way."}
+  tested_on_models: {type: string, label: Tested on servo models, meaning: "The servo models of the examined robot on which it was tried; 'none' if it was not tried."}
+records:
+  - id: servo-move-time-write
+    name: "SERVO_MOVE_TIME_WRITE"
+    command_number: "0x01"
+    direction: to-servo
+    purpose: "Turns the servo to a position within a given time, starting at once."
+    payload_length_bytes: "4"
+    payload: "position, time"
+    reply: "none"
+    to_all_servos: true
+    stored_when_off: n/a
+    moves_robot: true
+    hazards: n/a
+    risk: "The joint moves at once, however far it is. A new command cuts the running movement short."
+    control_board_command: {value: "bus_servo_set_position", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08013E54"]}
+    tested_on_models: {value: "HX-35H", known_by: inferred, evidence: ["pending: reading of 2026-12-28, runs/walk-1 to walk-3", "source:maker-product-page"], reason: "The legs walked on this command; the maker names this model for the leg servos, and their labels have not been read."}
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_MOVE_TIME_WRITE"]
+
+  - id: servo-move-time-read
+    name: "SERVO_MOVE_TIME_READ"
+    command_number: "0x02"
+    direction: to-servo-and-back
+    purpose: "Reads the last target position and time that were sent."
+    payload_length_bytes: "0"
+    payload: "none"
+    reply: "4 bytes: position, time"
+    to_all_servos: false
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    control_board_command: n/a
+    tested_on_models: "none"
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_MOVE_TIME_READ"]
+
+  - id: servo-move-time-wait-write
+    name: "SERVO_MOVE_TIME_WAIT_WRITE"
+    command_number: "0x07"
+    direction: to-servo
+    purpose: "Gives the servo a position and a time that it keeps until the start command."
+    payload_length_bytes: "4"
+    payload: "position, time"
+    reply: "none"
+    to_all_servos: true
+    stored_when_off: {unknown: robot-on, note: "the document does not say whether a waiting movement survives switching off"}
+    moves_robot: false
+    hazards: n/a
+    risk: "The movement begins with the next start command, whoever sends it."
+    control_board_command: n/a
+    tested_on_models: "none"
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_MOVE_TIME_WAIT_WRITE"]
+    note: "With this and the start command several servos can begin at the same moment."
+
+  - id: servo-move-time-wait-read
+    name: "SERVO_MOVE_TIME_WAIT_READ"
+    command_number: "0x08"
+    direction: to-servo-and-back
+    purpose: "Reads the position and time that wait for the start command."
+    payload_length_bytes: "0"
+    payload: "none"
+    reply: "4 bytes: position, time"
+    to_all_servos: false
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    control_board_command: n/a
+    tested_on_models: "none"
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_MOVE_TIME_WAIT_READ"]
+    note: "The document heads the answer to this command with the name of command 2, but with the number 8."
+
+  - id: servo-move-start
+    name: "SERVO_MOVE_START"
+    command_number: "0x0B"
+    direction: to-servo
+    purpose: "Starts the movement given before with SERVO_MOVE_TIME_WAIT_WRITE."
+    payload_length_bytes: "0"
+    payload: "none"
+    reply: "none"
+    to_all_servos: true
+    stored_when_off: n/a
+    moves_robot: true
+    hazards: n/a
+    risk: "Every servo with a waiting movement starts if it is sent to all."
+    control_board_command: n/a
+    tested_on_models: "none"
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_MOVE_START"]
+
+  - id: servo-move-stop
+    name: "SERVO_MOVE_STOP"
+    command_number: "0x0C"
+    direction: to-servo
+    purpose: "Stops the servo where it is."
+    payload_length_bytes: "0"
+    payload: "none"
+    reply: "none"
+    to_all_servos: true
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "Stopping some legs in the middle of a step can leave the robot badly supported."
+    control_board_command: {value: "bus_servo_stop", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08013FB4"]}
+    tested_on_models: "none"
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_MOVE_STOP"]
+
+  - id: servo-id-write
+    name: "SERVO_ID_WRITE"
+    command_number: "0x0D"
+    direction: to-servo
+    purpose: "Gives the servo another ID."
+    payload_length_bytes: "1"
+    payload: "new_id"
+    reply: "none"
+    to_all_servos: true
+    stored_when_off: true
+    moves_robot: false
+    hazards: ["servo-id-write-reaches-all"]
+    risk: "Sent to all servos it renumbers every one of them; two servos with one ID move together and spoil each other's answers. Connect only the servo that is to be changed."
+    control_board_command: {value: "bus_servo_set_id", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08013E18"]}
+    tested_on_models: "none"
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_ID_WRITE"]
+
+  - id: servo-id-read
+    name: "SERVO_ID_READ"
+    command_number: "0x0E"
+    direction: to-servo-and-back
+    purpose: "Reads the ID."
+    payload_length_bytes: "0"
+    payload: "none"
+    reply: "1 byte: id"
+    to_all_servos: true
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "Sent to all servos it works only with a single servo on the bus; several answers would spoil each other."
+    control_board_command: {value: "bus_servo_read_id", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0801398C"]}
+    tested_on_models: {value: "HX-35H, HTS-20H and HX-12H", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-product-page"], reason: "All 24 servos of the examined robot answered this read through the control board; the maker names these three models for the robot, and their labels have not been read."}
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_ID_READ"]
+    note: "The only read command that is answered when it is sent to ID 254."
+
+  - id: servo-angle-offset-adjust
+    name: "SERVO_ANGLE_OFFSET_ADJUST"
+    command_number: "0x11"
+    direction: to-servo
+    purpose: "Shifts the zero point of the servo for trying; the servo turns by the difference at once."
+    payload_length_bytes: "1"
+    payload: "offset"
+    reply: "none"
+    to_all_servos: true
+    stored_when_off: false
+    moves_robot: true
+    hazards: n/a
+    risk: "The joint moves at once. Read and note the old offset first."
+    control_board_command: {value: "bus_servo_set_offset", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08013DDC"]}
+    tested_on_models: "none"
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_ANGLE_OFFSET_ADJUST"]
+
+  - id: servo-angle-offset-write
+    name: "SERVO_ANGLE_OFFSET_WRITE"
+    command_number: "0x12"
+    direction: to-servo
+    purpose: "Stores the offset that is in use."
+    payload_length_bytes: "0"
+    payload: "none"
+    reply: "none"
+    to_all_servos: true
+    stored_when_off: true
+    moves_robot: false
+    hazards: n/a
+    risk: "Overwrites the stored offset; the old one is lost unless you noted it. Sent to all it does so in every servo."
+    control_board_command: {value: "bus_servo_save_offset", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08013D00"]}
+    tested_on_models: "none"
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_ANGLE_OFFSET_WRITE"]
+
+  - id: servo-angle-offset-read
+    name: "SERVO_ANGLE_OFFSET_READ"
+    command_number: "0x13"
+    direction: to-servo-and-back
+    purpose: "Reads the offset."
+    payload_length_bytes: "0"
+    payload: "none"
+    reply: "1 byte: offset"
+    to_all_servos: false
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    control_board_command: {value: "bus_servo_read_offset", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0801393C"]}
+    tested_on_models: {value: "HX-35H, HTS-20H and HX-12H", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-product-page"], reason: "All 24 servos of the examined robot answered this read through the control board; the maker names these three models for the robot, and their labels have not been read."}
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_ANGLE_OFFSET_READ"]
+    conflict: "One place in the maker's document gives this command the number 9 and the length 7. Its two tables say 19, the published firmware file sends 19, and the examined robot's servos answered the read."
+
+  - id: servo-angle-limit-write
+    name: "SERVO_ANGLE_LIMIT_WRITE"
+    command_number: "0x14"
+    direction: to-servo
+    purpose: "Sets the range of positions within which the servo moves."
+    payload_length_bytes: "4"
+    payload: "position_low, position_high"
+    reply: "none"
+    to_all_servos: true
+    stored_when_off: true
+    moves_robot: {value: true, known_by: inferred, evidence: ["source:maker-servo-bus-protocol section 4, SERVO_ANGLE_LIMIT_WRITE"], reason: "The document does not say what a servo does that stands outside its new limits; it is treated as able to move until that has been tried."}
+    hazards: n/a
+    risk: "Wrong limits stop a joint short of where the gait needs it; note the old ones first. A position command beyond the limits takes the servo to the nearer limit and no further (the HX-35H's manual, and seen by a student team on an HX-12H)."
+    control_board_command: {value: "bus_servo_set_angle_limit", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08013D34"]}
+    tested_on_models: "none"
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_ANGLE_LIMIT_WRITE", "source:maker-hx-35h-user-manual pages 18 and 23", "source:rospider-2nd-servo-map"]
+
+  - id: servo-angle-limit-read
+    name: "SERVO_ANGLE_LIMIT_READ"
+    command_number: "0x15"
+    direction: to-servo-and-back
+    purpose: "Reads the position limits."
+    payload_length_bytes: "0"
+    payload: "none"
+    reply: "4 bytes: position_low, position_high"
+    to_all_servos: false
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    control_board_command: {value: "bus_servo_read_angle_limit", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080138E0"]}
+    tested_on_models: {value: "HX-35H, HTS-20H and HX-12H", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-product-page"], reason: "All 24 servos of the examined robot answered this read through the control board; the maker names these three models for the robot, and their labels have not been read."}
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_ANGLE_LIMIT_READ"]
+
+  - id: servo-vin-limit-write
+    name: "SERVO_VIN_LIMIT_WRITE"
+    command_number: "0x16"
+    direction: to-servo
+    purpose: "Sets the supply voltages between which the servo works."
+    payload_length_bytes: "4"
+    payload: "voltage_low, voltage_high"
+    reply: "none"
+    to_all_servos: true
+    stored_when_off: true
+    moves_robot: true
+    hazards: ["servos-go-limp", "hot-servo-lets-go"]
+    risk: "A servo whose supply is outside the limits goes limp, so a lower limit above the battery voltage drops the robot. An upper limit below it does the same: a full battery gives about 12600 mV, more than the 12000 that the document allows as the highest value."
+    control_board_command: {value: "bus_servo_set_vin_limit", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08013F08"]}
+    tested_on_models: "none"
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_VIN_LIMIT_WRITE"]
+
+  - id: servo-vin-limit-read
+    name: "SERVO_VIN_LIMIT_READ"
+    command_number: "0x17"
+    direction: to-servo-and-back
+    purpose: "Reads the voltage limits."
+    payload_length_bytes: "0"
+    payload: "none"
+    reply: "4 bytes: voltage_low, voltage_high"
+    to_all_servos: false
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    control_board_command: {value: "bus_servo_read_vin_limit", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08013B74"]}
+    tested_on_models: {value: "HX-35H, HTS-20H and HX-12H", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-product-page"], reason: "All 24 servos of the examined robot answered this read through the control board; the maker names these three models for the robot, and their labels have not been read."}
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_VIN_LIMIT_READ"]
+
+  - id: servo-temp-max-limit-write
+    name: "SERVO_TEMP_MAX_LIMIT_WRITE"
+    command_number: "0x18"
+    direction: to-servo
+    purpose: "Sets the inside temperature at which the servo switches its motor off."
+    payload_length_bytes: "1"
+    payload: "temperature_limit"
+    reply: "none"
+    to_all_servos: true
+    stored_when_off: true
+    moves_robot: true
+    hazards: ["servos-go-limp", "hot-servo-lets-go"]
+    risk: "A limit below the present temperature makes the servo limp at once; a high one lets it overheat."
+    control_board_command: {value: "bus_servo_set_temp_limit", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08013EBC"]}
+    tested_on_models: "none"
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_TEMP_MAX_LIMIT_WRITE"]
+
+  - id: servo-temp-max-limit-read
+    name: "SERVO_TEMP_MAX_LIMIT_READ"
+    command_number: "0x19"
+    direction: to-servo-and-back
+    purpose: "Reads the temperature limit."
+    payload_length_bytes: "0"
+    payload: "none"
+    reply: "1 byte: temperature_limit"
+    to_all_servos: false
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    control_board_command: {value: "bus_servo_read_temp_limit", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08013AD0"]}
+    tested_on_models: {value: "HX-35H, HTS-20H and HX-12H", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-product-page"], reason: "All 24 servos of the examined robot answered this read through the control board; the maker names these three models for the robot, and their labels have not been read."}
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_TEMP_MAX_LIMIT_READ"]
+
+  - id: servo-temp-read
+    name: "SERVO_TEMP_READ"
+    command_number: "0x1A"
+    direction: to-servo-and-back
+    purpose: "Reads the inside temperature."
+    payload_length_bytes: "0"
+    payload: "none"
+    reply: "1 byte: temperature"
+    to_all_servos: false
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    control_board_command: {value: "bus_servo_read_temp", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08013A80"]}
+    tested_on_models: {value: "HX-35H, HTS-20H and HX-12H", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-product-page"], reason: "All 24 servos of the examined robot answered this read through the control board; the maker names these three models for the robot, and their labels have not been read."}
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_TEMP_READ"]
+
+  - id: servo-vin-read
+    name: "SERVO_VIN_READ"
+    command_number: "0x1B"
+    direction: to-servo-and-back
+    purpose: "Reads the supply voltage."
+    payload_length_bytes: "0"
+    payload: "none"
+    reply: "2 bytes: voltage"
+    to_all_servos: false
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    control_board_command: {value: "bus_servo_read_vin", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08013B20"]}
+    tested_on_models: {value: "HX-35H, HTS-20H and HX-12H", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-product-page"], reason: "All 24 servos of the examined robot answered this read through the control board; the maker names these three models for the robot, and their labels have not been read."}
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_VIN_READ"]
+
+  - id: servo-pos-read
+    name: "SERVO_POS_READ"
+    command_number: "0x1C"
+    direction: to-servo-and-back
+    purpose: "Reads the present position."
+    payload_length_bytes: "0"
+    payload: "none"
+    reply: "2 bytes: position"
+    to_all_servos: false
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    control_board_command: {value: "bus_servo_read_position", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08013A2C"]}
+    tested_on_models: {value: "HX-35H, HTS-20H and HX-12H", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-product-page"], reason: "All 24 servos of the examined robot answered this read through the control board; the maker names these three models for the robot, and their labels have not been read."}
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_POS_READ"]
+
+  - id: servo-or-motor-mode-write
+    name: "SERVO_OR_MOTOR_MODE_WRITE"
+    command_number: "0x1D"
+    direction: to-servo
+    purpose: "Switches between going to positions and turning without end like a motor."
+    payload_length_bytes: "4"
+    payload: "mode, empty, speed"
+    reply: "none"
+    to_all_servos: true
+    stored_when_off: false
+    moves_robot: true
+    hazards: n/a
+    risk: "A joint of the robot has end stops; turning without end would drive it against them."
+    control_board_command: n/a
+    tested_on_models: "none"
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_OR_MOTOR_MODE_WRITE"]
+
+  - id: servo-or-motor-mode-read
+    name: "SERVO_OR_MOTOR_MODE_READ"
+    command_number: "0x1E"
+    direction: to-servo-and-back
+    purpose: "Reads the mode and the motor speed."
+    payload_length_bytes: "0"
+    payload: "none"
+    reply: "4 bytes: mode, empty, speed"
+    to_all_servos: false
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    control_board_command: n/a
+    tested_on_models: "none"
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_OR_MOTOR_MODE_READ"]
+
+  - id: servo-load-or-unload-write
+    name: "SERVO_LOAD_OR_UNLOAD_WRITE"
+    command_number: "0x1F"
+    direction: to-servo
+    purpose: "Switches the holding force of the servo on or off."
+    payload_length_bytes: "1"
+    payload: "load"
+    reply: "none"
+    to_all_servos: true
+    stored_when_off: {unknown: robot-on, note: "the document gives 0, released, as the default and does not say whether the state is stored"}
+    moves_robot: true
+    hazards: ["servos-go-limp", "enable-torque-releases-servo"]
+    risk: "With 0 the joint goes limp and the robot can fall. Undo with 1. A position command also makes a released servo hold again, by the maker's example programs."
+    control_board_command: {value: "bus_servo_enable_torque (false)", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011904, sends 1, and 0x080118F2, sends 0"]}
+    tested_on_models: "none"
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_LOAD_OR_UNLOAD_WRITE"]
+    note: "By the published firmware file the library's bus_servo_enable_torque sends 1 (hold) when it is called with false, and 0 (release) when it is called with true, the opposite of its name."
+
+  - id: servo-load-or-unload-read
+    name: "SERVO_LOAD_OR_UNLOAD_READ"
+    command_number: "0x20"
+    direction: to-servo-and-back
+    purpose: "Reads whether the servo holds its position."
+    payload_length_bytes: "0"
+    payload: "none"
+    reply: "1 byte: load"
+    to_all_servos: false
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    control_board_command: {value: "bus_servo_read_torque_state", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080139DC"]}
+    tested_on_models: {value: "HX-35H, HTS-20H and HX-12H", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-product-page"], reason: "All 24 servos of the examined robot answered this read through the control board; the maker names these three models for the robot, and their labels have not been read."}
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_LOAD_OR_UNLOAD_READ"]
+
+  - id: servo-led-ctrl-write
+    name: "SERVO_LED_CTRL_WRITE"
+    command_number: "0x21"
+    direction: to-servo
+    purpose: "Switches the servo's light on or off."
+    payload_length_bytes: "1"
+    payload: "led"
+    reply: "none"
+    to_all_servos: true
+    stored_when_off: true
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    control_board_command: n/a
+    tested_on_models: "none"
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_LED_CTRL_WRITE"]
+
+  - id: servo-led-ctrl-read
+    name: "SERVO_LED_CTRL_READ"
+    command_number: "0x22"
+    direction: to-servo-and-back
+    purpose: "Reads the state of the servo's light."
+    payload_length_bytes: "0"
+    payload: "none"
+    reply: "1 byte: led"
+    to_all_servos: false
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    control_board_command: n/a
+    tested_on_models: "none"
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_LED_CTRL_READ"]
+
+  - id: servo-led-error-write
+    name: "SERVO_LED_ERROR_WRITE"
+    command_number: "0x23"
+    direction: to-servo
+    purpose: "Chooses the faults that make the servo's light flash."
+    payload_length_bytes: "1"
+    payload: "faults"
+    reply: "none"
+    to_all_servos: true
+    stored_when_off: {unknown: robot-on, note: "the document does not say whether it is stored"}
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    control_board_command: n/a
+    tested_on_models: "none"
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_LED_ERROR_WRITE"]
+
+  - id: servo-led-error-read
+    name: "SERVO_LED_ERROR_READ"
+    command_number: "0x24"
+    direction: to-servo-and-back
+    purpose: "Reads which faults make the servo's light flash."
+    payload_length_bytes: "0"
+    payload: "none"
+    reply: "1 byte: faults"
+    to_all_servos: false
+    stored_when_off: n/a
+    moves_robot: false
+    hazards: n/a
+    risk: "none known"
+    control_board_command: n/a
+    tested_on_models: "none"
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_LED_ERROR_READ"]

@@ -1,0 +1,987 @@
+about: One record per joint of the maker's robot model, 50 in all -- every movable joint, every foot tip and every fixed joint. Where a sensor is mounted is also in data/hardware/sensors.yaml. The record's known_by covers the values taken from the robot model; a measured value and a value from the maker's motion code each carry their own known_by and evidence.
+index: joint
+fields:
+  joint: {type: string, required: true, meaning: "The joint's name in the maker's robot model; for a leg or arm servo the same name as in data/hardware/servos.yaml."}
+  group: {type: string, required: true, values: [leg, foot, arm, gripper, fixed], meaning: "leg, arm: moved by a servo. gripper: a joint of the gripper's linkage. foot: the fixed point where a leg meets the floor. fixed: joins two links that never move against each other."}
+  driven_by: {type: string, meaning: "What moves it: 'servo', 'fixed', or the joint it follows and the ratio by which its angle is multiplied."}
+  parent_link: {type: string, meaning: "The link on the side nearer the body, as named in the robot model."}
+  child_link: {type: string, meaning: "The link that the joint moves or carries, as named in the robot model."}
+  position_mm: {type: string, label: "Position x, y, z (mm)", meaning: "Where the joint sits, measured along the axes of the parent link, as set in the robot model. For the six hip joints (coxa) it is the place in base_link; in their parent link leg_center they sit at its origin."}
+  rotation_rad: {type: string, label: "Rotation r, p, y (rad)", meaning: "How the joint's own axes are turned against the parent link (roll, pitch, yaw), as set in the robot model."}
+  axis: {type: string, label: "Axis x, y, z", meaning: "The direction the joint turns about, in the joint's own axes; n/a for a fixed one."}
+  limit_low_rad: {type: number, label: "Lowest angle, model (rad)", meaning: "Lowest angle allowed by the robot model; the limits stored in the servos are in data/hardware/servos.yaml."}
+  limit_high_rad: {type: number, label: "Highest angle, model (rad)", meaning: "Highest angle allowed by the robot model."}
+  limit_low_code_rad: {type: number, label: "Lowest angle, motion code (rad)", meaning: "Lowest angle that the maker's motion code allows, with its own known_by; n/a if the code sets none."}
+  limit_high_code_rad: {type: number, label: "Highest angle, motion code (rad)", meaning: "Highest angle that the maker's motion code allows, with its own known_by; n/a if the code sets none."}
+  distance_model_mm: {type: number, label: "Link length, model (mm)", meaning: "Distance from the joint before it to this one, worked out from the robot model: the length of the link between them. In a leg it is taken at right angles to the axis of the joint before, as the motion code uses it; elsewhere it is the straight line."}
+  distance_code_mm: {type: number, label: "Link length, motion code (mm)", meaning: "The same distance as the maker's motion code uses it to work out joint angles, with its own known_by; n/a if the code has none."}
+  distance_measured_mm: {type: number, label: "Link length, measured (mm)", meaning: "The same distance measured on the examined robot, center of axis to center of axis, with its own known_by."}
+  mass_model_g: {type: number, label: "Mass, model (g)", meaning: "Mass that the robot model gives to the child link. Not a weight: see the note on coxa_LF_joint."}
+  mass_measured_g: {type: number, label: "Mass, measured (g)", meaning: "Mass of the same parts weighed on the examined robot, servos included, with its own known_by."}
+records:
+  - id: coxa-lf-joint
+    joint: coxa_LF_joint
+    group: leg
+    driven_by: servo
+    parent_link: leg_center_LF
+    child_link: coxa_LF
+    position_mm: {value: "104.63, 50.63, 16.55", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint leg_center_LF_joint"], note: "in the body frame base_link; the link before this joint is fixed to the body at this place and the joint sits at its origin"}
+    rotation_rad: "-0.0011, -0.0011, 0.7861"
+    axis: "0.001, -0.001, 1"
+    limit_low_rad: -1.0
+    limit_high_rad: 1.5
+    limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    distance_model_mm: n/a
+    distance_code_mm: n/a
+    mass_model_g: 8.01
+    note: "The masses that the model gives to the legs, body, lidar and wrist are the volume of the drawn part times 1.00 gram per cubic centimeter, whatever the part is made of. They are not weights; do not use them to work out forces or balance. The hip limits of the model are not mirrored between left and right legs."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint coxa_LF_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: femur-lf-joint
+    joint: femur_LF_joint
+    group: leg
+    driven_by: servo
+    parent_link: coxa_LF
+    child_link: femur_LF
+    position_mm: "45.04, -0.53, 1.13"
+    rotation_rad: "-1.5708, 0, 0"
+    axis: "0, 0, -1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.75
+    limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    distance_model_mm: 45.05
+    distance_code_mm: {value: 45.05, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48DF0"]}
+    mass_model_g: 30.41
+    note: "At angle zero the line from this axis to the knee axis points 22.35 degrees below level in the model (worked out). In the maker's walking code it is level at the same servo counts, so a height asked of the walking code is not the height that the model gives. Depth pictures taken while the examined robot stood fit the model and not the walking code (inferred; not measured with a ruler). The other upper legs are alike."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint femur_LF_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: tibla-lf-joint
+    joint: tibla_LF_joint
+    group: leg
+    driven_by: servo
+    parent_link: femur_LF
+    child_link: tibla_LF
+    position_mm: "71.32, 29.33, 0.87"
+    rotation_rad: "0.0005, -0.0012, 1.5707"
+    axis: "0, 0, -1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.35
+    limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    distance_model_mm: 77.11
+    distance_code_mm: {value: 77.03, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48E00, which holds its square"]}
+    mass_model_g: 32.29
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint tibla_LF_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: coxa-lm-joint
+    joint: coxa_LM_joint
+    group: leg
+    driven_by: servo
+    parent_link: leg_center_LM
+    child_link: coxa_LM
+    position_mm: {value: "11.33, 73.54, 16.55", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint leg_center_LM_joint"], note: "in the body frame base_link; the link before this joint is fixed to the body at this place and the joint sits at its origin"}
+    rotation_rad: "0.0011, 0, 1.5701"
+    axis: "0, 0, 1"
+    limit_low_rad: -1.0
+    limit_high_rad: 1.5
+    limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    distance_model_mm: n/a
+    distance_code_mm: n/a
+    mass_model_g: 8.01
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint coxa_LM_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: femur-lm-joint
+    joint: femur_LM_joint
+    group: leg
+    driven_by: servo
+    parent_link: coxa_LM
+    child_link: femur_LM
+    position_mm: "45.04, -0.39, 1.18"
+    rotation_rad: "-1.5719, 0, 0.0007"
+    axis: "0, 0, -1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.75
+    limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    distance_model_mm: 45.04
+    distance_code_mm: {value: 45.05, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48DF0"]}
+    mass_model_g: 30.41
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint femur_LM_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: tibla-lm-joint
+    joint: tibla_LM_joint
+    group: leg
+    driven_by: servo
+    parent_link: femur_LM
+    child_link: tibla_LM
+    position_mm: "71.32, 29.32, 4.05"
+    rotation_rad: "0.0004, -0.0011, 1.5707"
+    axis: "0, 0, -1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.35
+    limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    distance_model_mm: 77.11
+    distance_code_mm: {value: 77.03, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48E00, which holds its square"]}
+    mass_model_g: 32.29
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint tibla_LM_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: coxa-lr-joint
+    joint: coxa_LR_joint
+    group: leg
+    driven_by: servo
+    parent_link: leg_center_LR
+    child_link: coxa_LR
+    position_mm: {value: "-82.13, 50.98, 16.55", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint leg_center_LR_joint"], note: "in the body frame base_link; the link before this joint is fixed to the body at this place and the joint sits at its origin"}
+    rotation_rad: "0.0008, -0.0008, 2.356"
+    axis: "0, 0, 1"
+    limit_low_rad: -1.0
+    limit_high_rad: 1.5
+    limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    distance_model_mm: n/a
+    distance_code_mm: n/a
+    mass_model_g: 8.01
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint coxa_LR_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: femur-lr-joint
+    joint: femur_LR_joint
+    group: leg
+    driven_by: servo
+    parent_link: coxa_LR
+    child_link: femur_LR
+    position_mm: "45.04, 0.15, 1.18"
+    rotation_rad: "-1.5718, 0.001, 0"
+    axis: "0, 0, -1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.75
+    limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    distance_model_mm: 45.04
+    distance_code_mm: {value: 45.05, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48DF0"]}
+    mass_model_g: 30.41
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint femur_LR_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: tibla-lr-joint
+    joint: tibla_LR_joint
+    group: leg
+    driven_by: servo
+    parent_link: femur_LR
+    child_link: tibla_LR
+    position_mm: "71.35, 29.25, 3.14"
+    rotation_rad: "0.0002, -0.001, 1.5707"
+    axis: "0, 0, -1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.375
+    limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    distance_model_mm: 77.11
+    distance_code_mm: {value: 77.03, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48E00, which holds its square"]}
+    mass_model_g: 32.29
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint tibla_LR_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: coxa-rf-joint
+    joint: coxa_RF_joint
+    group: leg
+    driven_by: servo
+    parent_link: leg_center_RF
+    child_link: coxa_RF
+    position_mm: {value: "104.63, -50.62, 16.55", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint leg_center_RF_joint"], note: "in the body frame base_link; the link before this joint is fixed to the body at this place and the joint sits at its origin"}
+    rotation_rad: "0, 0, -0.7861"
+    axis: "0, 0, 1"
+    limit_low_rad: -1.5
+    limit_high_rad: 1.0
+    limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    distance_model_mm: n/a
+    distance_code_mm: n/a
+    mass_model_g: 8.01
+    note: "The only right leg whose hip limits are the mirror image of the left legs'; the other two right legs have the limits of a left leg."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint coxa_RF_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: femur-rf-joint
+    joint: femur_RF_joint
+    group: leg
+    driven_by: servo
+    parent_link: coxa_RF
+    child_link: femur_RF
+    position_mm: "45.04, 0.53, 1.18"
+    rotation_rad: "1.5719, 0, 0"
+    axis: "0, 0, 1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.75
+    limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    distance_model_mm: 45.04
+    distance_code_mm: {value: 45.05, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48DF0"]}
+    mass_model_g: 30.41
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint femur_RF_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: tibla-rf-joint
+    joint: tibla_RF_joint
+    group: leg
+    driven_by: servo
+    parent_link: femur_RF
+    child_link: tibla_RF
+    position_mm: "71.32, -29.33, 0.97"
+    rotation_rad: "-0.0005, -0.0011, -1.5707"
+    axis: "0, 0, 1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.375
+    limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    distance_model_mm: 77.11
+    distance_code_mm: {value: 77.03, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48E00, which holds its square"]}
+    mass_model_g: 32.29
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint tibla_RF_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: coxa-rm-joint
+    joint: coxa_RM_joint
+    group: leg
+    driven_by: servo
+    parent_link: leg_center_RM
+    child_link: coxa_RM
+    position_mm: {value: "11.33, -73.53, 16.55", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint leg_center_RM_joint"], note: "in the body frame base_link; the link before this joint is fixed to the body at this place and the joint sits at its origin"}
+    rotation_rad: "-0.0011, 0, -1.5708"
+    axis: "0, 0, 1"
+    limit_low_rad: -1.0
+    limit_high_rad: 1.5
+    limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    distance_model_mm: n/a
+    distance_code_mm: n/a
+    mass_model_g: 8.01
+    note: "Hip limits as for a left leg although the leg is on the right. The maker's servo program also turns this joint's angle into counts with the opposite sign from its walking code; see servo 12."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint coxa_RM_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: femur-rm-joint
+    joint: femur_RM_joint
+    group: leg
+    driven_by: servo
+    parent_link: coxa_RM
+    child_link: femur_RM
+    position_mm: "45.04, 0.28, 1.18"
+    rotation_rad: "1.5719, 0, 0"
+    axis: "0, 0, 1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.75
+    limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    distance_model_mm: 45.04
+    distance_code_mm: {value: 45.05, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48DF0"]}
+    mass_model_g: 30.41
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint femur_RM_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: tibla-rm-joint
+    joint: tibla_RM_joint
+    group: leg
+    driven_by: servo
+    parent_link: femur_RM
+    child_link: tibla_RM
+    position_mm: "71.32, -29.33, 0.62"
+    rotation_rad: "-0.0005, -0.0011, -1.5707"
+    axis: "0, 0, 1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.375
+    limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    distance_model_mm: 77.11
+    distance_code_mm: {value: 77.03, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48E00, which holds its square"]}
+    mass_model_g: 32.29
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint tibla_RM_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: coxa-rr-joint
+    joint: coxa_RR_joint
+    group: leg
+    driven_by: servo
+    parent_link: leg_center_RR
+    child_link: coxa_RR
+    position_mm: {value: "-82.13, -50.98, 16.55", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint leg_center_RR_joint"], note: "in the body frame base_link; the link before this joint is fixed to the body at this place and the joint sits at its origin"}
+    rotation_rad: "-0.0008, -0.0008, -2.356"
+    axis: "0, 0, 1"
+    limit_low_rad: -1.0
+    limit_high_rad: 1.5
+    limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    distance_model_mm: n/a
+    distance_code_mm: n/a
+    mass_model_g: 8.01
+    note: Hip limits as for a left leg although the leg is on the right.
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint coxa_RR_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: femur-rr-joint
+    joint: femur_RR_joint
+    group: leg
+    driven_by: servo
+    parent_link: coxa_RR
+    child_link: femur_RR
+    position_mm: "45.04, -0.25, 1.18"
+    rotation_rad: "1.5718, 0, 0"
+    axis: "0, 0, 1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.75
+    limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    distance_model_mm: 45.04
+    distance_code_mm: {value: 45.05, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48DF0"]}
+    mass_model_g: 30.41
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint femur_RR_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: tibla-rr-joint
+    joint: tibla_RR_joint
+    group: leg
+    driven_by: servo
+    parent_link: femur_RR
+    child_link: tibla_RR
+    position_mm: "71.32, -29.32, 1.71"
+    rotation_rad: "-0.0003, -0.001, -1.5707"
+    axis: "0, 0, 1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.375
+    limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    distance_model_mm: 77.11
+    distance_code_mm: {value: 77.03, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48E00, which holds its square"]}
+    mass_model_g: 32.29
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint tibla_RR_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: end-lf-joint
+    joint: end_LF_joint
+    group: foot
+    driven_by: fixed
+    parent_link: tibla_LF
+    child_link: end_LF
+    position_mm: "115.19, -9.73, 1.17"
+    rotation_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: 115.6
+    distance_code_mm: {value: 123.5, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48DF8, which holds the sum of upper and lower leg, 200.53"], note: "to the tip of the foot, not to this frame"}
+    mass_model_g: 32.29
+    note: "This frame lies near the center of the round foot, not at its lowest point. In the model the tip of the foot is 124.6 mm from the knee axis on all six legs (worked out from the drawn part). The masses repeat those of the lower legs: the model counts each lower leg twice."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint end_LF_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: end-lm-joint
+    joint: end_LM_joint
+    group: foot
+    driven_by: fixed
+    parent_link: tibla_LM
+    child_link: end_LM
+    position_mm: "115.19, -9.75, -2.1"
+    rotation_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: 115.6
+    distance_code_mm: {value: 123.5, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48DF8, which holds the sum of upper and lower leg, 200.53"], note: "to the tip of the foot, not to this frame"}
+    mass_model_g: 32.29
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint end_LM_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: end-lr-joint
+    joint: end_LR_joint
+    group: foot
+    driven_by: fixed
+    parent_link: tibla_LR
+    child_link: end_LR
+    position_mm: "115.19, -9.75, -0.4"
+    rotation_rad: "-0.0002, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: 115.6
+    distance_code_mm: {value: 123.5, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48DF8, which holds the sum of upper and lower leg, 200.53"], note: "to the tip of the foot, not to this frame"}
+    mass_model_g: 32.29
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint end_LR_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: end-rf-joint
+    joint: end_RF_joint
+    group: foot
+    driven_by: fixed
+    parent_link: tibla_RF
+    child_link: end_RF
+    position_mm: "115.19, 9.75, 1.09"
+    rotation_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: 115.6
+    distance_code_mm: {value: 123.5, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48DF8, which holds the sum of upper and lower leg, 200.53"], note: "to the tip of the foot, not to this frame"}
+    mass_model_g: 32.29
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint end_RF_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: end-rm-joint
+    joint: end_RM_joint
+    group: foot
+    driven_by: fixed
+    parent_link: tibla_RM
+    child_link: end_RM
+    position_mm: "110.7, 11.38, 16.94"
+    rotation_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: 111.28
+    distance_code_mm: {value: 123.5, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48DF8, which holds the sum of upper and lower leg, 200.53"], note: "to the tip of the foot, not to this frame"}
+    mass_model_g: 32.29
+    note: "This frame is out of place in the model: 111.3 mm from the knee axis and about 16 mm to the side, where the other right legs have 115.6 mm and about 1 mm. The drawn lower leg itself is the same as the others."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint end_RM_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: end-rr-joint
+    joint: end_RR_joint
+    group: foot
+    driven_by: fixed
+    parent_link: tibla_RR
+    child_link: end_RR
+    position_mm: "115.19, 9.75, 0.94"
+    rotation_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: 115.6
+    distance_code_mm: {value: 123.5, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48DF8, which holds the sum of upper and lower leg, 200.53"], note: "to the tip of the foot, not to this frame"}
+    mass_model_g: 32.29
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint end_RR_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: joint1
+    joint: joint1
+    group: arm
+    driven_by: servo
+    parent_link: base_link
+    child_link: link1
+    position_mm: "65.01, 0, 82.58"
+    rotation_rad: "0, 0, 0"
+    axis: "0, 0, 1"
+    limit_low_rad: -3.142
+    limit_high_rad: 3.142
+    limit_low_code_rad: {value: -2.098, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py joint1 and joint1_map"], note: "turned from the degrees and the zero point of the maker's arm code into the angle of the robot model; a service can change it while the program runs"}
+    limit_high_code_rad: {value: 2.098, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py joint1 and joint1_map"], note: "turned from the degrees and the zero point of the maker's arm code into the angle of the robot model; a service can change it while the program runs"}
+    distance_model_mm: n/a
+    distance_code_mm: n/a
+    mass_model_g: 19.0
+    note: "The model allows more than the servo can do: its counts from 0 to 1000 cover only 2.094 rad to either side, and the maker's servo program cuts off there."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro joint joint1", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: joint2
+    joint: joint2
+    group: arm
+    driven_by: servo
+    parent_link: link1
+    child_link: link2
+    position_mm: "-0.03, 0.45, 43.03"
+    rotation_rad: "0, 0, 0"
+    axis: "0, -1, 0"
+    limit_low_rad: -2.09
+    limit_high_rad: 2.09
+    limit_low_code_rad: {value: -1.574, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py joint2 and joint2_map"], note: "turned from the degrees and the zero point of the maker's arm code into the angle of the robot model; a service can change it while the program runs"}
+    limit_high_code_rad: {value: 1.574, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py joint2 and joint2_map"], note: "turned from the degrees and the zero point of the maker's arm code into the angle of the robot model; a service can change it while the program runs"}
+    distance_model_mm: 43.03
+    distance_code_mm: n/a
+    mass_model_g: 32.93
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro joint joint2", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: joint3
+    joint: joint3
+    group: arm
+    driven_by: servo
+    parent_link: link2
+    child_link: link3
+    position_mm: "0, -0.15, 80"
+    rotation_rad: "0, 0, 0"
+    axis: "0, -1, 0"
+    limit_low_rad: -2.09
+    limit_high_rad: 2.09
+    limit_low_code_rad: {value: -2.098, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py joint3 and joint3_map"], note: "turned from the degrees and the zero point of the maker's arm code into the angle of the robot model; a service can change it while the program runs"}
+    limit_high_code_rad: {value: 2.098, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py joint3 and joint3_map"], note: "turned from the degrees and the zero point of the maker's arm code into the angle of the robot model; a service can change it while the program runs"}
+    distance_model_mm: 80.0
+    distance_code_mm: {value: 80, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py link1"]}
+    mass_model_g: 32.93
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro joint joint3", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: joint4
+    joint: joint4
+    group: arm
+    driven_by: servo
+    parent_link: link3
+    child_link: link4
+    position_mm: "0.36, 1, 80.56"
+    rotation_rad: "0, -0.0144, 0"
+    axis: "0, -1, 0"
+    limit_low_rad: -2.09
+    limit_high_rad: 2.09
+    limit_low_code_rad: {value: -1.923, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py joint4 and joint4_map"], note: "turned from the degrees and the zero point of the maker's arm code into the angle of the robot model; a service can change it while the program runs"}
+    limit_high_code_rad: {value: 1.923, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py joint4 and joint4_map"], note: "turned from the degrees and the zero point of the maker's arm code into the angle of the robot model; a service can change it while the program runs"}
+    distance_model_mm: 80.56
+    distance_code_mm: {value: 80, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py link2"]}
+    mass_model_g: 9.59
+    note: "The tilt of 0.0144 rad between this joint and the one before is in the model; no drawing explains it."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro joint joint4", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: joint5
+    joint: joint5
+    group: arm
+    driven_by: servo
+    parent_link: link4
+    child_link: link5
+    position_mm: "-1.05, 2.78, 49.55"
+    rotation_rad: "0, 0, 0"
+    axis: "0, 0, 1"
+    limit_low_rad: -2.09
+    limit_high_rad: 2.09
+    limit_low_code_rad: {value: -2.098, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py joint5 and joint5_map"], note: "turned from the degrees and the zero point of the maker's arm code into the angle of the robot model; a service can change it while the program runs"}
+    limit_high_code_rad: {value: 2.098, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py joint5 and joint5_map"], note: "turned from the degrees and the zero point of the maker's arm code into the angle of the robot model; a service can change it while the program runs"}
+    distance_model_mm: 49.64
+    distance_code_mm: {value: 51.86, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py link3"]}
+    mass_model_g: 1.02
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro joint joint5", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: r-joint
+    joint: r_joint
+    group: gripper
+    driven_by: servo
+    parent_link: gripper_link
+    child_link: r_link
+    position_mm: "-6.67, -14, 33.62"
+    rotation_rad: "0.6981, -0.0135, 0.0002"
+    axis: "1, -0.005, -0.007"
+    limit_low_rad: -0.66
+    limit_high_rad: 0.75
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: n/a
+    distance_code_mm: n/a
+    mass_model_g: 2.06
+    note: "The one gripper joint to which the model ties a servo; the other five follow it. In the drawn parts the horn of servo 24 lies on the axis of the left link, l_joint, and gear teeth pass the motion to this one. In the model the gap between the fingers is about 53 mm at 0.507 rad (the state open of the maker's motion planning settings) and about 1 mm at -0.629 rad (closed); worked out from the drawn fingers, not measured."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/gripper.urdf.xacro joint r_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: l-joint
+    joint: l_joint
+    group: gripper
+    driven_by: "follows r_joint, ratio -1"
+    parent_link: gripper_link
+    child_link: l_link
+    position_mm: "-6.67, 14.01, 33.62"
+    rotation_rad: "-0.6981, -0.0135, 0.0002"
+    axis: "1, 0.006, -0.006"
+    limit_low_rad: -0.66
+    limit_high_rad: 0.75
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: n/a
+    distance_code_mm: n/a
+    mass_model_g: 2.19
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/gripper.urdf.xacro joint l_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: r-in-joint
+    joint: r_in_joint
+    group: gripper
+    driven_by: "follows r_joint, ratio -1"
+    parent_link: gripper_link
+    child_link: r_in_link
+    position_mm: "-6.92, -4.98, 52.57"
+    rotation_rad: "0.7016, -0.0135, 0.0002"
+    axis: "-1, 0.005, 0.007"
+    limit_low_rad: -0.66
+    limit_high_rad: 0.75
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: n/a
+    distance_code_mm: n/a
+    mass_model_g: 0.78
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/gripper.urdf.xacro joint r_in_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: r-out-joint
+    joint: r_out_joint
+    group: gripper
+    driven_by: "follows r_joint, ratio 1"
+    parent_link: r_in_link
+    child_link: r_out_link
+    position_mm: "3, 0.14, 30.07"
+    rotation_rad: "-1.5721, -0.8692, 1.5723"
+    axis: "0.009, -0.001, 1"
+    limit_low_rad: -0.66
+    limit_high_rad: 0.75
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: n/a
+    distance_code_mm: n/a
+    mass_model_g: 3.85
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/gripper.urdf.xacro joint r_out_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: l-in-joint
+    joint: l_in_joint
+    group: gripper
+    driven_by: "follows r_joint, ratio -1"
+    parent_link: gripper_link
+    child_link: l_in_link
+    position_mm: "-6.92, 5, 52.59"
+    rotation_rad: "-0.7035, -0.0135, 0.0002"
+    axis: "1, 0.005, -0.007"
+    limit_low_rad: -0.66
+    limit_high_rad: 0.75
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: n/a
+    distance_code_mm: n/a
+    mass_model_g: 0.78
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/gripper.urdf.xacro joint l_in_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: l-out-joint
+    joint: l_out_joint
+    group: gripper
+    driven_by: "follows r_joint, ratio -1"
+    parent_link: l_in_link
+    child_link: l_out_link
+    position_mm: "3, -0.17, 30"
+    rotation_rad: "0.7035, -0.0006, -0.0007"
+    axis: "-1, 0, 0"
+    limit_low_rad: -0.66
+    limit_high_rad: 0.75
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: n/a
+    distance_code_mm: n/a
+    mass_model_g: 3.85
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/gripper.urdf.xacro joint l_out_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: end-effector-joint
+    joint: end_effector_joint
+    group: gripper
+    driven_by: fixed
+    parent_link: link5
+    child_link: end_effector_link
+    position_mm: "0, 0, 80"
+    rotation_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: 80.0
+    distance_code_mm: {value: 115, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py tool_link"]}
+    mass_model_g: n/a
+    note: "A point in front of the wrist that the maker's motion planning uses as the tip of the arm. The maker's arm code works with another point: 166.9 mm from joint4 against 129.6 mm here."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro joint end_effector_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: base-joint
+    joint: base_joint
+    group: fixed
+    driven_by: fixed
+    parent_link: base_footprint
+    child_link: base_link
+    position_mm: "0, 0, 116.091"
+    rotation_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: 116.09
+    distance_code_mm: n/a
+    mass_model_g: 427.11
+    note: "The mass is that of base_link: the volume of the drawn body with its servos, in grams per cubic centimeter 1.00. base_footprint itself has neither shape nor mass."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint base_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: leg-center-lf-joint
+    joint: leg_center_LF_joint
+    group: fixed
+    driven_by: fixed
+    parent_link: base_link
+    child_link: leg_center_LF
+    position_mm: "104.63, 50.629, 16.552"
+    rotation_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: 117.41
+    distance_code_mm: n/a
+    mass_model_g: 70.7
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint leg_center_LF_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: leg-center-lm-joint
+    joint: leg_center_LM_joint
+    group: fixed
+    driven_by: fixed
+    parent_link: base_link
+    child_link: leg_center_LM
+    position_mm: "11.327, 73.537, 16.552"
+    rotation_rad: "0, -0.0011, 0.0007"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: 76.22
+    distance_code_mm: n/a
+    mass_model_g: 70.7
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint leg_center_LM_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: leg-center-lr-joint
+    joint: leg_center_LR_joint
+    group: fixed
+    driven_by: fixed
+    parent_link: base_link
+    child_link: leg_center_LR
+    position_mm: "-82.126, 50.982, 16.552"
+    rotation_rad: "0, -0.0011, 0.0007"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: 98.07
+    distance_code_mm: n/a
+    mass_model_g: 70.7
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint leg_center_LR_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: leg-center-rf-joint
+    joint: leg_center_RF_joint
+    group: fixed
+    driven_by: fixed
+    parent_link: base_link
+    child_link: leg_center_RF
+    position_mm: "104.63, -50.623, 16.552"
+    rotation_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: 117.41
+    distance_code_mm: n/a
+    mass_model_g: 70.7
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint leg_center_RF_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: leg-center-rm-joint
+    joint: leg_center_RM_joint
+    group: fixed
+    driven_by: fixed
+    parent_link: base_link
+    child_link: leg_center_RM
+    position_mm: "11.327, -73.531, 16.552"
+    rotation_rad: "0, -0.0011, -0.0007"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: 76.22
+    distance_code_mm: n/a
+    mass_model_g: 70.7
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint leg_center_RM_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: leg-center-rr-joint
+    joint: leg_center_RR_joint
+    group: fixed
+    driven_by: fixed
+    parent_link: base_link
+    child_link: leg_center_RR
+    position_mm: "-82.126, -50.977, 16.552"
+    rotation_rad: "0, -0.0011, -0.0007"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: 98.07
+    distance_code_mm: n/a
+    mass_model_g: 70.7
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint leg_center_RR_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: lidar-link-joint
+    joint: lidar_link_joint
+    group: fixed
+    driven_by: fixed
+    parent_link: base_link
+    child_link: lidar_link
+    position_mm: "101.63, 0.221, 35.152"
+    rotation_rad: "0, -0.0011, 0.0007"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: 107.54
+    distance_code_mm: n/a
+    mass_model_g: 38.56
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/lidar.urdf.xacro joint lidar_link_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: lidar-frame-joint
+    joint: lidar_frame_joint
+    group: fixed
+    driven_by: fixed
+    parent_link: lidar_link
+    child_link: lidar_frame
+    position_mm: "0, 0, 0"
+    rotation_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: 0
+    distance_code_mm: n/a
+    mass_model_g: n/a
+    note: "lidar_frame and lidar_link are the same place, at the underside of the lidar."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/lidar.urdf.xacro joint lidar_frame_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: imu-joint
+    joint: imu_joint
+    group: fixed
+    driven_by: fixed
+    parent_link: base_link
+    child_link: imu_link
+    position_mm: "4.842, 11.168, -5.74"
+    rotation_rad: "0, 0, -1.5708"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: 13.46
+    distance_code_mm: n/a
+    mass_model_g: 9.01
+    note: "The place is not that of the real sensor: it lies below the body. The plate drawn with it is shifted by hand by 30, 30 and 20 mm. The rotation is right: x to the right of the robot, y to the front."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/imu.urdf.xacro joint imu_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: camera-connect-joint
+    joint: camera_connect_joint
+    group: fixed
+    driven_by: fixed
+    parent_link: link4
+    child_link: camera_connect_link
+    position_mm: "-41.706, 0, 44.848"
+    rotation_rad: "0, 0, -1.5708"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: 61.24
+    distance_code_mm: n/a
+    mass_model_g: 2.9
+    note: "camera_connect_link is the camera bracket; its origin lies midway between the two camera holes, on the face toward the shoulder."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/depth_camera.urdf.xacro joint camera_connect_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: depth-cam-joint
+    joint: depth_cam_joint
+    group: fixed
+    driven_by: fixed
+    parent_link: camera_connect_link
+    child_link: depth_cam_link
+    position_mm: "0, 0, 14.475"
+    rotation_rad: "3.1416, -1.5708, -1.5708"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: 14.48
+    distance_code_mm: n/a
+    mass_model_g: 15.43
+    note: "By this figure the bracket, 2.0 mm thick, would stand 1.7 mm deep in the camera's back. So the real camera most likely sits about 1.7 mm farther from the bracket than drawn (inferred from the two shapes)."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/depth_camera.urdf.xacro joint depth_cam_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: depth-cam-joint-sim
+    joint: depth_cam_joint_sim
+    group: fixed
+    driven_by: fixed
+    parent_link: depth_cam_link
+    child_link: depth_cam_frame
+    position_mm: "0, 0, 0"
+    rotation_rad: "-1.5708, 0, -1.5708"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: 0
+    distance_code_mm: n/a
+    mass_model_g: n/a
+    note: "The same point, turned to the picture convention: z ahead, x right, y down. No program on the robot uses this frame."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/depth_camera.urdf.xacro joint depth_cam_joint_sim", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]
+
+  - id: gripper-joint
+    joint: gripper_joint
+    group: fixed
+    driven_by: fixed
+    parent_link: link5
+    child_link: gripper_link
+    position_mm: "-0.052, 0, 3.5"
+    rotation_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    limit_low_code_rad: n/a
+    limit_high_code_rad: n/a
+    distance_model_mm: 3.5
+    distance_code_mm: n/a
+    mass_model_g: 17.5
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro joint gripper_joint", "evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, robot_description"]

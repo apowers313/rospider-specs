@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" font-family="sans-serif" font-size="16" fill="#111111">
+  <title>The four openings of the depth camera, seen from the front</title>
+  <desc>Seen from the front with the socket at the bottom, from left to right: dot projector at y -20 mm, infrared lamp at y 0 (the origin of depth_cam_link), color lens at y 10 mm, infrared lens at y 20 mm. The y axis points to the right in this view, because y is the camera's own left.</desc>
+  <rect x="0" y="0" width="900" height="380" fill="#ffffff"/>
+  <text x="450" y="28" text-anchor="middle" font-weight="bold">The camera seen from the front, socket at the bottom</text>
+  <rect x="67" y="110" width="766" height="140" rx="30" fill="#f4f4f4" stroke="#111111" stroke-width="2" stroke-dasharray="8 5"/>
+  <line x1="67" y1="180" x2="833" y2="180" stroke="#888888" stroke-dasharray="4 4"/>
+  <g stroke="#111111" stroke-width="2">
+    <circle cx="250" cy="180" r="35" fill="#dddddd"/>
+    <circle cx="450" cy="180" r="19" fill="#dddddd"/>
+    <circle cx="550" cy="180" r="40" fill="#bfd9f2"/>
+    <circle cx="650" cy="180" r="40" fill="#f2c9bf"/>
+  </g>
+  <circle cx="450" cy="180" r="3"/>
+  <g stroke="#111111" stroke-width="1">
+    <line x1="250" y1="145" x2="250" y2="78"/>
+    <line x1="450" y1="161" x2="450" y2="78"/>
+    <line x1="550" y1="140" x2="550" y2="78"/>
+    <line x1="650" y1="140" x2="650" y2="78"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="250" y="70">dot projector</text>
+    <text x="430" y="70">infrared lamp</text>
+    <text x="550" y="70">color lens</text>
+    <text x="670" y="70">infrared lens</text>
+  </g>
+  <g stroke="#111111" stroke-width="2">
+    <line x1="200" y1="290" x2="730" y2="290"/>
+    <line x1="250" y1="284" x2="250" y2="296"/>
+    <line x1="450" y1="284" x2="450" y2="296"/>
+    <line x1="550" y1="284" x2="550" y2="296"/>
+    <line x1="650" y1="284" x2="650" y2="296"/>
+  </g>
+  <polygon points="744,290 728,283 728,297"/>
+  <g text-anchor="middle">
+    <text x="250" y="318">-20</text>
+    <text x="450" y="318">0</text>
+    <text x="550" y="318">10</text>
+    <text x="650" y="318">20</text>
+  </g>
+  <text x="754" y="295">y (mm)</text>
+  <text x="450" y="348" text-anchor="middle">y = 0 is the origin of depth_cam_link. The y axis points to the camera's own left.</text>
+  <text x="450" y="370" text-anchor="middle" font-size="14">Openings and spacings to scale. Dashed: the housing, height and corners not to scale.</text>
+</svg>

@@ -1,0 +1,1572 @@
+about: One record per ready-made program or mode that the maker supplies with the robot and a user can start. Read from the maker's files; none of them was run for this spec except those that run after a normal start.
+index: name
+require: [origin]
+fields:
+  name: {type: string, required: true, meaning: "What the program or mode is called in the phone app, the manual or the code."}
+  kind: {type: string, required: true, values: [phone-app-mode, remote-control, mapping-or-navigation, example, voice-or-ai, desktop-tool], meaning: "The group it belongs to; each group has its own section on the page."}
+  purpose: {type: string, required: true, meaning: "What it makes the robot do, in one sentence."}
+  program: {type: string, required: true, meaning: "The package and executable, or the script, that runs it."}
+  launch_file: {type: string, ref: "data/api/launch-files.yaml#name", meaning: "The launch file that starts it, as named in data/api/launch-files.yaml; n/a if it is started without one."}
+  starts_at_boot: {type: boolean, label: Starts at power-on, meaning: "True if its program is running after a normal start, even if it waits to be entered."}
+  enter: {type: string, label: How to enter, meaning: "The request, command or action that makes it begin."}
+  leave: {type: string, label: How to leave, meaning: "The request, command or action that ends it."}
+  after_leaving: {type: string, meaning: "The state it leaves the robot in: standing, still walking, arm moved, programs that must be started again."}
+  listens_to: {type: list, meaning: "The topics and services it takes its input from."}
+  sends_to: {type: list, meaning: "The topics and services through which it acts."}
+  needs: {type: list, meaning: "Parts, model files or settings it needs besides the basic robot."}
+  online_service: {type: string, meaning: "The outside service it sends data to, by the service's public name; n/a for a program that uses no outside service. Never a key or an account."}
+  moves_robot: {type: boolean, required: true, label: Moves the robot, meaning: "True if using it can make any joint move or let any joint go limp, directly or by starting or commanding something that does."}
+records:
+  - id: app-lidar-app
+    name: "Lidar (lidar_app)"
+    kind: "phone-app-mode"
+    purpose: "Avoids obstacles, follows the nearest thing, or turns toward it (guard)."
+    program: "app/lidar_controller"
+    launch_file: "lidar_node.launch.py"
+    starts_at_boot: true
+    enter: "/lidar_app/enter, then /lidar_app/set_running with 1 (avoid), 2 (follow) or 3 (guard)"
+    leave: "/lidar_app/exit; or let its heartbeat run out"
+    after_leaving: "Standard stance; the arm stays in the mode's pose."
+    listens_to: ["/scan"]
+    sends_to: ["/controller/cmd_vel", "/controller/traveling", "/servo_controller"]
+    needs: ["the lidar"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/lidar_controller.py (inside the container)", "source:maker-manual-chapter-3 pages 5, 7 and 9", "source:maker-android-app section \"SpiderLidarActivity\""]
+    note: "The manual's names for the three are obstacle avoidance, following and guarding."
+
+  - id: app-line-following
+    name: "Line Following (line_following)"
+    kind: "phone-app-mode"
+    purpose: "Walks along a line of a color that you pick in the picture. It is no protection against obstacles or drops: when the lidar sees something nearer than 0.4 m, or the line is lost, it only stops sending velocities, and by the code the robot walks on with the last one."
+    program: "app/line_following"
+    launch_file: "line_following_node.launch.py"
+    starts_at_boot: true
+    enter: "/line_following/enter, then /line_following/set_target_color or set_color, then /line_following/set_running with true"
+    leave: "/line_following/exit; or let its heartbeat run out"
+    after_leaving: "Standard stance; the arm stays in the mode's pose."
+    listens_to: ["/depth_cam/rgb/image_raw", "/scan"]
+    sends_to: ["/controller/cmd_vel", "/controller/traveling", "/servo_controller", "/line_following/image_result"]
+    needs: ["the camera", "the lidar", "the color limits in /home/ubuntu/software/lab_tool/lab_config.yaml, for colors chosen by name"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/line_following.py (inside the container)", "source:maker-manual-chapter-6 page 43", "source:maker-android-app section \"SpiderLineFollowActivity\"", "source:maker-code src/driver/controller/controller/step_controller.py function cmd_vel"]
+
+  - id: app-intelligent-kick
+    name: "Auto Shooting (intelligent_kick)"
+    kind: "phone-app-mode"
+    purpose: "Looks for a ball of a color that you pick in the picture, walks to it and kicks it."
+    program: "app/intelligent_kick"
+    launch_file: "intelligent_kick_node.launch.py"
+    starts_at_boot: true
+    enter: "/intelligent_kick/enter, then /intelligent_kick/set_target_color or set_color, then /intelligent_kick/set_running with true"
+    leave: "/intelligent_kick/exit; or let its heartbeat run out"
+    after_leaving: "Standard stance; the arm stays in the mode's pose."
+    listens_to: ["/depth_cam/rgb/image_raw"]
+    sends_to: ["/controller/cmd_vel", "/controller/traveling", "/servo_controller", "/intelligent_kick/image_result"]
+    needs: ["the camera", "a ball", "the program /arm_kinematics, whose services it waits for at its start and never calls", "the color limits in /home/ubuntu/software/lab_tool/lab_config.yaml, for colors chosen by name"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/intelligent_kick.py (inside the container)", "source:maker-manual-chapter-8 page 14", "source:maker-android-app section \"SpiderObjTracking\""]
+    note: "In the code it is named intelligent_kick."
+
+  - id: app-hand-gesture
+    name: "Gesture Control (hand_gesture)"
+    kind: "phone-app-mode"
+    purpose: "Hand signs start stored motions: rock attack, OK wave, two (V sign) yes, thumbs_up twist_l. A hand moved across the picture makes the robot walk that way."
+    program: "app/hand_gesture and app/hand_trajectory"
+    launch_file: "hand_gesture.launch.py"
+    starts_at_boot: true
+    enter: "/hand_gesture/enter, then /hand_gesture/set_running with true"
+    leave: "/hand_gesture/exit; or let its heartbeat run out"
+    after_leaving: "Standard stance; the arm stays in the mode's pose."
+    listens_to: ["/depth_cam/rgb/image_raw", "/hand_trajectory/gesture", "/hand_trajectory/points"]
+    sends_to: ["/controller/cmd_vel", "/controller/traveling", "/servo_controller", "/ros_robot_controller/set_buzzer", "/hand_trajectory/image_result"]
+    needs: ["the camera", "the model file hand_landmarker.task in the package example"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/hand_gesture.py (inside the container)", "robot:/home/ubuntu/ros2_ws/src/app/app/hand_trajectory.py (inside the container)", "source:maker-manual-chapter-1 page 55", "source:maker-android-app section \"SpiderGestureActivity\""]
+    note: "The example hand_gesture is another program with other signs."
+
+  - id: app-self-balancing
+    name: "Robot Performance: balancing (self_balancing)"
+    kind: "phone-app-mode"
+    purpose: "Keeps tilting the body against the tilt that the motion sensor measures."
+    program: "app/self_balancing"
+    launch_file: "self_balancing_node.launch.py"
+    starts_at_boot: true
+    enter: "/self_balancing/enter, then /self_balancing/set_running with true"
+    leave: "/self_balancing/exit; or let its heartbeat run out"
+    after_leaving: "Standard stance; the arm stays in its usual pose."
+    listens_to: ["/ros_robot_controller/imu_raw"]
+    sends_to: ["/servo_controller"]
+    needs: ["the motion sensor"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/app/app/self_balancing.py", "source:maker-manual-chapter-2 page 94", "source:maker-android-app section \"SpiderShowModeActivity\""]
+
+  - id: app-dances
+    name: "Robot Performance: dances (dance_1, dance_2, dance_3)"
+    kind: "phone-app-mode"
+    purpose: "Performs one of three dances."
+    program: "app/perform_actions"
+    launch_file: "start_app.launch.py"
+    starts_at_boot: true
+    enter: "Publish the name of the dance on /controller/run_actionset"
+    leave: "Publish stop on /controller/run_actionset; a dance also ends by itself"
+    after_leaving: "Standing; after stop the robot jumps to the stored pose init_pose."
+    listens_to: ["/controller/run_actionset, passed on as /perform_actions/actions", "/arm_kinematics/set_pose_target"]
+    sends_to: ["/servo_controller", "/action_complete"]
+    needs: ["free floor on all sides"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/app/app/perform_actions.py", "source:maker-code src/driver/controller/controller/move_controller.py function run_actionset_callback", "source:maker-android-app section \"SpiderShowModeActivity\""]
+    note: "It needs no enter request and has no heartbeat."
+
+  - id: wondernex-phone-app
+    name: "WonderNex (phone app)"
+    kind: "remote-control"
+    purpose: "Drives the robot, starts its modes and stored motions, and shows the camera picture, from a phone or tablet."
+    program: "WonderNex, on an Android device or iPhone, not on the robot"
+    launch_file: n/a
+    starts_at_boot: false
+    enter: "Install it, join the robot's network, choose the robot in the app"
+    leave: "Leave the screen; the robot then takes its standard pose, legs and arm"
+    after_leaving: "Standard stance, arm in its usual pose."
+    listens_to: ["pictures from /web_video_server: /depth_cam/rgb/image_raw, /line_following/image_result, /intelligent_kick/image_result and /hand_trajectory/image_result"]
+    sends_to: ["/controller/traveling", "/controller/pose_transform_euler", "/controller/run_actionset", "/servo_controller", "the enter, exit, set_running and heartbeat services of the five modes", "/lidar_app/set_param", "the services set_target_color, get_target_color and set_threshold of line_following and intelligent_kick"]
+    needs: ["a phone with Android 6.0 or later or an iPhone", "the bridge /rosbridge_websocket and /web_video_server, which run after a normal start"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-android-app section \"SpiderControlActivity\"", "source:maker-android-app section \"assets/ROSpider.db\"", "source:maker-iphone-app section \"version\"", "source:maker-manual-chapter-2 page 56"]
+    note: "Read from the program file of version 1.1.3 for Android; the app was not used on the examined robot. It never subscribes to a topic. The manual calls it WonderAi in chapter 1 and WonderNex in chapter 2. Leaving the screen Robot Control sends the standard pose, so the robot moves then."
+
+  - id: robot-control-screen
+    name: "Robot Control (screen of the phone app)"
+    kind: "remote-control"
+    purpose: "A joystick for walking, buttons for turning, body height and tilt, sliders for the six arm servos, and four stored motions: wave, kick, stepping, attack."
+    program: "WonderNex, on a phone"
+    launch_file: n/a
+    starts_at_boot: false
+    enter: "Open the screen in the app"
+    leave: "Leave the screen"
+    after_leaving: "Standard stance, arm in its usual pose."
+    listens_to: ["pictures of /depth_cam/rgb/image_raw from /web_video_server"]
+    sends_to: ["/controller/traveling", "/controller/pose_transform_euler", "/controller/run_actionset", "/servo_controller"]
+    needs: ["the phone app"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-android-app section \"SpiderControlActivity\"", "source:maker-android-app section \"assets/ROSpider.db\"", "source:maker-manual-chapter-2 page 56"]
+    note: "The joystick sends walking commands with 0 steps, so the robot walks until the app sends the stop. The app sends a motion's name as you typed it and the robot adds the ending .d6a, so type a motion of your own without the ending; the manual shows it with the ending."
+
+  - id: pc-program
+    name: "RoSpider Terminal (PC program)"
+    kind: "remote-control"
+    purpose: "Drives the robot and sets its body height and tilt from a Windows computer."
+    program: "RoSpider Terminal 1.0.0, on a Windows computer"
+    launch_file: n/a
+    starts_at_boot: false
+    enter: "Install it, join the robot's network, type the robot's address, connect"
+    leave: "Close it"
+    after_leaving: "Stance SLAM_POSE, which it asks for whenever a walking button is released."
+    listens_to: n/a
+    sends_to: ["/controller/traveling", "/controller/set_pose_euler"]
+    needs: ["a Windows computer", "the bridge /rosbridge_websocket, which runs after a normal start"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-pc-program section \"rospider.ts\"", "source:maker-manual-chapter-2 page 60"]
+    note: "Its window is in Chinese only; it shows no picture and does not move the arm. Its first message about the body's posture can ask for a height of 0; move the slider for the body height first (read in its code; see the hazards about /controller/set_pose_euler). The manual advises against using it and the phone app at the same time. Not used on the examined robot."
+
+  - id: gamepad-control
+    name: "Gamepad control (joystick_control)"
+    kind: "remote-control"
+    purpose: "Drives the robot, sets the pace and the step height, tilts the body, and moves the arm in a second mode."
+    program: "peripherals/joystick_control"
+    launch_file: "joystick_control.launch.py"
+    starts_at_boot: true
+    enter: "Always on after a normal start. START takes the standard pose; SELECT held and START pressed changes between walking and arm mode"
+    leave: "It runs as long as the robot's programs run"
+    after_leaving: "Standing."
+    listens_to: ["/ros_robot_controller/joy", "/controller_manager/servo_states"]
+    sends_to: ["/controller/cmd_vel", "/controller/traveling", "/controller/pose_transform_euler", "/servo_controller", "/ros_robot_controller/set_buzzer", "/step_controller/cmd_param"]
+    needs: ["the gamepad with its receiver on the control board"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/peripherals/peripherals/joystick_control.py", "source:maker-manual-chapter-1 page 57"]
+    note: "In walking mode L1 and L2 make a step quicker or slower, R1 and R2 make it higher or lower. After the start of the robot's programs, and until START is pressed, each of these four also makes the robot step on the spot; the same holds again once a stick was moved. START ends it (read in the code, not tried). In arm mode the buttons move one arm servo each by 10 counts at a time. One beep means walking mode or standard pose, two beeps arm mode."
+
+  - id: keyboard-control
+    name: "Keyboard control (teleop_key_control)"
+    kind: "remote-control"
+    purpose: "Walks the robot from a terminal: w ahead, s back, a turn left, d turn right."
+    program: "peripherals/teleop_key_control"
+    launch_file: "teleop_key_control.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch peripherals teleop_key_control.launch.py`"
+    leave: "Ctrl+C in its window stops the driving; a second Ctrl+C ends the program"
+    after_leaving: "On leaving it sends a velocity of 0, which by the code does not end stepping; ask for the standard stance afterward."
+    listens_to: ["the keyboard"]
+    sends_to: ["/controller/cmd_vel", "/step_controller/cmd_param"]
+    needs: ["the walking program, which runs after a normal start", "a screen, or a view of the robot's desktop: the launch file opens a terminal window of its own (xterm)"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/peripherals/launch/teleop_key_control.launch.py", "robot:/home/ubuntu/ros2_ws/src/peripherals/peripherals/teleop_key_control.py (inside the container)", "source:maker-manual-chapter-5 page 10"]
+    note: "When it starts, the robot takes the stance DEFAULT_POSE_M. When no key is pressed for 0.1 s it sends a velocity of 0."
+
+  - id: mapping-2d
+    name: "Mapping in two dimensions"
+    kind: "mapping-or-navigation"
+    purpose: "Makes a floor map from the lidar scans with slam_toolbox while you walk the robot about."
+    program: "slam_toolbox/sync_slam_toolbox_node"
+    launch_file: "slam.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch slam slam.launch.py`"
+    leave: "Save the map first, then Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/scan", "/odom_rf2o and the motion sensor, for the movement"]
+    sends_to: ["/map"]
+    needs: ["the lidar", "keyboard or gamepad to walk the robot"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/slam/launch/slam.launch.py", "robot:/home/ubuntu/ros2_ws/command (inside the container)", "evidence/2026-12-29-computer-and-container/workspace-file-sizes.txt lines with slam/maps", "source:maker-manual-chapter-5 page 10"]
+    note: "To save the map as map_01, which replaces the stored one of that name: `cd ~/ros2_ws/src/slam/maps && ros2 run nav2_map_server map_saver_cli -f \"map_01\" --ros-args -p map_subscribe_transient_local:=true`. Four maps are stored there: map_01, map_011, map_03 and map_09. The view is rviz_slam.launch.py; the manual runs it on another computer."
+
+  - id: mapping-3d
+    name: "Mapping in three dimensions"
+    kind: "mapping-or-navigation"
+    purpose: "Makes a 3-D map from the depth camera and the lidar with RTAB-Map while you walk the robot about."
+    program: "rtabmap_slam/rtabmap"
+    launch_file: "rtabmap_slam.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch slam rtabmap_slam.launch.py`"
+    leave: "Ctrl+C in its terminal; that also saves the map"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/rgb/image_raw", "/depth_cam/depth/image_raw", "/scan"]
+    sends_to: ["/map"]
+    needs: ["the depth camera", "the lidar", "keyboard or gamepad to walk the robot"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/slam/launch/rtabmap_slam.launch.py", "robot:/home/ubuntu/ros2_ws/src/slam/launch/include/rtabmap.launch.py (inside the container)", "source:maker-manual-chapter-5 page 14"]
+    note: "It deletes an older map when it starts: the file /home/ubuntu/.ros/rtabmap.db in the container, which navigation on a 3-D map opens again. The view is rviz_rtabmap.launch.py."
+
+  - id: navigation-2d
+    name: "Navigation on a floor map"
+    kind: "mapping-or-navigation"
+    purpose: "Walks to goals on a stored floor map and around obstacles, with Nav2."
+    program: "Nav2, inside rclcpp_components/component_container_isolated"
+    launch_file: "navigation.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch navigation navigation.launch.py map:=map_01`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/scan", "/goal_pose"]
+    sends_to: ["/controller/cmd_vel"]
+    needs: ["the lidar", "a map in /home/ubuntu/ros2_ws/src/slam/maps"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/navigation/launch/navigation.launch.py", "source:maker-code src/navigation/launch/include/bringup.launch.py", "source:maker-manual-chapter-5 page 36"]
+    note: "At the start it takes the robot to stand where the map was begun, at 0, 0. If it stands elsewhere, set its place in the view rviz_navigation.launch.py (2D Pose Estimate) before the goal (2D Goal Pose). On the robot's copy the local map may show no obstacles; see known problems."
+
+  - id: navigation-3d
+    name: "Navigation on a 3-D map"
+    kind: "mapping-or-navigation"
+    purpose: "Walks to goals on the map that the 3-D mapping stored, with Nav2 and RTAB-Map."
+    program: "Nav2 and rtabmap_slam/rtabmap"
+    launch_file: "rtabmap_navigation.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch navigation rtabmap_navigation.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/rgb/image_raw", "/depth_cam/depth/image_raw", "/scan", "/goal_pose"]
+    sends_to: ["/controller/cmd_vel"]
+    needs: ["the depth camera", "the lidar", "a map made with the 3-D mapping"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/navigation/launch/rtabmap_navigation.launch.py", "source:maker-manual-chapter-5 page 42"]
+    note: "The view is rviz_rtabmap_navigation.launch.py."
+
+  - id: desktop-icon-slam
+    name: "SLAM (desktop icon)"
+    kind: "mapping-or-navigation"
+    purpose: "Starts floor mapping with a view and keyboard control in one window with several tabs."
+    program: "/home/ubuntu/software/slam.sh, on the computer"
+    launch_file: "slam.launch.py"
+    starts_at_boot: false
+    enter: "Click the icon on the robot's desktop"
+    leave: "Close the window"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: n/a
+    sends_to: n/a
+    needs: ["a screen, or a view of the robot's desktop"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/software/slam.sh"]
+    note: "What the script does step by step is in data/software/scripts.yaml."
+
+  - id: desktop-icon-navigation
+    name: "Navigation (desktop icon)"
+    kind: "mapping-or-navigation"
+    purpose: "Starts navigation on the map map_01 with a view."
+    program: "/home/ubuntu/software/navigation.sh, on the computer"
+    launch_file: "navigation.launch.py"
+    starts_at_boot: false
+    enter: "Click the icon on the robot's desktop"
+    leave: "Close the window"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: n/a
+    sends_to: n/a
+    needs: ["a screen, or a view of the robot's desktop"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/software/navigation.sh"]
+    note: "What the script does step by step is in data/software/scripts.yaml."
+
+  - id: example-forward-and-rorate
+    name: "forward_and_rorate"
+    kind: "example"
+    purpose: "Walks ahead for 5 s, stops, turns to the left for 5 s, on the spot by the leg library's rules, stops."
+    program: "example/forward_and_rorate"
+    launch_file: "forward_and_rorate.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example forward_and_rorate.launch.py`"
+    leave: "It ends by itself; Ctrl+C in its terminal ends the programs started with it"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: n/a
+    sends_to: ["/controller/traveling"]
+    needs: ["free floor"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/include/forward_and_rorate.py", "source:maker-manual-chapter-2 page 15"]
+    note: "The maker spells the name this way."
+
+  - id: example-left-and-right
+    name: "left_and_right"
+    kind: "example"
+    purpose: "Walks to the left for 5 s, then to the right for 5 s, then stops."
+    program: "example/left_and_right"
+    launch_file: "left_and_right.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example left_and_right.launch.py`"
+    leave: "It ends by itself; Ctrl+C in its terminal ends the programs started with it"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: n/a
+    sends_to: ["/controller/traveling"]
+    needs: ["free floor"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/include/left_and_right.py", "source:maker-manual-chapter-2 page 18"]
+
+  - id: example-diagonally
+    name: "diagonally"
+    kind: "example"
+    purpose: "Walks for 5 s in the direction of the argument direction, in degrees: 45 unless changed, counted from straight ahead to the left."
+    program: "example/diagonally"
+    launch_file: "diagonally.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example diagonally.launch.py`"
+    leave: "It ends by itself; Ctrl+C in its terminal ends the programs started with it"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: n/a
+    sends_to: ["/controller/traveling"]
+    needs: ["free floor"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/include/diagonally.py", "source:maker-manual-chapter-2 page 22"]
+
+  - id: example-speed-control
+    name: "speed_control"
+    kind: "example"
+    purpose: "Walks ahead for 5 s with the step length stride (15 mm unless changed) and the step time period (1 s unless changed)."
+    program: "example/speed_control"
+    launch_file: "speed_control.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example speed_control.launch.py`"
+    leave: "It ends by itself; Ctrl+C in its terminal ends the programs started with it"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: n/a
+    sends_to: ["/controller/traveling"]
+    needs: ["free floor"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/include/speed_control.py", "source:maker-manual-chapter-2 page 25"]
+
+  - id: example-broken-line-walk
+    name: "broken_line_walk"
+    kind: "example"
+    purpose: "Walks a zigzag line without end, 4 s in each direction."
+    program: "example/broken_line_walk"
+    launch_file: "broken_line_walk.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example broken_line_walk.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: n/a
+    sends_to: ["/controller/traveling"]
+    needs: ["free floor"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/include/broken_line_walk.py", "source:maker-manual-chapter-2 page 29"]
+    note: "It does not end by itself."
+
+  - id: example-square-walk
+    name: "square_walk"
+    kind: "example"
+    purpose: "Walks ahead, left, back and right for 4 s each without turning."
+    program: "example/square_walk"
+    launch_file: "square_walk.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example square_walk.launch.py`"
+    leave: "It ends by itself; Ctrl+C in its terminal ends the programs started with it"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: n/a
+    sends_to: ["/controller/traveling"]
+    needs: ["free floor"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/include/square_walk.py", "source:maker-manual-chapter-2 page 33"]
+
+  - id: example-tripod-gait
+    name: "tripod_gait"
+    kind: "example"
+    purpose: "Walks ahead for 5 s with the tripod gait."
+    program: "example/tripod_gait"
+    launch_file: "tripod_gait.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example tripod_gait.launch.py`"
+    leave: "It ends by itself; Ctrl+C in its terminal ends the programs started with it"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: n/a
+    sends_to: ["/controller/traveling"]
+    needs: ["free floor"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/include/tripod_gait.py", "source:maker-manual-chapter-2 page 7"]
+
+  - id: example-ripple-gait
+    name: "ripple_gait"
+    kind: "example"
+    purpose: "Walks ahead for 5 s with the ripple gait."
+    program: "example/ripple_gait"
+    launch_file: "ripple_gait.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example ripple_gait.launch.py`"
+    leave: "It ends by itself; Ctrl+C in its terminal ends the programs started with it"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: n/a
+    sends_to: ["/controller/traveling"]
+    needs: ["free floor"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/include/ripple_gait.py"]
+
+  - id: example-body-ik
+    name: "body_ik"
+    kind: "example"
+    purpose: "Sends the foot of the left middle leg in and out three times."
+    program: "example/body_ik"
+    launch_file: "body_ik.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example body_ik.launch.py`"
+    leave: "It ends by itself; Ctrl+C in its terminal ends the programs started with it"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: n/a
+    sends_to: ["/servo_controller"]
+    needs: n/a
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/body_control/include/body_ik.py (inside the container)", "source:maker-manual-chapter-2 page 75"]
+    note: "On the robot's copy each command to go out is followed at once by the next one to go in; only the last has time to run (read in the code; the public copy waits 2.5 s between them)."
+
+  - id: example-height-adjustment
+    name: "height_adjustment"
+    kind: "example"
+    purpose: "Walks ahead while the body rises and sinks by 60 mm ten times."
+    program: "example/height_adjustment"
+    launch_file: "height_adjustment.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example height_adjustment.launch.py`"
+    leave: "It ends by itself; Ctrl+C in its terminal ends the programs started with it"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: n/a
+    sends_to: ["/servo_controller"]
+    needs: ["free floor"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/include/height_adjustment.py", "source:maker-manual-chapter-2 page 79"]
+
+  - id: example-posture-adjustment
+    name: "posture_adjustment"
+    kind: "example"
+    purpose: "Tilts the body by 15 degrees and shifts it by 40 mm over standing feet."
+    program: "example/posture_adjustment"
+    launch_file: "posture_adjustment.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example posture_adjustment.launch.py`"
+    leave: "It ends by itself; Ctrl+C in its terminal ends the programs started with it"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: n/a
+    sends_to: ["/servo_controller"]
+    needs: n/a
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/include/posture_adjustment.py", "source:maker-manual-chapter-2 page 83"]
+
+  - id: example-body-wave
+    name: "body_wave"
+    kind: "example"
+    purpose: "Tilts the body round in a wave over standing feet."
+    program: "example/body_wave"
+    launch_file: "body_wave.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example body_wave.launch.py`"
+    leave: "It ends by itself; Ctrl+C in its terminal ends the programs started with it"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: n/a
+    sends_to: ["/servo_controller"]
+    needs: n/a
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/include/body_wave.py", "source:maker-manual-chapter-2 page 86"]
+
+  - id: example-body-circle
+    name: "body_circle"
+    kind: "example"
+    purpose: "Moves the body in circles of 10 to 37 mm over standing feet."
+    program: "example/body_circle"
+    launch_file: "body_circle.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example body_circle.launch.py`"
+    leave: "It ends by itself; Ctrl+C in its terminal ends the programs started with it"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: n/a
+    sends_to: ["/servo_controller"]
+    needs: n/a
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/include/body_circle.py", "source:maker-manual-chapter-2 page 90"]
+
+  - id: example-oled
+    name: "oled"
+    kind: "example"
+    purpose: "Writes two lines of text on the control board's display."
+    program: "example/oled"
+    launch_file: "oled.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example oled.launch.py`"
+    leave: "It ends by itself; Ctrl+C in its terminal ends the programs started with it"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: n/a
+    sends_to: ["/ros_robot_controller/set_oled"]
+    needs: n/a
+    online_service: n/a
+    moves_robot: false
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/include/oled.py", "source:maker-manual-chapter-2 page 37"]
+    note: "The program itself moves nothing, but its launch file starts the walking and servo programs a second time. To write on the display, publishing on /ros_robot_controller/set_oled needs neither."
+
+  - id: app-object-tracking
+    name: "object_tracking (package app)"
+    kind: "example"
+    purpose: "Walks after an object of a color that you click in the picture."
+    program: "app/object_tracking"
+    launch_file: "object_tracking_node.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch app object_tracking_node.launch.py debug:=true`"
+    leave: "/object_tracking/exit, then Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/rgb/image_raw"]
+    sends_to: ["/controller/cmd_vel", "/controller/traveling", "/servo_controller", "/step_controller/cmd_param", "/object_tracking/image_result"]
+    needs: ["the camera", "the color limits in /home/ubuntu/software/lab_tool/lab_config.yaml, for colors chosen by name"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/object_tracking.py (inside the container)", "source:maker-manual-chapter-6 page 29"]
+    note: "It is built like the phone app's modes and has the same services, but does not run after a normal start and has no screen in the app. After the start call /object_tracking/enter, click the color, then call /object_tracking/set_running with true."
+
+  - id: example-color-detect
+    name: "color_detect"
+    kind: "example"
+    purpose: "Finds areas of chosen colors in the camera picture and publishes them; a helper of the color examples."
+    program: "example/color_detect"
+    launch_file: "color_detect_node.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example color_detect_node.launch.py enable_display:=true`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/rgb/image_raw", "/color_detect/set_param"]
+    sends_to: ["/color_detect/color_info", "/color_detect/image_result"]
+    needs: ["the camera", "the color limits in /home/ubuntu/software/lab_tool/lab_config.yaml", "the file example/config/roi.yaml"]
+    online_service: n/a
+    moves_robot: false
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_detect_node.py (inside the container)"]
+    note: "After its service stop, a start most likely fails or brings no picture back (read in the code; not tried); start the launch file again instead."
+
+  - id: example-color-recognition
+    name: "color_recognition"
+    kind: "example"
+    purpose: "Beeps at a red, green or blue object and moves an arm joint for each: red servo 22, green servo 19, blue servo 23."
+    program: "example/color_recognition"
+    launch_file: "color_recognition_node.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example color_recognition_node.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/color_detect/color_info", "/color_detect/image_result"]
+    sends_to: ["/servo_controller", "/ros_robot_controller/set_buzzer"]
+    needs: ["the camera", "a screen for the picture window", "a colored block", "the color limits in /home/ubuntu/software/lab_tool/lab_config.yaml"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/opencv_example/include/color_recognition_node.py", "source:maker-manual-chapter-6 page 9"]
+    note: "After Ctrl+C it ends only when the launch program ends it by force; see known problems."
+
+  - id: example-color-position
+    name: "color_position"
+    kind: "example"
+    purpose: "Shows where a block of the given color is in the picture."
+    program: "example/color_position"
+    launch_file: "color_position.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example color_position.launch.py color:=red`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/color_detect/color_info", "/color_detect/image_result"]
+    sends_to: ["/servo_controller"]
+    needs: ["the camera", "a screen for the picture window", "a colored block", "the color limits in /home/ubuntu/software/lab_tool/lab_config.yaml"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_position.py (inside the container)", "source:maker-manual-chapter-6 page 24"]
+    note: "It moves the arm once, into a pose for looking down. The robot's copy prints the position in the terminal; the public one also writes it into the picture."
+
+  - id: example-color-track
+    name: "color_track"
+    kind: "example"
+    purpose: "Moves the arm so that a colored object stays in the middle of the picture; red unless changed."
+    program: "example/color_track"
+    launch_file: "color_track_node.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example color_track_node.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/color_detect/color_info", "/arm_kinematics/set_pose_target"]
+    sends_to: ["/servo_controller"]
+    needs: ["the camera", "a colored block", "the color limits in /home/ubuntu/software/lab_tool/lab_config.yaml"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/color_track/color_track_node.py", "source:maker-manual-chapter-8 page 10"]
+
+  - id: example-apriltag-recognition
+    name: "apriltag_recognition"
+    kind: "example"
+    purpose: "Finds printed AprilTags in the picture and publishes their number and place."
+    program: "example/apriltag_recognition"
+    launch_file: "apriltag_recognition.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example apriltag_recognition.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/rgb/image_raw", "/depth_cam/rgb/camera_info"]
+    sends_to: ["/apriltag_detect/apriltag_info", "/apriltag_detect/image_result"]
+    needs: ["the camera", "a printed AprilTag"]
+    online_service: n/a
+    moves_robot: false
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/opencv_example/include/apriltag_recognition.py", "source:maker-manual-chapter-6 page 15"]
+
+  - id: example-apriltag-position
+    name: "apriltag_position"
+    kind: "example"
+    purpose: "Prints the number and the place in the picture of a printed AprilTag."
+    program: "example/apriltag_position"
+    launch_file: "apriltag_position.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example apriltag_position.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/apriltag_detect/apriltag_info", "/apriltag_detect/image_result"]
+    sends_to: ["/servo_controller"]
+    needs: ["the camera", "a screen for the picture window", "a printed AprilTag"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/opencv_example/include/apriltag_position.py", "source:maker-manual-chapter-6 page 34"]
+    note: "It moves the arm once, into a pose for looking down."
+
+  - id: example-apriltag-track
+    name: "apriltag_track"
+    kind: "example"
+    purpose: "Walks after the printed AprilTag with the number target_tag, 1 unless changed."
+    program: "example/apriltag_track"
+    launch_file: "apriltag_track.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example apriltag_track.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/apriltag_detect/apriltag_info", "/apriltag_detect/image_result"]
+    sends_to: ["/servo_controller", "/controller/cmd_vel"]
+    needs: ["the camera", "a screen for the picture window", "a printed AprilTag", "free floor"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/opencv_example/include/apriltag_track.py", "source:maker-manual-chapter-6 page 38"]
+    note: "It sends a velocity for every picture, zero when it sees no such tag, so by the walking code the legs step on the spot from the start."
+
+  - id: example-ar
+    name: "ar"
+    kind: "example"
+    purpose: "Draws a 3-D model (bicycle, chair, fox, cow or wolf) or a box on a printed AprilTag in the picture."
+    program: "example/ar"
+    launch_file: "ar.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example ar.launch.py model:=bicycle`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/rgb/image_raw", "/depth_cam/rgb/camera_info"]
+    sends_to: ["/ar/image_result"]
+    needs: ["the camera", "a screen for the picture window", "a printed AprilTag"]
+    online_service: n/a
+    moves_robot: false
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/opencv_example/include/ar.py", "source:maker-manual-chapter-6 page 19"]
+
+  - id: example-kcf
+    name: "kcf"
+    kind: "example"
+    purpose: "Turns the robot after an object that you box with the mouse in the picture."
+    program: "example/kcf"
+    launch_file: "kcf.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example kcf.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/rgb/image_raw"]
+    sends_to: ["/servo_controller", "/controller/cmd_vel", "/controller/traveling"]
+    needs: ["the camera", "a screen and a mouse", "two model files of the package large_models_examples, nanotrack_backbone_sim.onnx and nanotrack_head_sim.onnx"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/kcf.py (inside the container)", "source:maker-manual-chapter-6 page 49"]
+    note: "Press s in the picture window, draw the box, then press the space bar. It turns on the spot and does not walk toward the object. In spite of its name the robot's copy uses OpenCV's Nano tracker; the public one uses the method KCF."
+
+  - id: example-face-track
+    name: "face_track"
+    kind: "example"
+    purpose: "Moves the arm so that the face nearest the middle of the picture stays there."
+    program: "example/face_track"
+    launch_file: "face_track.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example face_track.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/rgb/image_raw", "/arm_kinematics/set_pose_target"]
+    sends_to: ["/servo_controller", "/face_tracking/image_result"]
+    needs: ["the camera"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/mediapipe_example/include/face_track.py", "source:maker-manual-chapter-7 page 49"]
+
+  - id: example-finger-trajectory
+    name: "finger_trajectory"
+    kind: "example"
+    purpose: "Shows the path that a raised index finger draws in the picture."
+    program: "example/finger_trajectory"
+    launch_file: "finger_trajectory.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example finger_trajectory.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/rgb/image_raw"]
+    sends_to: n/a
+    needs: ["the camera", "a screen"]
+    online_service: n/a
+    moves_robot: false
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/mediapipe_example/include/finger_trajectory.py", "source:maker-manual-chapter-7 page 31"]
+
+  - id: example-hand-detect
+    name: "hand_detect"
+    kind: "example"
+    purpose: "Shows the joints of hands in the picture."
+    program: "example/hand_detect"
+    launch_file: "hand_detect.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example hand_detect.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/rgb/image_raw"]
+    sends_to: n/a
+    needs: ["the camera", "a screen", "the model file hand_landmarker.task beside the program"]
+    online_service: n/a
+    moves_robot: false
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/mediapipe_example/include/hand_detect.py", "source:maker-manual-chapter-7 page 38"]
+
+  - id: example-hand-gesture
+    name: "hand_gesture (package example)"
+    kind: "example"
+    purpose: "Plays a stored motion for a hand sign: gun attack, hand_heart twist_l, OK wave, fist forward_flutter."
+    program: "example/hand_gesture"
+    launch_file: "hand_gesture.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example hand_gesture.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/rgb/image_raw"]
+    sends_to: ["/servo_controller", "/ros_robot_controller/set_buzzer"]
+    needs: ["the camera", "the stored motions"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/mediapipe_example/include/hand_gesture.py (inside the container)", "source:maker-manual-chapter-7 page 41"]
+    note: "Not the phone app's program of the same name."
+
+  - id: example-pose-control
+    name: "pose_control"
+    kind: "example"
+    purpose: "The two front legs copy the arms of a person in front of the camera."
+    program: "example/pose_control"
+    launch_file: "pose_control.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example pose_control.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/rgb/image_raw"]
+    sends_to: ["/servo_controller", "/ros_robot_controller/set_buzzer"]
+    needs: ["the camera", "a person standing in view"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/mediapipe_example/include/pose_control.py", "source:maker-manual-chapter-7 page 54"]
+
+  - id: example-garbage-classification
+    name: "garbage_classification"
+    kind: "example"
+    purpose: "Recognizes printed waste cards of four kinds, grips each block with a card and puts it at the place for its kind."
+    program: "example/garbage_classification"
+    launch_file: "garbage_classification.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example garbage_classification.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/yolo/object_detect", "/yolo/object_image"]
+    sends_to: ["/servo_controller", "/ros_robot_controller/set_buzzer", "/yolo/start", "/yolo/stop"]
+    needs: ["the camera", "the maker's waste cards on blocks", "the model best_garbage_26, or best_garbage_11 with yolo:=yolo11", "the stored motions garbage_pick and place_*"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/garbage_classification/garbage_classification.py (inside the container)", "source:maker-manual-chapter-7 page 28"]
+
+  - id: example-yolo-detect
+    name: "yolo_detect"
+    kind: "example"
+    purpose: "Recognizes objects in the picture with one of the supplied models and publishes them."
+    program: "example/yolo_node"
+    launch_file: "yolo_detect.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example yolo_detect.launch.py model_name:=yolo26n`, then call /yolo/start"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/rgb/image_raw"]
+    sends_to: ["/yolo/object_detect", "/yolo/object_image"]
+    needs: ["the camera", "a model in example/example/yolo_detect/models, in the format of OpenVINO"]
+    online_service: n/a
+    moves_robot: false
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_node.py (inside the container)"]
+    note: "The robot's copy computes on the main processor; the public one needs TensorRT, which the container lacks."
+
+  - id: example-yolo-detect-demo
+    name: "yolo_detect_demo"
+    kind: "example"
+    purpose: "Shows what a YOLO model of your own recognizes in the picture."
+    program: "example/yolo_detect_demo"
+    launch_file: "yolo_detect_demo.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example yolo_detect_demo.launch.py model_name:=best`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/rgb/image_raw"]
+    sends_to: ["/yolo_detect_demo/object_detect", "/yolo_detect_demo/object_image"]
+    needs: ["the camera", "a .pt model file in /home/ubuntu/third_party_ros2/yolo"]
+    online_service: n/a
+    moves_robot: false
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_detect_demo.py (inside the container)", "source:maker-manual-chapter-7 page 27"]
+    note: "The names of your classes are written in the program, in CLASSES_NAMES_DEFAULT."
+
+  - id: example-prevent-falling
+    name: "prevent_falling"
+    kind: "example"
+    purpose: "Walks ahead by itself and turns where the floor ends."
+    program: "example/prevent_falling"
+    launch_file: "prevent_falling.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example prevent_falling.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/depth/image_raw"]
+    sends_to: ["/servo_controller", "/controller/cmd_vel"]
+    needs: ["the depth camera", "the distance of the floor, in example/config/plane_distance.yaml"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/prevent_falling_node.py (inside the container)", "source:maker-manual-chapter-8 page 25"]
+    note: "It begins to walk at once. With debug:=true it measures the floor distance, but the robot's copy saves it where the next start does not read it; see known problems."
+
+  - id: example-cross-bridge
+    name: "cross_bridge"
+    kind: "example"
+    purpose: "Walks along a narrow bridge and keeps to its middle by the depth picture."
+    program: "example/cross_bridge"
+    launch_file: "cross_bridge.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example cross_bridge.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/depth/image_raw"]
+    sends_to: ["/servo_controller", "/controller/cmd_vel"]
+    needs: ["the depth camera", "a bridge", "the distance of its surface, in example/config/bridge_plane_distance.yaml"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/cross_bridge_node.py (inside the container)", "source:maker-manual-chapter-8 page 29"]
+    note: "It begins to walk at once. With debug:=true it measures the distance, but the robot's copy saves it in example/example/config, which the next start does not read."
+
+  - id: example-track-and-grab
+    name: "track_and_grab"
+    kind: "example"
+    purpose: "Follows a colored object with the arm, grips it and puts it aside; red unless changed."
+    program: "example/track_and_grab"
+    launch_file: "track_and_grab.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example track_and_grab.launch.py color:=red`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/rgb/image_raw", "/depth_cam/depth/image_raw", "/depth_cam/depth/camera_info", "/arm_kinematics/get_current_pose", "/arm_kinematics/set_pose_target"]
+    sends_to: ["/servo_controller", "/ros_robot_controller/set_buzzer"]
+    needs: ["the depth camera", "a colored block", "the color limits in /home/ubuntu/software/lab_tool/lab_config.yaml"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/track_and_grab.py (inside the container)", "source:maker-manual-chapter-8 page 34"]
+
+  - id: example-object-classification
+    name: "object_classification"
+    kind: "example"
+    purpose: "Sorts boxes, balls and cylinders, or red and blue objects, to three places with the arm."
+    program: "example/object_classification"
+    launch_file: "object_classification.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example object_classification.launch.py category:=shape`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/rgb/image_raw", "/depth_cam/depth/image_raw", "/depth_cam/depth/camera_info", "/arm_kinematics/set_joint_value_target", "/arm_kinematics/set_pose_target"]
+    sends_to: ["/servo_controller", "/ros_robot_controller/set_buzzer"]
+    needs: ["the depth camera", "the objects", "the stored motions init, target_1, target_2 and target_3", "the file /home/ubuntu/software/lab_tool/lab_config.yaml, which it opens at the start and does not use"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/object_classification.py (inside the container)", "source:maker-manual-chapter-8 page 41"]
+    note: "Add debug:=true once to measure the distance of the floor, then start it again. With category:=color it fails; see known problems."
+
+  - id: example-object-volume-measurement
+    name: "object_volume_measurement"
+    kind: "example"
+    purpose: "Measures the volume of boxes, balls and cylinders."
+    program: "example/object_volume_measurement"
+    launch_file: "object_volume_measurement.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example object_volume_measurement.launch.py debug:=true`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/rgb/image_raw", "/depth_cam/depth/image_raw", "/depth_cam/depth/camera_info", "/arm_kinematics/set_joint_value_target"]
+    sends_to: ["/servo_controller", "/controller/traveling", "/ros_robot_controller/set_buzzer"]
+    needs: ["the depth camera", "the objects"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/rgbd_example/include/object_volume_measurement.py", "source:maker-manual-chapter-8 page 47"]
+    note: "It moves the arm once. Its measured floor distance is saved where the next start does not read it, so start it with debug:=true every time."
+
+  - id: example-automatic-pick
+    name: "automatic_pick (package example)"
+    kind: "example"
+    purpose: "Walks to a red block and picks it up, and puts it down on request."
+    program: "example/automatic_pick"
+    launch_file: "automatic_pick.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example automatic_pick.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/rgb/image_raw", "/depth_cam/depth/image_raw", "/arm_kinematics/set_pose_target"]
+    sends_to: ["/servo_controller", "/controller/cmd_vel", "/controller/traveling", "/step_controller/cmd_param"]
+    needs: ["the depth camera", "a red block", "the color limits in /home/ubuntu/software/lab_tool/lab_config.yaml", "the grip setting in example/config/automatic_pick_roi.yaml"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/navigation_transport/automatic_pick.py (inside the container)", "source:maker-manual-chapter-8 page 18"]
+    note: "Call /automatic_pick/pick or /automatic_pick/place. With debug:=pick it first stores where a block must lie in the picture; debug:=place stores nothing on the robot's copy."
+
+  - id: example-navigation-transport
+    name: "navigation_transport (package example)"
+    kind: "example"
+    purpose: "Navigates to a red block, picks it up, carries it to a second goal and puts it down."
+    program: "example/navigation_transport"
+    launch_file: "navigation_transport.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example navigation_transport.launch.py map:=map_01`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/rgb/image_raw", "/depth_cam/depth/image_raw", "/arm_kinematics/set_pose_target", "/scan", "/nav_goal"]
+    sends_to: ["/servo_controller", "/controller/cmd_vel", "/controller/traveling", "/step_controller/cmd_param", "/nav_goal", "/path_point", "/navigate_to_pose (action)"]
+    needs: ["the depth camera", "the lidar", "a stored map", "a red block"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/navigation_transport/navigation_transport.py", "source:maker-manual-chapter-8 page 19"]
+    note: "The manual says one round for each start; by the code a goal after the block was put down starts another."
+
+  - id: example-intelligent-transport
+    name: "intelligent_transport"
+    kind: "example"
+    purpose: "Fetches a red block from a fixed place on the map and carries it to one of two fixed places, chosen by the number of a printed AprilTag."
+    program: "example/intelligent_transport"
+    launch_file: "intelligent_transport.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch example intelligent_transport.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/rgb/image_raw", "/depth_cam/depth/image_raw", "/arm_kinematics/set_pose_target", "/scan", "/nav_goal", "/apriltag_detect/apriltag_info"]
+    sends_to: ["/servo_controller", "/controller/cmd_vel", "/controller/traveling", "/step_controller/cmd_param", "/nav_goal", "/path_point", "/navigate_to_pose (action)"]
+    needs: ["the depth camera", "the lidar", "the stored map map_03", "a red block", "a blue patch at each put-down place", "a printed AprilTag of the family tag36h11, number 1"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/intelligent_transport/intelligent_transport.py"]
+    note: "The manual does not describe it. The places are written in the program and fit only the maker's own map."
+
+  - id: example-competition
+    name: "Contest course (competition)"
+    kind: "example"
+    purpose: "By spoken command walks through a narrow gap, crosses a bridge, and picks up and puts down marked objects."
+    program: "competition/competition"
+    launch_file: n/a
+    starts_at_boot: false
+    enter: "Not on the examined robot; it would be `ros2 launch competition competition.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: n/a
+    sends_to: n/a
+    needs: ["the package competition of the public code", "TensorRT for its object detection, which the container lacks"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/competition/launch/competition.launch.py"]
+    note: "Only in the maker's public code."
+
+  - id: moveit-demo
+    name: "MoveIt 2 for the arm (robot_moveit_config)"
+    kind: "example"
+    purpose: "Plans arm movements in a view, on another computer, and can hand them to the real arm."
+    program: "robot_moveit_config, launch file demo.launch.py, on another computer"
+    launch_file: n/a
+    starts_at_boot: false
+    enter: "On the other computer: `ros2 launch robot_moveit_config demo.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The arm stays where it is."
+    listens_to: n/a
+    sends_to: ["the action /arm_controller/follow_joint_trajectory of the robot"]
+    needs: ["a computer or virtual machine with ROS 2 and MoveIt", "the maker's simulation package or the public code"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/simulations/robot_moveit_config/launch/demo.launch.py", "source:maker-simulation-package section \"robot_moveit_config\"", "source:maker-manual-chapter-10 page 38", "source:maker-manual-chapter-10 page 68"]
+    note: "The package is not on the examined robot. For the real arm the manual starts controller.launch.py on the robot after stopping the robot's programs. Not tried."
+
+  - id: gazebo-simulation
+    name: "Gazebo simulation (robot_gazebo)"
+    kind: "example"
+    purpose: "Shows a simulated robot in a virtual world, on another computer."
+    program: "robot_gazebo, launch file worlds.launch.py, on another computer"
+    launch_file: n/a
+    starts_at_boot: false
+    enter: "On the other computer: `ros2 launch robot_gazebo worlds.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: n/a
+    listens_to: n/a
+    sends_to: n/a
+    needs: ["a computer or virtual machine with ROS 2 and Gazebo", "the maker's simulation package"]
+    online_service: n/a
+    moves_robot: false
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-simulation-package section \"robot_gazebo\"", "source:maker-manual-chapter-10 page 71"]
+    note: "It does not touch the real robot. The package is only in the maker's download, not in the public code. It asks for a further package, holonomic_sim, that is not in the download."
+
+  - id: yolo-training
+    name: "Training of a YOLO detector"
+    kind: "example"
+    purpose: "Turns marked pictures into training data and trains an object detector."
+    program: "/home/ubuntu/third_party_ros2/yolo: xml2yolo_obb.py, train.py and export.py"
+    launch_file: n/a
+    starts_at_boot: false
+    enter: "In the container: `python3 ~/third_party_ros2/yolo/train.py`, with the arguments that the manual gives"
+    leave: "It ends by itself"
+    after_leaving: n/a
+    listens_to: n/a
+    sends_to: n/a
+    needs: ["marked pictures in /home/ubuntu/my_data"]
+    online_service: n/a
+    moves_robot: false
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-workspaces.txt the folder yolo", "source:maker-manual-chapter-7 page 26"]
+    note: "It computes on the main processor and takes long. The manual's picture and marking tools are collect_picture and roLabelImg."
+
+  - id: ai-llm-control-move
+    name: "llm_control_move"
+    kind: "voice-or-ai"
+    purpose: "Walks as you say in free sentences, in counted steps."
+    program: "large_models_examples/llm_control_move"
+    launch_file: "llm_control_move.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch large_models_examples llm_control_move.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/vocal_detect/wakeup", "/agent_process/result", "/tts_node/play_finish"]
+    sends_to: ["/tts_node/tts_text", "/vocal_detect/enable_wakeup", "/agent_process/set_model", "/agent_process/set_prompt", "/controller/traveling"]
+    needs: ["a voice unit: six-microphone array or WonderEcho Pro", "a loudspeaker", "the internet", "accounts of your own with the services", "free floor"]
+    online_service: "with ASR_LANGUAGE set to English: OpenAI; set to Chinese: Alibaba Cloud"
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/llm_control_move.py (inside the container)", "robot:/home/ubuntu/ros2_ws/src/large_models (inside the container)", "source:maker-manual-chapter-11 section 11.2.1", "source:maker-manual-chapter-11 page 52"]
+
+  - id: ai-llm-visual-patrol
+    name: "llm_visual_patrol"
+    kind: "voice-or-ai"
+    purpose: "Starts line following when you name the color of the line."
+    program: "large_models_examples/llm_visual_patrol"
+    launch_file: "llm_visual_patrol.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch large_models_examples llm_visual_patrol.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/vocal_detect/wakeup", "/agent_process/result", "/tts_node/play_finish"]
+    sends_to: ["/tts_node/tts_text", "/vocal_detect/enable_wakeup", "/agent_process/set_model", "/agent_process/set_prompt", "/line_following/enter", "/line_following/set_color", "/line_following/set_running"]
+    needs: ["a voice unit: six-microphone array or WonderEcho Pro", "a loudspeaker", "the internet", "accounts of your own with the services", "the camera", "the lidar"]
+    online_service: "with ASR_LANGUAGE set to English: OpenAI; set to Chinese: Alibaba Cloud"
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/llm_visual_patrol.py (inside the container)", "robot:/home/ubuntu/ros2_ws/src/large_models (inside the container)", "source:maker-manual-chapter-11 section 11.2.1", "source:maker-manual-chapter-11 page 59"]
+
+  - id: ai-llm-color-track
+    name: "llm_color_track"
+    kind: "voice-or-ai"
+    purpose: "Starts to walk after a colored object when you name its color."
+    program: "large_models_examples/llm_color_track"
+    launch_file: "llm_color_track.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch large_models_examples llm_color_track.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/vocal_detect/wakeup", "/agent_process/result", "/tts_node/play_finish"]
+    sends_to: ["/tts_node/tts_text", "/vocal_detect/enable_wakeup", "/agent_process/set_model", "/agent_process/set_prompt", "/object_tracking/enter", "/object_tracking/set_color", "/object_tracking/set_running"]
+    needs: ["a voice unit: six-microphone array or WonderEcho Pro", "a loudspeaker", "the internet", "accounts of your own with the services", "the camera"]
+    online_service: "with ASR_LANGUAGE set to English: OpenAI; set to Chinese: Alibaba Cloud"
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/llm_color_track.py (inside the container)", "robot:/home/ubuntu/ros2_ws/src/large_models (inside the container)", "source:maker-manual-chapter-11 section 11.2.1", "source:maker-manual-chapter-11 page 66"]
+
+  - id: ai-vllm-with-camera
+    name: "vllm_with_camera"
+    kind: "voice-or-ai"
+    purpose: "Answers spoken questions about what the camera sees."
+    program: "large_models_examples/vllm_with_camera"
+    launch_file: "vllm_with_camera.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch large_models_examples vllm_with_camera.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/agent_process/result", "/tts_node/play_finish", "/depth_cam/rgb/image_raw"]
+    sends_to: ["/tts_node/tts_text", "/vocal_detect/enable_wakeup", "/agent_process/set_model", "/agent_process/set_prompt", "/servo_controller"]
+    needs: ["a voice unit: six-microphone array or WonderEcho Pro", "a loudspeaker", "the internet", "accounts of your own with the services", "the camera"]
+    online_service: "with ASR_LANGUAGE set to English: OpenAI, and OpenRouter for pictures; set to Chinese: Alibaba Cloud, and StepFun for pictures"
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/large_models_examples/large_models_examples/vllm_with_camera.py", "robot:/home/ubuntu/ros2_ws/src/large_models (inside the container)", "source:maker-manual-chapter-11 section 11.2.1", "source:maker-manual-chapter-11 page 80"]
+    note: "It moves the arm once."
+
+  - id: ai-vllm-track
+    name: "vllm_track"
+    kind: "voice-or-ai"
+    purpose: "Finds the object that you describe in the picture and walks after it."
+    program: "large_models_examples/vllm_track"
+    launch_file: "vllm_track.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch large_models_examples vllm_track.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/vocal_detect/wakeup", "/agent_process/result", "/tts_node/play_finish", "/depth_cam/rgb/image_raw"]
+    sends_to: ["/tts_node/tts_text", "/vocal_detect/enable_wakeup", "/agent_process/set_model", "/agent_process/set_prompt", "/servo_controller", "/controller/cmd_vel"]
+    needs: ["a voice unit: six-microphone array or WonderEcho Pro", "a loudspeaker", "the internet", "accounts of your own with the services", "the camera", "two model files, nanotrack_backbone_sim.onnx and nanotrack_head_sim.onnx"]
+    online_service: "with ASR_LANGUAGE set to English: OpenAI, and OpenRouter for pictures; set to Chinese: Alibaba Cloud, and StepFun for pictures"
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/vllm_track.py (inside the container)", "robot:/home/ubuntu/ros2_ws/src/large_models (inside the container)", "source:maker-manual-chapter-11 section 11.2.1", "source:maker-manual-chapter-11 page 87"]
+    note: "The robot's copy follows the object on the main processor; the public one needs CUDA."
+
+  - id: ai-vllm-navigation
+    name: "vllm_navigation"
+    kind: "voice-or-ai"
+    purpose: "Walks to places on a map that you name, and tells what it sees there."
+    program: "large_models_examples/vllm_navigation"
+    launch_file: "vllm_navigation.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch large_models_examples vllm_navigation.launch.py map:=map_01`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/vocal_detect/wakeup", "/agent_process/result", "/tts_node/play_finish", "/navigation_controller/reach_goal"]
+    sends_to: ["/tts_node/tts_text", "/vocal_detect/enable_wakeup", "/agent_process/set_model", "/agent_process/set_prompt", "/navigation_controller/set_pose", "/agent_process/set_vllm_content"]
+    needs: ["a voice unit: six-microphone array or WonderEcho Pro", "a loudspeaker", "the internet", "accounts of your own with the services", "the camera", "the lidar", "a stored map", "the names and positions of the places, written in the program"]
+    online_service: "with ASR_LANGUAGE set to English: OpenAI, and OpenRouter for pictures; set to Chinese: Alibaba Cloud, and StepFun for pictures"
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/vllm_navigation.py (inside the container)", "robot:/home/ubuntu/ros2_ws/src/large_models (inside the container)", "source:maker-manual-chapter-11 section 11.2.1", "source:maker-manual-chapter-11 page 96"]
+
+  - id: ai-vllm-navigation-transport
+    name: "vllm_navigation_transport"
+    kind: "voice-or-ai"
+    purpose: "Carries an object to a place on the map as you say, such as putting the red block into the blue box."
+    program: "large_models_examples/vllm_navigation_transport"
+    launch_file: "vllm_navigation_transport.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch large_models_examples vllm_navigation_transport.launch.py map:=map_01`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/vocal_detect/wakeup", "/agent_process/result", "/tts_node/play_finish", "/navigation_controller/reach_goal", "/automatic_pick/action_finish", "/automatic_pick/image_result"]
+    sends_to: ["/tts_node/tts_text", "/vocal_detect/enable_wakeup", "/agent_process/set_model", "/agent_process/set_prompt", "/navigation_controller/set_pose", "/automatic_pick/set_box", "/automatic_pick/pick", "/automatic_pick/place", "/agent_process/set_vllm_content"]
+    needs: ["a voice unit: six-microphone array or WonderEcho Pro", "a loudspeaker", "the internet", "accounts of your own with the services", "the camera", "the lidar", "a stored map", "the names and positions of the places, written in the program"]
+    online_service: "with ASR_LANGUAGE set to English: OpenAI, and OpenRouter for pictures; set to Chinese: Alibaba Cloud, and StepFun for pictures"
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/navigation_transport/vllm_navigation_transport.py (inside the container)", "robot:/home/ubuntu/ros2_ws/src/large_models (inside the container)", "source:maker-manual-chapter-11 section 11.2.1", "source:maker-manual-chapter-11 page 107"]
+
+  - id: ai-automatic-pick
+    name: "automatic_pick (package large_models_examples)"
+    kind: "voice-or-ai"
+    purpose: "Sets up and tests how vllm_navigation_transport grips and puts down an object."
+    program: "large_models_examples/automatic_pick"
+    launch_file: "automatic_pick.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch large_models_examples automatic_pick.launch.py debug:=pick`, then the same with debug:=place"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/depth_cam/rgb/image_raw", "/depth_cam/depth/image_raw", "/arm_kinematics/set_pose_target"]
+    sends_to: ["/servo_controller", "/controller/cmd_vel", "/controller/traveling", "/step_controller/cmd_param", "/automatic_pick/image_result", "/automatic_pick/action_finish"]
+    needs: ["the depth camera", "the object, boxed with the mouse"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/navigation_transport/automatic_pick.py (inside the container)", "source:maker-manual-chapter-11 page 106"]
+    note: "It uses no outside service itself."
+
+  - id: ai-vllm-transport-dietitianl
+    name: "vllm_transport_dietitianl"
+    kind: "voice-or-ai"
+    purpose: "Has an object fetched and placed as you say; written for another robot of the maker."
+    program: "large_models_examples/vllm_transport_dietitianl"
+    launch_file: "vllm_transport_dietitianl.launch.py"
+    starts_at_boot: false
+    enter: "Do not start it on this robot as delivered."
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/vocal_detect/wakeup", "/agent_process/result", "/tts_node/play_finish", "/navigation_controller/reach_goal", "/automatic_transport/action_finish", "/automatic_transport/image_result"]
+    sends_to: ["/tts_node/tts_text", "/vocal_detect/enable_wakeup", "/agent_process/set_model", "/agent_process/set_prompt", "/navigation_controller/set_pose", "/automatic_transport/pick", "/automatic_transport/place"]
+    needs: ["a voice unit: six-microphone array or WonderEcho Pro", "a loudspeaker", "the internet", "accounts of your own with the services", "the camera", "the lidar", "a stored map"]
+    online_service: "with ASR_LANGUAGE set to English: OpenAI; set to Chinese: Alibaba Cloud"
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/large_models_examples/large_models_examples/transport_dietitianl/vllm_transport_dietitianl.py", "robot:/home/ubuntu/ros2_ws/src/large_models (inside the container)", "source:maker-manual-chapter-11 section 11.2.1"]
+    note: "Do not start it on this robot as delivered: it starts automatic_transport, which sends arm positions to leg servos. See the hazards."
+
+  - id: ai-llm-control
+    name: "Function calling (llm_control_progress)"
+    kind: "voice-or-ai"
+    purpose: "Lets a language model choose among the robot's abilities: walking, navigation, line following, picking up."
+    program: "large_models_examples/llm_control"
+    launch_file: "llm_control_progress.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch large_models_examples llm_control_progress.launch.py`"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/vocal_detect/wakeup", "/agent_process/result", "/tts_node/play_finish"]
+    sends_to: ["/tts_node/tts_text", "/vocal_detect/enable_wakeup", "/agent_process/set_model", "/agent_process/set_prompt", "/controller/traveling", "/controller/cmd_vel", "/servo_controller", "/line_following/enter", "/line_following/set_color", "/line_following/set_running", "/navigation_controller/set_pose"]
+    needs: ["a voice unit: six-microphone array or WonderEcho Pro", "a loudspeaker", "the internet", "accounts of your own with the services"]
+    online_service: "with ASR_LANGUAGE set to English: OpenAI for speech, OpenRouter for text and pictures; set to Chinese: Alibaba Cloud"
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/large_models_examples/large_models_examples/function_calling/llm_control.py the import lines", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt", "evidence/2026-12-29-computer-and-container/container-python.txt", "robot:/home/ubuntu/ros2_ws/src/large_models (inside the container)", "source:maker-manual-chapter-11 section 11.2.1"]
+    note: "It cannot start in the container as delivered: its program needs message types and the Python module pycuda, which are not there (inferred from its imports; not tried)."
+
+  - id: voice-control-move
+    name: "voice_control_move (offline voice control)"
+    kind: "voice-or-ai"
+    purpose: "Walks on eight fixed phrases: go forward, go backward, turn left, turn right, move left, move right, dance, come here."
+    program: "xf_mic_asr_offline/voice_control_move.py"
+    launch_file: "voice_control_move.launch.py"
+    starts_at_boot: false
+    enter: "In the container: `ros2 launch xf_mic_asr_offline voice_control_move.launch.py`. At power-on startup_check.py starts it by itself if a voice module is connected"
+    leave: "Ctrl+C in its terminal"
+    after_leaving: "The robot's normal programs, stopped before the start, have to be started again."
+    listens_to: ["/asr_node/voice_words", "/awake_node/angle"]
+    sends_to: ["/controller/cmd_vel", "/controller/traveling", "/servo_controller", "/ros_robot_controller/set_buzzer"]
+    needs: ["a voice unit: six-microphone array or WonderEcho Pro", "for the array an application number and a speech model file of your own from iFLYTEK"]
+    online_service: {unknown: "robot-on", note: "the speech library of iFLYTEK recognizes the words on the robot; whether it also contacts that company was not established"}
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/xf_mic_asr_offline/scripts/voice_control_move.py", "robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/launch/voice_control_move.launch.py (inside the container)", "source:maker-manual-chapter-9 page 11"]
+    note: "A walk lasts 4 s and ends with the standard stance. On come here it only turns toward the voice; the manual says that it also walks there. With the WonderEcho Pro, which reports no direction, come here ends the obeying instead, by the code. The word stop is in the grammar, but the program does nothing with it."
+
+  - id: large-models-demos
+    name: "Stand-alone model demonstrations"
+    kind: "voice-or-ai"
+    purpose: "Small programs that try speech recognition, speech output, text and picture models, and the wake word, without ROS."
+    program: "the .py files in /home/ubuntu/large_models"
+    launch_file: n/a
+    starts_at_boot: false
+    enter: "In the container: `cd ~/large_models && python3 openai_llm_demo.py`, or another file of that folder"
+    leave: "Ctrl+C in its terminal, or it ends by itself"
+    after_leaving: n/a
+    listens_to: n/a
+    sends_to: n/a
+    needs: ["the internet", "accounts of your own with the services", "for speech a voice unit and a loudspeaker"]
+    online_service: "OpenAI, OpenRouter or Alibaba Cloud, by the file"
+    moves_robot: false
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/large_models (inside the container)", "source:maker-manual-chapter-11 page 18", "source:maker-manual-chapter-11 page 22"]
+    note: "The files whose name begins with openai_ use OpenAI's service or one with the same interface. wakeup_demo.py needs no outside service."
+
+  - id: tool-tool
+    name: "Tool (settings program)"
+    kind: "desktop-tool"
+    purpose: "Shows and sets the switches of the robot: robot, lidar, camera and microphone type, and the speech language."
+    program: "/home/ubuntu/software/tool/main.py, in the container"
+    launch_file: n/a
+    starts_at_boot: false
+    enter: "The icon Tool on the desktop, or in the container: `python3 ~/software/tool/main.py`"
+    leave: "Close its window"
+    after_leaving: n/a
+    listens_to: n/a
+    sends_to: n/a
+    needs: ["a screen, or a view of the robot's desktop"]
+    online_service: n/a
+    moves_robot: false
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/software/tool/main.py", "source:maker-manual-chapter-11 page 50"]
+    note: "Save writes the file .typerc. Apply probably does nothing; restart the robot instead (see known problems)."
+
+  - id: tool-actionset-editor
+    name: "ROSpider (editor for stored motions, actionset_editor)"
+    kind: "desktop-tool"
+    purpose: "Moves single servos, makes, changes and plays stored motions, and reads and stores the servo offsets."
+    program: "/home/ubuntu/software/actionset_editor/main.py, in the container"
+    launch_file: n/a
+    starts_at_boot: false
+    enter: "The icon ROSpider on the desktop, or in the container: `python3 ~/software/actionset_editor/main.py`"
+    leave: "Close its window"
+    after_leaving: n/a
+    listens_to: n/a
+    sends_to: ["the control board, directly over /dev/rrc"]
+    needs: ["a screen, or a view of the robot's desktop", "no other program that reads the control board's port: the program itself silences the robot's driver, and button_scan.service on the computer only writes", "the robot supported"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/software/actionset_editor/main.py", "robot:/home/ubuntu/software/actionset_editor/bus_servo_control.py", "source:maker-manual-chapter-2 page 40", "source:maker-manual-chapter-8 page 5"]
+    note: "If the robot's driver runs, the program tells it to stop receiving about 5 s before the window opens: until the window is closed with Yes, ROS gets no gamepad, button, motion sensor or battery messages. If the program is killed or crashes, reception stays off. The manual opens it while the robot's programs run; commands of those programs then still move the servos. The manual calls it PC software. Files are kept in ActionGroups beside it."
+
+  - id: tool-servo-tool
+    name: "servo_tool"
+    kind: "desktop-tool"
+    purpose: "Sets up single servos: ID, offset, limits, position."
+    program: "/home/ubuntu/software/servo_tool/main.py, in the container"
+    launch_file: n/a
+    starts_at_boot: false
+    enter: "In the container: `python3 ~/software/servo_tool/main.py`"
+    leave: "Close its window"
+    after_leaving: n/a
+    listens_to: n/a
+    sends_to: ["the control board, directly over its serial port"]
+    needs: ["a screen, or a view of the robot's desktop", "no other program that reads the control board's port: the program itself silences the robot's driver, and button_scan.service on the computer only writes", "only one servo connected when an ID is written"]
+    online_service: n/a
+    moves_robot: true
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/software/servo_tool/main.py", "robot:/home/ubuntu/software/servo_tool/bus_servo_control.py"]
+    note: "First a notice waits for OK. Then, if the robot's driver runs, the program tells it to stop receiving, about 5 s before the window opens: until the window is closed with Yes or its quit button, ROS gets no gamepad, button, motion sensor or battery messages. If the program is killed or crashes, reception stays off. What it writes stays in the servo after power-off. Read the hazard about writing servo IDs first."
+
+  - id: tool-lab-tool
+    name: "LAB_TOOL (color limits)"
+    kind: "desktop-tool"
+    purpose: "Sets the color limits that the color programs use, while you watch their effect in the picture."
+    program: "/home/ubuntu/software/lab_tool/main.py, in the container"
+    launch_file: n/a
+    starts_at_boot: false
+    enter: "In the container: `python3 ~/software/lab_tool/main.py`"
+    leave: "Close its window"
+    after_leaving: n/a
+    listens_to: ["/depth_cam/rgb/image_raw"]
+    sends_to: n/a
+    needs: ["a screen, or a view of the robot's desktop", "the camera"]
+    online_service: n/a
+    moves_robot: false
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/software/lab_tool/main.py", "source:maker-manual-chapter-6 page 3"]
+    note: "Save writes lab_config.yaml beside it."
+
+  - id: tool-collect-picture
+    name: "collect_picture"
+    kind: "desktop-tool"
+    purpose: "Saves camera pictures of 640 x 480 for training a detector."
+    program: "/home/ubuntu/software/collect_picture/main.py, in the container"
+    launch_file: n/a
+    starts_at_boot: false
+    enter: "In the container: `python3 ~/software/collect_picture/main.py`"
+    leave: "Close its window"
+    after_leaving: n/a
+    listens_to: ["/depth_cam/rgb/image_raw"]
+    sends_to: n/a
+    needs: ["a screen, or a view of the robot's desktop", "the camera"]
+    online_service: n/a
+    moves_robot: false
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/software/collect_picture/main.py", "robot:/home/ubuntu/software/collect_picture/config.ini", "source:maker-manual-chapter-7 page 22"]
+    note: "The folder is /home/ubuntu/my_data unless changed."
+
+  - id: tool-rolabelimg
+    name: "roLabelImg"
+    kind: "desktop-tool"
+    purpose: "Marks objects in pictures with turned boxes, for training a detector."
+    program: "/home/ubuntu/software/roLabelImg/roLabelImg.py, in the container"
+    launch_file: n/a
+    starts_at_boot: false
+    enter: "In the container: `python3 ~/software/roLabelImg/roLabelImg.py`"
+    leave: "Close its window"
+    after_leaving: n/a
+    listens_to: n/a
+    sends_to: n/a
+    needs: ["a screen, or a view of the robot's desktop"]
+    online_service: n/a
+    moves_robot: false
+    origin: "off-the-shelf-modified"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/software/roLabelImg/roLabelImg.py", "robot:/home/ubuntu/software/roLabelImg/libs/canvas.py", "source:cgvict-rolabelimg-source", "source:maker-manual-chapter-7 page 24"]
+    note: "The public program with two small repairs by the maker, so that it runs with a newer Python. What each file holds is on the page File formats of the rebuild chapter."

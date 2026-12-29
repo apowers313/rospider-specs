@@ -1,0 +1,2004 @@
+about: One record per ROS 2 node that exists after a normal start of the robot, plus the nodes that are started only by hand and are the maker's or are named in another file of this folder.
+index: name
+require: [origin]
+fields:
+  name: {type: string, required: true, label: Node, meaning: "The node's full name with its name space and leading slash, as 'ros2 node list' prints it, for example /controller."}
+  package: {type: string, required: true, meaning: "The ROS 2 package that holds the program."}
+  executable: {type: string, meaning: "The program's name as given to 'ros2 run'. If several programs hold a node of this name, it is one of them; the note names all."}
+  purpose: {type: string, required: true, meaning: "What the node does on this robot, in one sentence."}
+  started_by: {type: list, meaning: "What starts it: each launch file that starts it itself, not through another one, written package/file; or the service or command."}
+  starts_at_boot: {type: boolean, required: true, label: Runs after a normal start, meaning: "True if it runs after a normal start without anybody asking for it."}
+  runs_in: {type: string, values: [container, computer], meaning: "Whether its process runs in the container or directly on the computer."}
+  instances: {type: integer, meaning: "How many nodes carry this same name at once; more than 1 means tools that address a node by name cannot tell them apart."}
+  moves_robot: {type: boolean, required: true, label: Can move the robot, meaning: "True if using it can make any joint move or let any joint go limp, directly or by starting or commanding something that does."}
+  devices: {type: list, label: Devices and files opened, meaning: "Device paths and files the node keeps open; a second program cannot share most devices."}
+  if_it_stops: {type: string, meaning: "What stops working when the node ends, and what the servos do."}
+  restarts_itself: {type: boolean, meaning: "True if something starts the node again when it ends."}
+  source_file: {type: string, meaning: "The file that holds the node, as a path in the maker's or the upstream code."}
+  page: {type: string, ref: page, meaning: "The page that describes how to use the node."}
+records:
+  - id: ros-robot-controller
+    name: "/ros_robot_controller"
+    package: ros_robot_controller
+    executable: ros_robot_controller
+    purpose: "Talks to the control board: passes servo, buzzer, light and display commands on, and publishes what the board reports (battery, motion sensor, buttons, gamepad)."
+    started_by: [ros_robot_controller/ros_robot_controller.launch.py]
+    starts_at_boot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /ros_robot_controller"]}
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    devices: ["/dev/rrc"]
+    if_it_stops: {value: "No servo can be commanded any more, and battery, motion sensor, button and gamepad messages end. The servos keep their last position and their holding force.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /ros_robot_controller"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, class RosRobotController", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, class Board", "evidence/2026-12-29-computer-and-container/ros-graph.json node /ros_robot_controller"]
+
+  - id: controller-manager
+    name: "/controller_manager"
+    package: servo_controller
+    executable: servo_controller
+    purpose: "Receives joint and servo positions, converts angles to servo counts, limits them and hands them to /servo_manager; publishes the commanded positions as joint states and offers the three trajectory actions."
+    started_by: [servo_controller/servo_controller.launch.py]
+    starts_at_boot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /controller_manager"]}
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    devices: n/a
+    if_it_stops: {value: "Walking, stored motions and every command on /servo_controller stop having an effect, and the joint states end. The servos keep their last position and their holding force.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /controller_manager"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: src/driver/servo_controller/servo_controller/controller_manager.py
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/servo_controller/servo_controller/controller_manager.py, class ControllerManager", "evidence/2026-12-29-computer-and-container/ros-graph.json node /controller_manager"]
+    note: "Runs in the same process as /servo_manager."
+
+  - id: servo-manager
+    name: "/servo_manager"
+    package: servo_controller
+    executable: servo_controller
+    purpose: "Limits each position to 0 to 1000 and each move time to 0.02 to 30 s, remembers what was sent, and passes it to /ros_robot_controller."
+    started_by: [servo_controller/servo_controller.launch.py]
+    starts_at_boot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /servo_manager"]}
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    devices: n/a
+    if_it_stops: {value: "The same as for /controller_manager, with which it shares a process.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /servo_manager"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: src/driver/servo_controller/servo_controller/servo_controller.py
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/servo_controller/servo_controller/servo_controller.py, class ServoManager", "evidence/2026-12-29-computer-and-container/ros-graph.json node /servo_manager"]
+    note: "Runs in the same process as /controller_manager; it is a client of the service that reads servos, but by the code nothing makes it ask. The program never handles requests to this node, so asking it for a parameter gets no answer."
+
+  - id: controller
+    name: "/controller"
+    package: controller
+    executable: move_controller
+    purpose: "Turns walking, velocity, body pose, single leg and stored motion commands into positions of the 18 leg servos."
+    started_by: [controller/move_controller.launch.py]
+    starts_at_boot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /controller"]}
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    devices: n/a
+    if_it_stops: {value: "The robot no longer reacts to walking or body commands. A walk under way ends where it is, possibly in the middle of a step. The servos keep their last position and their holding force.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /controller"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: src/driver/controller/controller/move_controller.py
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/controller/move_controller.py, class MoveController", "evidence/2026-12-29-computer-and-container/ros-graph.json node /controller"]
+
+  - id: step-controller
+    name: "/step_controller"
+    package: controller
+    executable: move_controller
+    purpose: "Worker inside other programs that calculates each step and body pose and sends the leg servo positions; the one inside /controller does the walking."
+    started_by: [controller/move_controller.launch.py, app/start_app.launch.py, app/intelligent_kick_node.launch.py, app/self_balancing_node.launch.py]
+    starts_at_boot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /step_controller"]}
+    runs_in: container
+    instances: 4
+    moves_robot: true
+    devices: n/a
+    if_it_stops: {value: "It ends with the program that holds it.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /step_controller"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: src/driver/controller/controller/step_controller.py
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/controller/step_controller.py, class StepController", "robot:/home/ubuntu/ros2_ws/src/app/app/perform_actions.py class PerformActions (inside the container)", "robot:/home/ubuntu/ros2_ws/src/app/app/intelligent_kick.py class IntelligentKickNode (inside the container)", "robot:/home/ubuntu/ros2_ws/src/app/app/self_balancing.py class SelfBalancing (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json the four nodes /step_controller"]
+    note: "One each inside the programs move_controller, perform_actions, intelligent_kick and self_balancing; the field for the program names only the first. Each keeps its own idea of the stance, so one does not know what another has commanded."
+
+  - id: joint-control
+    name: "/joint_control"
+    package: kinematics
+    executable: move_controller
+    purpose: "Helper of each /step_controller that converts leg angles to servo counts and publishes them."
+    started_by: [controller/move_controller.launch.py, app/start_app.launch.py, app/intelligent_kick_node.launch.py, app/self_balancing_node.launch.py]
+    starts_at_boot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /joint_control"]}
+    runs_in: container
+    instances: 4
+    moves_robot: true
+    devices: n/a
+    if_it_stops: {value: "It ends with the program that holds it.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /joint_control"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: src/driver/kinematics/kinematics/x_joint_control.py
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py, class JointControl", "source:maker-code src/driver/controller/controller/step_controller.py, function __init__", "evidence/2026-12-29-computer-and-container/ros-graph.json the four nodes /joint_control"]
+    note: "One for each /step_controller, inside the same four programs: move_controller, perform_actions, intelligent_kick and self_balancing. The field for the program names only the first; the code is in the package kinematics."
+
+  - id: controller-client
+    name: "/controller_client"
+    package: controller
+    executable: joystick_control
+    purpose: "Helper inside the maker's applications that sends commands to /controller."
+    started_by: [app/start_app.launch.py, app/lidar_node.launch.py, app/line_following_node.launch.py, app/hand_gesture.launch.py, app/intelligent_kick_node.launch.py, peripherals/joystick_control.launch.py]
+    starts_at_boot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /controller_client"]}
+    runs_in: container
+    instances: 6
+    moves_robot: true
+    devices: n/a
+    if_it_stops: {value: "It ends with the program that holds it.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /controller_client"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: src/driver/controller/controller/controller_client.py
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/controller/controller_client.py, class ControllerClient", "robot:/home/ubuntu/ros2_ws/src/app/app/lidar_controller.py (inside the container)", "robot:/home/ubuntu/ros2_ws/src/app/app/line_following.py (inside the container)", "robot:/home/ubuntu/ros2_ws/src/app/app/hand_gesture.py (inside the container)", "robot:/home/ubuntu/ros2_ws/src/app/app/intelligent_kick.py (inside the container)", "robot:/home/ubuntu/ros2_ws/src/app/app/perform_actions.py (inside the container)", "robot:/home/ubuntu/ros2_ws/src/peripherals/peripherals/joystick_control.py (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json the six nodes /controller_client"]
+    note: "One each inside the programs perform_actions, lidar_controller, line_following, hand_gesture, intelligent_kick and joystick_control; the field above names one of them. The program object_tracking holds one too when it is started."
+
+  - id: arm-kinematics
+    name: "/arm_kinematics"
+    package: arm_kinematics
+    executable: search_kinematics_solutions
+    purpose: "Calculates arm servo positions from a gripper position and the other way round; it does not move anything itself."
+    started_by: [arm_kinematics/arm_kinematics_node.launch.py]
+    starts_at_boot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /arm_kinematics"]}
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    devices: n/a
+    if_it_stops: {value: "Requests for arm positions get no answer; the gamepad control and the applications that wait for one hang.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /arm_kinematics"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: src/driver/arm_kinematics/arm_kinematics/search_kinematics_solutions_node.py
+    page: api/manipulator.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/search_kinematics_solutions_node.py, class SearchKinematicsSolutionsNode", "evidence/2026-12-29-computer-and-container/ros-graph.json node /arm_kinematics"]
+
+  - id: init-pose
+    name: "/init_pose"
+    package: controller
+    executable: init_pose
+    purpose: "Moves the robot into its start pose with the stored motion named init, once, then only answers that it is ready."
+    started_by: [controller/init_pose.launch.py]
+    starts_at_boot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /init_pose"]}
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    devices: n/a
+    if_it_stops: {value: "Nothing, once the start pose has been taken.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /init_pose"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: src/driver/controller/controller/init_pose.py
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/controller/init_pose.py, class InitPose", "source:maker-code src/bringup/launch/bringup.launch.py, action_name of init_pose_launch", "evidence/2026-12-29-computer-and-container/ros-graph.json node /init_pose"]
+
+  - id: perform-actions
+    name: "/perform_actions"
+    package: app
+    executable: perform_actions
+    purpose: "Runs the three dances (dance_1, dance_2, dance_3) on request."
+    started_by: [app/start_app.launch.py]
+    starts_at_boot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /perform_actions"]}
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    devices: n/a
+    if_it_stops: {value: "The dances cannot be started; one under way stops where it is.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /perform_actions"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: src/app/app/perform_actions.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/perform_actions.py class PerformActions (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json node /perform_actions"]
+
+  - id: lidar-app
+    name: "/lidar_app"
+    package: app
+    executable: lidar_controller
+    purpose: "Phone app modes that use the lidar: avoid obstacles, follow the nearest thing, or turn toward it (guard)."
+    started_by: [app/lidar_node.launch.py]
+    starts_at_boot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /lidar_app"]}
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    devices: n/a
+    if_it_stops: {value: "Only this mode. If the robot was walking on a velocity from it, it walks on.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /lidar_app"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: src/app/app/lidar_controller.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/lidar_controller.py (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json node /lidar_app"]
+
+  - id: line-following
+    name: "/line_following"
+    package: app
+    executable: line_following
+    purpose: "Phone app mode in which the robot walks along a line of a chosen color seen by the camera."
+    started_by: [app/line_following_node.launch.py, large_models_examples/llm_control_progress.launch.py]
+    starts_at_boot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /line_following"]}
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    devices: n/a
+    if_it_stops: {value: "Only this mode. If the robot was walking on a velocity from it, it walks on.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /line_following"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: src/app/app/line_following.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/line_following.py (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json node /line_following", "source:maker-code src/large_models_examples/large_models_examples/function_calling/llm_control_progress.launch.py, function launch_setup"]
+    note: "llm_control_progress.launch.py starts it unless its argument function is navigation."
+
+  - id: hand-gesture
+    name: "/hand_gesture"
+    package: app
+    executable: hand_gesture
+    purpose: "Phone app mode in which hand signs start stored motions and a hand movement makes the robot walk that way."
+    started_by: [app/hand_gesture.launch.py]
+    starts_at_boot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /hand_gesture"]}
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    devices: n/a
+    if_it_stops: {value: "Only this mode. If the robot was walking on a velocity from it, it walks on.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /hand_gesture"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: src/app/app/hand_gesture.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/hand_gesture.py (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json node /hand_gesture"]
+
+  - id: hand-trajectory
+    name: "/hand_trajectory"
+    package: app
+    executable: hand_trajectory
+    purpose: "Recognizes hand signs and follows a hand in the camera pictures, for /hand_gesture."
+    started_by: [app/hand_gesture.launch.py]
+    starts_at_boot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /hand_trajectory"]}
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    devices: n/a
+    if_it_stops: {value: "Only this mode and /hand_gesture, which uses it.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /hand_trajectory"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: src/app/app/hand_trajectory.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/hand_trajectory.py (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json node /hand_trajectory"]
+
+  - id: intelligent-kick
+    name: "/intelligent_kick"
+    package: app
+    executable: intelligent_kick
+    purpose: "Phone app mode in which the robot looks for a ball of a chosen color, walks to it and kicks it."
+    started_by: [app/intelligent_kick_node.launch.py]
+    starts_at_boot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /intelligent_kick"]}
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    devices: n/a
+    if_it_stops: {value: "Only this mode. If the robot was walking on a velocity from it, it walks on.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /intelligent_kick"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: src/app/app/intelligent_kick.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/intelligent_kick.py (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json node /intelligent_kick"]
+    note: "It listens to the camera and publishes its result picture from the start, before anybody enters the mode (measured)."
+
+  - id: self-balancing
+    name: "/self_balancing"
+    package: app
+    executable: self_balancing
+    purpose: "Phone app mode that tilts the body against the tilt measured by the motion sensor."
+    started_by: [app/self_balancing_node.launch.py]
+    starts_at_boot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /self_balancing"]}
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    devices: n/a
+    if_it_stops: {value: "Only this mode.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /self_balancing"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: src/app/app/self_balancing.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/self_balancing.py (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json node /self_balancing"]
+
+  - id: joystick-control
+    name: "/joystick_control"
+    package: peripherals
+    executable: joystick_control
+    purpose: "Turns the sticks and buttons of the gamepad into walking, body pose and arm commands."
+    started_by: [peripherals/joystick_control.launch.py]
+    starts_at_boot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /joystick_control"]}
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    devices: n/a
+    if_it_stops: {value: "The gamepad has no effect. A robot that was walking on it walks on.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /joystick_control"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: src/peripherals/peripherals/joystick_control.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/peripherals/joystick_control.py class JoystickController (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json node /joystick_control", "source:maker-manual-chapter-1 page 57"]
+    note: "It starts in the body mode, in which sticks and buttons walk the robot and tilt the body; SELECT held and then START switches to the arm mode, in which the buttons move the arm and the sticks still walk. After a stick is let go the robot goes on stepping in place until START is pressed. Read from the code and the maker's manual; not tried."
+
+  - id: startup
+    name: "/startup"
+    package: bringup
+    executable: startup_check
+    purpose: "Waits 100 seconds, beeps once, writes two lines on the display and ends; if a voice device is plugged in, it also starts the voice control for walking."
+    started_by: [bringup/bringup.launch.py]
+    starts_at_boot: true
+    runs_in: container
+    instances: 1
+    moves_robot: {value: true, known_by: inferred, evidence: ["robot:/home/ubuntu/ros2_ws/src/bringup/bringup/startup_check.py function check_mic (inside the container)", "source:maker-code src/xf_mic_asr_offline/launch/startup_test.launch.py"], reason: "It moves nothing itself, but the voice control that it starts when a voice device is plugged in can make the robot walk."}
+    devices: n/a
+    restarts_itself: false
+    source_file: src/bringup/bringup/startup_check.py
+    page: api/ros2-nodes.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/bringup/bringup/startup_check.py function main (inside the container)", "source:maker-code src/bringup/launch/bringup.launch.py, startup_check_node"]
+    note: "It had ended when the nodes were read on 2026-12-29. The public version of the file waits 50 seconds."
+
+  - id: oled-show
+    name: "/oled_show"
+    package: controller
+    executable: oled_show
+    purpose: "Writes two lines on the display once /controller_manager is ready, and ends."
+    started_by: [controller/controller.launch.py]
+    starts_at_boot: true
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    devices: n/a
+    restarts_itself: false
+    source_file: src/driver/controller/controller/oled_show.py
+    page: "api/using-display-and-controls.md"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/controller/oled_show.py, function main", "source:maker-code src/driver/controller/launch/controller.launch.py, oled_show_node"]
+    note: "It had ended when the nodes were read on 2026-12-29."
+
+  - id: ld19
+    name: "/LD19"
+    package: ldlidar_stl_ros2
+    executable: ldlidar_stl_ros2_node
+    purpose: "Driver of the lidar; publishes every scan on /scan_raw."
+    started_by: [peripherals/ld19.launch.py]
+    starts_at_boot: true
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    devices: ["/dev/lidar"]
+    if_it_stops: {value: "Scans end; the lidar modes and mapping get no data.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /LD19"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: "src/demo.cpp"
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /LD19", "robot:/home/ubuntu/ros2_ws/src/peripherals/launch/include/ld19.launch.py (inside the container)", "source:ldrobot-ldlidar-ros2-source file src/demo.cpp, function main", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt third_party_ws/src/ldlidar_stl_ros2/src/demo.cpp"]
+    note: "The lidar manufacturer's driver; its source files on the robot equal the public ones. If no valid data come within 3 seconds of its start, it ends."
+
+  - id: scan-to-scan-filter-chain
+    name: "/scan_to_scan_filter_chain"
+    package: laser_filters
+    executable: scan_to_scan_filter_chain
+    purpose: "Copies /scan_raw to /scan with readings nearer than 0.2 m or farther than 15 m replaced by minus or plus infinity."
+    started_by: [peripherals/lidar.launch.py]
+    starts_at_boot: true
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    devices: n/a
+    if_it_stops: {value: "/scan ends; /scan_raw goes on.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /scan_to_scan_filter_chain"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /scan_to_scan_filter_chain", "robot:/home/ubuntu/ros2_ws/src/peripherals/launch/lidar.launch.py (inside the container)", "robot:/home/ubuntu/ros2_ws/src/peripherals/config/lidar_filters_config.yaml (inside the container)", "evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-laser-filters"]
+
+  - id: aurora-aurora
+    name: "/aurora/aurora"
+    package: deptrum-ros-driver-aurora930
+    executable: aurora930_node
+    purpose: "Driver of the depth camera; publishes its color and depth pictures, points and lens values."
+    started_by: [peripherals/aurora930_launch.py]
+    starts_at_boot: true
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    devices: ["the camera, directly over USB"]
+    if_it_stops: {value: "All camera topics end; the camera modes stand still or keep their last command.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /aurora/aurora"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: "src/ros2_node.cc, src/ros2_device.cc and src/aurora900_ros2_device.cc"
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /aurora/aurora", "robot:/home/ubuntu/ros2_ws/src/peripherals/launch/include/aurora930_launch.py (inside the container)", "source:deptrum-aurora-930-ros2-driver-source file src/aurora900_ros2_device.cc, function InitDevice", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt aurora_ws/src/deptrum-ros-driver-aurora930-0.2.11/src/ros2_device.cc"]
+    note: "The camera manufacturer's driver, version 0.2.11; these source files on the robot equal those of the public version 0.2.1001. The library under it is closed. If it finds no camera within about 30 seconds of its start, it ends."
+
+  - id: imu-calib
+    name: "/imu_calib"
+    package: imu_calib
+    executable: apply_calib
+    purpose: "Applies the stored correction of the maker's file imu_calib.yaml to the motion sensor's readings."
+    started_by: [peripherals/imu_filter.launch.py]
+    starts_at_boot: true
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    devices: n/a
+    if_it_stops: {value: "/imu_corrected, /imu and /odom end.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /imu_calib"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: "src/apply_calib.cpp"
+    page: api/sensor-interfaces.md
+    origin: unknown
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /imu_calib", "source:maker-code src/peripherals/launch/imu_filter.launch.py", "robot:/home/ubuntu/third_party_ros2/third_party_ws/src/imu_calib/src/apply_calib.cpp (inside the container)", "source:dpkoch-imu-calib-source file src/apply_calib.cpp"]
+    note: "A version for ROS 2 of the public ROS 1 package of the same name; who wrote it is not established. Keep the robot still when it starts: it averages the first 100 readings as the resting value of the turning rates and publishes nothing until then."
+
+  - id: imu-filter
+    name: "/imu_filter"
+    package: imu_filter_madgwick
+    executable: imu_filter_madgwick_node
+    purpose: "Works out an orientation from the turning rates and accelerations and publishes it with them on /imu."
+    started_by: [peripherals/imu_filter.launch.py]
+    starts_at_boot: true
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    devices: n/a
+    if_it_stops: {value: "/imu and /odom end.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /imu_filter"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /imu_filter", "source:maker-code src/peripherals/launch/imu_filter.launch.py", "evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-imu-filter-madgwick"]
+
+  - id: ekf-filter-node
+    name: "/ekf_filter_node"
+    package: robot_localization
+    executable: ekf_node
+    purpose: "Position filter; publishes /odom and the frame odom on /tf, on this robot from the motion sensor alone."
+    started_by: [controller/controller.launch.py]
+    starts_at_boot: true
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    devices: n/a
+    if_it_stops: {value: "/odom and the frame odom end.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /ekf_filter_node"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /ekf_filter_node", "source:maker-code src/driver/controller/launch/controller.launch.py, ekf_filter_node", "source:maker-code src/driver/controller/config/ekf.yaml", "evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-robot-localization"]
+
+  - id: joint-state-publisher
+    name: "/joint_state_publisher"
+    package: joint_state_publisher
+    executable: joint_state_publisher
+    purpose: "Repeats the commanded joint positions of /controller_manager on /joint_states, with further joints of the robot model added."
+    started_by: [rospider_description/robot_description.launch.py]
+    starts_at_boot: true
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    devices: n/a
+    if_it_stops: {value: "The frames of legs and arm on /tf stop moving.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /joint_state_publisher"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: n/a
+    page: api/servo-control.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /joint_state_publisher", "source:maker-code src/simulations/rospider_description/launch/robot_description.launch.py", "evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-joint-state-publisher"]
+
+  - id: robot-state-publisher
+    name: "/robot_state_publisher"
+    package: robot_state_publisher
+    executable: robot_state_publisher
+    purpose: "Publishes the robot model, and from it and the joint positions the coordinate frames of all body parts."
+    started_by: [rospider_description/robot_description.launch.py]
+    starts_at_boot: true
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    devices: n/a
+    if_it_stops: {value: "The frames of the body parts end.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /robot_state_publisher"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /robot_state_publisher", "source:maker-code src/simulations/rospider_description/launch/robot_description.launch.py", "evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-robot-state-publisher"]
+
+  - id: static-transform-publisher-random
+    name: "/static_transform_publisher_<random>"
+    package: tf2_ros
+    executable: static_transform_publisher
+    purpose: "Publishes the fixed frame depth_camera_link or rgb_camera_link of the camera, relative to depth_cam_link."
+    started_by: [peripherals/aurora930_launch.py]
+    starts_at_boot: true
+    runs_in: container
+    instances: 2
+    moves_robot: false
+    devices: n/a
+    if_it_stops: {value: "Programs started later do not learn the fixed frame.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /static_transform_publisher_<random>"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /static_transform_publisher_<random>", "robot:/home/ubuntu/ros2_ws/src/peripherals/launch/include/aurora930_launch.py (inside the container)"]
+    note: "Two nodes run, one for each frame. Each has 16 random characters at the end of its name, different at every start, so the count here is of names that begin alike."
+
+  - id: transform-listener-impl-random
+    name: "/transform_listener_impl_<random>"
+    package: tf2_ros
+    executable: {value: ekf_node, known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /transform_listener_impl_557cb5a710: listens to /tf and /tf_static", "source:cra-robot-localization-source file src/ros_filter.cpp at tag 3.5.3, constructor", "source:ros2-geometry2-source file tf2_ros/src/transform_listener.cpp, constructor without a node"], reason: "The position filter's source makes a transform listener without giving it a node, and tf2 then makes a node of this name. No other program of the graph does so with the maker's settings. The reading itself does not say which process holds it."}
+    purpose: "Helper that a program creates to follow the coordinate frames."
+    started_by: [controller/controller.launch.py]
+    starts_at_boot: true
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    devices: n/a
+    restarts_itself: false
+    source_file: n/a
+    page: api/ros2-nodes.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /transform_listener_impl_<random>"]
+    note: "The end of the name is random and differs at every start."
+
+  - id: rosbridge-websocket
+    name: "/rosbridge_websocket"
+    package: rosbridge_server
+    executable: rosbridge_websocket
+    purpose: "Bridge that lets web pages and programs without ROS 2 use topics and services."
+    started_by: [rosbridge_server/rosbridge_websocket_launch.xml]
+    starts_at_boot: true
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    devices: n/a
+    if_it_stops: {value: "Clients of the bridge lose their connection. A robot that walks on a velocity from such a client walks on.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /rosbridge_websocket"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: {value: false, known_by: part-datasheet, evidence: ["source:robotwebtools-rosbridge-source rosbridge_server/launch/rosbridge_websocket_launch.xml: no respawn setting"]}
+    source_file: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /rosbridge_websocket", "source:maker-code src/bringup/launch/bringup.launch.py, rosbridge_websocket_launch", "evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-rosbridge-server"]
+    note: "It moves nothing by itself; the robot moves when a program that uses the bridge sends a motion command."
+
+  - id: rosapi
+    name: "/rosapi"
+    package: rosapi
+    executable: rosapi_node
+    purpose: "Answers questions of bridge clients about the running system, such as which topics exist."
+    started_by: [rosbridge_server/rosbridge_websocket_launch.xml]
+    starts_at_boot: true
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    devices: n/a
+    if_it_stops: {value: "Clients of the bridge can no longer ask which topics and services exist.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /rosapi"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: {value: false, known_by: part-datasheet, evidence: ["source:robotwebtools-rosbridge-source rosbridge_server/launch/rosbridge_websocket_launch.xml: no respawn setting"]}
+    source_file: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /rosapi", "evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-rosbridge-suite"]
+
+  - id: rosapi-params
+    name: "/rosapi_params"
+    package: rosapi
+    executable: rosapi_node
+    purpose: "Helper of /rosapi for reading and setting parameters; it offers nothing itself."
+    started_by: [rosbridge_server/rosbridge_websocket_launch.xml]
+    starts_at_boot: true
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    devices: n/a
+    if_it_stops: {value: "It ends with /rosapi, whose process it shares.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /rosapi_params"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: {value: false, known_by: part-datasheet, evidence: ["source:robotwebtools-rosbridge-source rosbridge_server/launch/rosbridge_websocket_launch.xml: no respawn setting"]}
+    source_file: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /rosapi_params", "source:robotwebtools-rosbridge-source rosapi/src/rosapi/params.py, function init"]
+
+  - id: web-video-server
+    name: "/web_video_server"
+    package: web_video_server
+    executable: web_video_server
+    purpose: "Shows the picture topics in a web browser."
+    started_by: [bringup/bringup.launch.py]
+    starts_at_boot: true
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    devices: n/a
+    if_it_stops: {value: "The pictures in the browser end.", known_by: inferred, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json nodes and topics around /web_video_server"], reason: "Worked out from what the node publishes, answers and holds open; no node was ended to try it."}
+    restarts_itself: false
+    source_file: "src/web_video_server.cpp"
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /web_video_server", "source:maker-code src/bringup/launch/bringup.launch.py, web_video_server_node", "source:robotwebtools-web-video-server-source file src/web_video_server.cpp, function main", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt third_party_ws/src/web_video_server/src/web_video_server.cpp"]
+    note: "Public software; the robot's copy is unchanged."
+
+  - id: web-video-server-hidden
+    name: "/_web_video_server"
+    package: web_video_server
+    executable: web_video_server
+    purpose: "Second node of the program web_video_server, which holds the program's settings; the plain list of nodes hides it because of its leading underscore."
+    started_by: [bringup/bringup.launch.py]
+    starts_at_boot: true
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    devices: n/a
+    if_it_stops: {value: "It ends with /web_video_server, whose process it shares.", known_by: part-datasheet, evidence: ["source:robotwebtools-web-video-server-source file src/web_video_server.cpp, function main"]}
+    restarts_itself: false
+    source_file: "src/web_video_server.cpp"
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json node /_web_video_server", "source:robotwebtools-web-video-server-source file src/web_video_server.cpp, constructor of WebVideoServer", "source:maker-code src/bringup/launch/bringup.launch.py, web_video_server_node"]
+    note: "It has no topics of its own."
+
+  - id: object-tracking-object-tracking
+    name: "/object_tracking"
+    package: app
+    executable: object_tracking
+    purpose: "Walks after an object of a chosen color."
+    started_by: [app/object_tracking_node.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/app/app/object_tracking.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/object_tracking.py (inside the container)"]
+    note: "The example apriltag_track uses the same node name."
+
+  - id: odom-publisher
+    name: "/odom_publisher"
+    package: controller
+    executable: odom_publisher
+    purpose: "Adds up the commanded velocities to a position and publishes it on odom_raw."
+    started_by: [controller/odom_publisher.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    source_file: src/driver/controller/controller/odom_publisher_node.py
+    page: api/ros2-nodes.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/controller/odom_publisher_node.py"]
+    note: "The launch file defines it, but the line that would start it is commented out."
+
+  - id: teleop-key-control
+    name: "/teleop_key_control"
+    package: peripherals
+    executable: teleop_key_control
+    purpose: "Walks the robot from the keyboard: w and s forward and back, a and d turn."
+    started_by: [peripherals/teleop_key_control.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/peripherals/peripherals/teleop_key_control.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/peripherals/teleop_key_control.py (inside the container)"]
+    note: "Started without its launch file the node is named /teleop_control."
+
+  - id: tf-broadcaster-imu
+    name: "/tf_broadcaster_imu"
+    package: peripherals
+    executable: tf_broadcaster_imu
+    purpose: "Publishes the orientation of /imu as a coordinate frame, for viewing."
+    started_by: [peripherals/imu_view.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    source_file: src/peripherals/peripherals/tf_broadcaster_imu.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/peripherals/peripherals/tf_broadcaster_imu.py"]
+    note: "Parent frame imu_link, child imu_frame, no offset; the rotation is the inverse of the reported orientation (rebuild/launch-tree.md)."
+
+  - id: map-save-node
+    name: "/map_save_node"
+    package: slam
+    executable: map_save
+    purpose: "Saves the map that is being made as map_01 when the service /slam_toolbox/save_map is called."
+    started_by: ["the script /home/ubuntu/software/slam.sh of the desktop icon SLAM"]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    source_file: src/slam/slam/map_save.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/slam/slam/map_save.py"]
+    note: "No launch file starts it. The maker's edition of the script for a robot without a container, bringup/scripts/slam.sh, starts it too. It offers a service that /slam_toolbox offers as well; see rebuild/mapping-and-navigation-setup.md."
+
+  - id: body-circle
+    name: "/body_circle"
+    package: example
+    executable: body_circle
+    purpose: "Moves the body in a circle over standing feet."
+    started_by: [example/body_circle.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/body_control/include/body_circle.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/body_control/include/body_circle.py (inside the container)"]
+
+  - id: body-ik
+    name: "/body_ik"
+    package: example
+    executable: body_ik
+    purpose: "Sends the foot of leg 2 in and out three times, then ends."
+    started_by: [example/body_ik.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/body_control/include/body_ik.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/body_control/include/body_ik.py (inside the container)"]
+    note: "On the robot's copy each command to go out is followed at once by the next one to go in; only the last has time to run (read in the code; the public copy waits 2.5 s between them)."
+
+  - id: body-wave
+    name: "/body_wave"
+    package: example
+    executable: body_wave
+    purpose: "Tilts the body round in a wave."
+    started_by: [example/body_wave.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/body_control/include/body_wave.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/body_control/include/body_wave.py (inside the container)"]
+
+  - id: broken-line-walk
+    name: "/broken_line_walk"
+    package: example
+    executable: broken_line_walk
+    purpose: "Walks a zigzag line without end, until the program is stopped with Ctrl-C."
+    started_by: [example/broken_line_walk.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/body_control/include/broken_line_walk.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/body_control/include/broken_line_walk.py (inside the container)"]
+
+  - id: diagonally
+    name: "/diagonally"
+    package: example
+    executable: diagonally
+    purpose: "Walks in a direction given as a parameter, 45 degrees unless changed."
+    started_by: [example/diagonally.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/body_control/include/diagonally.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/body_control/include/diagonally.py (inside the container)"]
+
+  - id: forward-and-rorate
+    name: "/forward_and_rorate"
+    package: example
+    executable: forward_and_rorate
+    purpose: "Walks ahead, then turns, then stops."
+    started_by: [example/forward_and_rorate.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/body_control/include/forward_and_rorate.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/body_control/include/forward_and_rorate.py (inside the container)"]
+    note: "The maker spells the name this way."
+
+  - id: height-adjustment
+    name: "/height_adjustment"
+    package: example
+    executable: height_adjustment
+    purpose: "Walks while raising and lowering the body."
+    started_by: [example/height_adjustment.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/body_control/include/height_adjustment.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/example/example/body_control/include/height_adjustment.py"]
+
+  - id: left-and-right
+    name: "/left_and_right"
+    package: example
+    executable: left_and_right
+    purpose: "Walks sideways to the left, then to the right."
+    started_by: [example/left_and_right.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/body_control/include/left_and_right.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/body_control/include/left_and_right.py (inside the container)"]
+
+  - id: oled
+    name: "/oled"
+    package: example
+    executable: oled
+    purpose: "Writes two lines of text on the display."
+    started_by: [example/oled.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    source_file: src/example/example/body_control/include/oled.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/example/example/body_control/include/oled.py"]
+    note: "By its launch file it also starts the walking and servo programs, and with them /oled_show, which writes a text of its own on the same two lines of the display."
+
+  - id: posture-adjustment
+    name: "/posture_adjustment"
+    package: example
+    executable: posture_adjustment
+    purpose: "Tilts and shifts the body over standing feet."
+    started_by: [example/posture_adjustment.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/body_control/include/posture_adjustment.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/example/example/body_control/include/posture_adjustment.py"]
+
+  - id: ripple-gait
+    name: "/ripple_gait"
+    package: example
+    executable: ripple_gait
+    purpose: "Walks ahead with the ripple gait, then stops."
+    started_by: [example/ripple_gait.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/body_control/include/ripple_gait.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/body_control/include/ripple_gait.py (inside the container)"]
+
+  - id: speed-control
+    name: "/speed_control"
+    package: example
+    executable: speed_control
+    purpose: "Walks ahead with the step length and step time given as parameters."
+    started_by: [example/speed_control.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/body_control/include/speed_control.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/body_control/include/speed_control.py (inside the container)"]
+
+  - id: square-walk
+    name: "/square_walk"
+    package: example
+    executable: square_walk
+    purpose: "Walks along a square without turning."
+    started_by: [example/square_walk.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/body_control/include/square_walk.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/example/example/body_control/include/square_walk.py"]
+
+  - id: tripod-gait
+    name: "/tripod_gait"
+    package: example
+    executable: tripod_gait
+    purpose: "Walks ahead with the tripod gait, then stops."
+    started_by: [example/tripod_gait.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/body_control/include/tripod_gait.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/body_control/include/tripod_gait.py (inside the container)"]
+
+  - id: color-track
+    name: "/color_track"
+    package: example
+    executable: color_track
+    purpose: "Moves the arm so that an object of a chosen color stays in the middle of the picture."
+    started_by: [example/color_track_node.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/color_track/color_track_node.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/example/example/color_track/color_track_node.py"]
+
+  - id: garbage-classification
+    name: "/garbage_classification"
+    package: example
+    executable: garbage_classification
+    purpose: "Recognizes waste items with a trained model, picks each up and puts it at the place for its kind."
+    started_by: [example/garbage_classification.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/garbage_classification/garbage_classification.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/garbage_classification/garbage_classification.py (inside the container)"]
+
+  - id: automatic-pick-intelligent-pick
+    name: "/automatic_pick"
+    package: example
+    executable: intelligent_pick
+    purpose: "Walks to a red block, picks it up and puts it down on a blue patch; a tag number chooses the place."
+    started_by: [example/intelligent_pick.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/intelligent_transport/intelligent_pick.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/example/example/intelligent_transport/intelligent_pick.py"]
+    note: "Three programs of the maker use this node name."
+
+  - id: automatic-pick-example-automatic-pick
+    name: "/automatic_pick"
+    package: example
+    executable: automatic_pick
+    purpose: "Finds an object, walks to it, picks it up and puts it down again."
+    started_by: [example/automatic_pick.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/navigation_transport/automatic_pick.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/navigation_transport/automatic_pick.py (inside the container)"]
+    note: "Three programs of the maker use this node name."
+
+  - id: automatic-pick-large-models-examples-automatic-pick
+    name: "/automatic_pick"
+    package: large_models_examples
+    executable: automatic_pick
+    purpose: "Picks up and places an object that a language model has pointed out."
+    started_by: [large_models_examples/automatic_pick.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/large_models_examples/large_models_examples/navigation_transport/automatic_pick.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/navigation_transport/automatic_pick.py (inside the container)"]
+    note: "Three programs of the maker use this node name."
+
+  - id: navigation-transport-intelligent-transport
+    name: "/navigation_transport"
+    package: example
+    executable: intelligent_transport
+    purpose: "Sends the robot to a place on the map and has the object picked up or placed there."
+    started_by: [example/intelligent_transport.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/intelligent_transport/intelligent_transport.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/example/example/intelligent_transport/intelligent_transport.py"]
+    note: "Two programs of the maker use this node name."
+
+  - id: navigation-transport-navigation-transport
+    name: "/navigation_transport"
+    package: example
+    executable: navigation_transport
+    purpose: "Sends the robot to a place on the map and has the object picked up or placed there."
+    started_by: [example/navigation_transport.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/navigation_transport/navigation_transport.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/example/example/navigation_transport/navigation_transport.py"]
+    note: "Two programs of the maker use this node name."
+
+  - id: face-tracking
+    name: "/face_tracking"
+    package: example
+    executable: face_track
+    purpose: "Moves the arm so that a face stays in the middle of the picture."
+    started_by: [example/face_track.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/mediapipe_example/include/face_track.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/example/example/mediapipe_example/include/face_track.py"]
+
+  - id: finger-trajectory
+    name: "/finger_trajectory"
+    package: example
+    executable: finger_trajectory
+    purpose: "Draws the path of a fingertip in the camera picture."
+    started_by: [example/finger_trajectory.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    source_file: src/example/example/mediapipe_example/include/finger_trajectory.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/example/example/mediapipe_example/include/finger_trajectory.py"]
+    note: "It can publish on /servo_controller, but the line that would is commented out."
+
+  - id: hand-detect
+    name: "/hand_detect"
+    package: example
+    executable: hand_detect
+    purpose: "Marks the joints of hands in the camera picture."
+    started_by: [example/hand_detect.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    source_file: src/example/example/mediapipe_example/include/hand_detect.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/example/example/mediapipe_example/include/hand_detect.py"]
+
+  - id: hand-gesture-hand-gesture-example
+    name: "/hand_gesture"
+    package: example
+    executable: hand_gesture
+    purpose: "Runs a stored motion for each recognized hand sign."
+    started_by: [example/hand_gesture.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/mediapipe_example/include/hand_gesture.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/mediapipe_example/include/hand_gesture.py (inside the container)"]
+    note: "Not the phone app program of the same name, which runs after a normal start."
+
+  - id: pose-control-node
+    name: "/pose_control_node"
+    package: example
+    executable: pose_control
+    purpose: "Moves the front legs after the arms of a person seen by the camera."
+    started_by: [example/pose_control.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/mediapipe_example/include/pose_control.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/example/example/mediapipe_example/include/pose_control.py"]
+
+  - id: apriltag-position
+    name: "/apriltag_position"
+    package: example
+    executable: apriltag_position
+    purpose: "Puts the arm in a pose and shows where a printed tag is."
+    started_by: [example/apriltag_position.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/opencv_example/include/apriltag_position.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/example/example/opencv_example/include/apriltag_position.py"]
+
+  - id: apriltag-detect
+    name: "/apriltag_detect"
+    package: example
+    executable: apriltag_recognition
+    purpose: "Finds printed tags in the color picture and publishes their number and place."
+    started_by: [example/apriltag_recognition.launch.py, example/intelligent_transport.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    source_file: src/example/example/opencv_example/include/apriltag_recognition.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/example/example/opencv_example/include/apriltag_recognition.py"]
+
+  - id: object-tracking-apriltag-track
+    name: "/object_tracking"
+    package: example
+    executable: apriltag_track
+    purpose: "Walks after a printed tag."
+    started_by: [example/apriltag_track.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/opencv_example/include/apriltag_track.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/example/example/opencv_example/include/apriltag_track.py"]
+    note: "The program object_tracking of the package app uses the same node name."
+
+  - id: ar
+    name: "/ar"
+    package: example
+    executable: ar
+    purpose: "Draws a model on a printed tag in the camera picture."
+    started_by: [example/ar.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    source_file: src/example/example/opencv_example/include/ar.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/example/example/opencv_example/include/ar.py"]
+
+  - id: color-detect
+    name: "/color_detect"
+    package: example
+    executable: color_detect
+    purpose: "Finds areas of chosen colors in the color picture and publishes them."
+    started_by: [example/color_detect_node.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    source_file: src/example/example/opencv_example/include/color_detect_node.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_detect_node.py (inside the container)"]
+
+  - id: color-position
+    name: "/color_position"
+    package: example
+    executable: color_position
+    purpose: "Puts the arm in a pose and shows where a colored block is."
+    started_by: [example/color_position.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/opencv_example/include/color_position.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_position.py (inside the container)"]
+
+  - id: color-recognition
+    name: "/color_recognition"
+    package: example
+    executable: color_recognition
+    purpose: "Moves an arm joint back and forth in answer to a recognized color."
+    started_by: [example/color_recognition_node.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/opencv_example/include/color_recognition_node.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/example/example/opencv_example/include/color_recognition_node.py"]
+
+  - id: kcf-track
+    name: "/kcf_track"
+    package: example
+    executable: kcf
+    purpose: "Turns the robot after an object that the user marks in the picture; it never walks ahead."
+    started_by: [example/kcf.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/opencv_example/include/kcf.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/kcf.py (inside the container)"]
+
+  - id: cross-bridge
+    name: "/cross_bridge"
+    package: example
+    executable: cross_bridge
+    purpose: "Walks along a narrow bridge, steering by the depth picture."
+    started_by: [example/cross_bridge.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/rgbd_example/include/cross_bridge_node.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/cross_bridge_node.py (inside the container)"]
+
+  - id: object-classification-object-classification
+    name: "/object_classification"
+    package: example
+    executable: object_classification
+    purpose: "Sorts objects by shape and color with the arm."
+    started_by: [example/object_classification.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/rgbd_example/include/object_classification.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/object_classification.py (inside the container)"]
+    note: "The example object_volume_measurement uses the same node name."
+
+  - id: object-classification-object-volume-measurement
+    name: "/object_classification"
+    package: example
+    executable: object_volume_measurement
+    purpose: "Puts the arm in a pose and measures the volume of objects in the depth picture."
+    started_by: [example/object_volume_measurement.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/rgbd_example/include/object_volume_measurement.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/object_volume_measurement.py (inside the container)"]
+    note: "The example object_classification uses the same node name."
+
+  - id: prevent-falling
+    name: "/prevent_falling"
+    package: example
+    executable: prevent_falling
+    purpose: "Walks ahead and turns where the depth picture shows that the floor ends."
+    started_by: [example/prevent_falling.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/rgbd_example/include/prevent_falling_node.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/prevent_falling_node.py (inside the container)"]
+
+  - id: track-and-grab
+    name: "/track_and_grab"
+    package: example
+    executable: track_and_grab
+    purpose: "Takes an object of a chosen color out of the air in front of the robot and puts it aside."
+    started_by: [example/track_and_grab.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/example/example/rgbd_example/include/track_and_grab.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/track_and_grab.py (inside the container)"]
+
+  - id: yolo
+    name: "/yolo"
+    package: example
+    executable: yolo_node
+    purpose: "Recognizes objects in the color picture with a trained model and publishes them."
+    started_by: [example/yolo_detect.launch.py, example/garbage_classification.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    source_file: src/example/example/yolo_detect/yolo_node.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_node.py (inside the container)"]
+
+  - id: yolo-detect-demo
+    name: "/yolo_detect_demo"
+    package: example
+    executable: yolo_detect_demo
+    purpose: "Demonstration of object recognition with a trained model."
+    started_by: [example/yolo_detect_demo.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    source_file: src/example/example/yolo_detect/yolo_detect_demo.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_detect_demo.py (inside the container)"]
+    note: "Started without its launch file the node is named /yolo_node."
+
+  - id: agent-process
+    name: "/agent_process"
+    package: large_models
+    executable: agent_process
+    purpose: "Sends recognized speech or a picture to a language model and publishes the answer."
+    started_by: [large_models/agent_process.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    source_file: src/large_models/large_models/large_models/agent_process.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models/large_models/large_models/agent_process.py (inside the container)"]
+
+  - id: tts-node
+    name: "/tts_node"
+    package: large_models
+    executable: tts_node
+    purpose: "Speaks the text it receives."
+    started_by: [large_models/tts_node.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    source_file: src/large_models/large_models/large_models/tts_node.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models/large_models/large_models/tts_node.py (inside the container)"]
+
+  - id: vocal-detect
+    name: "/vocal_detect"
+    package: large_models
+    executable: vocal_detect
+    purpose: "Listens for the wake word and publishes the recognized speech."
+    started_by: [large_models/vocal_detect.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    source_file: src/large_models/large_models/large_models/vocal_detect.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models/large_models/large_models/vocal_detect.py (inside the container)"]
+
+  - id: llm-control-move-llm-control
+    name: "/llm_control_move"
+    package: large_models_examples
+    executable: llm_control
+    purpose: "Lets a language model choose among the robot's abilities: walking, navigation, line following, picking up."
+    started_by: [large_models_examples/llm_agent_progress.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/large_models_examples/large_models_examples/function_calling/llm_control.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/function_calling/llm_control.py (inside the container)"]
+    note: "The program llm_control_move uses the same node name."
+
+  - id: llm-control-move-llm-control-move
+    name: "/llm_control_move"
+    package: large_models_examples
+    executable: llm_control_move
+    purpose: "Walks as a language model understood a spoken command."
+    started_by: [large_models_examples/llm_control_move.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/large_models_examples/large_models_examples/llm_control_move.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/llm_control_move.py (inside the container)"]
+    note: "The program llm_control uses the same node name."
+
+  - id: llm-color-track
+    name: "/llm_color_track"
+    package: large_models_examples
+    executable: llm_color_track
+    purpose: "Starts color tracking from a spoken command."
+    started_by: [large_models_examples/llm_color_track.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/large_models_examples/large_models_examples/llm_color_track.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/llm_color_track.py (inside the container)"]
+
+  - id: llm-line-following
+    name: "/llm_line_following"
+    package: large_models_examples
+    executable: llm_visual_patrol
+    purpose: "Starts line following from a spoken command."
+    started_by: [large_models_examples/llm_visual_patrol.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/large_models_examples/large_models_examples/llm_visual_patrol.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/llm_visual_patrol.py (inside the container)"]
+
+  - id: navigation-controller
+    name: "/navigation_controller"
+    package: large_models_examples
+    executable: navigation_controller
+    purpose: "Sends the robot to a place on the map and says when it has arrived."
+    started_by: [large_models_examples/vllm_navigation.launch.py, large_models_examples/transport_dietitianl.launch.py, large_models_examples/llm_control_progress.launch.py, large_models_examples/navigation_transport.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/large_models_examples/large_models_examples/navigation_controller.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/large_models_examples/large_models_examples/navigation_controller.py"]
+
+  - id: vllm-navigation-vllm-navigation
+    name: "/vllm_navigation"
+    package: large_models_examples
+    executable: vllm_navigation
+    purpose: "Walks to places on the map that a language model picked from a spoken command."
+    started_by: [large_models_examples/vllm_navigation.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/large_models_examples/large_models_examples/vllm_navigation.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/vllm_navigation.py (inside the container)"]
+    note: "The program vllm_navigation_transport uses the same node name."
+
+  - id: vllm-navigation-vllm-navigation-transport
+    name: "/vllm_navigation"
+    package: large_models_examples
+    executable: vllm_navigation_transport
+    purpose: "Fetches and carries objects as a language model understood a spoken command."
+    started_by: [large_models_examples/vllm_navigation_transport.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/large_models_examples/large_models_examples/navigation_transport/vllm_navigation_transport.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/navigation_transport/vllm_navigation_transport.py (inside the container)"]
+    note: "The program vllm_navigation uses the same node name."
+
+  - id: automatic-transport
+    name: "/automatic_transport"
+    package: large_models_examples
+    executable: automatic_transport
+    purpose: "Walks to an object that a language model has pointed out, picks it up and places it."
+    started_by: [large_models_examples/automatic_transport.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/large_models_examples/large_models_examples/transport_dietitianl/automatic_transport.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/transport_dietitianl/automatic_transport.py (inside the container)"]
+
+  - id: vllm-transport-dietitianl
+    name: "/vllm_transport_dietitianl"
+    package: large_models_examples
+    executable: vllm_transport_dietitianl
+    purpose: "Has an object fetched and placed as a language model understood a spoken command."
+    started_by: [large_models_examples/vllm_transport_dietitianl.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/large_models_examples/large_models_examples/transport_dietitianl/vllm_transport_dietitianl.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/transport_dietitianl/vllm_transport_dietitianl.py (inside the container)"]
+    note: "The maker spells the name this way."
+
+  - id: vllm-track
+    name: "/vllm_track"
+    package: large_models_examples
+    executable: vllm_track
+    purpose: "Walks after an object that a language model found in the picture."
+    started_by: [large_models_examples/vllm_track.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/large_models_examples/large_models_examples/vllm_track.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/vllm_track.py (inside the container)"]
+
+  - id: vllm-with-camera
+    name: "/vllm_with_camera"
+    package: large_models_examples
+    executable: vllm_with_camera
+    purpose: "Puts the arm in a pose and lets a language model describe what the camera sees."
+    started_by: [large_models_examples/vllm_with_camera.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/large_models_examples/large_models_examples/vllm_with_camera.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/large_models_examples/large_models_examples/vllm_with_camera.py"]
+
+  - id: asr-node-asr-node
+    name: "/asr_node"
+    package: xf_mic_asr_offline
+    executable: asr_node.py
+    purpose: "Publishes the words recognized after the wake word, with the microphone array."
+    started_by: [xf_mic_asr_offline/mic_init.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    source_file: src/xf_mic_asr_offline/scripts/asr_node.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/xf_mic_asr_offline/scripts/asr_node.py"]
+    note: "The program wonder_echo_pro_node.py uses the same node name."
+
+  - id: asr-node-wonder-echo-pro-node
+    name: "/asr_node"
+    package: xf_mic_asr_offline
+    executable: wonder_echo_pro_node.py
+    purpose: "Publishes the words recognized by the separate voice module WonderEcho Pro."
+    started_by: [xf_mic_asr_offline/mic_init.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    source_file: src/xf_mic_asr_offline/scripts/wonder_echo_pro_node.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/scripts/wonder_echo_pro_node.py (inside the container)"]
+    note: "The program asr_node.py uses the same node name."
+
+  - id: awake-node
+    name: "/awake_node"
+    package: xf_mic_asr_offline
+    executable: awake_node.py
+    purpose: "Reports the wake word and the direction it came from, with the microphone array."
+    started_by: [xf_mic_asr_offline/mic_init.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    source_file: src/xf_mic_asr_offline/scripts/awake_node.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/xf_mic_asr_offline/scripts/awake_node.py"]
+
+  - id: voice-control-move
+    name: "/voice_control_move"
+    package: xf_mic_asr_offline
+    executable: voice_control_move.py
+    purpose: "Walks and moves as spoken words say."
+    started_by: [xf_mic_asr_offline/voice_control_move.launch.py, xf_mic_asr_offline/startup_test.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    source_file: src/xf_mic_asr_offline/scripts/voice_control_move.py
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/scripts/voice_control_move.py (inside the container)"]
+
+  - id: rf2o-laser-odometry
+    name: "/rf2o_laser_odometry"
+    package: rf2o_laser_odometry
+    executable: rf2o_laser_odometry_node
+    purpose: "Works out how the robot moved from one lidar scan to the next and publishes it on /odom_rf2o, for the position filter."
+    started_by: [controller/rf2o_laser_odometry.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    source_file: "src/CLaserOdometry2DNode.cpp"
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf-modified
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/launch/rf2o_laser_odometry.launch.py", "source:maker-code src/slam/launch/include/robot.launch.py, rf2o_laser_odometry", "source:mapir-rf2o-laser-odometry-source file src/CLaserOdometry2DNode.cpp", "robot:/home/ubuntu/third_party_ros2/third_party_ws/src/rf2o_laser_odometry/src/CLaserOdometry2DNode.cpp (inside the container)"]
+    note: "Public software, started with the mapping programs. The robot's copy is changed in this one file: the signs of the x and y positions and of the forward speed are turned around."
+
+  - id: slam-toolbox-node
+    name: "/slam_toolbox"
+    package: slam_toolbox
+    executable: sync_slam_toolbox_node
+    purpose: "Makes the 2-D map from the lidar scans and sends the transform from map to odom while mapping."
+    started_by: [slam/slam_base.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["source:maker-code src/slam/launch/include/slam_base.launch.py", "source:slam-toolbox-source"]
+
+  - id: nav2-container
+    name: "/nav2_container"
+    package: rclcpp_components
+    executable: component_container_isolated
+    purpose: "The one process into which all Nav2 programs are loaded; without them it does nothing."
+    started_by: [navigation/bringup.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["source:maker-code src/navigation/launch/include/bringup.launch.py", "source:nav2-source"]
+
+  - id: map-server
+    name: "/map_server"
+    package: nav2_map_server
+    purpose: "Reads the stored map file and publishes it on /map."
+    started_by: [navigation/localization.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["source:maker-code src/navigation/launch/include/localization.launch.py", "source:nav2-source"]
+
+  - id: amcl
+    name: "/amcl"
+    package: nav2_amcl
+    purpose: "Finds the robot's place on the stored map from the scans and sends the transform from map to odom."
+    started_by: [navigation/localization.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["source:maker-code src/navigation/launch/include/localization.launch.py", "source:nav2-source"]
+
+  - id: lifecycle-manager-localization
+    name: "/lifecycle_manager_localization"
+    package: nav2_lifecycle_manager
+    purpose: "Switches /map_server and then /amcl on, and off again when one of them fails."
+    started_by: [navigation/localization.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["source:maker-code src/navigation/launch/include/localization.launch.py", "source:nav2-source"]
+
+  - id: controller-server
+    name: "/controller_server"
+    package: nav2_controller
+    purpose: "Follows the planned path: sends velocities to the walking program. Holds the local map."
+    started_by: [navigation/navigation_base.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["source:maker-code src/navigation/launch/include/navigation_base.launch.py", "source:nav2-source"]
+
+  - id: smoother-server
+    name: "/smoother_server"
+    package: nav2_smoother
+    purpose: "Would smooth paths; the behavior tree in use never asks it."
+    started_by: [navigation/navigation_base.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["source:maker-code src/navigation/launch/include/navigation_base.launch.py", "source:nav2-source"]
+
+  - id: planner-server
+    name: "/planner_server"
+    package: nav2_planner
+    purpose: "Plans the path to the goal on the global map, which it holds."
+    started_by: [navigation/navigation_base.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["source:maker-code src/navigation/launch/include/navigation_base.launch.py", "source:nav2-source"]
+
+  - id: behavior-server
+    name: "/behavior_server"
+    package: nav2_behaviors
+    purpose: "Turns on the spot, walks back or waits when the robot is stuck; sends velocities to the walking program."
+    started_by: [navigation/navigation_base.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["source:maker-code src/navigation/launch/include/navigation_base.launch.py", "source:nav2-source"]
+
+  - id: bt-navigator
+    name: "/bt_navigator"
+    package: nav2_bt_navigator
+    purpose: "Takes a goal and runs planner, follower and recovery in the order of a behavior tree until it is reached or given up."
+    started_by: [navigation/navigation_base.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["source:maker-code src/navigation/launch/include/navigation_base.launch.py", "source:nav2-source"]
+
+  - id: waypoint-follower
+    name: "/waypoint_follower"
+    package: nav2_waypoint_follower
+    purpose: "Sends the robot to several goals one after another."
+    started_by: [navigation/navigation_base.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: true
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["source:maker-code src/navigation/launch/include/navigation_base.launch.py", "source:nav2-source"]
+
+  - id: velocity-smoother
+    name: "/velocity_smoother"
+    package: nav2_velocity_smoother
+    purpose: "Would smooth velocities; on this robot nothing sends it any and nothing listens to it."
+    started_by: [navigation/navigation_base.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["source:maker-code src/navigation/launch/include/navigation_base.launch.py", "source:nav2-source"]
+
+  - id: lifecycle-manager-navigation
+    name: "/lifecycle_manager_navigation"
+    package: nav2_lifecycle_manager
+    purpose: "Switches the other seven navigation programs on in a fixed order, and off again when one of them fails."
+    started_by: [navigation/navigation_base.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["source:maker-code src/navigation/launch/include/navigation_base.launch.py", "source:nav2-source"]
+
+  - id: local-costmap
+    name: "/local_costmap/local_costmap"
+    package: nav2_costmap_2d
+    purpose: "The obstacle map around the robot, 3 by 3 m; it lives inside /controller_server."
+    started_by: [navigation/navigation_base.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["source:maker-code src/navigation/launch/include/navigation_base.launch.py", "source:nav2-source"]
+
+  - id: global-costmap
+    name: "/global_costmap/global_costmap"
+    package: nav2_costmap_2d
+    purpose: "The obstacle map of the whole stored map; it lives inside /planner_server."
+    started_by: [navigation/navigation_base.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["source:maker-code src/navigation/launch/include/navigation_base.launch.py", "source:nav2-source"]
+
+  - id: rtabmap-node
+    name: "/rtabmap"
+    package: rtabmap_slam
+    executable: rtabmap
+    purpose: "Makes the 3-D map, or finds the robot's place in a stored one, and sends the transform from map to odom."
+    started_by: [slam/rtabmap.launch.py, navigation/rtabmap.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/slam/launch/include/rtabmap.launch.py (inside the container)", "source:maker-code src/navigation/launch/include/rtabmap.launch.py", "source:introlab-rtabmap-ros-source"]
+
+  - id: rgbd-sync
+    name: "/rgbd_sync"
+    package: rtabmap_sync
+    executable: rgbd_sync
+    purpose: "Joins each color picture with the depth picture of the same moment into one message for /rtabmap."
+    started_by: [slam/rtabmap.launch.py, navigation/rtabmap.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/slam/launch/include/rtabmap.launch.py (inside the container)", "source:maker-code src/navigation/launch/include/rtabmap.launch.py", "source:introlab-rtabmap-ros-source"]
+
+  - id: voice-control
+    name: "/voice_control"
+    package: xf_mic_asr_offline
+    executable: voice_control
+    purpose: "Records one spoken order from the microphone array and has it recognized by a library on the robot, when /asr_node asks."
+    started_by: [xf_mic_asr_offline/mic_init.launch.py]
+    starts_at_boot: false
+    runs_in: container
+    instances: 1
+    moves_robot: false
+    source_file: src/xf_mic_asr_offline/src/voice_control.cpp
+    page: rebuild/voice-programs.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/src/voice_control.cpp (inside the container)"]

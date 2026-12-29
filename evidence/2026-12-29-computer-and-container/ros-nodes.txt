@@ -1,0 +1,50 @@
+# Nodes running at the time of the reading
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: ros2 daemon status; ros2 node list
+# Cleaned as CONTRIBUTING.md says.
+
+The daemon is running
+WARNING: Be aware that are nodes in the graph that share an exact name, this can have unintended side effects.
+/LD19
+/arm_kinematics
+/aurora/aurora
+/controller
+/controller_client
+/controller_client
+/controller_client
+/controller_client
+/controller_client
+/controller_client
+/controller_manager
+/ekf_filter_node
+/hand_gesture
+/hand_trajectory
+/imu_calib
+/imu_filter
+/init_pose
+/intelligent_kick
+/joint_control
+/joint_control
+/joint_control
+/joint_control
+/joint_state_publisher
+/joystick_control
+/lidar_app
+/line_following
+/perform_actions
+/robot_state_publisher
+/ros_robot_controller
+/rosapi
+/rosapi_params
+/rosbridge_websocket
+/scan_to_scan_filter_chain
+/self_balancing
+/servo_manager
+/static_transform_publisher_Z5d8cVeL0UmOts9g
+/static_transform_publisher_wd7maOZH98XXIyI0
+/step_controller
+/step_controller
+/step_controller
+/step_controller
+/transform_listener_impl_557cb5a710
+/web_video_server

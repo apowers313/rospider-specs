@@ -1,0 +1,73 @@
+about: One record per container on the computer.
+index: name
+complete: true
+require: [origin]
+fields:
+  name: {type: string, required: true, meaning: "The container's name in Docker."}
+  image: {type: string, required: true, meaning: "The image it was made from, as Docker names it."}
+  purpose: {type: string, required: true, meaning: "What runs in it."}
+  restart_policy: {type: string, label: Restarts, meaning: "Docker's restart policy for it."}
+  network_mode: {type: string, label: Network, meaning: "Docker network mode; 'host' means it shares the computer's network."}
+  privileged: {type: boolean, meaning: "Whether it runs with full access to the computer's devices."}
+  command: {type: string, meaning: "The command the container itself runs."}
+  mounts: {type: list, meaning: "Folders shared with the computer, each written computer path:container path."}
+  created_by: {type: string, meaning: "The script or command that created the container."}
+  image_id: {type: string, label: Image ID, meaning: "Beginning of the image's ID; two robots with the same ID carry the same image."}
+  image_created: {type: string, label: Image made on, meaning: "Day on which the image was made."}
+  image_size_gb: {type: number, label: Image size (GB), meaning: "Size of the image alone."}
+  image_base: {type: string, label: Began as, meaning: "The public image that the maker's image was built up from."}
+  image_how_made: {type: string, label: How the image was made, meaning: "As far as Docker's record and the package manager's log show."}
+  created_on: {type: string, label: Container made on, meaning: "Day on which the container was made from the image."}
+  written_since_gb: {type: number, label: Written since (GB), meaning: "Size of everything written in the container since it was made, outside the shared folders. It is lost if the container is removed."}
+  only_in_container: {type: list, meaning: "Folders and packages that are in the container but not in its image."}
+  packages_total: {type: integer, label: Packages, meaning: "Number of Ubuntu and ROS packages installed in it."}
+  packages_added: {type: integer, label: Packages added, meaning: "How many of them the maker added to those of the public image."}
+  packages_added_kinds: {type: list, label: Kinds of packages added, meaning: "The largest groups, each with its count; the borders between the groups are approximate."}
+  python_packages_added: {type: list, meaning: "The main Python packages installed with pip, with their versions; the full list is in the evidence."}
+  folders_added: {type: list, meaning: "Folders that the maker added in /home/ubuntu, each with its size on the day of the reading."}
+  runtime: {type: string, meaning: "Docker's program that runs it; 'runc' is the ordinary one, 'nvidia' would give it the graphics processor."}
+  devices: {type: list, meaning: "Devices named when it was made. A privileged container reaches all others too."}
+  environment: {type: list, label: Variables, meaning: "Environment variables set when it was made; those that a shell adds are in data/software/settings.yaml."}
+  limits: {type: string, meaning: "Limits on memory, processors and shared memory."}
+  host_name: {type: string, label: Host name, meaning: "The name that programs in the container see as the computer's name."}
+  terminal: {type: string, meaning: "Whether the container's first program has a terminal and an input that stays open."}
+  first_account: {type: string, label: First program runs as, meaning: "Account and folder of the container's first program, and of docker exec when none is named."}
+  device_rule: {type: string, meaning: "Extra rule for device access given when it was made, in Docker's form: kind, numbers, rights."}
+  other_settings: {type: string, meaning: "What was found at Docker's own defaults."}
+records:
+  - id: rospider
+    name: "rospider"
+    image: "`ros:humble` (the maker's own build under the official image's name)"
+    purpose: "Ubuntu 22.04 with ROS 2 Humble and the maker's workspace; every ROS program of the robot runs here."
+    restart_policy: "always"
+    network_mode: "host"
+    privileged: true
+    command: "/bin/zsh"
+    mounts: ["/dev:/dev", "/home/ubuntu/docker/tmp:/home/ubuntu/share/tmp", "/home/ubuntu/software:/home/ubuntu/software", "/tmp/.X11-unix:/tmp/.X11-unix", "/run/user/1000/pulse:/run/user/1000/pulse"]
+    created_by: {unknown: "ask-maker", note: "Docker does not keep the command; the settings of this record are what it led to"}
+    image_id: "5b15648ab662"
+    image_created: "2024-04-17"
+    image_size_gb: 14.7
+    image_base: {value: "the official image `ros:humble` of 2024-02-16, with 566 packages", known_by: "inferred", reason: "The package manager's log in the container begins with the same steps, packages and options as the official recipe of that time; Docker's own record does not name a base.", evidence: ["robot:/var/log/dpkg.log and /var/log/apt/history.log (inside the container)", "source:osrf-ros-humble-dockerfile-2024 section \"ros-core\" and \"ros-base\""]}
+    image_how_made: {value: "Built up by hand from 2024-02-29 to 2024-04-15, then turned into a new image of one layer with docker import. It was made for another robot of the maker: it held a robot model named jetrover_description.", known_by: "measured", evidence: ["robot:docker history ros:humble, on the computer", "robot:/var/log/dpkg.log and /var/log/apt/history.log (inside the container)", "robot:docker diff rospider, on the computer"]}
+    created_on: "2024-04-18"
+    written_since_gb: 4.95
+    only_in_container: {value: ["/home/ubuntu/ros2_ws/src: bringup, simulations/rospider_description, driver/arm_kinematics, large_models, large_models_examples, and the present versions of the other packages", "/home/ubuntu/third_party_ros2: aurora_ws, orbbec_ws, yolo, data, and rf2o_laser_odometry in third_party_ws", "/home/ubuntu/large_models", "39 Ubuntu and ROS packages, among them the rosbridge suite"], known_by: "measured", evidence: ["robot:docker diff rospider, on the computer", "robot:/var/log/dpkg.log and /var/log/apt/history.log (inside the container)"]}
+    packages_total: 2352
+    packages_added: 1786
+    packages_added_kinds: {value: ["ROS: 306, of them arm planning 77, navigation 54, programs with windows 52, controllers 45, cameras, lidars, motion sensor and gamepad 33, RTAB-Map 18, bridges and others 27", "Gazebo simulator 129", "Boost 97, Qt 5 81, OpenCV, PCL and VTK 79", "Python packages from Ubuntu 134", "other libraries, header files and programs 960"], known_by: "measured", evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt", "robot:/var/log/dpkg.log and /var/log/apt/history.log (inside the container)"]}
+    python_packages_added: ["torch 2.2.1", "torchvision 0.17.1", "ultralytics 8.4.10", "openvino 2025.4.1", "onnxruntime 1.17.1", "mediapipe 0.10.9", "opencv-contrib-python version 4.12.0.88", "numpy 1.24.4 for the account ubuntu, 2.2.6 in /usr/local", "open3d 0.18.0", "scikit-learn 1.7.2", "librosa 0.11.0", "openai 1.106.1", "dashscope 1.24.3", "speech 1.1", "pyserial 3.5", "smbus2 0.5.0"]
+    folders_added: ["third_party_ros2 1.8 GB", ".local 1.6 GB", "ros2_ws 989 MB", ".ros 286 MB", "noetic_ws 230 MB", ".nvm 194 MB", "large_models 74 MB", ".zsh 74 MB", "kinematics 11 MB"]
+    runtime: "runc"
+    devices: ["/dev/snd"]
+    environment: ["DISPLAY=:0", "LIBGL_ALWAYS_SOFTWARE=1", "PULSE_SERVER=unix:/run/user/1000/pulse/native", "XAUTHORITY= (empty)"]
+    limits: {value: "None on memory and processors. Shared memory: Docker's record says 64 MB, but that has no effect here, because the shared folder /dev brings the computer's own /dev/shm with it.", known_by: inferred, reason: "Docker's record of the container shows that the folder /dev is shared; Docker's code leaves out its own mounts under /dev when that folder is shared.", evidence: ["robot:docker inspect rospider, on the computer", "source:moby-docker-engine-source section \"daemon/oci_linux.go, WithMounts\""]}
+    host_name: "ubuntu"
+    terminal: "a terminal, and an input that stays open"
+    first_account: "root, in the folder /; the image names no account, folder, entry point or variable"
+    device_rule: "a *:* rmw"
+    other_settings: "Log driver json-file without a size limit; private IPC; own process numbers; no health check, labels, extra groups, extra hosts, DNS servers, resource limits, added or removed capabilities. The record also has the entry label=disable, which Docker adds to every privileged container by itself."
+    note: "It is a shell that stays open; the robot's programs are started in it from outside. It also has one unnamed, empty storage volume, mounted at a folder named `:`; Docker lists 19 more such volumes that nothing uses. Nothing needs it: a sharing option of the creating command most likely held an empty variable twice, which leaves only the colon (inferred). It has no access to CUDA: PyTorch and OpenCV in it report no such device."
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["robot:docker inspect rospider, on the computer", "robot:docker image inspect ros:humble, on the computer", "evidence/2026-12-29-computer-and-container/container-size.txt", "evidence/2026-12-29-computer-and-container/container-packages.txt", "evidence/2026-12-29-computer-and-container/container-python-added.txt", "evidence/2026-12-29-computer-and-container/container-folder-sizes.txt", "robot:docker info, on the computer", "robot:docker volume ls and docker system df, on the computer"]

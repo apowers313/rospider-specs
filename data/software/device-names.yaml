@@ -1,0 +1,112 @@
+about: One record per stable device name that a rule on the robot creates, so that programs find a device wherever it is plugged in.
+index: device_name
+complete: true
+require: [origin]
+fields:
+  device_name: {type: string, required: true, meaning: "The full path of the stable name."}
+  device: {type: string, required: true, meaning: "The part it leads to, in this spec's words."}
+  points_to: {type: string, meaning: "The kernel's own name for the device, or the pattern of that name if the number can change."}
+  matched_by: {type: string, required: true, meaning: "What the rule looks at: the USB vendor and product ID, the socket the device is plugged into, or the kind of device. Do not repeat the ID; name the record in data/hardware/bus-devices.yaml that holds it. Never a serial number."}
+  rule_file: {type: string, required: true, meaning: "Full path of the rule file, and whether it is on the computer or in the container."}
+  access: {type: string, meaning: "The access mode and group the rule gives the device."}
+  used_by: {type: string, required: true, meaning: "The programs that open the device under this name."}
+  in_container: {type: boolean, label: Visible in the container, meaning: "Whether programs in the container see the same name."}
+  can_be_confused_with: {type: string, meaning: "Another device that the same rule would match, or 'none known'."}
+  page: {type: string, label: Described on, ref: page, meaning: "The page of this spec that describes the part."}
+records:
+  - id: rrc
+    device_name: "/dev/rrc"
+    device: "control board, its USB serial port"
+    points_to: "/dev/ttyACM0 on 2026-12-29; the number can change"
+    matched_by: "the kind of device only: any USB serial port that the kernel names ttyACM and a number"
+    rule_file: "/etc/udev/rules.d/99-ttyACM0.rules on the computer"
+    access: "mode 0777, group users"
+    used_by: "ros_robot_controller (the driver) in the container; button_scan.py on the computer; the maker's programs for servos and stored motions"
+    in_container: true
+    can_be_confused_with: "Any other USB device that appears as ttyACM, for example a second controller board: the name then leads to the one that was found last (inferred)."
+    page: "hardware/control-board.md"
+    note: "The kernel's own driver cdc_acm serves the port, so no driver has to be installed. The installed rule file is the same as the one in src/peripherals/scripts of Hiwonder's public code. A second file of that name there, in the driver's folder, does not make the name. A second line of the installed file is meant to keep the program ModemManager away from the port, but it has a stray character at its end."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt /dev/rrc", "robot:/etc/udev/rules.d/99-ttyACM0.rules", "source:maker-code src/peripherals/scripts/99-ttyACM0.rules", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, class Board", "robot:/lib/modules/4.9.337-tegra/kernel/drivers/usb/class/cdc-acm.ko, loaded"]
+
+  - id: lidar
+    device_name: "/dev/lidar"
+    device: lidar
+    points_to: "/dev/ttyTHS1, a serial port of the computer itself (not USB); the number does not change"
+    matched_by: "the kernel's name of the port, ttyTHS1"
+    rule_file: "/etc/udev/rules.d/lidar.rules on the computer"
+    access: "mode 0666, group dialout"
+    used_by: "ldlidar_stl_ros2_node, started by lidar.launch.py"
+    in_container: true
+    can_be_confused_with: "none known"
+    page: "hardware/lidar.md"
+    note: "The name exists also when no lidar is connected, because the port belongs to the computer."
+    conflict: "The rule file in Hiwonder's public code (src/peripherals/scripts/lidar.rules) looks for a USB serial adapter in one of two sockets instead. With that file the name would not appear on this robot."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt /dev/lidar", "robot:/etc/udev/rules.d/lidar.rules", "robot:/home/ubuntu/ros2_ws/src/peripherals/launch/include/ld19.launch.py"]
+
+  - id: ring-mic
+    device_name: "/dev/ring_mic"
+    device: "voice module with its microphones, if one is connected"
+    points_to: "Not there on 2026-12-29: no voice module was connected. By the rule, a serial port on USB."
+    matched_by: "the USB socket: a serial port behind socket 3 or 4 of the computer's USB hub"
+    rule_file: "/etc/udev/rules.d/xf_mic.rules on the computer"
+    access: "mode 0666, group dialout, for ports the kernel names ttyUSB and a number"
+    used_by: "the voice programs awake_node.py, wonder_echo_pro_node.py and vocal_detect; startup_check looks whether it exists"
+    in_container: true
+    can_be_confused_with: "Any other USB serial device behind a further hub in socket 3 or 4. The control board, which is in socket 3 itself, does not match."
+    page: "hardware/sound.md"
+    note: "The pattern in the rule asks for one more hub between the socket and the serial port. Whether the maker's voice modules have one was not tried. The kernel brings a driver for the serial chip of the six-microphone array (module ch341, ports named ttyUSB), so the CH341 driver in Hiwonder's download folder should not be needed (inferred); it would name the port ttyCH341USB instead, and the rule would then not set the access."
+    conflict: "The rule file in Hiwonder's public code (src/peripherals/scripts/xf_mic.rules) names two exact places on the USB tree instead of two sockets."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt /dev/ring_mic", "robot:/etc/udev/rules.d/xf_mic.rules", "robot:/home/ubuntu/ros2_ws/src/bringup/bringup/startup_check.py", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt ttyACM0 ->", "robot:/lib/modules/4.9.337-tegra/kernel/drivers/usb/serial/ch341.ko", "source:wch-ch341ser-linux-source file ch341.c, the table of USB ids and the port name", "source:maker-ring-microphone-lesson page 26"]
+
+  - id: usb-cam
+    device_name: "/dev/usb_cam"
+    device: "a USB camera in place of the depth camera, for the kit without one"
+    points_to: "Not there on 2026-12-29: the depth camera is in this socket and is not a video device for the kernel."
+    matched_by: "the USB socket: a video device directly in socket 1 of the computer's USB hub"
+    rule_file: "/etc/udev/rules.d/99-usb-cam.rules on the computer"
+    access: "mode 0777"
+    used_by: "nothing found: the maker's settings for a USB camera open /dev/video0 instead"
+    in_container: true
+    can_be_confused_with: "none known"
+    page: "hardware/depth-camera.md"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/etc/udev/rules.d/99-usb-cam.rules", "evidence/2026-12-29-computer-and-container/usb-devices.txt", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt /dev/video0", "robot:/home/ubuntu/ros2_ws/src/peripherals/config/usb_cam_param.yaml"]
+
+  - id: depth-cam-orbbec
+    device_name: "/dev/depth_cam"
+    device: "depth cameras of the company Orbbec, which are not in this kit"
+    points_to: "Not there on 2026-12-29."
+    matched_by: "vendor and product ID of five Orbbec cameras"
+    rule_file: "/etc/udev/rules.d/99-obsensor-libusb.rules on the computer"
+    access: "mode 0777"
+    used_by: "nothing found"
+    in_container: true
+    can_be_confused_with: "The ROS topics that begin with /depth_cam, which come from the camera of this kit and have nothing to do with this name."
+    page: "hardware/depth-camera.md"
+    note: "The installed file has one camera more than the copy in Hiwonder's public code."
+    origin: off-the-shelf-modified
+    known_by: measured
+    evidence: ["robot:/etc/udev/rules.d/99-obsensor-libusb.rules", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt /dev/video0", "source:maker-code src/peripherals/scripts/99-obsensor-libusb.rules"]
+
+  - id: orbbec-names
+    device_name: "/dev/astra, /dev/gemini, /dev/dabai_dcw2 and 88 more"
+    device: "cameras of the company Orbbec, one name for each model; none is in this kit"
+    points_to: "None was there on 2026-12-29."
+    matched_by: "vendor and product ID of each camera model"
+    rule_file: "/etc/udev/rules.d/99-obsensor-libusb.rules on the computer"
+    access: "mode 0666, group video"
+    used_by: "nothing on this robot"
+    in_container: true
+    can_be_confused_with: "none known"
+    page: "hardware/depth-camera.md"
+    note: "One record for all names of the file except /dev/depth_cam. A file of this name comes with Orbbec's own driver, which is also on the robot."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:/etc/udev/rules.d/99-obsensor-libusb.rules", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt 99-obsensor-libusb.rules"]

@@ -1,0 +1,3469 @@
+about: One record per field of a packet layout, in the order the bytes are sent, for the control board, servo bus and lidar protocols.
+complete: true
+fields:
+  field: {type: string, required: true, meaning: "The field's name."}
+  protocol: {type: string, required: true, values: [control-board, servo-bus, lidar], meaning: "The protocol the packet belongs to."}
+  packet: {type: string, required: true, meaning: "The packet the field is in: 'frame' for the outer layout that all packets of the protocol share, otherwise the id of the command in the protocol's command file, with '-reply' added for the fields of its answer."}
+  order: {type: integer, required: true, meaning: "Place of the field in its packet or payload, counted from 1."}
+  offset_bytes: {type: string, label: Offset (bytes), meaning: "Distance from the first byte of the frame, or of the payload for a command's own fields; counted from 0, or a rule when the length before it varies."}
+  size_bytes: {type: string, label: Size (bytes), meaning: "Number of bytes, or the rule for working it out; for a group that repeats, the size of one group and how often it repeats."}
+  type: {type: string, meaning: "How the bytes are to be read, for example uint8, int16 or float32."}
+  scale: {type: string, meaning: "What to multiply the raw number by to get the unit; 'none' if it is used as it is."}
+  unit: {type: string, meaning: "The unit after scaling; 'none' if it has no unit."}
+  allowed: {type: string, label: Values, meaning: "The fixed value, the allowed range, or the list of values with what each stands for."}
+  meaning: {type: string, required: true, meaning: "What the field says."}
+  in_checksum: {type: boolean, label: Covered by checksum, meaning: "True if the bytes of this field are part of the checksum calculation."}
+  example_bytes: {type: string, label: Example bytes, meaning: "This field's bytes in the captured packet shown on the protocol's page, in hexadecimal, in the order sent."}
+  example_value: {type: string, label: Example value, meaning: "The same bytes decoded, with the unit."}
+records:
+  - id: control-board-frame-start
+    field: "start"
+    protocol: control-board
+    packet: frame
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "2"
+    type: "uint8 x 2"
+    scale: "none"
+    unit: "none"
+    allowed: "0xAA 0x55"
+    meaning: "Marks the beginning of a packet."
+    in_checksum: false
+    example_bytes: {value: "AA 55", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"], reason: "The reading program stored the payload only; it accepts nothing unless these bytes are as given."}
+    example_value: {value: "start of a packet", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"], reason: "The reading program stored the payload only; it accepts nothing unless these bytes are as given."}
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function buf_write", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function recv_task", "source:maker-control-board-firmware address 0x0801152C, the receiving code, and 0x08011B10, the code that builds a packet", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"]
+
+  - id: control-board-frame-function
+    field: "function"
+    protocol: control-board
+    packet: frame
+    order: 2
+    offset_bytes: "2"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x00 to 0x0A; the numbers are in the command index"
+    meaning: "What the packet is about: light, servo, battery and so on. An answer carries the same number as its request."
+    in_checksum: true
+    example_bytes: {value: "08", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"], reason: "The reading program stored the payload only; it accepts nothing unless these bytes are as given."}
+    example_value: {value: "gamepad report", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"], reason: "The reading program stored the payload only; it accepts nothing unless these bytes are as given."}
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function buf_write", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function recv_task", "source:maker-control-board-firmware address 0x0801152C, the receiving code, and 0x08011B10, the code that builds a packet", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"]
+    note: "By their code both the library and the published firmware file go back to waiting for a start byte when this number is 0x0B or higher."
+
+  - id: control-board-frame-length
+    field: "length"
+    protocol: control-board
+    packet: frame
+    order: 3
+    offset_bytes: "3"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "bytes"
+    allowed: "0 to 255"
+    meaning: "Number of payload bytes. The whole packet is 5 bytes longer, 260 bytes at most."
+    in_checksum: true
+    example_bytes: {value: "07", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"], reason: "The reading program stored the payload only; it accepts nothing unless these bytes are as given."}
+    example_value: {value: "7 bytes", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"], reason: "The reading program stored the payload only; it accepts nothing unless these bytes are as given."}
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function buf_write", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function recv_task", "source:maker-control-board-firmware address 0x0801152C, the receiving code, and 0x08011B10, the code that builds a packet", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"]
+
+  - id: control-board-frame-payload
+    field: "payload"
+    protocol: control-board
+    packet: frame
+    order: 4
+    offset_bytes: "4"
+    size_bytes: "the number in length"
+    type: "depends on the function"
+    scale: "none"
+    unit: "none"
+    allowed: n/a
+    meaning: "The content; its first byte is the subcommand where the function has subcommands (in an answer from a servo command the second byte)."
+    in_checksum: true
+    example_bytes: {value: "00 00 00 00 00 00 00", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex"]}
+    example_value: {value: "no button pressed, both sticks and the direction pad at rest", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex"]}
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function buf_write", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function recv_task", "source:maker-control-board-firmware address 0x0801152C, the receiving code, and 0x08011B10, the code that builds a packet", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"]
+
+  - id: control-board-frame-crc
+    field: "crc"
+    protocol: control-board
+    packet: frame
+    order: 5
+    offset_bytes: "4 + length"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: n/a
+    meaning: "CRC-8 over function, length and payload; the start bytes are left out."
+    in_checksum: false
+    example_bytes: {value: "8D", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"], reason: "Worked out from the other bytes; the reading program compared it on arrival but did not store it."}
+    example_value: {value: "checksum", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"], reason: "Worked out from the other bytes; the reading program compared it on arrival but did not store it."}
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function buf_write", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function recv_task", "source:maker-control-board-firmware address 0x0801152C, the receiving code, and 0x08011B10, the code that builds a packet", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"]
+    note: "By its code the published firmware file drops a packet with a wrong checksum without any answer."
+
+  - id: control-board-set-led-led-id
+    field: "led_id"
+    protocol: control-board
+    packet: set-led
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "1", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011478"]}
+    meaning: "Which light. The board has three; the published firmware file acts only on 1."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_led", "source:maker-control-board-firmware address 0x08011478"]
+
+  - id: control-board-set-led-on-time
+    field: "on_time"
+    protocol: control-board
+    packet: set-led
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "ms"
+    allowed: "0 to 65535"
+    meaning: "How long the light is on in each round; by the published firmware file 0 turns it off."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_led", "source:maker-rrc-host-protocol page 2", "source:maker-control-board-firmware address 0x0800FBA4, what 0 does in each of the three"]
+
+  - id: control-board-set-led-off-time
+    field: "off_time"
+    protocol: control-board
+    packet: set-led
+    order: 3
+    offset_bytes: "3"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "ms"
+    allowed: "0 to 65535"
+    meaning: "How long it is off in each round; by the published firmware file 0 leaves it on without end."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_led", "source:maker-rrc-host-protocol page 2", "source:maker-control-board-firmware address 0x0800FBA4, what 0 does in each of the three"]
+
+  - id: control-board-set-led-repeat
+    field: "repeat"
+    protocol: control-board
+    packet: set-led
+    order: 4
+    offset_bytes: "5"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "rounds"
+    allowed: "0 to 65535"
+    meaning: "Number of rounds; by the published firmware file 0 goes on until the next light command."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_led", "source:maker-rrc-host-protocol page 2", "source:maker-control-board-firmware address 0x0800FBA4, what 0 does in each of the three"]
+
+  - id: control-board-set-buzzer-freq
+    field: "freq"
+    protocol: control-board
+    packet: set-buzzer
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "Hz"
+    allowed: {value: "10 to 20000; below 10 is silent, above 20000 counts as 20000", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800F6C0"]}
+    meaning: "Pitch."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_buzzer", "source:maker-control-board-firmware address 0x0800F6C0"]
+    note: "By the published firmware file the pitch is 100000 divided by a whole number, so 1900 becomes about 1923 Hz."
+
+  - id: control-board-set-buzzer-on-time
+    field: "on_time"
+    protocol: control-board
+    packet: set-buzzer
+    order: 2
+    offset_bytes: "2"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "ms"
+    allowed: "0 to 65535"
+    meaning: "How long each tone lasts; by the published firmware file 0 is silence."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_buzzer", "source:maker-rrc-host-protocol page 4", "source:maker-control-board-firmware address 0x0800F7E4, what 0 does in each of the three"]
+
+  - id: control-board-set-buzzer-off-time
+    field: "off_time"
+    protocol: control-board
+    packet: set-buzzer
+    order: 3
+    offset_bytes: "4"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "ms"
+    allowed: "0 to 65535"
+    meaning: "Pause after each tone; by the published firmware file 0 makes one tone without end."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_buzzer", "source:maker-rrc-host-protocol page 4", "source:maker-control-board-firmware address 0x0800F7E4, what 0 does in each of the three"]
+
+  - id: control-board-set-buzzer-repeat
+    field: "repeat"
+    protocol: control-board
+    packet: set-buzzer
+    order: 4
+    offset_bytes: "6"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "tones"
+    allowed: "0 to 65535"
+    meaning: "Number of tones; by the published firmware file 0 goes on until the next buzzer command."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_buzzer", "source:maker-rrc-host-protocol page 4", "source:maker-control-board-firmware address 0x0800F7E4, what 0 does in each of the three"]
+
+  - id: control-board-set-oled-text-line
+    field: "line"
+    protocol: control-board
+    packet: set-oled-text
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "1 or 2; others are ignored", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080114CC"]}
+    meaning: "Which line."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_oled_text", "source:maker-control-board-firmware address 0x080114CC"]
+
+  - id: control-board-set-oled-text-text-length
+    field: "text_length"
+    protocol: control-board
+    packet: set-oled-text
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "characters"
+    allowed: {value: "0 to 23", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080114DA and 0x080114F8, two lines of 24 bytes each, an end mark included"]}
+    meaning: "Number of characters that follow; by the published firmware file 0 empties the line."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_oled_text", "source:maker-control-board-firmware address 0x080114DA and 0x080114F8, two lines of 24 bytes each, an end mark included"]
+    note: "A comment in the library says that the length counts an end mark; its code does not count one. The library counts characters but sends UTF-8 bytes, so use plain ASCII."
+
+  - id: control-board-set-oled-text-text
+    field: "text"
+    protocol: control-board
+    packet: set-oled-text
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "the number in text_length"
+    type: "ASCII text"
+    scale: "none"
+    unit: "none"
+    allowed: "plain ASCII"
+    meaning: "The text, without an end mark."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_oled_text"]
+
+  - id: control-board-set-motor-speed-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: set-motor-speed
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x01"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_motor_speed", "source:maker-rrc-host-protocol page 6"]
+
+  - id: control-board-set-motor-speed-motor-count
+    field: "motor_count"
+    protocol: control-board
+    packet: set-motor-speed
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "motors"
+    allowed: n/a
+    meaning: "How many groups follow."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_motor_speed", "source:maker-rrc-host-protocol page 6"]
+
+  - id: control-board-set-motor-speed-motor-id
+    field: "motor_id"
+    protocol: control-board
+    packet: set-motor-speed
+    order: 3
+    offset_bytes: "2 + 5 x n, n from 0"
+    size_bytes: "1 for each motor"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "motor number less 1"
+    meaning: "Which motor."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_motor_speed", "source:maker-rrc-host-protocol page 6"]
+
+  - id: control-board-set-motor-speed-speed
+    field: "speed"
+    protocol: control-board
+    packet: set-motor-speed
+    order: 4
+    offset_bytes: "3 + 5 x n, n from 0"
+    size_bytes: "4 for each motor"
+    type: "float32"
+    scale: "none"
+    unit: "revolutions per second"
+    allowed: n/a
+    meaning: "Speed; negative turns backward."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_motor_speed", "source:maker-rrc-host-protocol page 6"]
+
+  - id: control-board-motor-single-speed-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: motor-single-speed
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x00"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-rrc-host-protocol page 5"]
+    reason: "Listed only in the maker's document for a sister board; the ROSpider's library never sends it and it was not tried."
+
+  - id: control-board-motor-single-speed-motor-id
+    field: "motor_id"
+    protocol: control-board
+    packet: motor-single-speed
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: n/a
+    meaning: "Which motor."
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-rrc-host-protocol page 5"]
+    reason: "Listed only in the maker's document for a sister board; the ROSpider's library never sends it and it was not tried."
+
+  - id: control-board-motor-single-speed-speed
+    field: "speed"
+    protocol: control-board
+    packet: motor-single-speed
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "4"
+    type: "float32"
+    scale: "none"
+    unit: "revolutions per second"
+    allowed: n/a
+    meaning: "Speed; negative turns backward."
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-rrc-host-protocol page 5"]
+    reason: "Listed only in the maker's document for a sister board; the ROSpider's library never sends it and it was not tried."
+
+  - id: control-board-motor-single-stop-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: motor-single-stop
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x02"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-rrc-host-protocol page 7"]
+    reason: "Listed only in the maker's document for a sister board; the ROSpider's library never sends it and it was not tried."
+
+  - id: control-board-motor-single-stop-motor-id
+    field: "motor_id"
+    protocol: control-board
+    packet: motor-single-stop
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: n/a
+    meaning: "Which motor."
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-rrc-host-protocol page 7"]
+    reason: "Listed only in the maker's document for a sister board; the ROSpider's library never sends it and it was not tried."
+
+  - id: control-board-motor-multi-stop-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: motor-multi-stop
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x03"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-rrc-host-protocol page 7 and 8"]
+    reason: "Listed only in the maker's document for a sister board; the ROSpider's library never sends it and it was not tried."
+
+  - id: control-board-motor-multi-stop-motor-mask
+    field: "motor_mask"
+    protocol: control-board
+    packet: motor-multi-stop
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "one bit for each motor, the lowest for motor 0"
+    meaning: "Which motors."
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-rrc-host-protocol page 7 and 8"]
+    reason: "Listed only in the maker's document for a sister board; the ROSpider's library never sends it and it was not tried."
+
+  - id: control-board-pwm-servo-set-position-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: pwm-servo-set-position
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x01"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_set_position"]
+
+  - id: control-board-pwm-servo-set-position-duration
+    field: "duration"
+    protocol: control-board
+    packet: pwm-servo-set-position
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "ms"
+    allowed: "0 to 65535"
+    meaning: "Time for the movement."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_set_position"]
+
+  - id: control-board-pwm-servo-set-position-servo-count
+    field: "servo_count"
+    protocol: control-board
+    packet: pwm-servo-set-position
+    order: 3
+    offset_bytes: "3"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "servos"
+    allowed: n/a
+    meaning: "How many groups follow."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_set_position"]
+
+  - id: control-board-pwm-servo-set-position-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: pwm-servo-set-position
+    order: 4
+    offset_bytes: "4 + 3 x n, n from 0"
+    size_bytes: "1 for each servo"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "1 to 4"
+    meaning: "Which output."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_set_position"]
+
+  - id: control-board-pwm-servo-set-position-pulse-width
+    field: "pulse_width"
+    protocol: control-board
+    packet: pwm-servo-set-position
+    order: 5
+    offset_bytes: "5 + 3 x n, n from 0"
+    size_bytes: "2 for each servo"
+    type: "uint16"
+    scale: "none"
+    unit: "us"
+    allowed: {value: "500 to 2500 (0 to 180 degrees)", known_by: inferred, evidence: ["source:maker-rrc-host-protocol page 9"], reason: "The range is the one of the sister board's document; the outputs have no use on this robot, and no other value was tried."}
+    meaning: "Pulse width that sets the angle."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_set_position", "source:maker-rrc-host-protocol page 9"]
+
+  - id: control-board-pwm-servo-single-position-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: pwm-servo-single-position
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x03"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-rrc-host-protocol page 9"]
+    reason: "Listed only in the maker's document for a sister board; the ROSpider's library never sends it and it was not tried."
+
+  - id: control-board-pwm-servo-single-position-duration
+    field: "duration"
+    protocol: control-board
+    packet: pwm-servo-single-position
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "ms"
+    allowed: n/a
+    meaning: "Time for the movement."
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-rrc-host-protocol page 9"]
+    reason: "Listed only in the maker's document for a sister board; the ROSpider's library never sends it and it was not tried."
+
+  - id: control-board-pwm-servo-single-position-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: pwm-servo-single-position
+    order: 3
+    offset_bytes: "3"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: n/a
+    meaning: "Which output."
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-rrc-host-protocol page 9"]
+    reason: "Listed only in the maker's document for a sister board; the ROSpider's library never sends it and it was not tried."
+
+  - id: control-board-pwm-servo-single-position-pulse-width
+    field: "pulse_width"
+    protocol: control-board
+    packet: pwm-servo-single-position
+    order: 4
+    offset_bytes: "4"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "us"
+    allowed: "500 to 2500 (0 to 180 degrees)"
+    meaning: "Pulse width that sets the angle."
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-rrc-host-protocol page 9"]
+    reason: "Listed only in the maker's document for a sister board; the ROSpider's library never sends it and it was not tried."
+
+  - id: control-board-pwm-servo-read-position-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: pwm-servo-read-position
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x05"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_read_position", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, pwm_servo_outputs"]
+
+  - id: control-board-pwm-servo-read-position-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: pwm-servo-read-position
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "1 to 4"
+    meaning: "Which output."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_read_position", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, pwm_servo_outputs"]
+
+  - id: control-board-pwm-servo-read-position-reply-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: pwm-servo-read-position-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "1 to 4"
+    meaning: "Which output answers."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_read_position", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, pwm_servo_outputs", "source:maker-rrc-host-protocol page 29"]
+
+  - id: control-board-pwm-servo-read-position-reply-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: pwm-servo-read-position-reply
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x05"
+    meaning: "Repeats the subcommand of the request."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_read_position", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, pwm_servo_outputs", "source:maker-rrc-host-protocol page 29"]
+
+  - id: control-board-pwm-servo-read-position-reply-pulse-width
+    field: "pulse_width"
+    protocol: control-board
+    packet: pwm-servo-read-position-reply
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "us"
+    allowed: {value: "500 to 2500", known_by: inferred, evidence: ["source:maker-rrc-host-protocol page 9"], reason: "The range is the one of the sister board's document; the outputs have no use on this robot, and no other value was tried."}
+    meaning: "The pulse width that is set."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_read_position", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, pwm_servo_outputs", "source:maker-rrc-host-protocol page 29"]
+
+  - id: control-board-pwm-servo-set-offset-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: pwm-servo-set-offset
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x07"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_set_offset"]
+
+  - id: control-board-pwm-servo-set-offset-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: pwm-servo-set-offset
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "1 to 4"
+    meaning: "Which output."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_set_offset"]
+
+  - id: control-board-pwm-servo-set-offset-offset
+    field: "offset"
+    protocol: control-board
+    packet: pwm-servo-set-offset
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "1"
+    type: "int8"
+    scale: "none"
+    unit: "us"
+    allowed: "-100 to 100"
+    meaning: "Correction added to the pulse width."
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_set_offset", "source:maker-rrc-host-protocol page 11"]
+    reason: "The range is the one of the sister board's document; the unit is taken from the pulse width, the document names none."
+
+  - id: control-board-pwm-servo-read-offset-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: pwm-servo-read-offset
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x09"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_read_offset", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, pwm_servo_outputs"]
+
+  - id: control-board-pwm-servo-read-offset-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: pwm-servo-read-offset
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "1 to 4"
+    meaning: "Which output."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_read_offset", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, pwm_servo_outputs"]
+
+  - id: control-board-pwm-servo-read-offset-reply-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: pwm-servo-read-offset-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "1 to 4"
+    meaning: "Which output answers."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_read_offset", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, pwm_servo_outputs", "source:maker-rrc-host-protocol page 29"]
+
+  - id: control-board-pwm-servo-read-offset-reply-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: pwm-servo-read-offset-reply
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x09"
+    meaning: "Repeats the subcommand of the request."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_read_offset", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, pwm_servo_outputs", "source:maker-rrc-host-protocol page 29"]
+
+  - id: control-board-pwm-servo-read-offset-reply-offset
+    field: "offset"
+    protocol: control-board
+    packet: pwm-servo-read-offset-reply
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "1"
+    type: "int8"
+    scale: "none"
+    unit: {value: "us", known_by: inferred, evidence: ["source:maker-rrc-host-protocol page 11"], reason: "The unit is taken from the pulse width; the sister board's document names none."}
+    allowed: {value: "-100 to 100", known_by: inferred, evidence: ["source:maker-rrc-host-protocol page 11"], reason: "The range is the one of the sister board's document; the outputs have no use on this robot, and no other value was tried."}
+    meaning: "The offset that is set."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function pwm_servo_read_offset", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, pwm_servo_outputs", "source:maker-rrc-host-protocol page 29"]
+
+  - id: control-board-bus-servo-set-position-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-set-position
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x01"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_position", "pending: reading of 2026-12-28, runs/walk-1 to walk-3"]
+
+  - id: control-board-bus-servo-set-position-duration
+    field: "duration"
+    protocol: control-board
+    packet: bus-servo-set-position
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "ms"
+    allowed: {value: "0 to 30000", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, command 1"]}
+    meaning: "Time for the movement."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_position", "source:maker-servo-bus-protocol section 4, command 1"]
+    note: "The range is that of the servo. The library sends the low 16 bits without a check, so 65536 ms and more start again from 0."
+
+  - id: control-board-bus-servo-set-position-servo-count
+    field: "servo_count"
+    protocol: control-board
+    packet: bus-servo-set-position
+    order: 3
+    offset_bytes: "3"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "servos"
+    allowed: "1 to 83"
+    meaning: "How many groups follow."
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_position"]
+    reason: "At three bytes each, 83 groups are the most that a payload of 255 bytes can hold."
+
+  - id: control-board-bus-servo-set-position-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-set-position
+    order: 4
+    offset_bytes: "4 + 3 x n, n from 0"
+    size_bytes: "1 for each servo"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "1 to 24 on this robot"
+    meaning: "Which servo."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_position", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-set-position-position
+    field: "position"
+    protocol: control-board
+    packet: bus-servo-set-position
+    order: 5
+    offset_bytes: "5 + 3 x n, n from 0"
+    size_bytes: "2 for each servo"
+    type: "uint16"
+    scale: "none"
+    unit: "counts"
+    allowed: {value: "0 to 1000", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, command 1"]}
+    meaning: {value: "Target position; one count is 0.24 degrees.", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, command 1"]}
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_position", "source:maker-servo-bus-protocol section 4, command 1", "source:maker-control-board-firmware address 0x08013E6A"]
+    note: "The published firmware file cuts higher values to 1000. Each servo also keeps to its own stored limits."
+
+  - id: control-board-bus-servo-stop-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-stop
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x03"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_stop", "source:maker-control-board-firmware address 0x08011808"]
+
+  - id: control-board-bus-servo-stop-servo-count
+    field: "servo_count"
+    protocol: control-board
+    packet: bus-servo-stop
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "servos"
+    allowed: n/a
+    meaning: "How many IDs follow."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_stop", "source:maker-control-board-firmware address 0x08011808"]
+
+  - id: control-board-bus-servo-stop-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-stop
+    order: 3
+    offset_bytes: "2 + n, n from 0"
+    size_bytes: "1 for each servo"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "1 to 24 on this robot"
+    meaning: "Which servo."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_stop", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-enable-torque-true-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-enable-torque-true
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x0B"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_enable_torque", "source:maker-control-board-firmware address 0x080118F2"]
+
+  - id: control-board-bus-servo-enable-torque-true-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-enable-torque-true
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "0 to 253; 254 (0xFE) addresses every servo", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 3"]}
+    meaning: "Which servo."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_enable_torque", "source:maker-control-board-firmware address 0x080118F2"]
+
+  - id: control-board-bus-servo-enable-torque-false-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-enable-torque-false
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x0C"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_enable_torque", "source:maker-control-board-firmware address 0x08011904"]
+
+  - id: control-board-bus-servo-enable-torque-false-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-enable-torque-false
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "0 to 253; 254 (0xFE) addresses every servo", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 3"]}
+    meaning: "Which servo."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_enable_torque", "source:maker-control-board-firmware address 0x08011904"]
+
+  - id: control-board-bus-servo-set-id-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-set-id
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x10"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_id", "source:maker-control-board-firmware address 0x0801194E"]
+
+  - id: control-board-bus-servo-set-id-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-set-id
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "0 to 253; 254 (0xFE) addresses every servo", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 3"]}
+    meaning: "Which servo."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_id", "source:maker-control-board-firmware address 0x0801194E"]
+
+  - id: control-board-bus-servo-set-id-new-id
+    field: "new_id"
+    protocol: control-board
+    packet: bus-servo-set-id
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "0 to 253", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, command 13"]}
+    meaning: "The new ID."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_id", "source:maker-servo-bus-protocol section 4, command 13"]
+
+  - id: control-board-bus-servo-set-offset-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-set-offset
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x20"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_offset", "source:maker-control-board-firmware address 0x08011998"]
+
+  - id: control-board-bus-servo-set-offset-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-set-offset
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "0 to 253; 254 (0xFE) addresses every servo", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 3"]}
+    meaning: "Which servo."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_offset", "source:maker-control-board-firmware address 0x08011998"]
+
+  - id: control-board-bus-servo-set-offset-offset
+    field: "offset"
+    protocol: control-board
+    packet: bus-servo-set-offset
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "1"
+    type: "int8"
+    scale: "none"
+    unit: "counts"
+    allowed: {value: "-125 to 125", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, command 17"]}
+    meaning: {value: "Correction; one count is 0.24 degrees.", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, command 17"]}
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_offset", "source:maker-servo-bus-protocol section 4, command 17"]
+    note: "The published firmware file does not check the range."
+
+  - id: control-board-bus-servo-save-offset-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-save-offset
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x24"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_save_offset", "source:maker-control-board-firmware address 0x080119E8"]
+
+  - id: control-board-bus-servo-save-offset-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-save-offset
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "0 to 253; 254 (0xFE) addresses every servo", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 3"]}
+    meaning: "Which servo."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_save_offset", "source:maker-control-board-firmware address 0x080119E8"]
+
+  - id: control-board-bus-servo-set-angle-limit-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-set-angle-limit
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x30"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_angle_limit", "source:maker-control-board-firmware address 0x080119F8"]
+
+  - id: control-board-bus-servo-set-angle-limit-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-set-angle-limit
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "0 to 253; 254 (0xFE) addresses every servo", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 3"]}
+    meaning: "Which servo."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_angle_limit", "source:maker-control-board-firmware address 0x080119F8"]
+
+  - id: control-board-bus-servo-set-angle-limit-position-low
+    field: "position_low"
+    protocol: control-board
+    packet: bus-servo-set-angle-limit
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "counts"
+    allowed: {value: "0 to 1000", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08013D34"]}
+    meaning: "The lower position limit."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_angle_limit", "source:maker-rrc-host-protocol page 18", "source:maker-control-board-firmware address 0x08013D34"]
+
+  - id: control-board-bus-servo-set-angle-limit-position-high
+    field: "position_high"
+    protocol: control-board
+    packet: bus-servo-set-angle-limit
+    order: 4
+    offset_bytes: "4"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "counts"
+    allowed: {value: "0 to 1000", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08013D34"]}
+    meaning: "The upper position limit."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_angle_limit", "source:maker-rrc-host-protocol page 18", "source:maker-control-board-firmware address 0x08013D34"]
+
+  - id: control-board-bus-servo-set-vin-limit-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-set-vin-limit
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x34"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_vin_limit", "source:maker-control-board-firmware address 0x08011A44"]
+
+  - id: control-board-bus-servo-set-vin-limit-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-set-vin-limit
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "0 to 253; 254 (0xFE) addresses every servo", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 3"]}
+    meaning: "Which servo."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_vin_limit", "source:maker-control-board-firmware address 0x08011A44"]
+
+  - id: control-board-bus-servo-set-vin-limit-voltage-low
+    field: "voltage_low"
+    protocol: control-board
+    packet: bus-servo-set-vin-limit
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "mV"
+    allowed: {value: "4500 to 14000", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08013F08"]}
+    meaning: "The lower voltage limit."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_vin_limit", "source:maker-rrc-host-protocol page 19", "source:maker-control-board-firmware address 0x08013F08"]
+
+  - id: control-board-bus-servo-set-vin-limit-voltage-high
+    field: "voltage_high"
+    protocol: control-board
+    packet: bus-servo-set-vin-limit
+    order: 4
+    offset_bytes: "4"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "mV"
+    allowed: {value: "4500 to 14000", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08013F08"]}
+    meaning: "The upper voltage limit."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_vin_limit", "source:maker-rrc-host-protocol page 19", "source:maker-control-board-firmware address 0x08013F08"]
+
+  - id: control-board-bus-servo-set-temp-limit-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-set-temp-limit
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x38"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_temp_limit", "source:maker-control-board-firmware address 0x08011A90"]
+
+  - id: control-board-bus-servo-set-temp-limit-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-set-temp-limit
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "0 to 253; 254 (0xFE) addresses every servo", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 3"]}
+    meaning: "Which servo."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_temp_limit", "source:maker-control-board-firmware address 0x08011A90"]
+
+  - id: control-board-bus-servo-set-temp-limit-temperature-limit
+    field: "temperature_limit"
+    protocol: control-board
+    packet: bus-servo-set-temp-limit
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "1"
+    type: "int8"
+    scale: "none"
+    unit: "degrees C"
+    allowed: {value: "50 to 100", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, command 24"]}
+    meaning: "The limit."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_temp_limit", "source:maker-servo-bus-protocol section 4, command 24", "source:maker-control-board-firmware address 0x08013EBC"]
+    note: "The published firmware file cuts higher values to 100 and does not check the lower end. The library packs it as a signed byte, so a limit above 127 raises an error; the reply to the read uses an unsigned byte. From 0 to 127 the byte is the same. The published firmware file reads the byte of the command as unsigned, so a negative number becomes 100."
+
+  - id: control-board-bus-servo-read-position-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-read-position
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x05"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_position", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-position-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-read-position
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "0 to 253", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 3"]}
+    meaning: "Which servo."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_position", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-position-reply-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-read-position-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "as in the request"
+    meaning: "Repeats the servo ID of the request."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_position", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-position-reply-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-read-position-reply
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x05"
+    meaning: "Repeats the subcommand of the request."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_position", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-position-reply-status
+    field: "status"
+    protocol: control-board
+    packet: bus-servo-read-position-reply
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "1"
+    type: "int8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 = read, -1 = the servo did not answer"
+    meaning: "Whether the values that follow mean anything."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_position", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-control-board-firmware address 0x080138E0 to 0x08013BCC, the servo reads", "source:maker-rrc-host-protocol page 21"]
+    note: "Only 0 was seen on the examined robot; -1 stands in the published firmware file and in the document of the sister board."
+
+  - id: control-board-bus-servo-read-position-reply-position
+    field: "position"
+    protocol: control-board
+    packet: bus-servo-read-position-reply
+    order: 4
+    offset_bytes: "3"
+    size_bytes: "2"
+    type: "int16"
+    scale: "none"
+    unit: "counts"
+    allowed: {value: "0 to 1000, and somewhat beyond", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, answer 10", "source:maker-servo-bus-protocol section 4, command 1"]}
+    meaning: {value: "Where the servo is; one count is 0.24 degrees. It can be negative.", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, answer 10", "source:maker-servo-bus-protocol section 4, command 1"]}
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_position", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-servo-bus-protocol section 4, answer 10"]
+
+  - id: control-board-bus-servo-read-vin-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-read-vin
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x07"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_vin", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-vin-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-read-vin
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "0 to 253", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 3"]}
+    meaning: "Which servo."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_vin", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-vin-reply-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-read-vin-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "as in the request"
+    meaning: "Repeats the servo ID of the request."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_vin", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-vin-reply-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-read-vin-reply
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x07"
+    meaning: "Repeats the subcommand of the request."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_vin", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-vin-reply-status
+    field: "status"
+    protocol: control-board
+    packet: bus-servo-read-vin-reply
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "1"
+    type: "int8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 = read, -1 = the servo did not answer"
+    meaning: "Whether the values that follow mean anything."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_vin", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-control-board-firmware address 0x080138E0 to 0x08013BCC, the servo reads", "source:maker-rrc-host-protocol page 22"]
+    note: "Only 0 was seen on the examined robot; -1 stands in the published firmware file and in the document of the sister board."
+
+  - id: control-board-bus-servo-read-vin-reply-voltage
+    field: "voltage"
+    protocol: control-board
+    packet: bus-servo-read-vin-reply
+    order: 4
+    offset_bytes: "3"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "mV"
+    allowed: n/a
+    meaning: "Supply voltage at the servo."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_vin", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-temp-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-read-temp
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x09"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_temp", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-temp-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-read-temp
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "0 to 253", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 3"]}
+    meaning: "Which servo."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_temp", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-temp-reply-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-read-temp-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "as in the request"
+    meaning: "Repeats the servo ID of the request."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_temp", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-temp-reply-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-read-temp-reply
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x09"
+    meaning: "Repeats the subcommand of the request."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_temp", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-temp-reply-status
+    field: "status"
+    protocol: control-board
+    packet: bus-servo-read-temp-reply
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "1"
+    type: "int8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 = read, -1 = the servo did not answer"
+    meaning: "Whether the values that follow mean anything."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_temp", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-control-board-firmware address 0x080138E0 to 0x08013BCC, the servo reads", "source:maker-rrc-host-protocol page 22"]
+    note: "Only 0 was seen on the examined robot; -1 stands in the published firmware file and in the document of the sister board."
+
+  - id: control-board-bus-servo-read-temp-reply-temperature
+    field: "temperature"
+    protocol: control-board
+    packet: bus-servo-read-temp-reply
+    order: 4
+    offset_bytes: "3"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "degrees C"
+    allowed: n/a
+    meaning: "Temperature inside the servo."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_temp", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-torque-state-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-read-torque-state
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x0D"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_torque_state", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-torque-state-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-read-torque-state
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "0 to 253", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 3"]}
+    meaning: "Which servo."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_torque_state", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-torque-state-reply-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-read-torque-state-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "as in the request"
+    meaning: "Repeats the servo ID of the request."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_torque_state", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-torque-state-reply-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-read-torque-state-reply
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x0D"
+    meaning: "Repeats the subcommand of the request."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_torque_state", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-torque-state-reply-status
+    field: "status"
+    protocol: control-board
+    packet: bus-servo-read-torque-state-reply
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "1"
+    type: "int8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 = read, -1 = the servo did not answer"
+    meaning: "Whether the values that follow mean anything."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_torque_state", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-control-board-firmware address 0x08013A1E"]
+
+  - id: control-board-bus-servo-read-torque-state-reply-torque-state
+    field: "torque_state"
+    protocol: control-board
+    packet: bus-servo-read-torque-state-reply
+    order: 4
+    offset_bytes: "3"
+    size_bytes: "1"
+    type: "int8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "1 = holds, 0 = released", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, answer 12"]}
+    meaning: "Whether the motor is on."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_torque_state", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-servo-bus-protocol section 4, answer 12"]
+    note: "Only 1 was seen on the examined robot."
+
+  - id: control-board-bus-servo-read-id-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-read-id
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x12"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_id", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-id-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-read-id
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "0 to 253; 254 (0xFE) addresses every servo", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 3"]}
+    meaning: "Which servo."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_id", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-id-reply-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-read-id-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "as in the request"
+    meaning: "Repeats the servo ID of the request."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_id", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-id-reply-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-read-id-reply
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x12"
+    meaning: "Repeats the subcommand of the request."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_id", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-id-reply-status
+    field: "status"
+    protocol: control-board
+    packet: bus-servo-read-id-reply
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "1"
+    type: "int8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 = read, -1 = the servo did not answer"
+    meaning: "Whether the values that follow mean anything."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_id", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-control-board-firmware address 0x080138E0 to 0x08013BCC, the servo reads", "source:maker-rrc-host-protocol page 23"]
+    note: "Only 0 was seen on the examined robot; -1 stands in the published firmware file and in the document of the sister board."
+
+  - id: control-board-bus-servo-read-id-reply-present-id
+    field: "present_id"
+    protocol: control-board
+    packet: bus-servo-read-id-reply
+    order: 4
+    offset_bytes: "3"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "0 to 253", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 3"]}
+    meaning: "The ID the servo has."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_id", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-offset-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-read-offset
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x22"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_offset", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-offset-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-read-offset
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "0 to 253", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 3"]}
+    meaning: "Which servo."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_offset", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-offset-reply-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-read-offset-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "as in the request"
+    meaning: "Repeats the servo ID of the request."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_offset", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-offset-reply-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-read-offset-reply
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x22"
+    meaning: "Repeats the subcommand of the request."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_offset", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-offset-reply-status
+    field: "status"
+    protocol: control-board
+    packet: bus-servo-read-offset-reply
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "1"
+    type: "int8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 = read, -1 = the servo did not answer"
+    meaning: "Whether the values that follow mean anything."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_offset", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-control-board-firmware address 0x080138E0 to 0x08013BCC, the servo reads", "source:maker-rrc-host-protocol page 23 and 24"]
+    note: "Only 0 was seen on the examined robot; -1 stands in the published firmware file and in the document of the sister board."
+
+  - id: control-board-bus-servo-read-offset-reply-offset
+    field: "offset"
+    protocol: control-board
+    packet: bus-servo-read-offset-reply
+    order: 4
+    offset_bytes: "3"
+    size_bytes: "1"
+    type: "int8"
+    scale: "none"
+    unit: "counts"
+    allowed: {value: "-125 to 125", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, answer 4", "source:maker-servo-bus-protocol section 4, command 17"]}
+    meaning: {value: "The offset of the servo; one count is 0.24 degrees. Whether the reply gives an offset that was set but not yet saved is not known.", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, answer 4", "source:maker-servo-bus-protocol section 4, command 17"]}
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_offset", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-servo-bus-protocol section 4, answer 4"]
+
+  - id: control-board-bus-servo-read-angle-limit-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-read-angle-limit
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x32"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_angle_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-angle-limit-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-read-angle-limit
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "0 to 253", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 3"]}
+    meaning: "Which servo."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_angle_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-angle-limit-reply-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-read-angle-limit-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "as in the request"
+    meaning: "Repeats the servo ID of the request."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_angle_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-angle-limit-reply-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-read-angle-limit-reply
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x32"
+    meaning: "Repeats the subcommand of the request."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_angle_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-angle-limit-reply-status
+    field: "status"
+    protocol: control-board
+    packet: bus-servo-read-angle-limit-reply
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "1"
+    type: "int8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 = read, -1 = the servo did not answer"
+    meaning: "Whether the values that follow mean anything."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_angle_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-control-board-firmware address 0x080138E0 to 0x08013BCC, the servo reads", "source:maker-rrc-host-protocol page 24"]
+    note: "Only 0 was seen on the examined robot; -1 stands in the published firmware file and in the document of the sister board."
+
+  - id: control-board-bus-servo-read-angle-limit-reply-position-low
+    field: "position_low"
+    protocol: control-board
+    packet: bus-servo-read-angle-limit-reply
+    order: 4
+    offset_bytes: "3"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "counts"
+    allowed: {value: "0 to 1000", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, answer 5"]}
+    meaning: "The lower position limit."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_angle_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-angle-limit-reply-position-high
+    field: "position_high"
+    protocol: control-board
+    packet: bus-servo-read-angle-limit-reply
+    order: 5
+    offset_bytes: "5"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "counts"
+    allowed: {value: "0 to 1000", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 4, answer 5"]}
+    meaning: "The upper position limit."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_angle_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-vin-limit-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-read-vin-limit
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x36"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_vin_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-vin-limit-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-read-vin-limit
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "0 to 253", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 3"]}
+    meaning: "Which servo."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_vin_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-vin-limit-reply-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-read-vin-limit-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "as in the request"
+    meaning: "Repeats the servo ID of the request."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_vin_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-vin-limit-reply-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-read-vin-limit-reply
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x36"
+    meaning: "Repeats the subcommand of the request."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_vin_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-vin-limit-reply-status
+    field: "status"
+    protocol: control-board
+    packet: bus-servo-read-vin-limit-reply
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "1"
+    type: "int8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 = read, -1 = the servo did not answer"
+    meaning: "Whether the values that follow mean anything."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_vin_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-control-board-firmware address 0x080138E0 to 0x08013BCC, the servo reads", "source:maker-rrc-host-protocol page 24 and 25"]
+    note: "Only 0 was seen on the examined robot; -1 stands in the published firmware file and in the document of the sister board."
+
+  - id: control-board-bus-servo-read-vin-limit-reply-voltage-low
+    field: "voltage_low"
+    protocol: control-board
+    packet: bus-servo-read-vin-limit-reply
+    order: 4
+    offset_bytes: "3"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "mV"
+    allowed: n/a
+    meaning: "The lower voltage limit."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_vin_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-vin-limit-reply-voltage-high
+    field: "voltage_high"
+    protocol: control-board
+    packet: bus-servo-read-vin-limit-reply
+    order: 5
+    offset_bytes: "5"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "mV"
+    allowed: n/a
+    meaning: "The upper voltage limit."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_vin_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-temp-limit-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-read-temp-limit
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x3A"
+    meaning: "Selects this command."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_temp_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-temp-limit-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-read-temp-limit
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: {value: "0 to 253", known_by: maker-document, evidence: ["source:maker-servo-bus-protocol section 3"]}
+    meaning: "Which servo."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_temp_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-temp-limit-reply-servo-id
+    field: "servo_id"
+    protocol: control-board
+    packet: bus-servo-read-temp-limit-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "as in the request"
+    meaning: "Repeats the servo ID of the request."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_temp_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-temp-limit-reply-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: bus-servo-read-temp-limit-reply
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x3A"
+    meaning: "Repeats the subcommand of the request."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_temp_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-bus-servo-read-temp-limit-reply-status
+    field: "status"
+    protocol: control-board
+    packet: bus-servo-read-temp-limit-reply
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "1"
+    type: "int8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 = read, -1 = the servo did not answer"
+    meaning: "Whether the values that follow mean anything."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_temp_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-control-board-firmware address 0x080138E0 to 0x08013BCC, the servo reads", "source:maker-rrc-host-protocol page 25 and 26"]
+    note: "Only 0 was seen on the examined robot; -1 stands in the published firmware file and in the document of the sister board."
+
+  - id: control-board-bus-servo-read-temp-limit-reply-temperature-limit
+    field: "temperature_limit"
+    protocol: control-board
+    packet: bus-servo-read-temp-limit-reply
+    order: 4
+    offset_bytes: "3"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "degrees C"
+    allowed: n/a
+    meaning: "Inside temperature at which the servo switches itself off."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_temp_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: control-board-packet-report-sys-sub-command
+    field: "sub_command"
+    protocol: control-board
+    packet: packet-report-sys
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x04"
+    meaning: "Says that a voltage follows; other values were not seen."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_battery", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, battery_mv"]
+
+  - id: control-board-packet-report-sys-voltage
+    field: "voltage"
+    protocol: control-board
+    packet: packet-report-sys
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "mV"
+    allowed: n/a
+    meaning: "Supply voltage of the board; smoothed, by the published firmware file."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_battery", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, battery_mv", "source:maker-control-board-firmware address 0x0800F098, the smoothing"]
+
+  - id: control-board-packet-report-key-key-id
+    field: "key_id"
+    protocol: control-board
+    packet: packet-report-key
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "1 = K1, 2 = K2"
+    meaning: "Which button."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_button"]
+
+  - id: control-board-packet-report-key-event
+    field: "event"
+    protocol: control-board
+    packet: packet-report-key
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x01 = pressed, 0x02 = held long, 0x04 = still held, 0x08 = released after a long press, 0x10 = released after a short press, 0x20 = click, 0x40 = double click, 0x80 = triple click"
+    meaning: "What happened."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, class PacketReportKeyEvents", "source:maker-rrc-host-protocol page 26", "source:maker-control-board-firmware address 0x0800F694 to 0x0800F6B0"]
+    note: "By the published firmware file a long press begins after 1.5 s, repeats about every 0.4 s, and a press less than 0.3 s after the press before it counts toward a double click."
+
+  - id: control-board-packet-report-imu-accel-x
+    field: "accel_x"
+    protocol: control-board
+    packet: packet-report-imu
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "4"
+    type: "float32"
+    scale: "none"
+    unit: "g"
+    allowed: "see the range in the sensor settings"
+    meaning: "Acceleration along x of the sensor, in multiples of gravity."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_imu", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest"]
+
+  - id: control-board-packet-report-imu-accel-y
+    field: "accel_y"
+    protocol: control-board
+    packet: packet-report-imu
+    order: 2
+    offset_bytes: "4"
+    size_bytes: "4"
+    type: "float32"
+    scale: "none"
+    unit: "g"
+    allowed: "see the range in the sensor settings"
+    meaning: "Acceleration along y of the sensor, in multiples of gravity."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_imu", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest"]
+
+  - id: control-board-packet-report-imu-accel-z
+    field: "accel_z"
+    protocol: control-board
+    packet: packet-report-imu
+    order: 3
+    offset_bytes: "8"
+    size_bytes: "4"
+    type: "float32"
+    scale: "none"
+    unit: "g"
+    allowed: "see the range in the sensor settings"
+    meaning: "Acceleration along z of the sensor, in multiples of gravity."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_imu", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest"]
+
+  - id: control-board-packet-report-imu-gyro-x
+    field: "gyro_x"
+    protocol: control-board
+    packet: packet-report-imu
+    order: 4
+    offset_bytes: "12"
+    size_bytes: "4"
+    type: "float32"
+    scale: "none"
+    unit: "degrees per second"
+    allowed: "see the range in the sensor settings"
+    meaning: "Turning rate about x of the sensor."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_imu", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, function pub_imu_data, which converts from degrees", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest"]
+
+  - id: control-board-packet-report-imu-gyro-y
+    field: "gyro_y"
+    protocol: control-board
+    packet: packet-report-imu
+    order: 5
+    offset_bytes: "16"
+    size_bytes: "4"
+    type: "float32"
+    scale: "none"
+    unit: "degrees per second"
+    allowed: "see the range in the sensor settings"
+    meaning: "Turning rate about y of the sensor."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_imu", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, function pub_imu_data, which converts from degrees", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest"]
+
+  - id: control-board-packet-report-imu-gyro-z
+    field: "gyro_z"
+    protocol: control-board
+    packet: packet-report-imu
+    order: 6
+    offset_bytes: "20"
+    size_bytes: "4"
+    type: "float32"
+    scale: "none"
+    unit: "degrees per second"
+    allowed: "see the range in the sensor settings"
+    meaning: "Turning rate about z of the sensor."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_imu", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, function pub_imu_data, which converts from degrees", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest"]
+
+  - id: control-board-packet-report-gamepad-buttons
+    field: "buttons"
+    protocol: control-board
+    packet: packet-report-gamepad
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "none"
+    allowed: "sum of: 0x0001 L2, 0x0002 R2, 0x0004 SELECT, 0x0008 START, 0x0020 L3, 0x0040 R3, 0x0100 cross, 0x0200 circle, 0x0800 square, 0x1000 triangle, 0x4000 L1, 0x8000 R1"
+    meaning: "Which buttons are down; 0 if none."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, class Board, buttons_map"]
+
+  - id: control-board-packet-report-gamepad-hat
+    field: "hat"
+    protocol: control-board
+    packet: packet-report-gamepad
+    order: 2
+    offset_bytes: "2"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 = at rest, 9 = left, 11 = down, 13 = right, 15 = up; by the published firmware file also 8 = left and up, 10 = left and down, 12 = right and down, 14 = right and up"
+    meaning: "Direction pad. The library ignores every other value."
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_gamepad", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex"]
+    reason: "Read from the library's conversion to ROS axes (left and up count as positive there); on the robot only the rest state was seen."
+
+  - id: control-board-packet-report-gamepad-lx
+    field: "lx"
+    protocol: control-board
+    packet: packet-report-gamepad
+    order: 3
+    offset_bytes: "3"
+    size_bytes: "1"
+    type: "int8"
+    scale: "none"
+    unit: "none"
+    allowed: "-128 to 127, 0 at rest"
+    meaning: "Left stick, positive to the right."
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_gamepad", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex"]
+    reason: "Read from the library's conversion to ROS axes (left and up count as positive there); on the robot only the rest state was seen."
+
+  - id: control-board-packet-report-gamepad-ly
+    field: "ly"
+    protocol: control-board
+    packet: packet-report-gamepad
+    order: 4
+    offset_bytes: "4"
+    size_bytes: "1"
+    type: "int8"
+    scale: "none"
+    unit: "none"
+    allowed: "-128 to 127, 0 at rest"
+    meaning: "Left stick, positive upward."
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_gamepad", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex"]
+    reason: "Read from the library's conversion to ROS axes (left and up count as positive there); on the robot only the rest state was seen."
+
+  - id: control-board-packet-report-gamepad-rx
+    field: "rx"
+    protocol: control-board
+    packet: packet-report-gamepad
+    order: 5
+    offset_bytes: "5"
+    size_bytes: "1"
+    type: "int8"
+    scale: "none"
+    unit: "none"
+    allowed: "-128 to 127, 0 at rest"
+    meaning: "Right stick, positive to the right."
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_gamepad", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex"]
+    reason: "Read from the library's conversion to ROS axes (left and up count as positive there); on the robot only the rest state was seen."
+
+  - id: control-board-packet-report-gamepad-ry
+    field: "ry"
+    protocol: control-board
+    packet: packet-report-gamepad
+    order: 6
+    offset_bytes: "6"
+    size_bytes: "1"
+    type: "int8"
+    scale: "none"
+    unit: "none"
+    allowed: "-128 to 127, 0 at rest"
+    meaning: "Right stick, positive upward."
+    origin: maker-custom
+    known_by: inferred
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_gamepad", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex"]
+    reason: "Read from the library's conversion to ROS axes (left and up count as positive there); on the robot only the rest state was seen."
+
+  - id: control-board-packet-report-sbus-channels
+    field: "channels"
+    protocol: control-board
+    packet: packet-report-sbus
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "2 for each of 16 channels"
+    type: "int16 x 16"
+    scale: "none"
+    unit: "none"
+    allowed: "192 to 1792, middle 992"
+    meaning: "Positions of the sticks and switches."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_sbus", "source:maker-rrc-host-protocol page 28"]
+
+  - id: control-board-packet-report-sbus-channel-17
+    field: "channel_17"
+    protocol: control-board
+    packet: packet-report-sbus
+    order: 2
+    offset_bytes: "32"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 = off, anything else = on"
+    meaning: "Switch channel 17."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_sbus", "source:maker-rrc-host-protocol page 28"]
+
+  - id: control-board-packet-report-sbus-channel-18
+    field: "channel_18"
+    protocol: control-board
+    packet: packet-report-sbus
+    order: 3
+    offset_bytes: "33"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 = off, anything else = on"
+    meaning: "Switch channel 18."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_sbus", "source:maker-rrc-host-protocol page 28"]
+
+  - id: control-board-packet-report-sbus-signal-loss
+    field: "signal_loss"
+    protocol: control-board
+    packet: packet-report-sbus
+    order: 4
+    offset_bytes: "34"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 = off, anything else = on"
+    meaning: "The receiver lost the signal of the transmitter."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_sbus", "source:maker-rrc-host-protocol page 28"]
+
+  - id: control-board-packet-report-sbus-fail-safe
+    field: "fail_safe"
+    protocol: control-board
+    packet: packet-report-sbus
+    order: 5
+    offset_bytes: "35"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 = off, anything else = on"
+    meaning: "The receiver is in its fail-safe state."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_sbus", "source:maker-rrc-host-protocol page 28"]
+
+  - id: servo-bus-frame-header
+    field: "header"
+    protocol: servo-bus
+    packet: frame
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "2"
+    type: "uint8 x 2"
+    scale: "none"
+    unit: "none"
+    allowed: "0x55 0x55"
+    meaning: "Marks the beginning of a packet."
+    in_checksum: false
+    example_bytes: {unknown: robot-on, note: "no packet of the servo bus has been captured"}
+    example_value: {unknown: robot-on, note: "no packet of the servo bus has been captured"}
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 3"]
+
+  - id: servo-bus-frame-id
+    field: "id"
+    protocol: servo-bus
+    packet: frame
+    order: 2
+    offset_bytes: "2"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 to 253; 254 (0xFE) addresses every servo"
+    meaning: "Which servo the packet is for, or which one answers."
+    in_checksum: true
+    example_bytes: {unknown: robot-on, note: "no packet of the servo bus has been captured"}
+    example_value: {unknown: robot-on, note: "no packet of the servo bus has been captured"}
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 3"]
+
+  - id: servo-bus-frame-length
+    field: "length"
+    protocol: servo-bus
+    packet: frame
+    order: 3
+    offset_bytes: "3"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "bytes"
+    allowed: "3 to 7 in the published commands"
+    meaning: "Number of parameter bytes plus 3; the whole packet is 3 bytes longer than this number."
+    in_checksum: true
+    example_bytes: {unknown: robot-on, note: "no packet of the servo bus has been captured"}
+    example_value: {unknown: robot-on, note: "no packet of the servo bus has been captured"}
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 3"]
+
+  - id: servo-bus-frame-command
+    field: "command"
+    protocol: servo-bus
+    packet: frame
+    order: 4
+    offset_bytes: "4"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "1 to 36"
+    meaning: "The command number; an answer repeats the number of the request."
+    in_checksum: true
+    example_bytes: {unknown: robot-on, note: "no packet of the servo bus has been captured"}
+    example_value: {unknown: robot-on, note: "no packet of the servo bus has been captured"}
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 3"]
+
+  - id: servo-bus-frame-parameters
+    field: "parameters"
+    protocol: servo-bus
+    packet: frame
+    order: 5
+    offset_bytes: "5"
+    size_bytes: "length - 3"
+    type: "depends on the command"
+    scale: "none"
+    unit: "none"
+    allowed: n/a
+    meaning: "The values of the command; none for a read command."
+    in_checksum: true
+    example_bytes: {unknown: robot-on, note: "no packet of the servo bus has been captured"}
+    example_value: {unknown: robot-on, note: "no packet of the servo bus has been captured"}
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 3"]
+
+  - id: servo-bus-frame-checksum
+    field: "checksum"
+    protocol: servo-bus
+    packet: frame
+    order: 6
+    offset_bytes: "length + 2"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: n/a
+    meaning: "The sum of all bytes from id to the last parameter, cut to its lowest byte, with every bit inverted."
+    in_checksum: false
+    example_bytes: {unknown: robot-on, note: "no packet of the servo bus has been captured"}
+    example_value: {unknown: robot-on, note: "no packet of the servo bus has been captured"}
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 3"]
+
+  - id: servo-bus-servo-move-time-write-position
+    field: "position"
+    protocol: servo-bus
+    packet: servo-move-time-write
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "counts"
+    allowed: "0 to 1000"
+    meaning: "Target position; one count is 0.24 degrees, 1000 is 240 degrees."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_MOVE_TIME_WRITE"]
+
+  - id: servo-bus-servo-move-time-write-time
+    field: "time"
+    protocol: servo-bus
+    packet: servo-move-time-write
+    order: 2
+    offset_bytes: "2"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "ms"
+    allowed: "0 to 30000"
+    meaning: "Time for the movement, at even speed. With 0, or a time too short for the way, the servo goes as fast as it can."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:rospider-2nd-robot-measurements section 14", "source:cosmo0511-rospider-measurements section 4", "source:maker-servo-bus-protocol section 4, SERVO_MOVE_TIME_WRITE"]
+
+  - id: servo-bus-servo-move-time-read-reply-position
+    field: "position"
+    protocol: servo-bus
+    packet: servo-move-time-read-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "counts"
+    allowed: "0 to 1000"
+    meaning: "Target position; one count is 0.24 degrees, 1000 is 240 degrees."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_MOVE_TIME_READ, answer"]
+
+  - id: servo-bus-servo-move-time-read-reply-time
+    field: "time"
+    protocol: servo-bus
+    packet: servo-move-time-read-reply
+    order: 2
+    offset_bytes: "2"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "ms"
+    allowed: "0 to 30000"
+    meaning: "Time for the movement, at even speed."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_MOVE_TIME_READ, answer"]
+
+  - id: servo-bus-servo-move-time-wait-write-position
+    field: "position"
+    protocol: servo-bus
+    packet: servo-move-time-wait-write
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "counts"
+    allowed: "0 to 1000"
+    meaning: "Target position; one count is 0.24 degrees, 1000 is 240 degrees."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_MOVE_TIME_WAIT_WRITE"]
+
+  - id: servo-bus-servo-move-time-wait-write-time
+    field: "time"
+    protocol: servo-bus
+    packet: servo-move-time-wait-write
+    order: 2
+    offset_bytes: "2"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "ms"
+    allowed: "0 to 30000"
+    meaning: "Time for the movement, at even speed."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_MOVE_TIME_WAIT_WRITE"]
+
+  - id: servo-bus-servo-move-time-wait-read-reply-position
+    field: "position"
+    protocol: servo-bus
+    packet: servo-move-time-wait-read-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "counts"
+    allowed: "0 to 1000"
+    meaning: "Target position; one count is 0.24 degrees, 1000 is 240 degrees."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_MOVE_TIME_WAIT_READ, answer"]
+
+  - id: servo-bus-servo-move-time-wait-read-reply-time
+    field: "time"
+    protocol: servo-bus
+    packet: servo-move-time-wait-read-reply
+    order: 2
+    offset_bytes: "2"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "ms"
+    allowed: "0 to 30000"
+    meaning: "Time for the movement, at even speed."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_MOVE_TIME_WAIT_READ, answer"]
+
+  - id: servo-bus-servo-id-write-new-id
+    field: "new_id"
+    protocol: servo-bus
+    packet: servo-id-write
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 to 253; 1 as delivered"
+    meaning: "The new ID."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_ID_WRITE"]
+
+  - id: servo-bus-servo-id-read-reply-id
+    field: "id"
+    protocol: servo-bus
+    packet: servo-id-read-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 to 253; 1 as delivered"
+    meaning: "The ID of the servo."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_ID_READ, answer"]
+
+  - id: servo-bus-servo-angle-offset-adjust-offset
+    field: "offset"
+    protocol: servo-bus
+    packet: servo-angle-offset-adjust
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "int8"
+    scale: "none"
+    unit: "counts"
+    allowed: "-125 to 125 (-30 to 30 degrees)"
+    meaning: "Correction of the zero point; one count is 0.24 degrees. Which way a positive number turns the shaft is not stated."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_ANGLE_OFFSET_ADJUST"]
+
+  - id: servo-bus-servo-angle-offset-read-reply-offset
+    field: "offset"
+    protocol: servo-bus
+    packet: servo-angle-offset-read-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "int8"
+    scale: "none"
+    unit: "counts"
+    allowed: "-125 to 125 (-30 to 30 degrees)"
+    meaning: "The offset of the servo; one count is 0.24 degrees. Whether the reply gives an offset that was set but not yet saved is not known."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_ANGLE_OFFSET_READ, answer"]
+
+  - id: servo-bus-servo-angle-limit-write-position-low
+    field: "position_low"
+    protocol: servo-bus
+    packet: servo-angle-limit-write
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "counts"
+    allowed: "0 to 1000; 0 as delivered"
+    meaning: "The lower position limit; must be below the upper one."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_ANGLE_LIMIT_WRITE"]
+
+  - id: servo-bus-servo-angle-limit-write-position-high
+    field: "position_high"
+    protocol: servo-bus
+    packet: servo-angle-limit-write
+    order: 2
+    offset_bytes: "2"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "counts"
+    allowed: "0 to 1000; 1000 as delivered"
+    meaning: "The upper position limit."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_ANGLE_LIMIT_WRITE"]
+
+  - id: servo-bus-servo-angle-limit-read-reply-position-low
+    field: "position_low"
+    protocol: servo-bus
+    packet: servo-angle-limit-read-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "counts"
+    allowed: "0 to 1000; 0 as delivered"
+    meaning: "The lower position limit; must be below the upper one."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_ANGLE_LIMIT_READ, answer"]
+
+  - id: servo-bus-servo-angle-limit-read-reply-position-high
+    field: "position_high"
+    protocol: servo-bus
+    packet: servo-angle-limit-read-reply
+    order: 2
+    offset_bytes: "2"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "counts"
+    allowed: "0 to 1000; 1000 as delivered"
+    meaning: "The upper position limit."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_ANGLE_LIMIT_READ, answer"]
+
+  - id: servo-bus-servo-vin-limit-write-voltage-low
+    field: "voltage_low"
+    protocol: servo-bus
+    packet: servo-vin-limit-write
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "mV"
+    allowed: "4500 to 12000 by the document, 4500 to 13900 in the maker's Windows program, 4500 to 14000 in its servo_tool. Allow 4500 to 14000 in a library of your own"
+    meaning: "The lowest supply voltage; must be below the highest. What a servo does with a value outside its range is not known."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-debug-board-manual pages 19 and 20", "robot:/home/ubuntu/software/servo_tool/ui.py, the two voltage sliders", "source:maker-servo-bus-protocol section 4, SERVO_VIN_LIMIT_WRITE", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-bus-servo-vin-limit-write-voltage-high
+    field: "voltage_high"
+    protocol: servo-bus
+    packet: servo-vin-limit-write
+    order: 2
+    offset_bytes: "2"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "mV"
+    allowed: "4500 to 12000 by the document, 6500 to 14000 in the maker's Windows program, 4500 to 14000 in its servo_tool; 14000 is in use on the examined robot. Allow 4500 to 14000 in a library of your own"
+    meaning: "The highest supply voltage. What a servo does with a value outside its range is not known."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-debug-board-manual pages 19 and 20", "robot:/home/ubuntu/software/servo_tool/ui.py, the two voltage sliders", "source:maker-servo-bus-protocol section 4, SERVO_VIN_LIMIT_WRITE", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+    conflict: "The maker's document ends the range at 12000 mV; the servos of the examined robot hold 14000."
+
+  - id: servo-bus-servo-vin-limit-read-reply-voltage-low
+    field: "voltage_low"
+    protocol: servo-bus
+    packet: servo-vin-limit-read-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "mV"
+    allowed: "6500 as delivered, says the document; 4500 in every servo that the maker's manuals and guides show, and on the examined robot"
+    meaning: "The lowest supply voltage."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-hx-35h-user-manual page 16", "source:maker-hts-20h-user-manual page 17", "source:maker-servo-folder", "source:maker-servo-bus-protocol section 4, SERVO_VIN_LIMIT_READ, answer", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+    note: "For this answer the document prints a range of 6500 to 10000 mV, for the write command 4500 to 12000."
+
+  - id: servo-bus-servo-vin-limit-read-reply-voltage-high
+    field: "voltage_high"
+    protocol: servo-bus
+    packet: servo-vin-limit-read-reply
+    order: 2
+    offset_bytes: "2"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "mV"
+    allowed: "12000 as delivered, says the document; 14000 in every servo that the maker's manuals and guides show, and on the examined robot"
+    meaning: "The highest supply voltage."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-hx-35h-user-manual page 16", "source:maker-hts-20h-user-manual page 17", "source:maker-servo-folder","source:maker-servo-bus-protocol section 4, SERVO_VIN_LIMIT_READ, answer", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-bus-servo-temp-max-limit-write-temperature-limit
+    field: "temperature_limit"
+    protocol: servo-bus
+    packet: servo-temp-max-limit-write
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "degrees C"
+    allowed: "50 to 100; 85 as delivered"
+    meaning: "Above it the motor is off until the servo has cooled below it."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_TEMP_MAX_LIMIT_WRITE"]
+
+  - id: servo-bus-servo-temp-max-limit-read-reply-temperature-limit
+    field: "temperature_limit"
+    protocol: servo-bus
+    packet: servo-temp-max-limit-read-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "degrees C"
+    allowed: "50 to 100; 85 as delivered"
+    meaning: "Above it the motor is off until the servo has cooled below it."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_TEMP_MAX_LIMIT_READ, answer"]
+
+  - id: servo-bus-servo-temp-read-reply-temperature
+    field: "temperature"
+    protocol: servo-bus
+    packet: servo-temp-read-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "degrees C"
+    allowed: n/a
+    meaning: "Temperature inside the servo."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_TEMP_READ, answer"]
+
+  - id: servo-bus-servo-vin-read-reply-voltage
+    field: "voltage"
+    protocol: servo-bus
+    packet: servo-vin-read-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "mV"
+    allowed: n/a
+    meaning: "Supply voltage at the servo."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_VIN_READ, answer"]
+
+  - id: servo-bus-servo-pos-read-reply-position
+    field: "position"
+    protocol: servo-bus
+    packet: servo-pos-read-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "2"
+    type: "int16"
+    scale: "none"
+    unit: "counts"
+    allowed: "0 to 1000, and beyond on both sides; a student team read -190 from an HX-12H that had been put together wrongly"
+    meaning: "Where the servo is; one count is 0.24 degrees. It can be negative. The stored position limits do not bound it."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_POS_READ, answer", "source:rospider-2nd-servo-map"]
+
+  - id: servo-bus-servo-or-motor-mode-write-mode
+    field: "mode"
+    protocol: servo-bus
+    packet: servo-or-motor-mode-write
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 = goes to positions, 1 = turns like a motor; 0 as delivered"
+    meaning: "How the servo works."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_OR_MOTOR_MODE_WRITE"]
+
+  - id: servo-bus-servo-or-motor-mode-write-empty
+    field: "empty"
+    protocol: servo-bus
+    packet: servo-or-motor-mode-write
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0"
+    meaning: "Not used."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_OR_MOTOR_MODE_WRITE"]
+
+  - id: servo-bus-servo-or-motor-mode-write-speed
+    field: "speed"
+    protocol: servo-bus
+    packet: servo-or-motor-mode-write
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "2"
+    type: "int16"
+    scale: "none"
+    unit: "none"
+    allowed: "-1000 to 1000"
+    meaning: "Speed when it turns like a motor. By the manuals of the HX-35H and the HTS-20H a positive number turns the shaft counterclockwise and a larger one faster; no unit is stated."
+    origin: off-the-shelf
+    known_by: maker-document
+    note: "The manual of the maker's debugging board says the opposite for the speed slider of its program, whose range of -50 to 50 belongs to other servos."
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_OR_MOTOR_MODE_WRITE", "source:maker-hx-35h-user-manual page 20"]
+
+  - id: servo-bus-servo-or-motor-mode-read-reply-mode
+    field: "mode"
+    protocol: servo-bus
+    packet: servo-or-motor-mode-read-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 = goes to positions, 1 = turns like a motor; 0 as delivered"
+    meaning: "How the servo works."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_OR_MOTOR_MODE_READ, answer"]
+
+  - id: servo-bus-servo-or-motor-mode-read-reply-empty
+    field: "empty"
+    protocol: servo-bus
+    packet: servo-or-motor-mode-read-reply
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0"
+    meaning: "Not used."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_OR_MOTOR_MODE_READ, answer"]
+
+  - id: servo-bus-servo-or-motor-mode-read-reply-speed
+    field: "speed"
+    protocol: servo-bus
+    packet: servo-or-motor-mode-read-reply
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "2"
+    type: "int16"
+    scale: "none"
+    unit: "none"
+    allowed: "-1000 to 1000"
+    meaning: "Speed when it turns like a motor. By the manuals of the HX-35H and the HTS-20H a positive number turns the shaft counterclockwise and a larger one faster; no unit is stated."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_OR_MOTOR_MODE_READ, answer", "source:maker-hx-35h-user-manual page 20"]
+
+  - id: servo-bus-servo-load-or-unload-write-load
+    field: "load"
+    protocol: servo-bus
+    packet: servo-load-or-unload-write
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 = released, 1 = holds"
+    meaning: "Whether the motor holds the joint."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_LOAD_OR_UNLOAD_WRITE"]
+
+  - id: servo-bus-servo-load-or-unload-read-reply-load
+    field: "load"
+    protocol: servo-bus
+    packet: servo-load-or-unload-read-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 = released, 1 = holds"
+    meaning: "Whether the motor holds the joint."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_LOAD_OR_UNLOAD_READ, answer"]
+
+  - id: servo-bus-servo-led-ctrl-write-led
+    field: "led"
+    protocol: servo-bus
+    packet: servo-led-ctrl-write
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 = on, 1 = off; 0 as delivered"
+    meaning: "State of the light; note that 0 is on."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_LED_CTRL_WRITE"]
+
+  - id: servo-bus-servo-led-ctrl-read-reply-led
+    field: "led"
+    protocol: servo-bus
+    packet: servo-led-ctrl-read-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 = on, 1 = off; 0 as delivered"
+    meaning: "State of the light; note that 0 is on."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_LED_CTRL_READ, answer"]
+
+  - id: servo-bus-servo-led-error-write-faults
+    field: "faults"
+    protocol: servo-bus
+    packet: servo-led-error-write
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 to 7, the sum of: 1 = too hot, 2 = supply voltage outside the limits, 4 = blocked; 7 in the example of the HX-35H's manual"
+    meaning: "The faults that make the light flash, whether or not the light is switched off."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-hx-35h-user-manual page 16", "source:maker-servo-bus-protocol section 4, SERVO_LED_ERROR_WRITE"]
+
+  - id: servo-bus-servo-led-error-read-reply-faults
+    field: "faults"
+    protocol: servo-bus
+    packet: servo-led-error-read-reply
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 to 7, the sum of: 1 = too hot, 2 = supply voltage outside the limits, 4 = blocked"
+    meaning: "The faults that make the light flash, whether or not the light is switched off."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_LED_ERROR_READ, answer"]
+
+  - id: lidar-frame-header
+    field: "header"
+    protocol: lidar
+    packet: frame
+    order: 1
+    offset_bytes: "0"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x54"
+    meaning: "Marks the beginning of a packet."
+    in_checksum: true
+    example_bytes: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    example_value: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:ldrobot-ld19-development-manual section 3.1"]
+    applies_to: "any LD19; that the examined lidar is one has not been read off its label"
+
+  - id: lidar-frame-ver-len
+    field: "ver_len"
+    protocol: lidar
+    packet: frame
+    order: 2
+    offset_bytes: "1"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0x2C"
+    meaning: "Packet type in the upper three bits, always 1, and number of points in the lower five, always 12."
+    in_checksum: true
+    example_bytes: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    example_value: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:ldrobot-ld19-development-manual section 3.1"]
+    applies_to: "any LD19; that the examined lidar is one has not been read off its label"
+
+  - id: lidar-frame-speed
+    field: "speed"
+    protocol: lidar
+    packet: frame
+    order: 3
+    offset_bytes: "2"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "degrees per second"
+    allowed: "about 3600 at 10 turns per second"
+    meaning: "How fast the head turns."
+    in_checksum: true
+    example_bytes: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    example_value: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:ldrobot-ld19-development-manual section 3.1", "source:ldrobot-ld19-development-manual section 1"]
+    applies_to: "any LD19; that the examined lidar is one has not been read off its label"
+
+  - id: lidar-frame-start-angle
+    field: "start_angle"
+    protocol: lidar
+    packet: frame
+    order: 4
+    offset_bytes: "4"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "0.01"
+    unit: "degrees"
+    allowed: "0 to 360"
+    meaning: "Angle of the first point of the packet."
+    in_checksum: true
+    example_bytes: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    example_value: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:ldrobot-ld19-development-manual section 3.1"]
+    applies_to: "any LD19; that the examined lidar is one has not been read off its label"
+
+  - id: lidar-frame-distance
+    field: "distance"
+    protocol: lidar
+    packet: frame
+    order: 5
+    offset_bytes: "6 + 3 x n, n from 0 to 11"
+    size_bytes: "2 for each of 12 points"
+    type: "uint16"
+    scale: "none"
+    unit: "mm"
+    allowed: n/a
+    meaning: "Distance of the point."
+    in_checksum: true
+    example_bytes: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    example_value: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:ldrobot-ld19-development-manual section 3.2"]
+    applies_to: "any LD19; that the examined lidar is one has not been read off its label"
+
+  - id: lidar-frame-intensity
+    field: "intensity"
+    protocol: lidar
+    packet: frame
+    order: 6
+    offset_bytes: "8 + 3 x n, n from 0 to 11"
+    size_bytes: "1 for each of 12 points"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: "0 to 255; about 200 for a white object within 6 m"
+    meaning: "Strength of the reflected light; higher is stronger."
+    in_checksum: true
+    example_bytes: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    example_value: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:ldrobot-ld19-development-manual section 3.2"]
+    applies_to: "any LD19; that the examined lidar is one has not been read off its label"
+
+  - id: lidar-frame-end-angle
+    field: "end_angle"
+    protocol: lidar
+    packet: frame
+    order: 7
+    offset_bytes: "42"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "0.01"
+    unit: "degrees"
+    allowed: "0 to 360"
+    meaning: "Angle of the last point; the others lie evenly between the first and the last."
+    in_checksum: true
+    example_bytes: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    example_value: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:ldrobot-ld19-development-manual section 3.1", "source:ldrobot-ld19-development-manual section 3.2"]
+    applies_to: "any LD19; that the examined lidar is one has not been read off its label"
+
+  - id: lidar-frame-timestamp
+    field: "timestamp"
+    protocol: lidar
+    packet: frame
+    order: 8
+    offset_bytes: "44"
+    size_bytes: "2"
+    type: "uint16"
+    scale: "none"
+    unit: "ms"
+    allowed: "0 to 30000, then again from 0"
+    meaning: "Time of the packet by the clock of the lidar."
+    in_checksum: true
+    example_bytes: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    example_value: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:ldrobot-ld19-development-manual section 3.1"]
+    applies_to: "any LD19; that the examined lidar is one has not been read off its label"
+
+  - id: lidar-frame-crc8
+    field: "crc8"
+    protocol: lidar
+    packet: frame
+    order: 9
+    offset_bytes: "46"
+    size_bytes: "1"
+    type: "uint8"
+    scale: "none"
+    unit: "none"
+    allowed: n/a
+    meaning: "CRC-8 over all 46 bytes before it, the header included."
+    in_checksum: false
+    example_bytes: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    example_value: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:ldrobot-ld19-development-manual section 3.1"]
+    applies_to: "any LD19; that the examined lidar is one has not been read off its label"

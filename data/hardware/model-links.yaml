@@ -1,0 +1,727 @@
+about: One record per link of the maker's robot model -- mass, center of mass and inertia as the model file has them, and which shape is drawn for it, with the outline box of that shape. The masses are not weights; see hardware/mechanical.md, section Masses.
+complete: true
+fields:
+  link: {type: string, required: true, meaning: "The link's name in the model; also the name of its coordinate frame."}
+  group: {type: string, required: true, values: [body, leg, camera, arm, gripper], meaning: "The part of the robot it belongs to."}
+  mass_kg: {type: number, required: true, label: "Mass (kg)", meaning: "Mass in the model; n/a for a link that is only a frame."}
+  center_m: {type: string, required: true, label: "Center of mass (m)", meaning: "Center of mass x, y, z in the link's frame."}
+  inertia: {type: string, required: true, label: "Inertia ixx, ixy, ixz, iyy, iyz, izz (kg m2)", meaning: "Inertia about the center of mass, axes parallel to the link's frame."}
+  shape: {type: string, required: true, label: Shape file, meaning: "The STL file under the folder meshes that is drawn and also used for collisions; n/a for a link without a shape."}
+  box_low_mm: {type: string, required: true, label: "Box, low corner (mm)", meaning: "Smallest x, y, z of the shape in the link's frame, worked out from the file."}
+  box_high_mm: {type: string, required: true, label: "Box, high corner (mm)", meaning: "Largest x, y, z of the shape in the link's frame, worked out from the file."}
+  triangles: {type: integer, required: true, meaning: "Number of triangles in the file, to tell copies apart."}
+  file_size: {type: integer, required: true, label: "File size (bytes)", meaning: "Size of the shape file."}
+records:
+  - id: model-base-footprint
+    link: base_footprint
+    group: body
+    mass_kg: n/a
+    center_m: n/a
+    inertia: n/a
+    shape: n/a
+    box_low_mm: n/a
+    box_high_mm: n/a
+    triangles: n/a
+    file_size: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link base_footprint"]
+
+  - id: model-base-link
+    link: base_link
+    group: body
+    mass_kg: 0.42711
+    center_m: "0.0092226, -0.00011073, 0.031938"
+    inertia: "0.00016369, -1.1862e-09, 7.6942e-07, 0.00032482, -5.9479e-08, 0.00046238"
+    shape: body/base_link.STL
+    box_low_mm: "-100.57, -83.64, -1.50"
+    box_high_mm: "122.27, 83.65, 117.06"
+    triangles: 180021
+    file_size: 9001134
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link base_link", "source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: model-leg-center-lf
+    link: leg_center_LF
+    group: leg
+    mass_kg: 0.070703
+    center_m: "0.062709, 0.062661, -0.028897"
+    inertia: "1.7308e-05, -1.2638e-06, 6.0336e-07, 1.7297e-05, 5.989e-07, 1.2747e-05"
+    shape: n/a
+    box_low_mm: n/a
+    box_high_mm: n/a
+    triangles: n/a
+    file_size: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link leg_center_LF"]
+
+  - id: model-coxa-lf
+    link: coxa_LF
+    group: leg
+    mass_kg: 0.008009
+    center_m: "0.020827, -0.00060216, 0.00091868"
+    inertia: "1.7808e-06, -5.4871e-12, 3.0202e-10, 2.056e-06, 2.821e-11, 1.9917e-06"
+    shape: body/coxa_LF.STL
+    box_low_mm: "-10.55, -20.59, -20.58"
+    box_high_mm: "55.59, 20.55, 22.97"
+    triangles: 14556
+    file_size: 727884
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link coxa_LF", "source:maker-code src/simulations/rospider_description/meshes/body/coxa_LF.STL"]
+
+  - id: model-femur-lf
+    link: femur_LF
+    group: leg
+    mass_kg: 0.030408
+    center_m: "0.027409, 0.0020759, -0.00032968"
+    inertia: "4.5672e-06, -7.3482e-07, -2.4696e-09, 6.7055e-06, 3.7044e-09, 6.8684e-06"
+    shape: body/femur_LF.STL
+    box_low_mm: "-10.12, -13.82, -21.17"
+    box_high_mm: "81.19, 39.22, 22.45"
+    triangles: 48332
+    file_size: 2416684
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link femur_LF", "source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]
+
+  - id: model-tibla-lf
+    link: tibla_LF
+    group: leg
+    mass_kg: 0.032286
+    center_m: "0.0345205991, -0.0043677392, 0.000431221314"
+    inertia: "4.05019e-06, 1.14496e-07, 5.12975e-10, 9.69066e-06, 1.81844e-09, 9.6419e-06"
+    shape: body/tibla_LF.STL
+    box_low_mm: "-10.11, -22.40, -16.69"
+    box_high_mm: "124.19, 15.12, 19.74"
+    triangles: 23146
+    file_size: 1157384
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link tibla_LF", "source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL"]
+
+  - id: model-end-lf
+    link: end_LF
+    group: leg
+    mass_kg: 0.032286
+    center_m: "-0.080668, 0.0053663, -0.00074274"
+    inertia: "4.0502e-06, 1.145e-07, 5.1297e-10, 9.6907e-06, 1.8184e-09, 9.6419e-06"
+    shape: body/end_LF.STL
+    box_low_mm: "-125.30, -12.67, -17.86"
+    box_high_mm: "9.00, 24.85, 18.56"
+    triangles: 23146
+    file_size: 1157384
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link end_LF", "source:maker-code src/simulations/rospider_description/meshes/body/end_LF.STL"]
+
+  - id: model-leg-center-lm
+    link: leg_center_LM
+    group: leg
+    mass_kg: 0.070702
+    center_m: "6.6527e-05, 0.08865, -0.028898"
+    inertia: "1.8566e-05, 4.0491e-09, -2.5423e-09, 1.6039e-05, 8.5011e-07, 1.2747e-05"
+    shape: n/a
+    box_low_mm: n/a
+    box_high_mm: n/a
+    triangles: n/a
+    file_size: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link leg_center_LM"]
+
+  - id: model-coxa-lm
+    link: coxa_LM
+    group: leg
+    mass_kg: 0.008008
+    center_m: "0.020823, -0.000587, 0.000942"
+    inertia: "1.7807e-06, 1.9716e-10, 6.1589e-11, 2.0554e-06, -5.3241e-11, 1.9909e-06"
+    shape: body/coxa_LM.STL
+    box_low_mm: "-10.52, -20.55, -20.56"
+    box_high_mm: "55.58, 20.57, 22.95"
+    triangles: 15138
+    file_size: 756984
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link coxa_LM", "source:maker-code src/simulations/rospider_description/meshes/body/coxa_LM.STL"]
+
+  - id: model-femur-lm
+    link: femur_LM
+    group: leg
+    mass_kg: 0.030408
+    center_m: "0.027409, 0.002076, -0.00043"
+    inertia: "4.5672e-06, -7.3482e-07, -2.4653e-09, 6.7055e-06, 3.7056e-09, 6.8684e-06"
+    shape: body/femur_LM.STL
+    box_low_mm: "-10.12, -13.82, -21.27"
+    box_high_mm: "81.21, 39.22, 22.35"
+    triangles: 50220
+    file_size: 2511084
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link femur_LM", "source:maker-code src/simulations/rospider_description/meshes/body/femur_LM.STL"]
+
+  - id: model-tibla-lm
+    link: tibla_LM
+    group: leg
+    mass_kg: 0.032286
+    center_m: "0.034523, -0.004371, -0.002853"
+    inertia: "4.0502e-06, 1.1523e-07, -2.0521e-10, 9.6906e-06, 1.8348e-09, 9.6419e-06"
+    shape: body/tibla_LM.STL
+    box_low_mm: "-10.11, -22.40, -19.97"
+    box_high_mm: "124.19, 15.11, 16.45"
+    triangles: 23436
+    file_size: 1171884
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link tibla_LM", "source:maker-code src/simulations/rospider_description/meshes/body/tibla_LM.STL"]
+
+  - id: model-end-lm
+    link: end_LM
+    group: leg
+    mass_kg: 0.032286
+    center_m: "-0.080667, 0.005377, -0.000753"
+    inertia: "4.0502e-06, 1.1523e-07, -2.0521e-10, 9.6906e-06, 1.8348e-09, 9.6419e-06"
+    shape: body/end_LM.STL
+    box_low_mm: "-125.30, -12.66, -17.87"
+    box_high_mm: "9.00, 24.86, 18.55"
+    triangles: 23436
+    file_size: 1171884
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link end_LM", "source:maker-code src/simulations/rospider_description/meshes/body/end_LM.STL"]
+
+  - id: model-leg-center-lr
+    link: leg_center_LR
+    group: leg
+    mass_kg: 0.070703
+    center_m: "-0.063487, 0.061915, -0.028829"
+    inertia: "1.7298e-05, 1.2645e-06, -6.0341e-07, 1.7306e-05, 6.0242e-07, 1.2749e-05"
+    shape: n/a
+    box_low_mm: n/a
+    box_high_mm: n/a
+    triangles: n/a
+    file_size: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link leg_center_LR"]
+
+  - id: model-coxa-lr
+    link: coxa_LR
+    group: leg
+    mass_kg: 0.008009
+    center_m: "0.020826, -0.000604, 0.000942"
+    inertia: "1.7808e-06, 3.1957e-11, 7.4205e-11, 2.056e-06, -4.1277e-11, 1.9917e-06"
+    shape: body/coxa_LR.STL
+    box_low_mm: "-10.52, -20.59, -20.56"
+    box_high_mm: "55.59, 20.53, 22.95"
+    triangles: 14596
+    file_size: 729884
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link coxa_LR", "source:maker-code src/simulations/rospider_description/meshes/body/coxa_LR.STL"]
+
+  - id: model-femur-lr
+    link: femur_LR
+    group: leg
+    mass_kg: 0.030408
+    center_m: "0.027415, 0.002047, 0.000352"
+    inertia: "4.5657e-06, -7.3259e-07, -2.8659e-09, 6.707e-06, 3.5772e-09, 6.8684e-06"
+    shape: body/femur_LR.STL
+    box_low_mm: "-10.12, -13.88, -20.48"
+    box_high_mm: "81.22, 39.14, 23.14"
+    triangles: 48478
+    file_size: 2423984
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link femur_LR", "source:maker-code src/simulations/rospider_description/meshes/body/femur_LR.STL"]
+
+  - id: model-tibla-lr
+    link: tibla_LR
+    group: leg
+    mass_kg: 0.032286
+    center_m: "0.034523, -0.004371, -0.001153"
+    inertia: "4.0502e-06, 1.1523e-07, -2.0369e-10, 9.6906e-06, 1.8364e-09, 9.6419e-06"
+    shape: body/tibla_LR.STL
+    box_low_mm: "-10.11, -22.40, -18.27"
+    box_high_mm: "124.19, 15.11, 18.15"
+    triangles: 23182
+    file_size: 1159184
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link tibla_LR", "source:maker-code src/simulations/rospider_description/meshes/body/tibla_LR.STL"]
+
+  - id: model-end-lr
+    link: end_LR
+    group: leg
+    mass_kg: 0.032286
+    center_m: "-0.080667, 0.005377, -0.000752"
+    inertia: "4.0502e-06, 1.1523e-07, -1.7961e-10, 9.6906e-06, 1.8466e-09, 9.6419e-06"
+    shape: body/end_LR.STL
+    box_low_mm: "-125.30, -12.66, -17.87"
+    box_high_mm: "9.00, 24.86, 18.55"
+    triangles: 23182
+    file_size: 1159184
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link end_LR", "source:maker-code src/simulations/rospider_description/meshes/body/end_LR.STL"]
+
+  - id: model-leg-center-rf
+    link: leg_center_RF
+    group: leg
+    mass_kg: 0.070702
+    center_m: "0.062711, -0.062663, -0.028899"
+    inertia: "1.7306e-05, 1.2623e-06, 6.0381e-07, 1.7296e-05, -5.991e-07, 1.2744e-05"
+    shape: n/a
+    box_low_mm: n/a
+    box_high_mm: n/a
+    triangles: n/a
+    file_size: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link leg_center_RF"]
+
+  - id: model-coxa-rf
+    link: coxa_RF
+    group: leg
+    mass_kg: 0.008006
+    center_m: "0.02083, 0.000602, 0.000943"
+    inertia: "1.7807e-06, -7.2336e-12, 4.7237e-10, 2.0527e-06, 5.5505e-11, 1.9882e-06"
+    shape: body/coxa_RF.STL
+    box_low_mm: "-10.52, -20.54, -20.56"
+    box_high_mm: "55.59, 20.58, 22.95"
+    triangles: 14430
+    file_size: 721584
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link coxa_RF", "source:maker-code src/simulations/rospider_description/meshes/body/coxa_RF.STL"]
+
+  - id: model-femur-rf
+    link: femur_RF
+    group: leg
+    mass_kg: 0.030409
+    center_m: "0.027409, -0.002076, -0.00033"
+    inertia: "4.5673e-06, 7.3496e-07, -2.0725e-09, 6.7057e-06, -3.8473e-09, 6.8686e-06"
+    shape: body/femur_RF.STL
+    box_low_mm: "-10.12, -39.22, -21.17"
+    box_high_mm: "81.19, 13.82, 22.45"
+    triangles: 47876
+    file_size: 2393884
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link femur_RF", "source:maker-code src/simulations/rospider_description/meshes/body/femur_RF.STL"]
+
+  - id: model-tibla-rf
+    link: tibla_RF
+    group: leg
+    mass_kg: 0.032287
+    center_m: "0.03452, 0.004372, 0.000335"
+    inertia: "4.0502e-06, -1.1515e-07, -1.9195e-10, 9.6909e-06, -1.832e-09, 9.6421e-06"
+    shape: body/tibla_RF.STL
+    box_low_mm: "-10.11, -15.11, -16.78"
+    box_high_mm: "124.19, 22.40, 19.64"
+    triangles: 23058
+    file_size: 1152984
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link tibla_RF", "source:maker-code src/simulations/rospider_description/meshes/body/tibla_RF.STL"]
+
+  - id: model-end-rf
+    link: end_RF
+    group: leg
+    mass_kg: 0.032287
+    center_m: "-0.080667, -0.005377, -0.000753"
+    inertia: "4.0502e-06, -1.1515e-07, -1.9195e-10, 9.6909e-06, -1.832e-09, 9.6421e-06"
+    shape: body/end_RF.STL
+    box_low_mm: "-125.30, -24.86, -17.87"
+    box_high_mm: "9.00, 12.66, 18.55"
+    triangles: 23058
+    file_size: 1152984
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link end_RF", "source:maker-code src/simulations/rospider_description/meshes/body/end_RF.STL"]
+
+  - id: model-leg-center-rm
+    link: leg_center_RM
+    group: leg
+    mass_kg: 0.070702
+    center_m: "6.7173e-05, -0.088653, -0.028898"
+    inertia: "1.8564e-05, -3.7009e-09, -2.4223e-09, 1.6039e-05, -8.5062e-07, 1.2745e-05"
+    shape: n/a
+    box_low_mm: n/a
+    box_high_mm: n/a
+    triangles: n/a
+    file_size: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link leg_center_RM"]
+
+  - id: model-coxa-rm
+    link: coxa_RM
+    group: leg
+    mass_kg: 0.008007
+    center_m: "0.020833, 0.000603, 0.000943"
+    inertia: "1.7808e-06, -3.493e-10, 5.1199e-10, 2.0534e-06, 5.66e-11, 1.9892e-06"
+    shape: body/coxa_RM.STL
+    box_low_mm: "-10.52, -20.54, -20.56"
+    box_high_mm: "55.59, 20.58, 22.95"
+    triangles: 14922
+    file_size: 746184
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link coxa_RM", "source:maker-code src/simulations/rospider_description/meshes/body/coxa_RM.STL"]
+
+  - id: model-femur-rm
+    link: femur_RM
+    group: leg
+    mass_kg: 0.030409
+    center_m: "0.027409, -0.002076, -0.000581"
+    inertia: "4.5673e-06, 7.3496e-07, -2.0688e-09, 6.7057e-06, -3.8481e-09, 6.8687e-06"
+    shape: body/femur_RM.STL
+    box_low_mm: "-10.12, -39.21, -21.42"
+    box_high_mm: "81.21, 13.82, 22.20"
+    triangles: 49620
+    file_size: 2481084
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link femur_RM", "source:maker-code src/simulations/rospider_description/meshes/body/femur_RM.STL"]
+
+  - id: model-tibla-rm
+    link: tibla_RM
+    group: leg
+    mass_kg: 0.032287
+    center_m: "0.03452, 0.004372, 0.000435"
+    inertia: "4.0502e-06, -1.1514e-07, -1.8999e-10, 9.6909e-06, -1.832e-09, 9.6421e-06"
+    shape: body/tibla_RM.STL
+    box_low_mm: "-10.11, -15.11, -16.68"
+    box_high_mm: "124.19, 22.40, 19.74"
+    triangles: 23284
+    file_size: 1164284
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link tibla_RM", "source:maker-code src/simulations/rospider_description/meshes/body/tibla_RM.STL"]
+
+  - id: model-end-rm
+    link: end_RM
+    group: leg
+    mass_kg: 0.032287
+    center_m: "-0.076178, -0.007005, -0.016503"
+    inertia: "4.0502e-06, -1.1514e-07, -1.8999e-10, 9.6909e-06, -1.832e-09, 9.6421e-06"
+    shape: body/end_RM.STL
+    box_low_mm: "-120.81, -26.49, -33.62"
+    box_high_mm: "13.49, 11.03, 2.80"
+    triangles: 23284
+    file_size: 1164284
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link end_RM", "source:maker-code src/simulations/rospider_description/meshes/body/end_RM.STL"]
+
+  - id: model-leg-center-rr
+    link: leg_center_RR
+    group: leg
+    mass_kg: 0.070702
+    center_m: "-0.063489, -0.061918, -0.028829"
+    inertia: "1.7297e-05, -1.263e-06, -6.0364e-07, 1.7304e-05, -6.0286e-07, 1.2745e-05"
+    shape: n/a
+    box_low_mm: n/a
+    box_high_mm: n/a
+    triangles: n/a
+    file_size: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link leg_center_RR"]
+
+  - id: model-coxa-rr
+    link: coxa_RR
+    group: leg
+    mass_kg: 0.008006
+    center_m: "0.02083, 0.000605, 0.000943"
+    inertia: "1.7807e-06, -4.47e-11, 4.7242e-10, 2.0527e-06, 5.5553e-11, 1.9882e-06"
+    shape: body/coxa_RR.STL
+    box_low_mm: "-10.52, -20.53, -20.56"
+    box_high_mm: "55.59, 20.59, 22.95"
+    triangles: 14446
+    file_size: 722384
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link coxa_RR", "source:maker-code src/simulations/rospider_description/meshes/body/coxa_RR.STL"]
+
+  - id: model-femur-rr
+    link: femur_RR
+    group: leg
+    mass_kg: 0.030409
+    center_m: "0.027413, -0.002075, 0.000252"
+    inertia: "4.5673e-06, 7.3496e-07, -2.4736e-09, 6.7057e-06, -3.7185e-09, 6.8686e-06"
+    shape: body/femur_RR.STL
+    box_low_mm: "-10.11, -39.22, -20.58"
+    box_high_mm: "81.19, 13.82, 23.04"
+    triangles: 47930
+    file_size: 2396584
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link femur_RR", "source:maker-code src/simulations/rospider_description/meshes/body/femur_RR.STL"]
+
+  - id: model-tibla-rr
+    link: tibla_RR
+    group: leg
+    mass_kg: 0.032287
+    center_m: "0.03452, 0.004372, 0.000185"
+    inertia: "4.0502e-06, -1.1514e-07, -1.9159e-10, 9.6909e-06, -1.832e-09, 9.6421e-06"
+    shape: body/tibla_RR.STL
+    box_low_mm: "-10.11, -15.11, -16.93"
+    box_high_mm: "124.19, 22.40, 19.49"
+    triangles: 23098
+    file_size: 1154984
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link tibla_RR", "source:maker-code src/simulations/rospider_description/meshes/body/tibla_RR.STL"]
+
+  - id: model-end-rr
+    link: end_RR
+    group: leg
+    mass_kg: 0.032287
+    center_m: "-0.080667, -0.005377, -0.000753"
+    inertia: "4.0502e-06, -1.1514e-07, -1.9159e-10, 9.6909e-06, -1.832e-09, 9.6421e-06"
+    shape: body/end_RR.STL
+    box_low_mm: "-125.30, -24.86, -17.87"
+    box_high_mm: "9.00, 12.66, 18.55"
+    triangles: 23098
+    file_size: 1154984
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro link end_RR", "source:maker-code src/simulations/rospider_description/meshes/body/end_RR.STL"]
+
+  - id: model-lidar-link
+    link: lidar_link
+    group: body
+    mass_kg: 0.0385601104
+    center_m: "-8.56383964e-05, -0.000153320671, 0.0152497445"
+    inertia: "4.66228e-06, -1.60676e-07, 5.26423e-09, 4.71625e-06, 1.11791e-08, 7.61233e-06"
+    shape: body/lidar_link.STL
+    box_low_mm: "-18.99, -18.98, -0.22"
+    box_high_mm: "18.73, 18.54, 32.82"
+    triangles: 16144
+    file_size: 807284
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/lidar.urdf.xacro link lidar_link", "source:maker-code src/simulations/rospider_description/meshes/body/lidar_link.STL"]
+
+  - id: model-lidar-frame
+    link: lidar_frame
+    group: body
+    mass_kg: n/a
+    center_m: n/a
+    inertia: n/a
+    shape: n/a
+    box_low_mm: n/a
+    box_high_mm: n/a
+    triangles: n/a
+    file_size: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/lidar.urdf.xacro link lidar_frame"]
+
+  - id: model-imu-link
+    link: imu_link
+    group: body
+    mass_kg: 0.00900725792
+    center_m: "-0.0159929564, -0.0186967364, 0.008"
+    inertia: "6.06215e-06, 8.20095e-10, 1.00079e-16, 2.95826e-06, 4.74614e-17, 9.01656e-06"
+    shape: body/imu_link.STL
+    box_low_mm: "-17.45, -33.66, 20.00"
+    box_high_mm: "45.50, 56.35, 21.60"
+    triangles: 280
+    file_size: 14084
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/imu.urdf.xacro link imu_link", "source:maker-code src/simulations/rospider_description/meshes/body/imu_link.STL"]
+
+  - id: model-camera-connect-link
+    link: camera_connect_link
+    group: camera
+    mass_kg: 0.0029007
+    center_m: "-0.00050566, 0.010186, 0.0012735"
+    inertia: "4.5276e-07, -3.2151e-10, -8.627e-12, 5.4068e-07, -1.2081e-08, 9.9085e-07"
+    shape: arm/camera_connect_link.STL
+    box_low_mm: "-28.04, -8.26, 0.00"
+    box_high_mm: "27.47, 25.53, 2.00"
+    triangles: 772
+    file_size: 38684
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/depth_camera.urdf.xacro link camera_connect_link", "source:maker-code src/simulations/rospider_description/meshes/arm/camera_connect_link.STL"]
+
+  - id: model-depth-cam-link
+    link: depth_cam_link
+    group: camera
+    mass_kg: 0.015428
+    center_m: "0.00232981323, 0.000387137406, -2.84059741e-05"
+    inertia: "1.3945e-06, -1.5684e-08, -2.3104e-07, 1.2848e-05, 1.3156e-09, 1.361e-05"
+    shape: arm/depth_cam_link.STL
+    box_low_mm: "-14.20, -38.28, -10.90"
+    box_high_mm: "5.83, 38.26, 10.90"
+    triangles: 26360
+    file_size: 1318084
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/depth_camera.urdf.xacro link depth_cam_link", "source:maker-code src/simulations/rospider_description/meshes/arm/depth_cam_link.STL"]
+
+  - id: model-depth-cam-frame
+    link: depth_cam_frame
+    group: camera
+    mass_kg: n/a
+    center_m: n/a
+    inertia: n/a
+    shape: n/a
+    box_low_mm: n/a
+    box_high_mm: n/a
+    triangles: n/a
+    file_size: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/depth_camera.urdf.xacro link depth_cam_frame"]
+
+  - id: model-link1
+    link: link1
+    group: arm
+    mass_kg: 0.0189962908
+    center_m: "-0.000115601001, -0.000761364096, 0.0238385326"
+    inertia: "3.52402e-06, -9.57767e-11, 1.77834e-11, 2.9248e-06, 2.27264e-08, 2.43232e-06"
+    shape: arm/link1.STL
+    box_low_mm: "-24.00, -24.00, 0.00"
+    box_high_mm: "24.00, 24.00, 53.14"
+    triangles: 21412
+    file_size: 1070684
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro link link1", "source:maker-code src/simulations/rospider_description/meshes/arm/link1.STL"]
+
+  - id: model-link2
+    link: link2
+    group: arm
+    mass_kg: 0.0329250075
+    center_m: "4.10101572e-05, -0.000694057244, 0.0514181828"
+    inertia: "3.91621e-05, -5.45462e-11, -1.84994e-07, 3.08454e-05, 3.58814e-09, 1.15082e-05"
+    shape: arm/link2.STL
+    box_low_mm: "-14.18, -21.95, -10.00"
+    box_high_mm: "14.18, 21.05, 92.00"
+    triangles: 32284
+    file_size: 1614284
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro link link2", "source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL"]
+
+  - id: model-link3
+    link: link3
+    group: arm
+    mass_kg: 0.0329250074
+    center_m: "4.05419618e-05, -0.000586002759, -0.0510182741"
+    inertia: "3.91622e-05, -5.40098e-11, -1.73787e-07, 3.08452e-05, 3.63874e-09, 1.15078e-05"
+    shape: arm/link3.STL
+    box_low_mm: "-14.18, -19.83, -9.70"
+    box_high_mm: "14.18, 21.13, 92.00"
+    triangles: 33866
+    file_size: 1693384
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro link link3", "source:maker-code src/simulations/rospider_description/meshes/arm/link3.STL"]
+
+  - id: model-link4
+    link: link4
+    group: arm
+    mass_kg: 0.00959141779
+    center_m: "0.0041154, 0.00090347, 0.029224"
+    inertia: "7.94977e-06, -8.29446e-10, 5.68809e-08, 4.29063e-06, -1.84622e-10, 5.33833e-06"
+    shape: arm/link4.STL
+    box_low_mm: "-22.69, -19.85, -9.70"
+    box_high_mm: "25.67, 21.15, 51.58"
+    triangles: 29104
+    file_size: 1455284
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro link link4", "source:maker-code src/simulations/rospider_description/meshes/arm/link4.STL"]
+
+  - id: model-link5
+    link: link5
+    group: arm
+    mass_kg: 0.00101775299
+    center_m: "-2.24666296e-05, 3.5445723e-09, 0.00151538744"
+    inertia: "2.35834e-08, -1.92178e-12, -3.88573e-12, 2.3574e-08, -1.12284e-13, 4.40224e-08"
+    shape: arm/link5.STL
+    box_low_mm: "-9.55, -9.50, -2.06"
+    box_high_mm: "9.49, 9.50, 3.64"
+    triangles: 1620
+    file_size: 81084
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro link link5", "source:maker-code src/simulations/rospider_description/meshes/arm/link5.STL"]
+
+  - id: model-gripper-link
+    link: gripper_link
+    group: arm
+    mass_kg: 0.017498849
+    center_m: "0.00965509359, 0.004302389, 0.0291009876"
+    inertia: "4.12616e-06, -2.75103e-08, -7.61181e-09, 1.57023e-06, 2.25631e-08, 3.26121e-06"
+    shape: arm/gripper_link.STL
+    box_low_mm: "-5.22, -26.45, -0.04"
+    box_high_mm: "28.66, 26.46, 56.19"
+    triangles: 28472
+    file_size: 1423684
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro link gripper_link", "source:maker-code src/simulations/rospider_description/meshes/arm/gripper_link.STL"]
+
+  - id: model-end-effector-link
+    link: end_effector_link
+    group: arm
+    mass_kg: n/a
+    center_m: n/a
+    inertia: n/a
+    shape: n/a
+    box_low_mm: n/a
+    box_high_mm: n/a
+    triangles: n/a
+    file_size: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro link end_effector_link"]
+
+  - id: model-r-link
+    link: r_link
+    group: gripper
+    mass_kg: 0.00206265648
+    center_m: "0.00149476094, 0.000447162364, 0.00592213372"
+    inertia: "3.97216e-07, -2.75699e-10, -2.19901e-09, 3.22473e-07, 1.07304e-08, 7.78708e-08"
+    shape: gripper/r_link.STL
+    box_low_mm: "-0.03, -12.50, -15.50"
+    box_high_mm: "3.02, 15.29, 34.99"
+    triangles: 768
+    file_size: 38484
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/gripper.urdf.xacro link r_link", "source:maker-code src/simulations/rospider_description/meshes/gripper/r_link.STL"]
+
+  - id: model-l-link
+    link: l_link
+    group: gripper
+    mass_kg: 0.00218924933
+    center_m: "0.0014957, -0.00057138, 0.0064437"
+    inertia: "4.05342e-07, 3.60078e-10, -1.99676e-09, 3.31222e-07, -8.79338e-09, 7.7432e-08"
+    shape: gripper/l_link.STL
+    box_low_mm: "-0.02, -15.50, -15.27"
+    box_high_mm: "3.01, 12.47, 35.00"
+    triangles: 924
+    file_size: 46284
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/gripper.urdf.xacro link l_link", "source:maker-code src/simulations/rospider_description/meshes/gripper/l_link.STL"]
+
+  - id: model-l-in-link
+    link: l_in_link
+    group: gripper
+    mass_kg: 0.000776872871
+    center_m: "0.0017483, -7.3491e-05, 0.013616"
+    inertia: "9.87456e-08, 5.06341e-12, -6.79686e-10, 9.76635e-08, -6.12116e-12, 2.25695e-09"
+    shape: gripper/l_in_link.STL
+    box_low_mm: "-0.01, -3.66, -3.50"
+    box_high_mm: "5.16, 3.50, 33.50"
+    triangles: 712
+    file_size: 35684
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/gripper.urdf.xacro link l_in_link", "source:maker-code src/simulations/rospider_description/meshes/gripper/l_in_link.STL"]
+
+  - id: model-l-out-link
+    link: l_out_link
+    group: gripper
+    mass_kg: 0.00384735908
+    center_m: "0.0030024, 0.0023219, 0.0029375"
+    inertia: "2.8323e-07, -6.2446e-12, 1.1309e-11, 2.5422e-07, 6.0402e-08, 5.0204e-08"
+    shape: gripper/l_out_link.STL
+    box_low_mm: "-1.50, -6.30, -23.97"
+    box_high_mm: "7.50, 13.97, 25.58"
+    triangles: 4760
+    file_size: 238084
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/gripper.urdf.xacro link l_out_link", "source:maker-code src/simulations/rospider_description/meshes/gripper/l_out_link.STL"]
+
+  - id: model-r-in-link
+    link: r_in_link
+    group: gripper
+    mass_kg: 0.000776872871
+    center_m: "0.00174497159, 4.83723237e-05, 0.0136380601"
+    inertia: "9.87466e-08, -5.11174e-12, -6.79692e-10, 9.76643e-08, -5.14019e-13, 2.25718e-09"
+    shape: gripper/r_in_link.STL
+    box_low_mm: "-0.01, -3.50, -3.48"
+    box_high_mm: "5.16, 3.61, 33.52"
+    triangles: 708
+    file_size: 35484
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/gripper.urdf.xacro link r_in_link", "source:maker-code src/simulations/rospider_description/meshes/gripper/r_in_link.STL"]
+
+  - id: model-r-out-link
+    link: r_out_link
+    group: gripper
+    mass_kg: 0.0038474
+    center_m: "0.0028811, -0.0023201, -0.0030022"
+    inertia: "5.0201e-08, -6.0409e-08, -1.1659e-11, 2.5422e-07, -4.9052e-12, 2.8323e-07"
+    shape: gripper/r_out_link.STL
+    box_low_mm: "-24.03, -13.97, -7.50"
+    box_high_mm: "25.53, 6.30, 1.50"
+    triangles: 5266
+    file_size: 263384
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/gripper.urdf.xacro link r_out_link", "source:maker-code src/simulations/rospider_description/meshes/gripper/r_out_link.STL"]

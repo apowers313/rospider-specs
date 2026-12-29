@@ -1,0 +1,1097 @@
+# Parameters of every running node
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: for n in $(ros2 node list | sort -u); do echo "##### $n"; timeout 20 ros2 param dump "$n" 2>&1; done
+# Cleaned as CONTRIBUTING.md says.
+
+WARNING: Be aware that are nodes in the graph that share an exact name, this can have unintended side effects.
+##### /LD19
+##### /arm_kinematics
+/arm_kinematics:
+  ros__parameters:
+    use_sim_time: false
+
+##### /aurora/aurora
+/aurora/aurora:
+  ros__parameters:
+    align_mode: true
+    boot_order: 1
+    depth_correction: true
+    depth_enable: true
+    depth_frequency_fusion_threshold: 300.0
+    device_numbers: 1
+    enable_imu: true
+    exposure_enable: true
+    exposure_time: 10
+    ext_rgb_mode: 0
+    filter_type: 1
+    flag_enable: true
+    gain_enable: true
+    gain_value: 10
+    heart_enable: false
+    heart_timeout_times: 8
+    ir_enable: false
+    ir_fps: 15
+    ir_frequency_fusion_threshold: 16
+    laser_power: 1.0
+    log_dir: /tmp/
+    maximum_filter_depth_value: 4000
+    minimum_filter_depth_value: 150
+    mtof_crop_down: 80
+    mtof_crop_up: 50
+    mtof_filter_level: 1
+    outlier_point_removal_flag: false
+    point_cloud_enable: true
+    qos_overrides:
+      /parameter_events:
+        publisher:
+          depth: 1000
+          durability: volatile
+          history: keep_last
+          reliability: reliable
+      /tf_static:
+        publisher:
+          depth: 1
+          history: keep_last
+          reliability: reliable
+    ratio_scatter_filter_threshold: 0.03999999910593033
+    resolution_mode_index: 2
+    rgb_enable: true
+    rgb_fps: 15
+    rgbd_enable: true
+    serial_number: ''
+    shuffle_enable: false
+    slam_mode: 0
+    stof_filter_level: 1
+    stof_minimum_range: 10
+    stream_sdk_log_enable: true
+    threshold_size: 110
+    undistortion_enable: false
+    update_file_path: ''
+    usb_port_number: ''
+    use_sim_time: false
+
+##### /controller
+/controller:
+  ros__parameters:
+    odom_enable: false
+    tf_prefix: ''
+    use_sim_time: false
+
+##### /controller_client
+##### /controller_manager
+/controller_manager:
+  ros__parameters:
+    arm_controller:
+      joint_controllers:
+      - joint1
+      - joint2
+      - joint3
+      - joint4
+      - joint4
+      joint_trajectory_action_node:
+        constraints:
+          goal_time: 0.05
+        min_velocity: 0.1
+    base_frame: base_footprint
+    coxa_LF_joint:
+      id: 5
+      init: 500
+      max: 0
+      min: 1000
+    coxa_LM_joint:
+      id: 11
+      init: 500
+      max: 0
+      min: 1000
+    coxa_LR_joint:
+      id: 17
+      init: 500
+      max: 0
+      min: 1000
+    coxa_RF_joint:
+      id: 6
+      init: 500
+      max: 0
+      min: 1000
+    coxa_RM_joint:
+      id: 12
+      init: 500
+      max: 1000
+      min: 0
+    coxa_RR_joint:
+      id: 18
+      init: 500
+      max: 0
+      min: 1000
+    femur_LF_joint:
+      id: 3
+      init: 500
+      max: 0
+      min: 1000
+    femur_LM_joint:
+      id: 9
+      init: 500
+      max: 0
+      min: 1000
+    femur_LR_joint:
+      id: 15
+      init: 500
+      max: 0
+      min: 1000
+    femur_RF_joint:
+      id: 4
+      init: 500
+      max: 1000
+      min: 0
+    femur_RM_joint:
+      id: 10
+      init: 500
+      max: 1000
+      min: 0
+    femur_RR_joint:
+      id: 16
+      init: 500
+      max: 1000
+      min: 0
+    gripper_controller:
+      joint_controllers:
+      - r_joint
+      joint_trajectory_action_node:
+        constraints:
+          goal_time: 0.05
+        min_velocity: 0.1
+    joint1:
+      id: 19
+      init: 500
+      max: 1000
+      min: 0
+    joint2:
+      id: 20
+      init: 500
+      max: 1000
+      min: 0
+    joint3:
+      id: 21
+      init: 500
+      max: 1000
+      min: 0
+    joint4:
+      id: 22
+      init: 500
+      max: 1000
+      min: 0
+    joint5:
+      id: 23
+      init: 500
+      max: 1000
+      min: 0
+    leg_controller:
+      joint_controllers:
+      - coxa_LF_joint
+      - femur_LF_joint
+      - tibla_LF_joint
+      - coxa_LM_joint
+      - femur_LM_joint
+      - tibla_LM_joint
+      - coxa_LR_joint
+      - femur_LR_joint
+      - tibla_LR_joint
+      - coxa_RF_joint
+      - femur_RF_joint
+      - tibla_RF_joint
+      - coxa_RM_joint
+      - femur_RM_joint
+      - tibla_RM_joint
+      - coxa_RR_joint
+      - femur_RR_joint
+      - tibla_RR_joint
+      joint_trajectory_action_node:
+        constraints:
+          goal_time: 0.05
+        min_velocity: 0.1
+    r_joint:
+      id: 24
+      init: 500
+      max: 1000
+      min: 0
+    tibla_LF_joint:
+      id: 1
+      init: 500
+      max: 0
+      min: 1000
+    tibla_LM_joint:
+      id: 7
+      init: 500
+      max: 0
+      min: 1000
+    tibla_LR_joint:
+      id: 13
+      init: 500
+      max: 0
+      min: 1000
+    tibla_RF_joint:
+      id: 2
+      init: 500
+      max: 1000
+      min: 0
+    tibla_RM_joint:
+      id: 8
+      init: 500
+      max: 1000
+      min: 0
+    tibla_RR_joint:
+      id: 14
+      init: 500
+      max: 1000
+      min: 0
+    use_sim_time: false
+
+##### /ekf_filter_node
+/ekf_filter_node:
+  ros__parameters:
+    base_link_frame: base_footprint
+    base_link_frame_output: base_footprint
+    control_timeout: 0.2
+    debug: false
+    diagnostic_updater:
+      period: 1.0
+    disabled_at_startup: false
+    dynamic_process_noise_covariance: false
+    frequency: 30.0
+    gravitational_acceleration: 9.80665
+    history_length: 0.0
+    imu0: imu
+    imu0_config:
+    - false
+    - false
+    - false
+    - false
+    - false
+    - true
+    - false
+    - false
+    - false
+    - false
+    - false
+    - true
+    - false
+    - false
+    - false
+    imu0_differential: false
+    imu0_linear_acceleration_rejection_threshold: 1.7976931348623157e+308
+    imu0_pose_rejection_threshold: 1.7976931348623157e+308
+    imu0_queue_size: 10
+    imu0_relative: true
+    imu0_remove_gravitational_acceleration: true
+    imu0_twist_rejection_threshold: 1.7976931348623157e+308
+    imu1: null
+    initial_estimate_covariance:
+    - 1.0e-09
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0e-09
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0e-09
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0e-09
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0e-09
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0e-09
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0e-09
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0e-09
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0e-09
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0e-09
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0e-09
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0e-09
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0e-09
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0e-09
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0e-09
+    initial_state: null
+    map_frame: map
+    odom0: odom_rf2o
+    odom0_config:
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - true
+    - false
+    - false
+    - false
+    - false
+    - true
+    - false
+    - false
+    - false
+    odom0_differential: false
+    odom0_pose_rejection_threshold: 1.7976931348623157e+308
+    odom0_queue_size: 10
+    odom0_relative: false
+    odom0_twist_rejection_threshold: 1.7976931348623157e+308
+    odom1: null
+    odom_frame: odom
+    permit_corrected_publication: false
+    pose0: null
+    predict_to_current_time: false
+    print_diagnostics: false
+    process_noise_covariance:
+    - 0.05
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.05
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.06
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.03
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.03
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.06
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.025
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.025
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.04
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.01
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.01
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.2
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.01
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.01
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.015
+    publish_acceleration: false
+    publish_tf: true
+    qos_overrides:
+      /odom:
+        publisher:
+          depth: 10
+          history: keep_last
+          reliability: reliable
+      /parameter_events:
+        publisher:
+          depth: 1000
+          durability: volatile
+          history: keep_last
+          reliability: reliable
+      /tf:
+        publisher:
+          depth: 100
+          durability: volatile
+          history: keep_last
+          reliability: reliable
+    reset_on_time_jump: false
+    sensor_timeout: 0.1
+    smooth_lagged_data: false
+    tf_prefix: null
+    transform_time_offset: 0.0
+    transform_timeout: 0.0
+    twist0: null
+    two_d_mode: true
+    use_control: false
+    use_sim_time: false
+    world_frame: odom
+
+##### /hand_gesture
+/hand_gesture:
+  ros__parameters:
+    use_sim_time: false
+
+##### /hand_trajectory
+/hand_trajectory:
+  ros__parameters:
+    debug: false
+    use_sim_time: false
+
+##### /imu_calib
+/imu_calib:
+  ros__parameters:
+    calib_file: /home/ubuntu/ros2_ws/src/peripherals/config/imu_calib.yaml
+    calibrate_gyros: true
+    gyro_calib_samples: 100
+    qos_overrides:
+      /parameter_events:
+        publisher:
+          depth: 1000
+          durability: volatile
+          history: keep_last
+          reliability: reliable
+    queue_size: 5
+    use_sim_time: false
+
+##### /imu_filter
+/imu_filter:
+  ros__parameters:
+    constant_dt: 0.0
+    declination: 0.0
+    fixed_frame: imu_link
+    gain: 0.1
+    mag_bias_x: 0.0
+    mag_bias_y: 0.0
+    mag_bias_z: 0.0
+    orientation_stddev: 0.05
+    publish_debug_topics: false
+    publish_tf: false
+    qos_overrides:
+      /parameter_events:
+        publisher:
+          depth: 1000
+          durability: volatile
+          history: keep_last
+          reliability: reliable
+      /tf:
+        publisher:
+          depth: 100
+          durability: volatile
+          history: keep_last
+          reliability: reliable
+    remove_gravity_vector: false
+    reverse_tf: false
+    stateless: false
+    use_mag: false
+    use_sim_time: false
+    world_frame: enu
+    yaw_offset: 0.0
+    zeta: 0.0
+
+##### /init_pose
+/init_pose:
+  ros__parameters:
+    action:
+      action_name: init
+    servo:
+      duration: 1
+      id19: 500
+      id20: 650
+      id21: 40
+      id22: 215
+      id23: 500
+      id24: 500
+    type: action
+    use_sim_time: false
+
+##### /intelligent_kick
+/intelligent_kick:
+  ros__parameters:
+    debug: false
+    use_sim_time: false
+
+##### /joint_control
+##### /joint_state_publisher
+/joint_state_publisher:
+  ros__parameters:
+    delta: 0.0
+    publish_default_efforts: false
+    publish_default_positions: true
+    publish_default_velocities: false
+    rate: 20.0
+    source_list:
+    - /controller_manager/joint_states
+    use_mimic_tags: true
+    use_sim_time: false
+    use_smallest_joint_limits: true
+
+##### /joystick_control
+/joystick_control:
+  ros__parameters:
+    init: true
+    rtabmap: true
+    slam: false
+    use_sim_time: false
+
+##### /lidar_app
+/lidar_app:
+  ros__parameters:
+    use_sim_time: false
+
+##### /line_following
+/line_following:
+  ros__parameters:
+    debug: false
+    use_sim_time: false
+
+##### /perform_actions
+/perform_actions:
+  ros__parameters:
+    use_sim_time: false
+
+##### /robot_state_publisher
+/robot_state_publisher:
+  ros__parameters:
+    frame_prefix: ''
+    ignore_timestamp: false
+    publish_frequency: 20.0
+    qos_overrides:
+      /joint_states:
+        subscription:
+          depth: 5
+          history: keep_last
+          reliability: best_effort
+      /parameter_events:
+        publisher:
+          depth: 1000
+          durability: volatile
+          history: keep_last
+          reliability: reliable
+      /tf:
+        publisher:
+          depth: 100
+          durability: volatile
+          history: keep_last
+          reliability: reliable
+      /tf_static:
+        publisher:
+          depth: 1
+          history: keep_last
+          reliability: reliable
+    robot_description: <the text of the maker's robot model; a maker's file, not published here>
+    use_sim_time: false
+
+##### /ros_robot_controller
+/ros_robot_controller:
+  ros__parameters:
+    imu_frame: imu_link
+    init_finish: false
+    use_sim_time: false
+
+##### /rosapi
+/rosapi:
+  ros__parameters:
+    params_timeout: 5.0
+    use_private_service_names: false
+    use_sim_time: false
+
+##### /rosapi_params
+failed to check service availability: rcl node's context is invalid, at ./src/rcl/node.c:428
+##### /rosbridge_websocket
+/rosbridge_websocket:
+  ros__parameters:
+    actual_port: 9090
+    bson_only_mode: false
+    call_services_in_new_thread: false
+    default_call_service_timeout: 0.0
+    delay_between_messages: 0
+    fragment_timeout: 600
+    max_message_size: 10000000
+    port: 9090
+    retry_startup_delay: 5.0
+    send_action_goals_in_new_thread: false
+    unregister_timeout: 10.0
+    url_path: /
+    use_compression: false
+    use_sim_time: false
+    websocket_ping_interval: 0
+    websocket_ping_timeout: 30
+
+##### /scan_to_scan_filter_chain
+/scan_to_scan_filter_chain:
+  ros__parameters:
+    filter1:
+      name: box_filter
+      params:
+        lower_replacement_value: -.inf
+        lower_threshold: 0.2
+        upper_replacement_value: .inf
+        upper_threshold: 15.0
+        use_message_range_limits: false
+      type: laser_filters/LaserScanRangeFilter
+    filter2:
+      name: null
+      type: null
+    qos_overrides:
+      /parameter_events:
+        publisher:
+          depth: 1000
+          durability: volatile
+          history: keep_last
+          reliability: reliable
+    use_sim_time: false
+
+##### /self_balancing
+/self_balancing:
+  ros__parameters:
+    debug: false
+    use_sim_time: false
+
+##### /servo_manager
+##### /static_transform_publisher_Z5d8cVeL0UmOts9g
+/static_transform_publisher_Z5d8cVeL0UmOts9g:
+  ros__parameters:
+    child_frame_id: depth_camera_link
+    frame_id: depth_cam_link
+    qos_overrides:
+      /parameter_events:
+        publisher:
+          depth: 1000
+          durability: volatile
+          history: keep_last
+          reliability: reliable
+      /tf_static:
+        publisher:
+          depth: 1
+          history: keep_last
+          reliability: reliable
+    rotation:
+      w: 0.5003981633553667
+      x: -0.49999984146591736
+      y: 0.49960183664463337
+      z: -0.49999984146591736
+    translation:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+    use_sim_time: false
+
+##### /static_transform_publisher_wd7maOZH98XXIyI0
+/static_transform_publisher_wd7maOZH98XXIyI0:
+  ros__parameters:
+    child_frame_id: rgb_camera_link
+    frame_id: depth_cam_link
+    qos_overrides:
+      /parameter_events:
+        publisher:
+          depth: 1000
+          durability: volatile
+          history: keep_last
+          reliability: reliable
+      /tf_static:
+        publisher:
+          depth: 1
+          history: keep_last
+          reliability: reliable
+    rotation:
+      w: 0.5003981633553667
+      x: -0.49999984146591736
+      y: 0.49960183664463337
+      z: -0.49999984146591736
+    translation:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+    use_sim_time: false
+
+##### /step_controller
+/step_controller:
+  ros__parameters:
+    use_sim_time: false
+
+##### /transform_listener_impl_557cb5a710
+failed to check service availability: rcl node's context is invalid, at ./src/rcl/node.c:428
+##### /web_video_server
+/web_video_server:
+  ros__parameters:
+    qos_overrides:
+      /parameter_events:
+        publisher:
+          depth: 1000
+          durability: volatile
+          history: keep_last
+          reliability: reliable
+    use_sim_time: false

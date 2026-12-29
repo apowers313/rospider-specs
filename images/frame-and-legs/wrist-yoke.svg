@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 2376" width="900" height="2376" font-family="sans-serif" font-size="13">
+<title>Wrist yoke: flat faces and cross-sections</title>
+<desc>Measured from the shapes in the maker's robot model (Hiwonder/ROSpider, MIT License), not from a real part. Every panel is a map of two coordinates in millimeters of the frame link4. The path data inside each panel is in millimeters.</desc>
+<rect width="900" height="2376" fill="#ffffff"/>
+<text x="14" y="24" font-size="17" font-weight="bold" fill="#111111">Wrist yoke, 1.5 mm thick, coordinates of link4 in mm</text>
+<text x="14" y="56" font-weight="bold" fill="#111111">Face 1: y = -19.85</text><text x="14" y="72" font-size="12" fill="#444444">right = x, up = z</text>
+<g transform="translate(213.76 591.32) scale(12.0000 -12.0000)"><path d="M -13.98 -0.00 L -13.98 42.11 L 26.02 42.11 L 26.02 40.53 L 25.81 39.41 L 25.20 38.46 L 14.80 27.53 L 14.19 26.58 L 13.97 25.46 L 13.98 0.00 A 2.50 2.50 0 0 0 11.48 -2.50 L 7.00 -2.50 A 2.50 2.50 0 0 0 5.23 -1.77 A 2.50 2.50 0 0 0 4.50 0.00 A 4.50 4.50 0 1 1 -4.50 -0.00 A 2.51 2.51 0 0 0 -5.23 -1.77 A 2.50 2.50 0 0 0 -7.00 -2.50 L -11.48 -2.50 A 2.50 2.50 0 0 0 -13.98 -0.00 Z M 5.90 0.00 A 1.10 1.10 0 1 1 8.10 0.00 A 1.10 1.10 0 1 1 5.90 0.00 Z M 3.35 4.95 A 1.60 1.60 0 1 1 6.55 4.95 A 1.60 1.60 0 1 1 3.35 4.95 Z M 4.00 19.91 L -4.00 19.91 A 1.00 1.00 0 0 1 -5.00 18.91 L -5.00 13.91 A 1.00 1.00 0 0 1 -4.00 12.91 L 3.99 12.91 A 1.00 1.00 0 0 1 5.00 13.91 L 5.00 18.91 A 1.00 1.00 0 0 1 4.00 19.91 Z M -1.10 7.00 A 1.10 1.10 0 1 1 1.10 7.00 A 1.10 1.10 0 1 1 -1.10 7.00 Z M -6.55 4.95 A 1.60 1.60 0 1 1 -3.35 4.95 A 1.60 1.60 0 1 1 -6.55 4.95 Z M -8.10 -0.00 A 1.10 1.10 0 1 1 -5.90 -0.00 A 1.10 1.10 0 1 1 -8.10 -0.00 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line x1="213.8" x2="213.8" y1="80.0" y2="627.3" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<line y1="591.3" y2="591.3" x1="40.0" x2="532.0" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="46.0" y="641.3">-13.98</text><text x="526.0" y="641.3" text-anchor="end">26.02</text><text x="532.0" y="621.3">-2.50</text><text x="532.0" y="96.0">42.11</text></g>
+<text x="297.8" y="595.3" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+<text x="273.2" y="535.9" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+<text x="213.8" y="398.4" font-size="12" text-anchor="middle" fill="#8a1f1f">C</text>
+<text x="213.8" y="511.3" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+<text x="154.4" y="535.9" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+<text x="129.8" y="595.3" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+<text x="14" y="713" font-weight="bold" fill="#111111">Face 2: y = 19.65</text><text x="14" y="729" font-size="12" fill="#444444">right = x, up = z</text>
+<g transform="translate(213.76 1248.64) scale(12.0000 -12.0000)"><path d="M -13.98 -0.00 L -13.98 42.11 L 26.02 42.11 L 26.02 40.53 L 25.81 39.41 L 25.20 38.46 L 14.80 27.53 L 14.19 26.58 L 13.97 25.46 L 13.98 0.00 A 2.50 2.50 0 0 0 11.48 -2.50 L 7.00 -2.50 A 2.50 2.50 0 0 0 5.23 -1.77 A 2.50 2.50 0 0 0 4.50 0.00 A 4.50 4.50 0 1 1 -4.50 -0.00 A 2.50 2.50 0 0 0 -5.23 -1.77 A 2.50 2.50 0 0 0 -7.00 -2.50 L -11.48 -2.50 A 2.50 2.50 0 0 0 -13.98 -0.00 Z M 5.90 0.00 A 1.10 1.10 0 1 1 8.10 0.00 A 1.10 1.10 0 1 1 5.90 0.00 Z M 3.35 4.95 A 1.60 1.60 0 1 1 6.55 4.95 A 1.60 1.60 0 1 1 3.35 4.95 Z M 4.00 19.91 L -4.00 19.91 A 1.00 1.00 0 0 1 -5.00 18.91 L -5.00 13.91 A 1.00 1.00 0 0 1 -4.00 12.91 L 3.99 12.91 A 1.00 1.00 0 0 1 5.00 13.91 L 5.00 18.91 A 1.00 1.00 0 0 1 4.00 19.91 Z M -1.10 7.00 A 1.10 1.10 0 1 1 1.10 7.00 A 1.10 1.10 0 1 1 -1.10 7.00 Z M -6.55 4.95 A 1.60 1.60 0 1 1 -3.35 4.95 A 1.60 1.60 0 1 1 -6.55 4.95 Z M -8.10 -0.00 A 1.10 1.10 0 1 1 -5.90 -0.00 A 1.10 1.10 0 1 1 -8.10 -0.00 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line x1="213.8" x2="213.8" y1="737.3" y2="1284.6" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<line y1="1248.6" y2="1248.6" x1="40.0" x2="532.0" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="46.0" y="1298.6">-13.98</text><text x="526.0" y="1298.6" text-anchor="end">26.02</text><text x="532.0" y="1278.6">-2.50</text><text x="532.0" y="753.3">42.11</text></g>
+<text x="297.8" y="1252.6" font-size="12" text-anchor="middle" fill="#8a1f1f">D</text>
+<text x="273.2" y="1193.2" font-size="12" text-anchor="middle" fill="#8a1f1f">E</text>
+<text x="213.8" y="1055.7" font-size="12" text-anchor="middle" fill="#8a1f1f">F</text>
+<text x="213.8" y="1168.6" font-size="12" text-anchor="middle" fill="#8a1f1f">D</text>
+<text x="154.4" y="1193.2" font-size="12" text-anchor="middle" fill="#8a1f1f">E</text>
+<text x="129.8" y="1252.6" font-size="12" text-anchor="middle" fill="#8a1f1f">D</text>
+<text x="14" y="1371" font-weight="bold" fill="#111111">Face 3: z = 48.51</text><text x="14" y="1387" font-size="12" fill="#444444">right = x, up = y</text>
+<g transform="translate(309.88 1577.88) scale(12.0000 -12.0000)"><path d="M -13.98 14.77 L 26.03 14.77 L 26.03 -13.44 L -13.98 -13.44 L -13.98 -12.87 A 1.00 1.00 0 0 1 -14.74 -11.90 L -19.69 -10.69 A 3.02 3.02 0 0 0 -21.99 -7.76 L -21.99 9.06 A 3.02 3.02 0 0 0 -19.69 12.00 L -14.74 13.20 A 1.00 1.00 0 0 1 -13.98 14.18 L -13.98 14.77 Z M 23.47 -6.35 L 23.47 7.65 A 3.20 3.20 0 0 1 21.66 10.52 A 2.30 2.30 0 0 0 19.84 9.85 A 2.31 2.31 0 0 0 18.13 10.85 L 8.66 10.85 L 8.52 10.66 A 2.30 2.30 0 0 0 6.64 9.86 A 5.67 5.67 0 0 0 4.66 10.66 A 11.04 11.04 0 0 1 2.02 11.50 A 11.03 11.03 0 0 1 -2.37 11.42 A 11.03 11.03 0 0 1 -5.91 9.95 A 11.03 11.03 0 0 1 -8.36 7.82 A 11.03 11.03 0 0 1 -10.32 4.49 A 11.04 11.04 0 0 1 -10.98 1.48 A 11.03 11.03 0 0 1 -9.75 -4.46 A 11.03 11.03 0 0 1 -7.78 -7.15 A 11.03 11.03 0 0 1 -4.63 -9.35 A 11.03 11.03 0 0 1 -1.61 -10.26 A 11.03 11.03 0 0 1 2.41 -10.12 A 11.03 11.03 0 0 1 5.60 -8.86 A 2.30 2.30 0 0 0 6.88 -8.55 L 7.86 -8.82 L 8.66 -9.55 L 18.13 -9.55 A 2.31 2.31 0 0 0 21.66 -9.22 A 3.20 3.20 0 0 1 23.47 -6.35 Z M 18.92 12.15 A 1.10 1.10 0 1 1 21.12 12.15 A 1.10 1.10 0 1 1 18.92 12.15 Z M 18.92 -10.85 A 1.10 1.10 0 1 1 21.12 -10.85 A 1.10 1.10 0 1 1 18.92 -10.85 Z M 5.67 12.15 A 1.10 1.10 0 1 1 7.87 12.15 A 1.10 1.10 0 1 1 5.67 12.15 Z M 5.67 -10.85 A 1.10 1.10 0 1 1 7.87 -10.85 A 1.10 1.10 0 1 1 5.67 -10.85 Z M -20.57 8.75 L -20.57 9.23 A 1.60 1.60 0 0 0 -17.37 9.23 L -17.37 8.75 A 1.60 1.60 0 0 0 -20.57 8.75 Z M -20.57 -7.92 L -20.57 -7.44 A 1.60 1.60 0 0 0 -17.37 -7.44 L -17.37 -7.92 A 1.60 1.60 0 0 0 -20.57 -7.92 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line x1="309.9" x2="309.9" y1="1394.6" y2="1745.2" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<line y1="1577.9" y2="1577.9" x1="40.0" x2="628.2" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="46.0" y="1759.2">-21.99</text><text x="622.2" y="1759.2" text-anchor="end">26.03</text><text x="628.2" y="1739.2">-13.44</text><text x="628.2" y="1410.6">14.77</text></g>
+<text x="384.8" y="1574.1" font-size="12" text-anchor="middle" fill="#8a1f1f">G</text>
+<text x="550.1" y="1436.1" font-size="12" text-anchor="middle" fill="#8a1f1f">H</text>
+<text x="550.1" y="1712.1" font-size="12" text-anchor="middle" fill="#8a1f1f">H</text>
+<text x="391.1" y="1436.1" font-size="12" text-anchor="middle" fill="#8a1f1f">H</text>
+<text x="391.1" y="1712.1" font-size="12" text-anchor="middle" fill="#8a1f1f">H</text>
+<text x="82.2" y="1474.0" font-size="12" text-anchor="middle" fill="#8a1f1f">I</text>
+<text x="82.2" y="1674.0" font-size="12" text-anchor="middle" fill="#8a1f1f">I</text>
+<text x="14" y="1831" font-weight="bold" fill="#111111">Face 4: slanted</text><text x="14" y="1847" font-size="12" fill="#444444">right = x, up = (0.000, 0.707, 0.707)</text>
+<g transform="translate(213.76 2139.68) scale(12.0000 -12.0000)"><path d="M -13.98 23.21 L 26.03 23.21 L 26.03 17.33 L -13.98 17.33 L -13.98 23.21 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line x1="213.8" x2="213.8" y1="1855.2" y2="1937.7" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="46.0" y="1951.7">-13.98</text><text x="526.1" y="1951.7" text-anchor="end">26.03</text><text x="532.1" y="1931.7">17.33</text><text x="532.1" y="1871.2">23.21</text></g>
+<text x="14" y="2024" font-weight="bold" fill="#111111">Cut at x = 16.5</text><text x="14" y="2040" font-size="12" fill="#444444">right = y, up = z</text>
+<g transform="translate(284.20 2635.84) scale(12.0000 -12.0000)"><path d="M -18.35 42.11 L -18.35 29.32 L -19.85 29.32 L -19.85 42.11 L -19.68 42.97 L -19.19 43.70 L -15.03 47.86 L -14.30 48.34 L -13.44 48.51 L -9.55 48.51 L -9.55 47.01 L -13.44 47.01 L -13.73 46.96 L -13.97 46.79 L -18.13 42.64 L -18.29 42.39 L -18.35 42.11 Z M 21.15 42.11 L 21.15 29.32 L 19.65 29.32 L 19.65 42.11 L 19.59 42.39 L 19.43 42.64 L 15.27 46.79 L 15.03 46.96 L 14.74 47.01 L 10.85 47.01 L 10.85 48.51 L 14.77 48.51 L 15.76 48.27 L 16.33 47.86 L 20.49 43.70 L 20.98 42.97 L 21.15 42.11 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line x1="284.2" x2="284.2" y1="2047.7" y2="2290.0" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="46.0" y="2304.0">-19.85</text><text x="538.0" y="2304.0" text-anchor="end">21.15</text><text x="544.0" y="2284.0">29.32</text><text x="544.0" y="2063.7">48.51</text></g>
+</svg>

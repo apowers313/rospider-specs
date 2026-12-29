@@ -1,0 +1,30 @@
+# Memory and swap
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: free -m; echo; head -8 /proc/meminfo; echo; swapon --show; echo; zramctl 2>&1
+# Cleaned as CONTRIBUTING.md says.
+
+              total        used        free      shared  buff/cache   available
+Mem:           3963        2352         506          46        1105        1379
+Swap:          6077          18        6058
+
+MemTotal:        4058960 kB
+MemFree:          518124 kB
+MemAvailable:    1412556 kB
+Buffers:          161564 kB
+Cached:           879276 kB
+SwapCached:          396 kB
+Active:          1911856 kB
+Inactive:        1093744 kB
+
+NAME       TYPE        SIZE USED PRIO
+/swapfile  file          4G   0B   -1
+/dev/zram0 partition 495.5M 4.8M    5
+/dev/zram1 partition 495.5M 4.8M    5
+/dev/zram2 partition 495.5M 4.7M    5
+/dev/zram3 partition 495.5M 4.8M    5
+
+NAME       ALGORITHM DISKSIZE  DATA  COMPR TOTAL STREAMS MOUNTPOINT
+/dev/zram3 lzo         495.5M  3.6M 814.8K  1.2M       4 [SWAP]
+/dev/zram2 lzo         495.5M  3.6M 836.6K  1.2M       4 [SWAP]
+/dev/zram1 lzo         495.5M  3.6M 838.9K  1.2M       4 [SWAP]
+/dev/zram0 lzo         495.5M  3.6M 818.8K  1.2M       4 [SWAP]

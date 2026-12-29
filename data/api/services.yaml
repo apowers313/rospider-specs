@@ -1,0 +1,2586 @@
+about: One record per ROS 2 service that a program can call -- all of the maker's own that exist after a normal start, those of /object_tracking, which is started by hand, and the upstream ones that matter on this robot, and those of the example programs that are written up on a rebuild page. The six standard parameter services of every node have no records; api/ros2-services.md describes them once.
+index: name
+require: [origin]
+fields:
+  name: {type: string, required: true, label: Service, meaning: "The full service name."}
+  type: {type: string, required: true, ref: "data/api/message-types.yaml#name", meaning: "The service type, written package/srv/Name."}
+  node: {type: string, required: true, ref: "data/api/nodes.yaml#name", meaning: "The node that answers, by its full name as in data/api/nodes.yaml."}
+  effect: {type: string, required: true, meaning: "What the robot does or changes when the service is called."}
+  moves_robot: {type: boolean, required: true, label: Moves the robot, meaning: "True if using it can make any joint move or let any joint go limp, directly or by starting or commanding something that does."}
+  called_on_robot: {type: boolean, required: true, label: Called on the robot, meaning: "True if it has been called on the examined robot for this spec; if false, effect, reply and failure are read from code or documents only."}
+  hazards: {type: list, ref: "data/hazards.yaml#id", meaning: "Ids of the records in data/hazards.yaml that apply to using this. Read them before you use it."}
+  precondition: {type: string, label: Needed first, meaning: "What must be running, or which mode must be active, for the call to work."}
+  reply: {type: string, meaning: "What the reply says, and whether it comes before or after the effect is finished."}
+  on_failure: {type: string, meaning: "What the caller sees when the call fails: a reply that says so, a reply that wrongly says success, no reply, or a node that ends."}
+  typical_time_s: {type: number, label: Typical time (s), meaning: "Measured seconds from the call to the reply."}
+  persists: {type: boolean, label: Kept after power-off, meaning: "True if the change is still there after the robot was switched off."}
+  undo: {type: string, meaning: "How to stop or reverse the effect; n/a if there is nothing to undo."}
+  used_by_maker_programs: {type: list, values: [phone-app, pc-program], label: "Used by the maker's phone or PC program", meaning: "Which of the maker's two remote programs uses it: phone-app is WonderNex for Android, pc-program is RoSpider Terminal for Windows. Read in the programs, which were not run; n/a if neither uses it."}
+  page: {type: string, ref: page, meaning: "The page that describes how to use it."}
+records:
+  - id: ros-robot-controller-bus-servo-get-state
+    name: "/ros_robot_controller/bus_servo/get_state"
+    type: ros_robot_controller_msgs/srv/GetBusServoState
+    node: "/ros_robot_controller"
+    effect: "Asks one or more servos for the values they hold, one after the other; changes nothing if it succeeds."
+    moves_robot: false
+    called_on_robot: false
+    hazards: [servo-state-request-ends-driver]
+    precondition: "The servos must have battery power, and reading from the board must be on."
+    reply: "One entry for each entry of the request, with the values asked for as lists; a list is empty if the board reported that the servo did not answer. `success` is always true."
+    on_failure: "Asked for voltage or torque state, or on a position below 0, the node that drives the servos ends. If the control board does not answer, no reply comes and the whole node stays blocked."
+    typical_time_s: {unknown: robot-on, note: "seconds for the position of one servo and of all"}
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, function get_bus_servo_state", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_and_unpack", "evidence/2026-12-29-computer-and-container/ros-graph.json service /ros_robot_controller/bus_servo/get_state", "source:ros2-rclpy-source rclpy/rclpy/executors.py, class SingleThreadedExecutor", "source:maker-control-board-firmware address 0x08011838"]
+    note: "The node runs one thing at a time, so while it is blocked it passes on no servo commands either. A single silent servo does not block it: by the maker's firmware file the board then answers with a failure, and the list stays empty."
+
+  - id: ros-robot-controller-pwm-servo-get-state
+    name: "/ros_robot_controller/pwm_servo/get_state"
+    type: ros_robot_controller_msgs/srv/GetPWMServoState
+    node: "/ros_robot_controller"
+    effect: "Meant to read servos of another kind; by the code every call raises an error."
+    moves_robot: false
+    called_on_robot: false
+    hazards: [servo-state-request-ends-driver]
+    precondition: n/a
+    reply: none
+    on_failure: "The function accepts one argument where ROS 2 hands it two; the error is not caught and ends the node that drives all servos."
+    persists: false
+    undo: "Start the robot's programs again."
+    used_by_maker_programs: n/a
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, function get_pwm_servo_state", "evidence/2026-12-29-computer-and-container/ros-graph.json service /ros_robot_controller/pwm_servo/get_state"]
+    note: "Never call it."
+
+  - id: arm-kinematics-set-pose-target
+    name: "/arm_kinematics/set_pose_target"
+    type: arm_kinematics_msgs/srv/SetRobotPose
+    node: "/arm_kinematics"
+    effect: "Calculates the servo positions that bring the gripper to a point at a given pitch. In spite of its name it moves nothing: send the result on /servo_controller."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "/controller_manager must publish servo states, because the solution nearest to the present position is chosen."
+    reply: "`pulse` holds the positions of servos 19 to 23 in counts; it is empty if there is no solution. `success` is always true."
+    on_failure: "No solution: `success` true and an empty `pulse`. Always test `pulse`. Fewer than three numbers in `position` or two in `pitch_range` are an error that is not caught and ends the node."
+    typical_time_s: {unknown: robot-on, note: "seconds to the reply"}
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/manipulator.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/search_kinematics_solutions_node.py, function set_pose_target_srv", "source:maker-code src/driver/arm_kinematics/arm_kinematics/search_kinematics_solutions_node.py, function set_pose_target", "source:maker-code src/driver/arm_kinematics/arm_kinematics/kinematics_control.py, function set_pose_target", "evidence/2026-12-29-computer-and-container/ros-graph.json service /arm_kinematics/set_pose_target"]
+
+  - id: arm-kinematics-set-joint-value-target
+    name: "/arm_kinematics/set_joint_value_target"
+    type: arm_kinematics_msgs/srv/SetJointValue
+    node: "/arm_kinematics"
+    effect: "Calculates where the gripper would be for given positions of the five arm servos. It moves nothing."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "`solution` says whether a pose was found, `pose` holds it. `success` is always true."
+    on_failure: "No solution: `solution` false. With fewer than five values the error is not caught and ends the node."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/manipulator.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/search_kinematics_solutions_node.py, function set_joint_value_target_srv", "evidence/2026-12-29-computer-and-container/ros-graph.json service /arm_kinematics/set_joint_value_target"]
+
+  - id: arm-kinematics-get-current-pose
+    name: "/arm_kinematics/get_current_pose"
+    type: arm_kinematics_msgs/srv/GetRobotPose
+    node: "/arm_kinematics"
+    effect: "Calculates where the gripper is from the last commanded arm positions, not from a reading of the servos."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "/controller_manager must publish servo states."
+    reply: "`solution` says whether a pose was found, `pose` holds it. `success` is always true."
+    on_failure: "No solution: `solution` false. Before the first servo state the error is not caught and ends the node."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/manipulator.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/search_kinematics_solutions_node.py, function get_current_pose_srv", "source:maker-code src/driver/arm_kinematics/arm_kinematics/search_kinematics_solutions_node.py, function get_servo_position", "evidence/2026-12-29-computer-and-container/ros-graph.json service /arm_kinematics/get_current_pose"]
+
+  - id: arm-kinematics-get-link
+    name: "/arm_kinematics/get_link"
+    type: arm_kinematics_msgs/srv/GetLink
+    node: "/arm_kinematics"
+    effect: "Reads the lengths of the arm's parts that the calculation uses."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Five lengths in `data`. `success` is always true."
+    on_failure: "If the two halves of the calculation hold different lengths, the node assigns a value of the wrong type, which raises an error."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/manipulator.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/search_kinematics_solutions_node.py, function get_link_srv", "evidence/2026-12-29-computer-and-container/ros-graph.json service /arm_kinematics/get_link"]
+
+  - id: arm-kinematics-set-link
+    name: "/arm_kinematics/set_link"
+    type: arm_kinematics_msgs/srv/SetLink
+    node: "/arm_kinematics"
+    effect: "Changes the lengths of the arm's parts that the calculation uses. It moves nothing, but later results change."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success."
+    on_failure: "Nothing is checked. With link1 or link2 at 0 the next request to /arm_kinematics/set_pose_target ends the node."
+    persists: false
+    undo: "Read the old values with /arm_kinematics/get_link first and set them again, or start the robot's programs again."
+    used_by_maker_programs: n/a
+    page: api/manipulator.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/search_kinematics_solutions_node.py, function set_link_srv", "evidence/2026-12-29-computer-and-container/ros-graph.json service /arm_kinematics/set_link"]
+
+  - id: arm-kinematics-get-joint-range
+    name: "/arm_kinematics/get_joint_range"
+    type: arm_kinematics_msgs/srv/GetJointRange
+    node: "/arm_kinematics"
+    effect: "Reads the smallest and largest angle of each arm joint that the calculation allows."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Five pairs in `data`, in degrees. `success` is always true."
+    on_failure: "If the two halves of the calculation hold different ranges, the node assigns a value of the wrong type, which raises an error."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/manipulator.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/search_kinematics_solutions_node.py, function get_joint_range_srv", "evidence/2026-12-29-computer-and-container/ros-graph.json service /arm_kinematics/get_joint_range"]
+
+  - id: arm-kinematics-set-joint-range
+    name: "/arm_kinematics/set_joint_range"
+    type: arm_kinematics_msgs/srv/SetJointRange
+    node: "/arm_kinematics"
+    effect: "Changes the smallest and largest angle of each arm joint that the calculation allows. It moves nothing, and it does not limit commands on /servo_controller."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success."
+    on_failure: "Nothing is checked. If a pair has its larger angle first, no angle lies in it, and every later request is answered without a solution."
+    persists: false
+    undo: "Read the old values with /arm_kinematics/get_joint_range first and set them again, or start the robot's programs again."
+    used_by_maker_programs: n/a
+    page: api/manipulator.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/search_kinematics_solutions_node.py, function set_joint_range_srv", "evidence/2026-12-29-computer-and-container/ros-graph.json service /arm_kinematics/set_joint_range"]
+
+  - id: controller-set-pose-1
+    name: "/controller/set_pose_1"
+    type: kinematics_msgs/srv/SetPose1
+    node: "/controller"
+    effect: "Takes a built-in stance, by its name, in a given time; a walk under way ends."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "`result` 0. It comes at once, before the stance has been taken."
+    on_failure: "An unknown name raises an error, and the code that should report it writes to a field the reply does not have (`msg` for `message`), which raises another. By the code no reply comes and the error ends the node; not tried."
+    persists: false
+    undo: "Ask for the stance DEFAULT_POSE, or publish a `Traveling` message with `gait` -2."
+    used_by_maker_programs: n/a
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/controller/move_controller.py, function set_pose1_callback", "source:maker-code src/driver/controller/controller/step_controller.py, function set_build_in_pose", "source:maker-code src/driver/controller/controller/build_in_pose.py", "evidence/2026-12-29-computer-and-container/ros-graph.json service /controller/set_pose_1", "source:ros2-rclpy-source rclpy/rclpy/executors.py, class MultiThreadedExecutor"]
+    note: "The names that work are those with a matching entry for the body height: DEFAULT_POSE, DEFAULT_POSE_M, NARROW_POSE, SLAM_POSE, HOLE_POSE, SHRINK_POSE and SIDE_SHIFT_POSE. RELAX_POSE has none and fails."
+
+  - id: lidar-app-enter
+    name: "/lidar_app/enter"
+    type: std_srvs/srv/Trigger
+    node: "/lidar_app"
+    effect: "Puts the arm in a pose, takes the standard stance, resets the settings and starts listening to the lidar."
+    moves_robot: true
+    called_on_robot: false
+    hazards: [app-mode-keeps-walking]
+    precondition: n/a
+    reply: "Always success, before the motion has ended."
+    persists: false
+    undo: "Call /lidar_app/exit."
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text lidar_app with the ending /enter"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/lidar_controller.py function enter_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /lidar_app/enter"]
+
+  - id: lidar-app-exit
+    name: "/lidar_app/exit"
+    type: std_srvs/srv/Trigger
+    node: "/lidar_app"
+    effect: "Stops the mode, resets the settings and takes the standard stance; the program goes on listening to the lidar."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success, before the motion has ended."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text lidar_app with the ending /exit"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/lidar_controller.py function exit_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /lidar_app/exit"]
+
+  - id: lidar-app-heartbeat
+    name: "/lidar_app/heartbeat"
+    type: std_srvs/srv/SetBool
+    node: "/lidar_app"
+    effect: "With true, starts or renews a time limit of 5 seconds, after which the mode leaves itself as with exit; with false, switches the limit off."
+    moves_robot: true
+    called_on_robot: false
+    hazards: [app-mode-keeps-walking]
+    precondition: n/a
+    reply: "Always success."
+    persists: false
+    undo: "Send false."
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text lidar_app with the ending /heartbeat"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/app/app/common.py, class Heart", "robot:/home/ubuntu/ros2_ws/src/app/app/lidar_controller.py function __init__ (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /lidar_app/heartbeat"]
+    note: "The limit is off until the first true: a mode that is entered and never sent a heartbeat goes on without its client. Letting the limit run out makes the robot take the standard stance."
+
+  - id: lidar-app-set-running
+    name: "/lidar_app/set_running"
+    type: interfaces/srv/SetInt64
+    node: "/lidar_app"
+    effect: "Chooses what the mode does: 0 nothing, 1 avoid obstacles while walking, 2 follow the nearest thing, 3 turn toward the nearest thing. Every call also takes the standard stance."
+    moves_robot: true
+    called_on_robot: false
+    hazards: [velocity-command-never-ends, app-mode-keeps-walking]
+    precondition: "Call /lidar_app/enter first."
+    reply: "Success, or false with a text for a number outside 0 to 3; the stance is taken even then."
+    persists: false
+    undo: "Send 0, or call /lidar_app/exit."
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text lidar_app with the ending /set_running"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/lidar_controller.py function set_running_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /lidar_app/set_running"]
+
+  - id: line-following-enter
+    name: "/line_following/enter"
+    type: std_srvs/srv/Trigger
+    node: "/line_following"
+    effect: "Puts the arm in a pose and starts listening to the camera and the lidar; the chosen color is forgotten."
+    moves_robot: true
+    called_on_robot: false
+    hazards: [app-mode-keeps-walking]
+    precondition: n/a
+    reply: "Always success, before the motion has ended."
+    persists: false
+    undo: "Call /line_following/exit."
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text line_following with the ending /enter"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/line_following.py function enter_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /line_following/enter", "source:maker-manual-chapter-6 page 43"]
+    note: "It sends no stance: a walk under way goes on. If a color was last chosen by name, the robot is told to take the standard stance for every picture until a color is chosen again. The maker's manual (chapter 6) has users do this by hand: end the robot's programs, start the mode's own launch file with debug:=true, call this service, then call /line_following/set_running with true. After a normal start the mode's program runs already."
+
+  - id: line-following-exit
+    name: "/line_following/exit"
+    type: std_srvs/srv/Trigger
+    node: "/line_following"
+    effect: "Stops the mode, stops listening and takes the standard stance."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success, before the motion has ended."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text line_following with the ending /exit"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/line_following.py function exit_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /line_following/exit"]
+
+  - id: line-following-heartbeat
+    name: "/line_following/heartbeat"
+    type: std_srvs/srv/SetBool
+    node: "/line_following"
+    effect: "With true, starts or renews a time limit of 5 seconds, after which the mode leaves itself as with exit; with false, switches the limit off."
+    moves_robot: true
+    called_on_robot: false
+    hazards: [app-mode-keeps-walking]
+    precondition: n/a
+    reply: "Always success."
+    persists: false
+    undo: "Send false."
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text line_following with the ending /heartbeat"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/app/app/common.py, class Heart", "robot:/home/ubuntu/ros2_ws/src/app/app/line_following.py function __init__ (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /line_following/heartbeat"]
+    note: "The limit is off until the first true: a mode that is entered and never sent a heartbeat goes on without its client. Letting the limit run out makes the robot take the standard stance."
+
+  - id: line-following-set-running
+    name: "/line_following/set_running"
+    type: std_srvs/srv/SetBool
+    node: "/line_following"
+    effect: "With true, walks along the line of the chosen color; with false, stops and takes the standard stance."
+    moves_robot: true
+    called_on_robot: false
+    hazards: [velocity-command-never-ends, app-mode-keeps-walking]
+    precondition: "Call /line_following/enter first."
+    reply: "Always success, also when no color has been chosen."
+    persists: false
+    undo: "Send false, or call /line_following/exit."
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text line_following with the ending /set_running"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/line_following.py function set_running_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /line_following/set_running", "robot:/home/ubuntu/ros2_ws/src/app/app/line_following.py functions image_callback and lidar_callback (inside the container)"]
+    note: "When the line is lost, or the lidar sees something nearer than 0.4 m, the program sends no stop; it only stops sending new velocities, so the robot walks on at the last one."
+
+  - id: hand-gesture-enter
+    name: "/hand_gesture/enter"
+    type: std_srvs/srv/Trigger
+    node: "/hand_gesture"
+    effect: "Puts the arm in a pose, takes the standard stance and enters /hand_trajectory."
+    moves_robot: true
+    called_on_robot: false
+    hazards: [app-mode-keeps-walking]
+    precondition: n/a
+    reply: "Always success, before the motion has ended."
+    persists: false
+    undo: "Call /hand_gesture/exit."
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text hand_gesture with the ending /enter"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/hand_gesture.py function enter_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /hand_gesture/enter"]
+
+  - id: hand-gesture-exit
+    name: "/hand_gesture/exit"
+    type: std_srvs/srv/Trigger
+    node: "/hand_gesture"
+    effect: "Takes the standard stance and leaves /hand_trajectory."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success, before the motion has ended."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text hand_gesture with the ending /exit"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/hand_gesture.py function exit_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /hand_gesture/exit"]
+
+  - id: hand-gesture-heartbeat
+    name: "/hand_gesture/heartbeat"
+    type: std_srvs/srv/SetBool
+    node: "/hand_gesture"
+    effect: "With true, starts or renews a time limit of 5 seconds, after which the mode leaves itself as with exit; with false, switches the limit off."
+    moves_robot: true
+    called_on_robot: false
+    hazards: [app-mode-keeps-walking]
+    precondition: n/a
+    reply: "Always success."
+    persists: false
+    undo: "Send false."
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text hand_gesture with the ending /heartbeat"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/app/app/common.py, class Heart", "robot:/home/ubuntu/ros2_ws/src/app/app/hand_gesture.py function __init__ (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /hand_gesture/heartbeat"]
+    note: "The limit is off until the first true: a mode that is entered and never sent a heartbeat goes on without its client. Letting the limit run out makes the robot take the standard stance."
+
+  - id: hand-gesture-set-running
+    name: "/hand_gesture/set_running"
+    type: std_srvs/srv/SetBool
+    node: "/hand_gesture"
+    effect: "With true, starts recognition, so that hand signs and hand movements make the robot act; with false, stops it. Both take the standard stance."
+    moves_robot: true
+    called_on_robot: false
+    hazards: [velocity-command-never-ends, app-mode-keeps-walking]
+    precondition: "Call /hand_gesture/enter first."
+    reply: "Always success, once /hand_trajectory has answered."
+    persists: false
+    undo: "Send false, or call /hand_gesture/exit."
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text hand_gesture with the ending /set_running"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/hand_gesture.py function set_running_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /hand_gesture/set_running", "robot:/home/ubuntu/ros2_ws/src/app/app/hand_gesture.py functions enter_srv_callback, exit_srv_callback, get_hand_points_callback and move_action (inside the container)"]
+    note: "By the code a second hand movement recognized while the robot still walks for the first one ends the timer but not the walk: the robot walks on until false is sent or the mode is left."
+
+  - id: intelligent-kick-enter
+    name: "/intelligent_kick/enter"
+    type: std_srvs/srv/Trigger
+    node: "/intelligent_kick"
+    effect: "Takes the standard stance, then puts the arm in a pose; the chosen color is forgotten."
+    moves_robot: true
+    called_on_robot: false
+    hazards: [app-mode-keeps-walking]
+    precondition: n/a
+    reply: "Always success, before the motion has ended."
+    persists: false
+    undo: "Call /intelligent_kick/exit."
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text intelligent_kick with the ending /enter"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/intelligent_kick.py function enter_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /intelligent_kick/enter", "source:maker-manual-chapter-8 page 14"]
+    note: "The maker's manual (chapter 8) has users do this by hand: end the robot's programs, start the mode's own launch file with debug:=true, call this service, then call /intelligent_kick/set_running with true. After a normal start the mode's program runs already."
+
+  - id: intelligent-kick-exit
+    name: "/intelligent_kick/exit"
+    type: std_srvs/srv/Trigger
+    node: "/intelligent_kick"
+    effect: "Stops the mode, sends a velocity of zero and takes the standard stance."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success, before the motion has ended."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text intelligent_kick with the ending /exit"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/intelligent_kick.py function exit_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /intelligent_kick/exit"]
+
+  - id: intelligent-kick-heartbeat
+    name: "/intelligent_kick/heartbeat"
+    type: std_srvs/srv/SetBool
+    node: "/intelligent_kick"
+    effect: "With true, starts or renews a time limit of 5 seconds, after which the mode leaves itself as with exit; with false, switches the limit off."
+    moves_robot: true
+    called_on_robot: false
+    hazards: [app-mode-keeps-walking]
+    precondition: n/a
+    reply: "Always success."
+    persists: false
+    undo: "Send false."
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text intelligent_kick with the ending /heartbeat"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/app/app/common.py, class Heart", "robot:/home/ubuntu/ros2_ws/src/app/app/intelligent_kick.py function __init__ (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /intelligent_kick/heartbeat"]
+    note: "The limit is off until the first true: a mode that is entered and never sent a heartbeat goes on without its client. Letting the limit run out makes the robot take the standard stance."
+
+  - id: intelligent-kick-set-running
+    name: "/intelligent_kick/set_running"
+    type: std_srvs/srv/SetBool
+    node: "/intelligent_kick"
+    effect: "With true, looks for the ball by moving the arm, walks to it and kicks it; with false, stops and takes the standard stance."
+    moves_robot: true
+    called_on_robot: false
+    hazards: [velocity-command-never-ends, app-mode-keeps-walking]
+    precondition: "Call /intelligent_kick/enter first."
+    reply: "Always success, also when no color has been chosen."
+    persists: false
+    undo: "Send false, or call /intelligent_kick/exit."
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text intelligent_kick with the ending /set_running"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/intelligent_kick.py function set_running_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /intelligent_kick/set_running"]
+
+  - id: self-balancing-enter
+    name: "/self_balancing/enter"
+    type: std_srvs/srv/Trigger
+    node: "/self_balancing"
+    effect: "Takes the standard stance and puts the arm in a pose."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success, before the motion has ended."
+    persists: false
+    undo: "Call /self_balancing/exit."
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text self_balancing with the ending /enter"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/self_balancing.py function enter_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /self_balancing/enter"]
+
+  - id: self-balancing-exit
+    name: "/self_balancing/exit"
+    type: std_srvs/srv/Trigger
+    node: "/self_balancing"
+    effect: "Stops the mode and takes the standard stance."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success, before the motion has ended."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text self_balancing with the ending /exit"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/self_balancing.py function exit_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /self_balancing/exit"]
+
+  - id: self-balancing-heartbeat
+    name: "/self_balancing/heartbeat"
+    type: std_srvs/srv/SetBool
+    node: "/self_balancing"
+    effect: "With true, starts or renews a time limit of 5 seconds, after which the mode leaves itself as with exit; with false, switches the limit off."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success."
+    persists: false
+    undo: "Send false."
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text self_balancing with the ending /heartbeat"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/app/app/common.py, class Heart", "robot:/home/ubuntu/ros2_ws/src/app/app/self_balancing.py function __init__ (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /self_balancing/heartbeat"]
+    note: "The limit is off until the first true: a mode that is entered and never sent a heartbeat goes on without its client. Letting the limit run out makes the robot take the standard stance."
+
+  - id: self-balancing-set-running
+    name: "/self_balancing/set_running"
+    type: std_srvs/srv/SetBool
+    node: "/self_balancing"
+    effect: "With true, keeps tilting the body against the tilt that the motion sensor measures; with false, stops where the body is."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Call /self_balancing/enter first."
+    reply: "Always success."
+    persists: false
+    undo: "Send false, or call /self_balancing/exit."
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text self_balancing with the ending /set_running"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/self_balancing.py function set_running_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /self_balancing/set_running", "robot:/home/ubuntu/ros2_ws/src/app/app/self_balancing.py function main (inside the container)"]
+    note: "Each tilt is commanded in 0.02 s, starting from the standard stance. Without /self_balancing/enter, or before its stance has been reached, the legs jump there."
+
+  - id: hand-trajectory-enter
+    name: "/hand_trajectory/enter"
+    type: std_srvs/srv/Trigger
+    node: "/hand_trajectory"
+    effect: "Starts listening to the camera and publishing the marked picture."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success."
+    persists: false
+    undo: "Call /hand_trajectory/exit."
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/hand_trajectory.py function enter_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /hand_trajectory/enter", "robot:/home/ubuntu/ros2_ws/src/app/app/hand_gesture.py functions enter_srv_callback, exit_srv_callback, get_hand_points_callback and move_action (inside the container)"]
+    note: "It moves nothing by itself. If recognition was started and the mode hand_gesture has been entered since the start of the programs, even if it was left again, hand signs then make the robot act."
+
+  - id: hand-trajectory-exit
+    name: "/hand_trajectory/exit"
+    type: std_srvs/srv/Trigger
+    node: "/hand_trajectory"
+    effect: "Stops recognition and stops listening to the camera."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success; its text says enter."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/hand_trajectory.py function exit_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /hand_trajectory/exit"]
+
+  - id: hand-trajectory-start
+    name: "/hand_trajectory/start"
+    type: std_srvs/srv/Trigger
+    node: "/hand_trajectory"
+    effect: "Starts recognizing hand signs and hand movements in the camera pictures."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Call /hand_trajectory/enter too, or no pictures arrive."
+    reply: "Always success."
+    persists: false
+    undo: "Call /hand_trajectory/stop."
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/hand_trajectory.py function start_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /hand_trajectory/start", "robot:/home/ubuntu/ros2_ws/src/app/app/hand_gesture.py functions enter_srv_callback, exit_srv_callback, get_hand_points_callback and move_action (inside the container)"]
+    note: "It moves nothing by itself. If the mode hand_gesture has been entered since the start of the programs, even if it was left again, recognized signs make the robot act; hand movements do so only while that mode is entered and set running."
+
+  - id: hand-trajectory-stop
+    name: "/hand_trajectory/stop"
+    type: std_srvs/srv/Trigger
+    node: "/hand_trajectory"
+    effect: "Stops recognizing hand signs and movements; pictures are still published."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success."
+    persists: false
+    undo: "Call /hand_trajectory/start."
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/hand_trajectory.py function stop_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /hand_trajectory/stop"]
+
+  - id: lidar-app-set-param
+    name: "/lidar_app/set_param"
+    type: interfaces/srv/SetFloat64List
+    node: "/lidar_app"
+    effect: "Sets the distance threshold, the scan angle and the speed of the lidar modes."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The mode must be entered; entering it resets the three values."
+    reply: "`success` is false even when the values were accepted; then `message` is empty. A refusal carries a text."
+    on_failure: "A value out of range: `success` false with a text. Any number of values other than three raises an error that ends the node."
+    persists: false
+    undo: "Set the old values, or call /lidar_app/enter, which resets them."
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text /lidar_app/set_param"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/lidar_controller.py function set_parameters_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /lidar_app/set_param"]
+    note: "It changes a walk under way. A scan angle of 0 is accepted, but then no mode sends anything, so a walk under way goes on."
+
+  - id: line-following-set-target-color
+    name: "/line_following/set_target_color"
+    type: interfaces/srv/SetPoint
+    node: "/line_following"
+    effect: "Takes the color of the line from a point of the camera picture."
+    moves_robot: true
+    called_on_robot: false
+    hazards: [app-mode-keeps-walking]
+    precondition: "Call /line_following/enter first."
+    reply: "Always success, before the color has been taken; ask /line_following/get_target_color for the result."
+    persists: false
+    undo: "Send -1 for both x and y to stop taking a color; the color chosen before is forgotten."
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text /line_following/set_target_color"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/line_following.py function set_target_color_srv_callback (inside the container)", "source:maker-code src/app/app/common.py, class ColorPicker", "evidence/2026-12-29-computer-and-container/ros-graph.json service /line_following/set_target_color"]
+    note: "If the mode is running, the robot can start to walk with it. During a walk this call, also with -1, sends no stop: the robot walks on at its last velocity until a line of the new color is found."
+
+  - id: line-following-set-color
+    name: "/line_following/set_color"
+    type: interfaces/srv/SetString
+    node: "/line_following"
+    effect: "Chooses the color of the line by its name."
+    moves_robot: true
+    called_on_robot: false
+    hazards: [app-mode-keeps-walking]
+    precondition: "Call /line_following/enter first."
+    reply: "Always success, also for a name that is not known."
+    on_failure: "With an unknown name the robot is told to take the standard stance for every picture that arrives."
+    persists: false
+    undo: "Choose another color."
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/line_following.py function set_color_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /line_following/set_color"]
+    note: "If the mode is running, the robot can start to walk with it."
+
+  - id: line-following-get-target-color
+    name: "/line_following/get_target_color"
+    type: std_srvs/srv/Trigger
+    node: "/line_following"
+    effect: "Reads the chosen color; changes nothing."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "`message` holds red, green and blue, 0 to 255, joined by commas; `success` is false while no color is chosen. For a color chosen by name the order is blue, green, red: `0,50,255` for red."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text /line_following/get_target_color"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/line_following.py function get_target_color_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /line_following/get_target_color"]
+
+  - id: line-following-set-threshold
+    name: "/line_following/set_threshold"
+    type: interfaces/srv/SetFloat64
+    node: "/line_following"
+    effect: "Sets how far a pixel may differ from the color taken from the picture and still count."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success; the value is not checked."
+    persists: false
+    undo: "Set the old value; /line_following/enter sets it to 0.5."
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text /line_following/set_threshold"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/line_following.py function set_threshold_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /line_following/set_threshold"]
+
+  - id: object-tracking-enter
+    name: "/object_tracking/enter"
+    type: std_srvs/srv/Trigger
+    node: "/object_tracking"
+    effect: "Puts the arm in a pose, starts listening to the camera, takes the standard stance in 2 seconds and sets velocity walking to the ripple gait with 10 mm step height; the chosen color is forgotten."
+    moves_robot: true
+    called_on_robot: false
+    hazards: [app-mode-keeps-walking]
+    precondition: "Start app/object_tracking_node.launch.py; the program does not run after a normal start."
+    reply: "Always success, before the motion has ended."
+    persists: false
+    undo: "Call /object_tracking/exit."
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/object_tracking.py function enter_srv_callback (inside the container)"]
+    note: "Gait and step height stay for all later velocity commands, also after /object_tracking/exit. Set them back on /step_controller/cmd_param (gait 2, height 20, period 1.0). If a color was last chosen by name, no command follows until one is chosen again."
+
+  - id: object-tracking-exit
+    name: "/object_tracking/exit"
+    type: std_srvs/srv/Trigger
+    node: "/object_tracking"
+    effect: "Stops the mode, stops listening and takes the standard stance."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start app/object_tracking_node.launch.py; the program does not run after a normal start."
+    reply: "Always success, before the motion has ended."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/object_tracking.py function exit_srv_callback (inside the container)"]
+
+  - id: object-tracking-heartbeat
+    name: "/object_tracking/heartbeat"
+    type: std_srvs/srv/SetBool
+    node: "/object_tracking"
+    effect: "With true, starts or renews a time limit of 5 seconds, after which the mode leaves itself as with exit; with false, switches the limit off."
+    moves_robot: true
+    called_on_robot: false
+    hazards: [app-mode-keeps-walking]
+    precondition: "Start app/object_tracking_node.launch.py; the program does not run after a normal start."
+    reply: "Always success."
+    persists: false
+    undo: "Send false."
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/object_tracking.py function __init__ (inside the container)"]
+    note: "The limit is off until the first true: a mode that is entered and never sent a heartbeat goes on without its client. Letting the limit run out makes the robot take the standard stance."
+
+  - id: object-tracking-set-running
+    name: "/object_tracking/set_running"
+    type: std_srvs/srv/SetBool
+    node: "/object_tracking"
+    effect: "With true, walks after the object of the chosen color; with false, stops and takes the standard stance."
+    moves_robot: true
+    called_on_robot: false
+    hazards: [velocity-command-never-ends, app-mode-keeps-walking]
+    precondition: "Call /object_tracking/enter first."
+    reply: "Always success, also when no color has been chosen."
+    persists: false
+    undo: "Send false, or call /object_tracking/exit."
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/object_tracking.py function set_running_srv_callback (inside the container)"]
+    note: "When the object is lost or reached, the program sends a velocity of zero, with which the robot by the code steps in place."
+
+  - id: object-tracking-set-target-color
+    name: "/object_tracking/set_target_color"
+    type: interfaces/srv/SetPoint
+    node: "/object_tracking"
+    effect: "Takes the color of the object from a point of the camera picture, x and y from 0 to 1 from the upper left."
+    moves_robot: true
+    called_on_robot: false
+    hazards: [app-mode-keeps-walking]
+    precondition: "Call /object_tracking/enter first."
+    reply: "Always success, before the color has been taken; ask /object_tracking/get_target_color for the result."
+    persists: false
+    undo: "Send -1 for both x and y; the color chosen before is forgotten."
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/object_tracking.py function set_target_color_srv_callback (inside the container)"]
+    note: "If the mode is running, the robot can start to walk with it. Ten pictures are averaged."
+
+  - id: object-tracking-set-color
+    name: "/object_tracking/set_color"
+    type: interfaces/srv/SetString
+    node: "/object_tracking"
+    effect: "Chooses the color of the object by its name: red, green, blue, black or white."
+    moves_robot: true
+    called_on_robot: false
+    hazards: [app-mode-keeps-walking]
+    precondition: "Call /object_tracking/enter first."
+    reply: "Always success, also for a name that is not known."
+    on_failure: "With an unknown name no velocity is sent any more; a walk under way goes on."
+    persists: false
+    undo: "Choose another color."
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/object_tracking.py function set_color_srv_callback (inside the container)"]
+    note: "If the mode is running, the robot can start to walk with it."
+
+  - id: object-tracking-get-target-color
+    name: "/object_tracking/get_target_color"
+    type: std_srvs/srv/Trigger
+    node: "/object_tracking"
+    effect: "Reads the chosen color; changes nothing."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start app/object_tracking_node.launch.py; the program does not run after a normal start."
+    reply: "`message` holds red, green and blue, 0 to 255, joined by commas; `success` is false while no color is chosen. For a color chosen by name the order is blue, green, red: `0,50,255` for red."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/object_tracking.py function get_target_color_srv_callback (inside the container)"]
+
+  - id: object-tracking-set-threshold
+    name: "/object_tracking/set_threshold"
+    type: interfaces/srv/SetFloat64
+    node: "/object_tracking"
+    effect: "Sets how far a pixel may differ from the color taken from the picture and still count."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start app/object_tracking_node.launch.py; the program does not run after a normal start."
+    reply: "Always success; the value is not checked."
+    persists: false
+    undo: "Set the old value; /object_tracking/enter sets it to 0.5."
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/object_tracking.py function set_threshold_srv_callback (inside the container)"]
+
+  - id: object-tracking-init-finish
+    name: "/object_tracking/init_finish"
+    type: std_srvs/srv/Trigger
+    node: "/object_tracking"
+    effect: "Does nothing; that it exists tells that the node has finished starting."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start app/object_tracking_node.launch.py; the program does not run after a normal start."
+    reply: "Always success."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/object_tracking.py function get_node_state (inside the container)"]
+
+  - id: intelligent-kick-set-target-color
+    name: "/intelligent_kick/set_target_color"
+    type: interfaces/srv/SetPoint
+    node: "/intelligent_kick"
+    effect: "Takes the color of the ball from a point of the camera picture."
+    moves_robot: true
+    called_on_robot: false
+    hazards: [app-mode-keeps-walking]
+    precondition: "Call /intelligent_kick/enter first."
+    reply: "Always success, before the color has been taken; ask /intelligent_kick/get_target_color for the result."
+    persists: false
+    undo: "Send -1 for both x and y to stop taking a color; a color taken before stays."
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text /intelligent_kick/set_target_color"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/intelligent_kick.py function set_target_color_srv_callback (inside the container)", "source:maker-code src/app/app/common.py, class ColorPicker", "evidence/2026-12-29-computer-and-container/ros-graph.json service /intelligent_kick/set_target_color"]
+    note: "If the mode is running, the robot can start to walk with it."
+
+  - id: intelligent-kick-set-color
+    name: "/intelligent_kick/set_color"
+    type: interfaces/srv/SetString
+    node: "/intelligent_kick"
+    effect: "Chooses the color of the ball by its name."
+    moves_robot: true
+    called_on_robot: false
+    hazards: [app-mode-keeps-walking]
+    precondition: "Call /intelligent_kick/enter first."
+    reply: "Success, or false with a text for a name that is not in the maker's color file."
+    on_failure: "A reply that says so."
+    persists: false
+    undo: "Choose another color."
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/intelligent_kick.py function set_color_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /intelligent_kick/set_color"]
+    note: "If the mode is running, the robot can start to walk with it."
+
+  - id: intelligent-kick-get-target-color
+    name: "/intelligent_kick/get_target_color"
+    type: std_srvs/srv/Trigger
+    node: "/intelligent_kick"
+    effect: "Reads the chosen color; changes nothing."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "`message` holds red, green and blue, 0 to 255, joined by commas; `success` is false until a color has been chosen for the first time."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text /intelligent_kick/get_target_color"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/intelligent_kick.py function get_target_color_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /intelligent_kick/get_target_color"]
+    note: "Entering or leaving the mode forgets the color but not this answer. After a color was chosen by name the order is blue, green, red: red gives 0,50,255."
+
+  - id: intelligent-kick-set-threshold
+    name: "/intelligent_kick/set_threshold"
+    type: interfaces/srv/SetFloat64
+    node: "/intelligent_kick"
+    effect: "Sets how far a pixel may differ from the color taken from the picture and still count."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success; the value is not checked."
+    persists: false
+    undo: "Set the old value; it is 0.5 after the start, and entering the mode does not reset it."
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text /intelligent_kick/set_threshold"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/intelligent_kick.py function set_threshold_srv_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /intelligent_kick/set_threshold"]
+    note: "A pixel counts if L lies within 100 times and a and b within 50 times the threshold of the chosen color, on OpenCV's scale of 0 to 255. It has no effect on a color chosen by name."
+
+  - id: ros-robot-controller-init-finish
+    name: "/ros_robot_controller/init_finish"
+    type: std_srvs/srv/Trigger
+    node: "/ros_robot_controller"
+    effect: "Does nothing; that it exists tells that the node has finished starting."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, function get_node_state", "evidence/2026-12-29-computer-and-container/ros-graph.json service /ros_robot_controller/init_finish"]
+    note: "The maker's programs wait until the service exists and do not call it."
+
+  - id: controller-manager-init-finish
+    name: "/controller_manager/init_finish"
+    type: std_srvs/srv/Trigger
+    node: "/controller_manager"
+    effect: "Does nothing; that it exists tells that the node has finished starting."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/servo_controller/servo_controller/controller_manager.py, function get_node_state", "evidence/2026-12-29-computer-and-container/ros-graph.json service /controller_manager/init_finish"]
+    note: "The maker's programs wait until the service exists and do not call it."
+
+  - id: arm-kinematics-init-finish
+    name: "/arm_kinematics/init_finish"
+    type: std_srvs/srv/Trigger
+    node: "/arm_kinematics"
+    effect: "Does nothing; that it exists tells that the node has finished starting."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/manipulator.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/search_kinematics_solutions_node.py, function get_node_state", "evidence/2026-12-29-computer-and-container/ros-graph.json service /arm_kinematics/init_finish"]
+    note: "The maker's programs wait until the service exists and do not call it."
+
+  - id: init-pose-init-finish
+    name: "/init_pose/init_finish"
+    type: std_srvs/srv/Trigger
+    node: "/init_pose"
+    effect: "Does nothing; that it exists tells that the node has finished starting and has sent the start pose."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/controller/init_pose.py, function get_node_state", "evidence/2026-12-29-computer-and-container/ros-graph.json service /init_pose/init_finish"]
+
+  - id: joystick-control-init-finish
+    name: "/joystick_control/init_finish"
+    type: std_srvs/srv/Trigger
+    node: "/joystick_control"
+    effect: "Does nothing; that it exists tells that the node has finished starting."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/peripherals/joystick_control.py function get_node_state (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /joystick_control/init_finish"]
+
+  - id: lidar-app-init-finish
+    name: "/lidar_app/init_finish"
+    type: std_srvs/srv/Trigger
+    node: "/lidar_app"
+    effect: "Does nothing; that it exists tells that the node has finished starting."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/lidar_controller.py function get_node_state (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /lidar_app/init_finish"]
+
+  - id: line-following-init-finish
+    name: "/line_following/init_finish"
+    type: std_srvs/srv/Trigger
+    node: "/line_following"
+    effect: "Does nothing; that it exists tells that the node has finished starting."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/line_following.py function get_node_state (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /line_following/init_finish"]
+
+  - id: hand-gesture-init-finish
+    name: "/hand_gesture/init_finish"
+    type: std_srvs/srv/Trigger
+    node: "/hand_gesture"
+    effect: "Does nothing; that it exists tells that the node has finished starting."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/hand_gesture.py function get_node_state (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /hand_gesture/init_finish"]
+
+  - id: hand-trajectory-init-finish
+    name: "/hand_trajectory/init_finish"
+    type: std_srvs/srv/Trigger
+    node: "/hand_trajectory"
+    effect: "Does nothing; that it exists tells that the node has finished starting."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/hand_trajectory.py function get_node_state (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /hand_trajectory/init_finish"]
+
+  - id: self-balancing-init-finish
+    name: "/self_balancing/init_finish"
+    type: std_srvs/srv/Trigger
+    node: "/self_balancing"
+    effect: "Does nothing; that it exists tells that the node has finished starting."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Always success."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/self_balancing.py function get_node_state (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json service /self_balancing/init_finish"]
+
+  - id: set-pose-service
+    name: "/set_pose"
+    type: robot_localization/srv/SetPose
+    node: "/ekf_filter_node"
+    effect: "Sets the position filter to a given position and heading."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Empty."
+    persists: false
+    undo: "Set another pose."
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:cra-robot-localization-source src/ros_filter.cpp, function setPoseSrvCallback", "evidence/2026-12-29-computer-and-container/ros-graph.json service /set_pose"]
+
+  - id: enable
+    name: "/enable"
+    type: std_srvs/srv/Empty
+    node: "/ekf_filter_node"
+    effect: "Switches the position filter on if it was set to start switched off; after a normal start it changes nothing."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Empty."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:cra-robot-localization-source src/ros_filter.cpp, function enableFilterSrvCallback", "evidence/2026-12-29-computer-and-container/ros-graph.json service /enable"]
+
+  - id: toggle
+    name: "/toggle"
+    type: robot_localization/srv/ToggleFilterProcessing
+    node: "/ekf_filter_node"
+    effect: "Switches the use of new sensor readings by the position filter on or off, while it goes on publishing."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "`status` is true if the state changed, false if it already was as asked."
+    persists: false
+    undo: "Send the other value."
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:cra-robot-localization-source src/ros_filter.cpp, function toggleFilterProcessingCallback", "evidence/2026-12-29-computer-and-container/ros-graph.json service /toggle"]
+
+  - id: rosapi-topics
+    name: "/rosapi/topics"
+    type: rosapi_msgs/srv/Topics
+    node: "/rosapi"
+    effect: "Lists all topics with their types."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_topics", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/topics"]
+
+  - id: rosapi-interfaces
+    name: "/rosapi/interfaces"
+    type: rosapi_msgs/srv/Interfaces
+    node: "/rosapi"
+    effect: "Lists all message, service and action types that are installed."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_interfaces", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/interfaces"]
+
+  - id: rosapi-topics-for-type
+    name: "/rosapi/topics_for_type"
+    type: rosapi_msgs/srv/TopicsForType
+    node: "/rosapi"
+    effect: "Lists the topics of a given type."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_topics_for_type", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/topics_for_type"]
+
+  - id: rosapi-topics-and-raw-types
+    name: "/rosapi/topics_and_raw_types"
+    type: rosapi_msgs/srv/TopicsAndRawTypes
+    node: "/rosapi"
+    effect: "Lists all topics with their types and the full text of each type."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_topics_and_raw_types", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/topics_and_raw_types"]
+
+  - id: rosapi-services
+    name: "/rosapi/services"
+    type: rosapi_msgs/srv/Services
+    node: "/rosapi"
+    effect: "Lists all services."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_services", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/services"]
+
+  - id: rosapi-services-for-type
+    name: "/rosapi/services_for_type"
+    type: rosapi_msgs/srv/ServicesForType
+    node: "/rosapi"
+    effect: "Lists the services of a given type."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_services_for_type", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/services_for_type"]
+
+  - id: rosapi-nodes
+    name: "/rosapi/nodes"
+    type: rosapi_msgs/srv/Nodes
+    node: "/rosapi"
+    effect: "Lists all nodes."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_nodes", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/nodes"]
+
+  - id: rosapi-node-details
+    name: "/rosapi/node_details"
+    type: rosapi_msgs/srv/NodeDetails
+    node: "/rosapi"
+    effect: "Lists what a given node publishes, listens to and serves."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_node_details", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/node_details"]
+
+  - id: rosapi-action-servers
+    name: "/rosapi/action_servers"
+    type: rosapi_msgs/srv/GetActionServers
+    node: "/rosapi"
+    effect: "Lists the action servers."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_action_servers", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/action_servers"]
+
+  - id: rosapi-topic-type
+    name: "/rosapi/topic_type"
+    type: rosapi_msgs/srv/TopicType
+    node: "/rosapi"
+    effect: "Tells the type of a given topic; empty if there is no such topic."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_topic_type", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/topic_type"]
+
+  - id: rosapi-service-type
+    name: "/rosapi/service_type"
+    type: rosapi_msgs/srv/ServiceType
+    node: "/rosapi"
+    effect: "Tells the type of a given service; empty if there is no such service."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_service_type", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/service_type"]
+
+  - id: rosapi-publishers
+    name: "/rosapi/publishers"
+    type: rosapi_msgs/srv/Publishers
+    node: "/rosapi"
+    effect: "Lists the nodes that publish on a given topic."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_publishers", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/publishers"]
+
+  - id: rosapi-subscribers
+    name: "/rosapi/subscribers"
+    type: rosapi_msgs/srv/Subscribers
+    node: "/rosapi"
+    effect: "Lists the nodes that listen on a given topic."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_subscribers", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/subscribers"]
+
+  - id: rosapi-service-providers
+    name: "/rosapi/service_providers"
+    type: rosapi_msgs/srv/ServiceProviders
+    node: "/rosapi"
+    effect: "Lists the nodes that offer services of a given type."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_service_providers", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/service_providers"]
+
+  - id: rosapi-service-node
+    name: "/rosapi/service_node"
+    type: rosapi_msgs/srv/ServiceNode
+    node: "/rosapi"
+    effect: "Tells the node that offers a given service."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_service_node", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/service_node"]
+
+  - id: rosapi-message-details
+    name: "/rosapi/message_details"
+    type: rosapi_msgs/srv/MessageDetails
+    node: "/rosapi"
+    effect: "Lists the fields of a given message type."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_message_details", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/message_details"]
+
+  - id: rosapi-service-request-details
+    name: "/rosapi/service_request_details"
+    type: rosapi_msgs/srv/ServiceRequestDetails
+    node: "/rosapi"
+    effect: "Lists the request fields of a given service type."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_service_request_details", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/service_request_details"]
+
+  - id: rosapi-service-response-details
+    name: "/rosapi/service_response_details"
+    type: rosapi_msgs/srv/ServiceResponseDetails
+    node: "/rosapi"
+    effect: "Lists the reply fields of a given service type."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_service_response_details", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/service_response_details"]
+
+  - id: rosapi-set-param
+    name: "/rosapi/set_param"
+    type: rosapi_msgs/srv/SetParam
+    node: "/rosapi"
+    effect: "Sets a parameter of a node, named node:parameter."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    reply: "Empty; it does not say whether the parameter was changed."
+    persists: false
+    undo: "Set the old value again."
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function set_param", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/set_param"]
+    note: "Which of the settings of the robot's programs take effect while they run is not recorded here."
+
+  - id: rosapi-get-param
+    name: "/rosapi/get_param"
+    type: rosapi_msgs/srv/GetParam
+    node: "/rosapi"
+    effect: "Reads a parameter of a node, named node:parameter."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_param", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/get_param"]
+
+  - id: rosapi-has-param
+    name: "/rosapi/has_param"
+    type: rosapi_msgs/srv/HasParam
+    node: "/rosapi"
+    effect: "Tells whether a node has a given parameter."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function has_param", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/has_param"]
+
+  - id: rosapi-delete-param
+    name: "/rosapi/delete_param"
+    type: rosapi_msgs/srv/DeleteParam
+    node: "/rosapi"
+    effect: "Deletes a parameter of a node."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: "Set the old value again."
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function delete_param", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/delete_param"]
+    note: "Which of the settings of the robot's programs take effect while they run is not recorded here."
+
+  - id: rosapi-get-param-names
+    name: "/rosapi/get_param_names"
+    type: rosapi_msgs/srv/GetParamNames
+    node: "/rosapi"
+    effect: "Lists the parameters of all nodes."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_param_names", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/get_param_names"]
+
+  - id: rosapi-get-time
+    name: "/rosapi/get_time"
+    type: rosapi_msgs/srv/GetTime
+    node: "/rosapi"
+    effect: "Tells the present ROS time."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_time", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/get_time"]
+
+  - id: rosapi-get-ros-version
+    name: "/rosapi/get_ros_version"
+    type: rosapi_msgs/srv/GetROSVersion
+    node: "/rosapi"
+    effect: "Tells the ROS version, 2, and the name of the release."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: n/a
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:robotwebtools-rosbridge-source rosapi/scripts/rosapi_node, function get_ros_version", "evidence/2026-12-29-computer-and-container/ros-graph.json service /rosapi/get_ros_version"]
+
+  - id: yolo-start
+    name: "/yolo/start"
+    type: std_srvs/srv/Trigger
+    node: "/yolo"
+    effect: "Begins to recognize objects and to publish them."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `yolo_detect.launch.py` or `garbage_classification.launch.py` first."
+    reply: "Always success, at once. The message is empty."
+    persists: false
+    undo: "Call /yolo/stop."
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-object-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_node.py"]
+
+  - id: yolo-stop
+    name: "/yolo/stop"
+    type: std_srvs/srv/Trigger
+    node: "/yolo"
+    effect: "Ends the recognition; the node then passes the camera pictures on unchanged."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `yolo_detect.launch.py` or `garbage_classification.launch.py` first."
+    reply: "Always success, at once. The message is empty."
+    persists: false
+    undo: "Call /yolo/start."
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-object-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_node.py"]
+
+  - id: yolo-detect-demo-start
+    name: "/yolo_detect_demo/start"
+    type: std_srvs/srv/Trigger
+    node: "/yolo_detect_demo"
+    effect: "Begins to recognize objects and to publish them."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `yolo_detect_demo.launch.py` first."
+    reply: "Always success, at once. The message is start."
+    persists: false
+    undo: "Call /yolo_detect_demo/stop."
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-object-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_detect_demo.py"]
+
+  - id: yolo-detect-demo-stop
+    name: "/yolo_detect_demo/stop"
+    type: std_srvs/srv/Trigger
+    node: "/yolo_detect_demo"
+    effect: "Ends the recognition; the node then passes the camera pictures on unchanged."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `yolo_detect_demo.launch.py` first."
+    reply: "Always success, at once. The message is stop."
+    persists: false
+    undo: "Call /yolo_detect_demo/start."
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-object-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_detect_demo.py"]
+
+  - id: object-classification-start
+    name: "/object_classification/start"
+    type: std_srvs/srv/Trigger
+    node: "/object_classification"
+    effect: "Switches the sorting on; without a shape or color set before, also after stop, it only logs errors."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `object_classification.launch.py` or `object_volume_measurement.launch.py` first."
+    reply: "Always success, at once. The message is start."
+    persists: false
+    undo: "Call /object_classification/stop."
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-depth-and-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/object_classification.py"]
+
+  - id: object-classification-stop
+    name: "/object_classification/stop"
+    type: std_srvs/srv/Trigger
+    node: "/object_classification"
+    effect: "Switches the sorting off and forgets shapes, colors and target. A movement under way goes on to its end."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `object_classification.launch.py` or `object_volume_measurement.launch.py` first."
+    reply: "Always success, at once. The message is stop."
+    persists: false
+    undo: "Call set_shape or set_color."
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-depth-and-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/object_classification.py"]
+
+  - id: object-classification-set-shape
+    name: "/object_classification/set_shape"
+    type: interfaces/srv/SetStringList
+    node: "/object_classification"
+    effect: "Sorts by shape from now on and forgets the colors; the list may hold sphere, cuboid and cylinder. Also switches the sorting on."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `object_classification.launch.py` or `object_volume_measurement.launch.py` first."
+    reply: "Always success, at once. The message is set_shape."
+    persists: false
+    undo: "Call /object_classification/stop."
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-depth-and-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/object_classification.py"]
+    note: "The volume example has this service too; there the list changes nothing."
+
+  - id: object-classification-set-color
+    name: "/object_classification/set_color"
+    type: interfaces/srv/SetStringList
+    node: "/object_classification"
+    effect: "Sorts by color from now on and forgets the shapes; of the names only red and blue can ever match. Also switches the sorting on."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `object_classification.launch.py` first."
+    reply: "Always success, at once. The message is set_color."
+    persists: false
+    undo: "Call /object_classification/stop."
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-depth-and-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/object_classification.py"]
+    note: "Only the sorting example has it. On the examined robot red and blue are most likely exchanged; see the known problems."
+
+  - id: track-and-grab-set-color
+    name: "/track_and_grab/set_color"
+    type: interfaces/srv/SetString
+    node: "/track_and_grab"
+    effect: "Follows and grips objects of this color, a name from lab_config.yaml, from now on. Also switches the following on."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `track_and_grab.launch.py` first."
+    reply: "Always success, at once. The message is set_color."
+    on_failure: "A name that the file does not hold is accepted; every picture then logs an error and nothing moves."
+    persists: false
+    undo: "Call /track_and_grab/stop."
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-depth-and-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/track_and_grab.py"]
+
+  - id: track-and-grab-start
+    name: "/track_and_grab/start"
+    type: std_srvs/srv/Trigger
+    node: "/track_and_grab"
+    effect: "Switches the following on; needs a color."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `track_and_grab.launch.py` first."
+    reply: "Always success, at once. The message is start."
+    persists: false
+    undo: "Call /track_and_grab/stop."
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-depth-and-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/track_and_grab.py"]
+
+  - id: track-and-grab-stop
+    name: "/track_and_grab/stop"
+    type: std_srvs/srv/Trigger
+    node: "/track_and_grab"
+    effect: "Switches the following off and sends the arm to the looking pose in 1 s. A grip under way goes on and fights with it; after it the arm stays still."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `track_and_grab.launch.py` first."
+    reply: "Always success, at once. The message is stop."
+    persists: false
+    undo: "Call /track_and_grab/start."
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-depth-and-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/track_and_grab.py"]
+
+  - id: garbage-classification-start
+    name: "/garbage_classification/start"
+    type: std_srvs/srv/Trigger
+    node: "/garbage_classification"
+    effect: "Calls /yolo/start, so that cards are recognized and gripped."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `garbage_classification.launch.py` first."
+    reply: "Success, after /yolo has answered; the message is start."
+    persists: false
+    undo: "Call /garbage_classification/stop."
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-object-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/garbage_classification/garbage_classification.py"]
+
+  - id: garbage-classification-stop
+    name: "/garbage_classification/stop"
+    type: std_srvs/srv/Trigger
+    node: "/garbage_classification"
+    effect: "Calls /yolo/stop. A movement under way goes on to its end, and the program then switches the recognition on again."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `garbage_classification.launch.py` first."
+    reply: "Success, after /yolo has answered; the message is stop."
+    persists: false
+    undo: "Call /garbage_classification/start."
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-object-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/garbage_classification/garbage_classification.py"]
+
+  - id: face-tracking-start
+    name: "/face_tracking/start"
+    type: std_srvs/srv/Trigger
+    node: "/face_tracking"
+    effect: "Nothing: the program follows faces from its start on and never looks at this switch."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `face_track.launch.py` first."
+    reply: "Always success, at once. The message is start."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-hands-and-bodies.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/mediapipe_example/include/face_track.py"]
+
+  - id: face-tracking-stop
+    name: "/face_tracking/stop"
+    type: std_srvs/srv/Trigger
+    node: "/face_tracking"
+    effect: "Nothing useful: the program goes on following, and the call fails."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `face_track.launch.py` first."
+    reply: "none"
+    on_failure: "The function uses a name that the file does not define, so it raises an error before it answers; what then becomes of the program was not tried."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-hands-and-bodies.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/mediapipe_example/include/face_track.py"]
+
+  - id: yolo-init-finish
+    name: "/yolo/init_finish"
+    type: std_srvs/srv/Trigger
+    node: "/yolo"
+    effect: "Does nothing; that it exists tells that the node has finished starting."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `yolo_detect.launch.py` or `garbage_classification.launch.py` first."
+    reply: "Always success."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-object-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_node.py"]
+
+  - id: yolo-detect-demo-init-finish
+    name: "/yolo_detect_demo/init_finish"
+    type: std_srvs/srv/Trigger
+    node: "/yolo_detect_demo"
+    effect: "Does nothing; that it exists tells that the node has finished starting."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `yolo_detect_demo.launch.py` first."
+    reply: "Always success."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-object-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_detect_demo.py"]
+
+  - id: object-classification-init-finish
+    name: "/object_classification/init_finish"
+    type: std_srvs/srv/Trigger
+    node: "/object_classification"
+    effect: "Does nothing; that it exists tells that the node has finished starting."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `object_classification.launch.py` or `object_volume_measurement.launch.py` first."
+    reply: "Always success."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-depth-and-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/object_classification.py"]
+
+  - id: track-and-grab-init-finish
+    name: "/track_and_grab/init_finish"
+    type: std_srvs/srv/Trigger
+    node: "/track_and_grab"
+    effect: "Does nothing; that it exists tells that the node has finished starting."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `track_and_grab.launch.py` first."
+    reply: "Always success."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-depth-and-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/track_and_grab.py"]
+
+  - id: garbage-classification-init-finish
+    name: "/garbage_classification/init_finish"
+    type: std_srvs/srv/Trigger
+    node: "/garbage_classification"
+    effect: "Does nothing; that it exists tells that the node has finished starting."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `garbage_classification.launch.py` first."
+    reply: "Always success."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-object-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/garbage_classification/garbage_classification.py"]
+
+  - id: face-tracking-init-finish
+    name: "/face_tracking/init_finish"
+    type: std_srvs/srv/Trigger
+    node: "/face_tracking"
+    effect: "Does nothing; that it exists tells that the node has finished starting."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `face_track.launch.py` first."
+    reply: "Always success."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-hands-and-bodies.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/mediapipe_example/include/face_track.py"]
+
+  - id: cross-bridge-init-finish
+    name: "/cross_bridge/init_finish"
+    type: std_srvs/srv/Trigger
+    node: "/cross_bridge"
+    effect: "Does nothing; that it exists tells that the node has finished starting."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `cross_bridge.launch.py` first."
+    reply: "Always success."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-depth-and-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/cross_bridge_node.py"]
+
+  - id: prevent-falling-init-finish
+    name: "/prevent_falling/init_finish"
+    type: std_srvs/srv/Trigger
+    node: "/prevent_falling"
+    effect: "Does nothing; that it exists tells that the node has finished starting."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `prevent_falling.launch.py` first."
+    reply: "Always success."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-depth-and-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/prevent_falling_node.py"]
+
+  - id: pose-control-node-init-finish
+    name: "/pose_control_node/init_finish"
+    type: std_srvs/srv/Trigger
+    node: "/pose_control_node"
+    effect: "Does nothing; that it exists tells that the node has finished starting."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "Start `pose_control.launch.py` first."
+    reply: "Always success."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-hands-and-bodies.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/mediapipe_example/include/pose_control.py"]
+
+  - id: color-detect-set-param
+    name: "/color_detect/set_param"
+    type: "interfaces/srv/SetColorDetectParam"
+    node: "/color_detect"
+    effect: "Replaces the list of colors to look for, each with its kind of result. An empty list switches the search off."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The example color_detect runs."
+    reply: "`success` true, `message` set_param; the color names are not checked."
+    on_failure: "A color name that is not in lab_config.yaml ends the picture processing; the reply still says success."
+    persists: false
+    undo: "Call it with the earlier list, or with an empty one."
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_detect_node.py (inside the container)"]
+
+  - id: color-detect-start
+    name: "/color_detect/start"
+    type: "std_srvs/srv/Trigger"
+    node: "/color_detect"
+    effect: "Nothing while pictures are being received."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The example color_detect runs."
+    reply: "`success` true, `message` start."
+    on_failure: "none known"
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_detect_node.py (inside the container)"]
+    note: "It was meant to subscribe to the camera again after stop, but stop ends the program."
+
+  - id: color-detect-stop
+    name: "/color_detect/stop"
+    type: "std_srvs/srv/Trigger"
+    node: "/color_detect"
+    effect: "Meant to end the camera subscription; by the code it ends the program."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The example color_detect runs."
+    reply: "No reply (inferred): the error comes before it."
+    on_failure: "The program ends with an error."
+    persists: false
+    undo: "Start the launch file again."
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_detect_node.py (inside the container)"]
+    note: "The program calls a function of ROS 1 that ROS 2 does not have."
+
+  - id: color-detect-set-circle-roi
+    name: "/color_detect/set_circle_roi"
+    type: "interfaces/srv/SetCircleROI"
+    node: "/color_detect"
+    effect: "Sets the part of the picture that is searched for colors of the kind circle."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The example color_detect runs."
+    reply: "`success` true, `message` set_circle_roi."
+    on_failure: "none known"
+    persists: false
+    undo: "Set 0, 640, 0, 480 again."
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_detect_node.py (inside the container)"]
+    note: "Values are not checked. The field scale is ignored."
+
+  - id: color-detect-set-rect-roi
+    name: "/color_detect/set_rect_roi"
+    type: "interfaces/srv/SetCircleROI"
+    node: "/color_detect"
+    effect: "Sets the part of the picture that is searched for colors of the kind rect."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The example color_detect runs."
+    reply: "`success` true, `message` set_rect_roi."
+    on_failure: "none known"
+    persists: false
+    undo: "Set 0, 640, 0, 480 again."
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_detect_node.py (inside the container)"]
+    note: "Values are not checked. The field scale is ignored."
+
+  - id: color-detect-set-line-roi
+    name: "/color_detect/set_line_roi"
+    type: "interfaces/srv/SetLineROI"
+    node: "/color_detect"
+    effect: "Sets the three strips of the picture, and the weight of each, for the kind line."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The example color_detect runs."
+    reply: "`success` true, `message` set_line_roi."
+    on_failure: "A strip that holds no pixel of the picture, such as one below row 400, ends the picture processing as soon as a line is looked for; the reply still says success."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_detect_node.py (inside the container)"]
+    note: "By the code the kind line works only after this call."
+
+  - id: color-detect-init-finish
+    name: "/color_detect/init_finish"
+    type: "std_srvs/srv/Trigger"
+    node: "/color_detect"
+    effect: "None; its presence says that the program is ready."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The example color_detect runs."
+    reply: "`success` true."
+    on_failure: "none known"
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_detect_node.py (inside the container)"]
+
+  - id: color-recognition-start
+    name: "/color_recognition/start"
+    type: "std_srvs/srv/Trigger"
+    node: "/color_recognition"
+    effect: "Asks /color_detect once more to look for red, green and blue."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The example color_recognition runs."
+    reply: "`success` true, `message` start, also if /color_detect refused."
+    on_failure: "No reply while /color_detect does not answer."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_recognition_node.py (inside the container)"]
+    note: "The program does this by itself at its start."
+
+  - id: color-recognition-init-finish
+    name: "/color_recognition/init_finish"
+    type: "std_srvs/srv/Trigger"
+    node: "/color_recognition"
+    effect: "None; its presence says that the program is ready."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The example color_recognition runs."
+    reply: "`success` true."
+    on_failure: "none known"
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_recognition_node.py (inside the container)"]
+
+  - id: color-position-start
+    name: "/color_position/start"
+    type: "std_srvs/srv/Trigger"
+    node: "/color_position"
+    effect: "Asks /color_detect once more to look for the chosen color."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The example color_position runs."
+    reply: "`success` true, `message` start, also if /color_detect refused."
+    on_failure: "No reply while /color_detect does not answer."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_position.py (inside the container)"]
+    note: "The program does this by itself at its start."
+
+  - id: color-position-init-finish
+    name: "/color_position/init_finish"
+    type: "std_srvs/srv/Trigger"
+    node: "/color_position"
+    effect: "None; its presence says that the program is ready."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The example color_position runs."
+    reply: "`success` true."
+    on_failure: "none known"
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_position.py (inside the container)"]
+
+  - id: apriltag-track-set-target-tag
+    name: "/object_tracking/set_target_tag"
+    type: "interfaces/srv/SetPoint"
+    node: "/object_tracking"
+    effect: "Meant to choose another tag; by the code no tag is followed any more."
+    moves_robot: true
+    called_on_robot: false
+    hazards: ["velocity-command-never-ends"]
+    precondition: "The example apriltag_track runs."
+    reply: "`success` true, `message` set_target_color, although nothing useful was set."
+    on_failure: "It never reports one."
+    persists: false
+    undo: "Start the launch file again with target_tag."
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/apriltag_track.py (inside the container)"]
+    note: "The program stores the whole request where the number should be and reads none of its fields, so it never equals a tag number. Which of x, y and z was meant cannot be told from it. It then sends velocities of zero, on which by the walking code the legs go on stepping."
+
+  - id: ar-init-finish
+    name: "/ar/init_finish"
+    type: "std_srvs/srv/Trigger"
+    node: "/ar"
+    effect: "None; it exists before the model is loaded."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The example ar runs."
+    reply: "`success` true."
+    on_failure: "none known"
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/ar.py (inside the container)"]
+
+  - id: kcf-track-init-finish
+    name: "/kcf_track/init_finish"
+    type: "std_srvs/srv/Trigger"
+    node: "/kcf_track"
+    effect: "None; its presence says that the program is ready."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The example kcf runs."
+    reply: "`success` true."
+    on_failure: "none known"
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/kcf.py (inside the container)"]
+
+  - id: color-track-start
+    name: "/color_track/start"
+    type: "std_srvs/srv/Trigger"
+    node: "/color_track"
+    effect: "Lets the arm follow the color; if an object is already seen, the arm moves at once."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The example color_track runs. With start:=false a color must also be set."
+    reply: "`success` true, `message` start."
+    on_failure: "none known"
+    persists: false
+    undo: "End the program; /color_track/stop ends it with an error."
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/color_track/color_track_node.py (inside the container)"]
+
+  - id: color-track-stop
+    name: "/color_track/stop"
+    type: "std_srvs/srv/Trigger"
+    node: "/color_track"
+    effect: "Stops the arm where it is, then by the code ends the program with an error."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The example color_track runs."
+    reply: "No reply (inferred): the error comes before it."
+    on_failure: "The program ends."
+    persists: false
+    undo: "Start the launch file again."
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/color_track/color_track_node.py (inside the container)"]
+
+  - id: color-track-set-color
+    name: "/color_track/set_color"
+    type: "interfaces/srv/SetString"
+    node: "/color_track"
+    effect: "Chooses the color to follow: red, green, blue, black or white."
+    moves_robot: true
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The example color_track runs."
+    reply: "`success` true, `message` set_color, also for an unknown name."
+    on_failure: "An unknown name ends the picture processing of /color_detect without a message to the caller."
+    persists: false
+    undo: "Set the earlier color."
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/color_track/color_track_node.py (inside the container)", "robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_detect_node.py (inside the container)"]
+
+  - id: color-track-init-finish
+    name: "/color_track/init_finish"
+    type: "std_srvs/srv/Trigger"
+    node: "/color_track"
+    effect: "None; its presence says that the program is ready."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The example color_track runs."
+    reply: "`success` true."
+    on_failure: "none known"
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/color_track/color_track_node.py (inside the container)"]
+
+  - id: awake-node-init-finish
+    name: "/awake_node/init_finish"
+    type: "std_srvs/srv/Trigger"
+    node: "/awake_node"
+    effect: "None; its presence says that the array is open and, if asked for, set up."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The launch file mic_init.launch.py runs with MIC_TYPE set to xf."
+    reply: "`success` true."
+    on_failure: "none known"
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/voice-programs.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/scripts/awake_node.py (inside the container)"]
+
+  - id: awake-node-set-mic-type
+    name: "/awake_node/set_mic_type"
+    type: "xf_mic_asr_offline_msgs/srv/SetString"
+    node: "/awake_node"
+    effect: "Tells the array which kind of microphones it has: mic4, mic6 or mic6_circle."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The launch file mic_init.launch.py runs with MIC_TYPE set to xf."
+    reply: "`success` always false; `message` holds the part of the answer of the array from code on, or the word False."
+    on_failure: "No reply comes if the array does not answer, and the node then answers no other request either."
+    persists: {unknown: robot-on, note: "needs a six-microphone array: switch it off and on after the call"}
+    undo: "Send mic6_circle."
+    used_by_maker_programs: n/a
+    page: "rebuild/voice-programs.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/scripts/awake_node.py (inside the container)"]
+    note: "The node reads the port in a second thread at the same time, which can take the answer away. Set the array up at the start of the program instead."
+
+  - id: awake-node-get-setting
+    name: "/awake_node/get_setting"
+    type: "std_srvs/srv/Trigger"
+    node: "/awake_node"
+    effect: "Asks the array for its version."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The launch file mic_init.launch.py runs with MIC_TYPE set to xf."
+    reply: "`success` always false; `message` holds the part of the answer of the array from code on, or the word False."
+    on_failure: "No reply comes if the array does not answer, and the node then answers no other request either."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/voice-programs.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/scripts/awake_node.py (inside the container)"]
+
+  - id: awake-node-set-wakeup-word
+    name: "/awake_node/set_wakeup_word"
+    type: "xf_mic_asr_offline_msgs/srv/SetString"
+    node: "/awake_node"
+    effect: "Writes a new wake word into the array."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The launch file mic_init.launch.py runs with MIC_TYPE set to xf."
+    reply: "`success` false and an empty `message`, also when it worked; it comes 30 s after the command was sent."
+    on_failure: "No reply comes if the array does not answer, and the node then answers no other request either."
+    persists: {unknown: robot-on, note: "needs a six-microphone array: switch it off and on after the call and say the new word"}
+    undo: "Send the old wake word."
+    used_by_maker_programs: n/a
+    page: "rebuild/voice-programs.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/scripts/awake_node.py (inside the container)"]
+    note: "The start at power-on writes the word of the launch file again."
+
+  - id: voice-control-get-offline-result
+    name: "/voice_control/get_offline_result"
+    type: "xf_mic_asr_offline_msgs/srv/GetOfflineResult"
+    node: "/voice_control"
+    effect: "Beeps, waits 1 s, listens once and recognizes one phrase of the grammar."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The launch file mic_init.launch.py runs with MIC_TYPE set to xf. An application number and a speech model of your own from iFLYTEK."
+    reply: "`result` ok and the phrase in `text`, or fail with a reason and a blank as `text`; it comes when the listening is over."
+    on_failure: "All texts are empty if the recognizer cannot be started. If the sound device cannot be opened the program ends and no reply comes."
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/voice-programs.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/src/voice_control.cpp (inside the container)"]
+    note: "A request with offline_recognise_start 0 is answered at once with empty texts."
+
+  - id: asr-node-init-finish
+    name: "/asr_node/init_finish"
+    type: "std_srvs/srv/Trigger"
+    node: "/asr_node"
+    effect: "None; its presence says that spoken orders are listened for."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The launch file mic_init.launch.py runs, with either voice unit."
+    reply: "`success` true with the six-microphone array, false with the WonderEcho Pro."
+    on_failure: "none known"
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/voice-programs.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/scripts/asr_node.py (inside the container)", "robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/scripts/wonder_echo_pro_node.py (inside the container)"]
+    note: "Callers look only whether the service is there."
+
+  - id: voice-control-move-init-finish
+    name: "/voice_control_move/init_finish"
+    type: "std_srvs/srv/Trigger"
+    node: "/voice_control_move"
+    effect: "None; its presence says that the program is ready."
+    moves_robot: false
+    called_on_robot: false
+    hazards: n/a
+    precondition: "The program voice_control_move.py runs."
+    reply: "`success` true."
+    on_failure: "none known"
+    persists: false
+    undo: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/voice-programs.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/scripts/voice_control_move.py (inside the container)"]

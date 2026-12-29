@@ -1,0 +1,39 @@
+# Name, version, license and dependencies of each workspace package
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: cd /home/ubuntu/ros2_ws/src && python3 - <<"PY"
+# Cleaned as CONTRIBUTING.md says.
+
+import glob, re
+for path in sorted(glob.glob("**/package.xml", recursive=True)):
+    text = open(path, errors="replace").read()
+    def tag(name):
+        return [re.sub(r"\s+", " ", m).strip() for m in re.findall(r"<%s[^>]*>(.*?)</%s>" % (name, name), text, re.S)]
+    depends = sorted(set(tag("depend") + tag("exec_depend") + tag("build_depend")))
+    print("%s\tname=%s\tversion=%s\tlicense=%s\tbuild_type=%s\tdescription=%s\tdepends=%s" % (
+        path, ",".join(tag("name")), ",".join(tag("version")), ",".join(tag("license")),
+        ",".join(tag("build_type")), (tag("description") or [""])[0][:160], ",".join(depends)))
+PY
+
+app/package.xml	name=app	version=0.0.0	license=TODO: License declaration	build_type=ament_python	description=TODO: Package description	depends=
+bringup/package.xml	name=bringup	version=0.0.0	license=TODO: License declaration	build_type=ament_python	description=TODO: Package description	depends=rclpy
+driver/arm_kinematics/package.xml	name=arm_kinematics	version=0.0.0	license=TODO: License declaration	build_type=ament_python	description=TODO: Package description	depends=
+driver/arm_kinematics_msgs/package.xml	name=arm_kinematics_msgs	version=0.0.0	license=TODO: License declaration	build_type=ament_cmake	description=TODO: Package description	depends=geometry_msgs,rclcpp,rosidl_default_generators,rosidl_default_runtime
+driver/controller/package.xml	name=controller	version=0.0.0	license=TODO: License declaration	build_type=ament_python	description=TODO: Package description	depends=
+driver/kinematics/package.xml	name=kinematics	version=0.0.0	license=TODO: License declaration	build_type=ament_python	description=TODO: Package description	depends=
+driver/kinematics_msgs/package.xml	name=kinematics_msgs	version=0.0.0	license=TODO: License declaration	build_type=ament_cmake	description=TODO: Package description	depends=geometry_msgs,rclcpp,rosidl_default_generators,rosidl_default_runtime
+driver/ros_robot_controller/package.xml	name=ros_robot_controller	version=0.0.0	license=TODO: License declaration	build_type=ament_python	description=TODO: Package description	depends=
+driver/ros_robot_controller_msgs/package.xml	name=ros_robot_controller_msgs	version=0.0.0	license=TODO: License declaration	build_type=ament_cmake	description=TODO: Package description	depends=rosidl_default_generators,rosidl_default_runtime,std_msgs
+driver/sdk/package.xml	name=sdk	version=0.0.0	license=TODO: License declaration	build_type=ament_python	description=TODO: Package description	depends=
+driver/servo_controller/package.xml	name=servo_controller	version=0.0.0	license=TODO: License declaration	build_type=ament_python	description=TODO: Package description	depends=
+driver/servo_controller_msgs/package.xml	name=servo_controller_msgs	version=0.0.0	license=TODO: License declaration	build_type=ament_cmake	description=TODO: Package description	depends=rosidl_default_generators,rosidl_default_runtime,std_msgs
+example/package.xml	name=example	version=0.0.0	license=TODO: License declaration	build_type=ament_python	description=TODO: Package description	depends=
+interfaces/package.xml	name=interfaces	version=0.0.0	license=TODO: License declaration	build_type=ament_cmake	description=TODO: Package description	depends=builtin_interfaces,geometry_msgs,rosidl_default_generators,rosidl_default_runtime,std_msgs
+large_models/large_models/package.xml	name=large_models	version=0.0.0	license=Apache-2.0	build_type=ament_python	description=TODO: Package description	depends=
+large_models/large_models_msgs/package.xml	name=large_models_msgs	version=0.0.0	license=Apache-2.0	build_type=ament_cmake	description=TODO: Package description	depends=builtin_interfaces,rosidl_default_runtime,sensor_msgs,std_msgs
+large_models_examples/package.xml	name=large_models_examples	version=0.0.0	license=Apache-2.0	build_type=ament_python	description=TODO: Package description	depends=
+navigation/package.xml	name=navigation	version=0.0.0	license=TODO: License declaration	build_type=ament_python	description=TODO: Package description	depends=
+peripherals/package.xml	name=peripherals	version=0.0.0	license=TODO: License declaration	build_type=ament_python	description=TODO: Package description	depends=
+simulations/rospider_description/package.xml	name=rospider_description	version=0.0.0	license=TODO: License declaration	build_type=ament_python	description=TODO: Package description	depends=joint_state_publisher,joint_state_publisher_gui,robot_state_publisher,rviz2,urdf,xacro
+slam/package.xml	name=slam	version=0.0.0	license=TODO: License declaration	build_type=ament_python	description=TODO: Package description	depends=
+xf_mic_asr_offline/package.xml	name=xf_mic_asr_offline	version=0.0.0	license=TODO: License declaration	build_type=ament_cmake	description=TODO: Package description	depends=rclcpp,rclpy,ros_robot_controller_msgs,xf_mic_asr_offline_msgs
+xf_mic_asr_offline_msgs/package.xml	name=xf_mic_asr_offline_msgs	version=0.0.0	license=TODO: License declaration	build_type=ament_cmake	description=TODO: Package description	depends=rclcpp,rosidl_default_generators,rosidl_default_runtime

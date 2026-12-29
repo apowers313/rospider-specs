@@ -1,0 +1,49 @@
+# The container's operating system and top folder
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: cat /etc/os-release; echo; uname -a; echo; echo "shell: $SHELL"; date -u +%FT%TZ; echo; ls -la /
+# Cleaned as CONTRIBUTING.md says.
+
+PRETTY_NAME="Ubuntu 22.04.4 LTS"
+NAME="Ubuntu"
+VERSION_ID="22.04"
+VERSION="22.04.4 LTS (Jammy Jellyfish)"
+VERSION_CODENAME=jammy
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=jammy
+
+Linux ubuntu 4.9.337-tegra #1 SMP PREEMPT Tue Jun 11 16:07:05 PDT 2024 aarch64 aarch64 aarch64 GNU/Linux
+
+shell: /bin/bash
+2026-12-29T00:17:21Z
+
+total 1732
+drwxr-xr-x   - root root    4096 Dec 18  2025 .
+drwxr-xr-x   - root root    4096 Dec 18  2025 ..
+-rwxr-xr-x   1 root root       0 Apr 18  2024 .dockerenv
+drwxr-xr-x   - root root    4096 Feb 29  2024 :
+lrwxrwxrwx   1 root root       7 Feb 12  2024 bin -> usr/bin
+drwxr-xr-x   - root root    4096 Apr 18  2022 boot
+drwxr-xr-x  - root root    6140 Dec 28 18:54 dev
+drwxr-xr-x   - root root    4096 Mar 10  2026 etc
+drwxr-xr-x   - root root    4096 Feb 29  2024 home
+lrwxrwxrwx   1 root root       7 Feb 12  2024 lib -> usr/lib
+drwxr-xr-x   - root root    4096 Feb 16  2024 log
+drwxr-xr-x   - root root    4096 Feb 12  2024 media
+drwxr-xr-x   - root root    4096 Feb 12  2024 mnt
+drwxr-xr-x   - root root    4096 Feb 16  2024 opt
+dr-xr-xr-x - root root       0 Dec 28 18:54 proc
+drwx------   - root root    4096 Mar 10  2026 root
+-rwxrwxr-x   1 root root     100 Mar  1  2024 ros_entrypoint.sh
+-rwxrwxr-x   1 root root      99 Feb 16  2024 ros_entrypoint.sh~
+drwxr-xr-x   - root root    4096 Feb 29  2024 run
+lrwxrwxrwx   1 root root       8 Feb 12  2024 sbin -> usr/sbin
+drwxr-xr-x   - root root    4096 Feb 12  2024 srv
+dr-xr-xr-x  - root root       0 Jan  1  2000 sys
+drwxrwxrwt   - root root 1699840 Dec 28 21:22 tmp
+drwxr-xr-x   - root root    4096 Feb 12  2024 usr
+drwxr-xr-x   - root root    4096 Sep  8  2025 var

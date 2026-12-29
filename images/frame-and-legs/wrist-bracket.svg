@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 685" width="900" height="685" font-family="sans-serif" font-size="13">
+<title>Wrist bracket: flat faces and cross-sections</title>
+<desc>Measured from the shapes in the maker's robot model (Hiwonder/ROSpider, MIT License), not from a real part. Every panel is a map of two coordinates in millimeters of the frame gripper_link. The path data inside each panel is in millimeters.</desc>
+<rect width="900" height="685" fill="#ffffff"/>
+<text x="14" y="24" font-size="17" font-weight="bold" fill="#111111">Wrist bracket, 2 mm thick, coordinates of gripper_link in mm</text>
+<text x="14" y="56" font-weight="bold" fill="#111111">Face 1: x = -5.00</text><text x="14" y="72" font-size="12" fill="#444444">right = y, up = z</text>
+<g transform="translate(164.08 266.00) scale(12.0000 -12.0000)"><path d="M -4.99 15.00 L 5.00 15.00 A 4.85 4.85 0 0 0 9.20 12.56 A 4.85 4.85 0 0 0 9.53 8.43 A 4.99 4.99 0 0 1 9.20 6.65 L 9.20 2.00 L 4.00 1.92 L 4.00 4.12 L -4.00 4.12 L -4.00 2.00 L -9.20 2.00 L -9.20 6.81 A 6.31 6.31 0 0 1 -9.69 8.92 A 4.82 4.82 0 0 0 -9.84 10.02 A 4.85 4.85 0 0 0 -9.63 11.58 A 4.86 4.86 0 0 0 -8.84 13.10 A 4.84 4.84 0 0 0 -7.35 14.39 L -7.16 14.49 A 4.85 4.85 0 0 0 -6.10 14.87 A 4.87 4.87 0 0 0 -4.99 15.00 Z M 3.40 10.16 A 1.60 1.60 0 1 1 6.60 10.16 A 1.60 1.60 0 1 1 3.40 10.16 Z M -6.60 10.16 A 1.60 1.60 0 1 1 -3.40 10.16 A 1.60 1.60 0 1 1 -6.60 10.16 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line x1="164.1" x2="164.1" y1="80.0" y2="249.0" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="46.0" y="263.0">-9.84</text><text x="282.2" y="263.0" text-anchor="end">9.84</text><text x="288.2" y="243.0">1.92</text><text x="288.2" y="96.0">15.00</text></g>
+<text x="224.1" y="148.1" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+<text x="104.1" y="148.1" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+<text x="342" y="56" font-weight="bold" fill="#111111">Face 2: z = 0.00</text><text x="342" y="72" font-size="12" fill="#444444">right = x, up = y</text>
+<g transform="translate(412.44 196.40) scale(12.0000 -12.0000)"><path d="M -3.19 -9.20 L -3.00 -4.00 L -0.00 -4.00 A 4.00 4.00 0 0 1 0.98 -3.88 A 4.01 4.01 0 0 1 1.90 -3.52 A 4.00 4.00 0 0 1 3.12 -2.50 A 4.00 4.00 0 0 1 3.78 -1.30 A 4.00 4.00 0 0 1 3.98 0.39 A 4.00 4.00 0 0 1 2.96 2.69 A 4.00 4.00 0 0 1 0.90 3.90 A 4.01 4.01 0 0 1 -0.00 4.00 L -3.00 4.00 L -3.00 9.20 L -0.00 9.20 A 9.22 9.22 0 0 0 3.12 8.65 A 9.20 9.20 0 0 0 3.12 -8.66 A 9.19 9.19 0 0 0 -0.00 -9.20 L -3.19 -9.20 Z M 6.20 -0.00 A 0.80 0.80 0 1 1 7.80 -0.00 A 0.80 0.80 0 1 1 6.20 -0.00 Z M -0.80 7.00 A 0.80 0.80 0 1 1 0.80 7.00 A 0.80 0.80 0 1 1 -0.80 7.00 Z M -0.80 -7.00 A 0.80 0.80 0 1 1 0.80 -7.00 A 0.80 0.80 0 1 1 -0.80 -7.00 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line x1="412.4" x2="412.4" y1="80.0" y2="312.8" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<line y1="196.4" y2="196.4" x1="368.2" x2="528.7" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="374.2" y="326.8">-3.19</text><text x="522.7" y="326.8" text-anchor="end">9.19</text><text x="528.7" y="306.8">-9.20</text><text x="528.7" y="96.0">9.20</text></g>
+<text x="496.4" y="200.4" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+<text x="412.4" y="116.4" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+<text x="412.4" y="284.4" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+<text x="14" y="399" font-weight="bold" fill="#111111">Cut at y = 8.3</text><text x="14" y="415" font-size="12" fill="#444444">right = x, up = z</text>
+<g transform="translate(106.00 593.20) scale(12.0000 -12.0000)"><path d="M -5.00 1.98 L -5.00 13.69 L -4.38 13.70 L -3.00 13.70 L -3.00 12.39 L -1.00 12.39 L -1.00 7.92 L -3.00 7.92 L -3.00 3.00 A 1.00 1.00 0 0 1 -2.89 2.54 A 1.00 1.00 0 0 1 -2.36 2.06 A 1.00 1.00 0 0 1 -2.00 2.00 L 3.93 2.00 L 3.93 0.00 L -3.00 -0.00 A 1.98 1.98 0 0 0 -4.26 0.44 A 2.00 2.00 0 0 0 -5.00 1.98 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line x1="106.0" x2="106.0" y1="422.8" y2="599.2" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<line y1="593.2" y2="593.2" x1="40.0" x2="159.2" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="46.0" y="613.2">-5.00</text><text x="153.2" y="613.2" text-anchor="end">3.93</text><text x="159.2" y="593.2">-0.00</text><text x="159.2" y="438.8">13.70</text></g>
+</svg>

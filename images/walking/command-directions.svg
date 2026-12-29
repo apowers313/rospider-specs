@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 830" width="900" height="830" font-family="sans-serif">
+<title>Directions of a walking command, and what stride and height mean</title>
+<desc>Top left: the robot from above with the fields of a counted walk. Direction 0 is ahead, pi/2 left, pi back and 3 pi/2 right; a rotation above 0 turns to the left, counterclockwise seen from above, and one below 0 to the right. Top right: the same robot with the fields of a walk at a velocity. linear.x above 0 is ahead and below 0 back, linear.y above 0 is to the left and below 0 to the right, angular.z above 0 turns to the left and below 0 to the right. Bottom left: the three right legs from the side in the standard stance, with the hip axes 70 mm above the floor. Bottom right: the way of the right front foot, enlarged and seen from the body. It goes ahead through the air on half an ellipse, as long as the stride, here 40 mm, and as high as the height, here 15 mm, and then back along the floor. The body goes 1.5 strides ahead in one step, here 60 mm.</desc>
+<defs><marker id="ab" markerWidth="14" markerHeight="14" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0,0 L8,4 L0,8 z" fill="#1b4f8a"/></marker><marker id="ar" markerWidth="14" markerHeight="14" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0,0 L8,4 L0,8 z" fill="#b02020"/></marker><marker id="ak" markerWidth="14" markerHeight="14" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0,0 L8,4 L0,8 z" fill="#111"/></marker><marker id="aks" markerWidth="14" markerHeight="14" refX="1" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M8,0 L0,4 L8,8 z" fill="#111"/></marker></defs>
+<rect width="900" height="830" fill="#fff"/>
+<text x="450.0" y="30.0" font-size="19" text-anchor="middle" fill="#111" font-weight="bold">Directions of a walking command, and what stride and height mean</text>
+<text x="225.0" y="66.0" font-size="16" text-anchor="middle" fill="#111" font-weight="bold">Counted walk: direction and rotation</text>
+<text x="225.0" y="85.0" font-size="13" text-anchor="middle" fill="#111" >/controller/traveling, angles in rad</text>
+<polygon points="194.4,234.1 180.9,290.0 194.4,345.9 255.6,345.9 269.1,290.0 255.6,234.1" fill="#e8eef5" stroke="#111" stroke-width="2"/>
+<line x1="194.4" y1="234.1" x2="140.5" y2="191.8" stroke="#111" stroke-width="4" />
+<circle cx="140.5" cy="191.8" r="6" fill="#1b4f8a"/>
+<line x1="180.9" y1="290.0" x2="114.9" y2="290.0" stroke="#111" stroke-width="4" />
+<circle cx="114.9" cy="290.0" r="6" fill="#1b4f8a"/>
+<line x1="194.4" y1="345.9" x2="140.5" y2="388.2" stroke="#111" stroke-width="4" />
+<circle cx="140.5" cy="388.2" r="6" fill="#1b4f8a"/>
+<line x1="255.6" y1="345.9" x2="309.5" y2="388.2" stroke="#111" stroke-width="4" />
+<circle cx="309.5" cy="388.2" r="6" fill="#1b4f8a"/>
+<line x1="269.1" y1="290.0" x2="335.1" y2="290.0" stroke="#111" stroke-width="4" />
+<circle cx="335.1" cy="290.0" r="6" fill="#1b4f8a"/>
+<line x1="255.6" y1="234.1" x2="309.5" y2="191.8" stroke="#111" stroke-width="4" />
+<circle cx="309.5" cy="191.8" r="6" fill="#1b4f8a"/>
+<line x1="225.0" y1="226.0" x2="225.0" y2="132.0" stroke="#1b4f8a" stroke-width="4" marker-end="url(#ab)"/>
+<line x1="225.0" y1="354.0" x2="225.0" y2="434.0" stroke="#1b4f8a" stroke-width="4" marker-end="url(#ab)"/>
+<line x1="101.0" y1="290.0" x2="51.0" y2="290.0" stroke="#1b4f8a" stroke-width="4" marker-end="url(#ab)"/>
+<line x1="349.0" y1="290.0" x2="399.0" y2="290.0" stroke="#1b4f8a" stroke-width="4" marker-end="url(#ab)"/>
+<text x="225.0" y="120.0" font-size="15" text-anchor="middle" fill="#1b4f8a" font-weight="bold">direction 0: ahead</text>
+<text x="225.0" y="455.0" font-size="15" text-anchor="middle" fill="#1b4f8a" font-weight="bold">pi: back</text>
+<text x="67.0" y="276.0" font-size="15" text-anchor="middle" fill="#1b4f8a" font-weight="bold">pi/2</text>
+<text x="67.0" y="315.0" font-size="15" text-anchor="middle" fill="#1b4f8a" font-weight="bold">left</text>
+<text x="383.0" y="276.0" font-size="15" text-anchor="middle" fill="#1b4f8a" font-weight="bold">3 pi/2</text>
+<text x="383.0" y="315.0" font-size="15" text-anchor="middle" fill="#1b4f8a" font-weight="bold">right</text>
+<path d="M202.8,149.7 A142,142 0 0 0 133.7,181.2" fill="none" stroke="#b02020" stroke-width="3.5" marker-end="url(#ar)"/>
+<text x="115.0" y="146.0" font-size="14" text-anchor="end" fill="#b02020" font-weight="bold">rotation</text>
+<text x="115.0" y="164.0" font-size="14" text-anchor="end" fill="#b02020" font-weight="bold">above 0: left</text>
+<path d="M247.2,149.7 A142,142 0 0 1 316.3,181.2" fill="none" stroke="#b02020" stroke-width="3.5" marker-end="url(#ar)"/>
+<text x="335.0" y="146.0" font-size="14" text-anchor="start" fill="#b02020" font-weight="bold">rotation</text>
+<text x="335.0" y="164.0" font-size="14" text-anchor="start" fill="#b02020" font-weight="bold">below 0: right</text>
+<text x="225.0" y="295.0" font-size="13" text-anchor="middle" fill="#111" >robot</text>
+<text x="675.0" y="66.0" font-size="16" text-anchor="middle" fill="#111" font-weight="bold">Walk at a velocity: three signed numbers</text>
+<text x="675.0" y="85.0" font-size="13" text-anchor="middle" fill="#111" >/controller/cmd_vel, m/s and rad/s</text>
+<polygon points="644.4,234.1 630.9,290.0 644.4,345.9 705.6,345.9 719.1,290.0 705.6,234.1" fill="#e8eef5" stroke="#111" stroke-width="2"/>
+<line x1="644.4" y1="234.1" x2="590.5" y2="191.8" stroke="#111" stroke-width="4" />
+<circle cx="590.5" cy="191.8" r="6" fill="#1b4f8a"/>
+<line x1="630.9" y1="290.0" x2="564.9" y2="290.0" stroke="#111" stroke-width="4" />
+<circle cx="564.9" cy="290.0" r="6" fill="#1b4f8a"/>
+<line x1="644.4" y1="345.9" x2="590.5" y2="388.2" stroke="#111" stroke-width="4" />
+<circle cx="590.5" cy="388.2" r="6" fill="#1b4f8a"/>
+<line x1="705.6" y1="345.9" x2="759.5" y2="388.2" stroke="#111" stroke-width="4" />
+<circle cx="759.5" cy="388.2" r="6" fill="#1b4f8a"/>
+<line x1="719.1" y1="290.0" x2="785.1" y2="290.0" stroke="#111" stroke-width="4" />
+<circle cx="785.1" cy="290.0" r="6" fill="#1b4f8a"/>
+<line x1="705.6" y1="234.1" x2="759.5" y2="191.8" stroke="#111" stroke-width="4" />
+<circle cx="759.5" cy="191.8" r="6" fill="#1b4f8a"/>
+<line x1="675.0" y1="226.0" x2="675.0" y2="132.0" stroke="#1b4f8a" stroke-width="4" marker-end="url(#ab)"/>
+<line x1="675.0" y1="354.0" x2="675.0" y2="434.0" stroke="#1b4f8a" stroke-width="4" marker-end="url(#ab)"/>
+<line x1="551.0" y1="290.0" x2="501.0" y2="290.0" stroke="#1b4f8a" stroke-width="4" marker-end="url(#ab)"/>
+<line x1="799.0" y1="290.0" x2="849.0" y2="290.0" stroke="#1b4f8a" stroke-width="4" marker-end="url(#ab)"/>
+<text x="675.0" y="120.0" font-size="15" text-anchor="middle" fill="#1b4f8a" font-weight="bold">linear.x above 0: ahead</text>
+<text x="675.0" y="455.0" font-size="15" text-anchor="middle" fill="#1b4f8a" font-weight="bold">linear.x below 0: back</text>
+<text x="517.0" y="276.0" font-size="15" text-anchor="middle" fill="#1b4f8a" font-weight="bold">linear.y</text>
+<text x="517.0" y="315.0" font-size="15" text-anchor="middle" fill="#1b4f8a" font-weight="bold">above 0: left</text>
+<text x="833.0" y="276.0" font-size="15" text-anchor="middle" fill="#1b4f8a" font-weight="bold">linear.y</text>
+<text x="833.0" y="315.0" font-size="15" text-anchor="middle" fill="#1b4f8a" font-weight="bold">below 0: right</text>
+<path d="M652.8,149.7 A142,142 0 0 0 583.7,181.2" fill="none" stroke="#b02020" stroke-width="3.5" marker-end="url(#ar)"/>
+<text x="565.0" y="146.0" font-size="14" text-anchor="end" fill="#b02020" font-weight="bold">angular.z</text>
+<text x="565.0" y="164.0" font-size="14" text-anchor="end" fill="#b02020" font-weight="bold">above 0: left</text>
+<path d="M697.2,149.7 A142,142 0 0 1 766.3,181.2" fill="none" stroke="#b02020" stroke-width="3.5" marker-end="url(#ar)"/>
+<text x="785.0" y="146.0" font-size="14" text-anchor="start" fill="#b02020" font-weight="bold">angular.z</text>
+<text x="785.0" y="164.0" font-size="14" text-anchor="start" fill="#b02020" font-weight="bold">below 0: right</text>
+<text x="675.0" y="295.0" font-size="13" text-anchor="middle" fill="#111" >robot</text>
+<text x="225.0" y="482.0" font-size="12.5" text-anchor="middle" fill="#111" >With a rotation other than 0, pi/2 and 3 pi/2 do not move the robot.</text>
+<text x="675.0" y="482.0" font-size="12.5" text-anchor="middle" fill="#111" >A velocity of 0 does not stop the robot: it steps on the spot.</text>
+<line x1="20.0" y1="502.0" x2="880.0" y2="502.0" stroke="#bbb" stroke-width="1.5" />
+<text x="20.0" y="530.0" font-size="16" text-anchor="start" fill="#111" font-weight="bold">From the right side, standard stance</text>
+<text x="500.0" y="530.0" font-size="16" text-anchor="start" fill="#111" font-weight="bold">The way of the right front foot, seen from the body</text>
+<line x1="20.0" y1="680.0" x2="440.0" y2="680.0" stroke="#111" stroke-width="2" />
+<line x1="31.8" y1="610.0" x2="368.2" y2="610.0" stroke="#777" stroke-width="1.3" stroke-dasharray="5 4"/>
+<line x1="121.8" y1="610.0" x2="308.2" y2="610.0" stroke="#111" stroke-width="9" stroke-linecap="round"/>
+<path d="M121.8,610.0 L94.0,610.0 L59.4,557.2 L51.4,680.0" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="51.4" cy="680.0" r="5" fill="#1b4f8a"/>
+<path d="M215.0,610.0 L215.0,610.0 L215.0,556.8 L215.0,680.0" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="215.0" cy="680.0" r="5" fill="#1b4f8a"/>
+<path d="M308.2,610.0 L336.0,610.0 L370.6,557.2 L378.6,680.0" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="378.6" cy="680.0" r="5" fill="#1b4f8a"/>
+<path d="M378.6,680 A20.0,15 0 0 1 418.6,680" fill="none" stroke="#b02020" stroke-width="2.5" />
+<rect x="370.6" y="656" width="56" height="32" fill="none" stroke="#777" stroke-width="1.3"/>
+<line x1="85.0" y1="613.0" x2="85.0" y2="677.0" stroke="#111" stroke-width="1.6" marker-end="url(#ak)" marker-start="url(#aks)"/>
+<text x="95.0" y="650.0" font-size="13" text-anchor="start" fill="#111" >70 mm</text>
+<text x="163.0" y="597.0" font-size="13" text-anchor="middle" fill="#111" >hip axes</text>
+<text x="364.6" y="706.0" font-size="13" text-anchor="middle" fill="#111" >right front foot</text>
+<line x1="80.0" y1="706.0" x2="160.0" y2="706.0" stroke="#1b4f8a" stroke-width="4" marker-end="url(#ab)"/>
+<text x="70.0" y="711.0" font-size="14" text-anchor="end" fill="#1b4f8a" font-weight="bold">ahead</text>
+<text x="20.0" y="742.0" font-size="13" text-anchor="start" fill="#111" >To scale, from the numbers of the walking program;</text>
+<line x1="426.6" y1="656.0" x2="492.0" y2="560.0" stroke="#777" stroke-width="1" stroke-dasharray="5 4"/>
+<line x1="426.6" y1="688.0" x2="492.0" y2="702.0" stroke="#777" stroke-width="1" stroke-dasharray="5 4"/>
+<line x1="505.0" y1="680.0" x2="875.0" y2="680.0" stroke="#111" stroke-width="2" />
+<path d="M545,680 A100.0,75 0 0 1 645.0,605" fill="none" stroke="#b02020" stroke-width="4" marker-end="url(#ar)"/>
+<path d="M645.0,605 A100.0,75 0 0 1 745,671" fill="none" stroke="#b02020" stroke-width="4" marker-end="url(#ar)"/>
+<line x1="737.0" y1="693.0" x2="555.0" y2="693.0" stroke="#1b4f8a" stroke-width="4" marker-end="url(#ab)"/>
+<circle cx="545" cy="680" r="7" fill="#1b4f8a"/>
+<text x="645.0" y="591.0" font-size="14" text-anchor="middle" fill="#b02020" font-weight="bold">through the air</text>
+<text x="645.0" y="714.0" font-size="14" text-anchor="middle" fill="#1b4f8a" font-weight="bold">back along the floor</text>
+<line x1="659.0" y1="605.0" x2="783.0" y2="605.0" stroke="#777" stroke-width="1.2" stroke-dasharray="5 4"/>
+<line x1="775.0" y1="609.0" x2="775.0" y2="676.0" stroke="#111" stroke-width="1.8" marker-end="url(#ak)" marker-start="url(#aks)"/>
+<text x="787.0" y="639.5" font-size="15" text-anchor="start" fill="#111" font-weight="bold">height</text>
+<text x="787.0" y="657.5" font-size="13" text-anchor="start" fill="#111" >here 15 mm</text>
+<line x1="545.0" y1="731.0" x2="545.0" y2="745.0" stroke="#111" stroke-width="1.6" />
+<line x1="745.0" y1="731.0" x2="745.0" y2="745.0" stroke="#111" stroke-width="1.6" />
+<line x1="548.0" y1="738.0" x2="742.0" y2="738.0" stroke="#111" stroke-width="1.8" marker-end="url(#ak)" marker-start="url(#aks)"/>
+<text x="545.0" y="761.0" font-size="15" text-anchor="start" fill="#111" font-weight="bold">stride</text>
+<text x="605.0" y="761.0" font-size="13" text-anchor="start" fill="#111" >here 40 mm</text>
+<line x1="545.0" y1="781.0" x2="545.0" y2="795.0" stroke="#111" stroke-width="1.6" />
+<line x1="845.0" y1="781.0" x2="845.0" y2="795.0" stroke="#111" stroke-width="1.6" />
+<line x1="548.0" y1="788.0" x2="842.0" y2="788.0" stroke="#111" stroke-width="1.8" marker-end="url(#ak)" marker-start="url(#aks)"/>
+<text x="545.0" y="811.0" font-size="15" text-anchor="start" fill="#111" font-weight="bold">body</text>
+<text x="605.0" y="811.0" font-size="13" text-anchor="start" fill="#111" >goes 1.5 strides ahead in one step, here 60 mm</text>
+<text x="20.0" y="760.0" font-size="13" text-anchor="start" fill="#111" >the height of the real robot was not measured.</text>
+<text x="20.0" y="788.0" font-size="13" text-anchor="start" fill="#111" >Tried on the robot: counted walks with direction 0, and turns</text>
+<text x="20.0" y="806.0" font-size="13" text-anchor="start" fill="#111" >both ways. All else is read in the maker's code.</text>
+</svg>

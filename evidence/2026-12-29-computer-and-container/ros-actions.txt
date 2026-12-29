@@ -1,0 +1,8 @@
+# Actions and their types at the time of the reading
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: ros2 action list -t
+# Cleaned as CONTRIBUTING.md says.
+
+/arm_controller/follow_joint_trajectory [control_msgs/action/FollowJointTrajectory]
+/gripper_controller/follow_joint_trajectory [control_msgs/action/FollowJointTrajectory]
+/leg_controller/follow_joint_trajectory [control_msgs/action/FollowJointTrajectory]

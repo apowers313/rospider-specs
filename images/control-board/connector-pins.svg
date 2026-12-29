@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1184" width="900" height="1184" font-family="sans-serif" role="img">
+<title>The connectors of the control board with the number, signal and voltage of each contact</title>
+<desc>Upper side, seen from above with the power switch at the left: battery input J8 with ground above and battery plus, pin 1, below; a servo socket with, from above, 1 ground, 2 battery voltage VIN, 3 servo signal; the debug holes J1, from left to right 4 SWDCLK, 3 SWDIO, 2 ground, 1 3.3 V. Underside, board turned over: a servo socket, from left to right 3 signal, 2 VIN, 1 ground; the I2C headers P01 and P02, from left to right 1 5 V, 2 ground, 3 data, 4 clock. Into the mouth: charger jack DC-IN with plus at the center pin; USB-1 with 1 5 V, 2 D-, 3 D+, 4 ground; and the contacts of the USB-C sockets 5V5A-OUT and UART as lists by name.</desc>
+<rect width="900" height="1184" fill="#fff"/>
+<text x="450" y="28" font-size="18" text-anchor="middle" font-weight="bold" fill="#111">The connectors of the control board, as you see them when plugging in</text>
+<rect x="12" y="46" width="876" height="28" fill="#dfe7f0"/>
+<text x="24" y="65" font-size="14" text-anchor="start" font-weight="bold" fill="#111">On the upper side, seen from above</text>
+<text x="876" y="65" font-size="13" text-anchor="end" fill="#111">power switch at the left</text>
+<text x="24" y="98" font-size="14" text-anchor="start" font-weight="bold" fill="#111">J8, battery input</text>
+<text x="24" y="117" font-size="13" text-anchor="start" fill="#111">Pin 1: the terminal marked +, next to the charger jack (inferred)</text>
+<rect x="86" y="132" width="102" height="124.8" rx="3" fill="#f3f3f3" stroke="#111" stroke-width="2"/>
+<polyline points="147,163.92 204,163.92" fill="none" stroke="#111" stroke-width="1.2"/>
+<circle cx="137" cy="163.92" r="10" fill="#333" stroke="#111" stroke-width="1.5"/><text x="137" y="168.42" font-size="13" text-anchor="middle" font-weight="bold" fill="#fff">2</text>
+<path d="M46,163.92 h30 m-8,-5 l8,5 l-8,5" fill="none" stroke="#111" stroke-width="2"/>
+<text x="108" y="168.92" font-size="16" text-anchor="middle" font-weight="bold" fill="#111">-</text>
+<text x="210" y="168.42" font-size="13" text-anchor="start" fill="#111">ground</text>
+<polyline points="147,224.88 204,224.88" fill="none" stroke="#111" stroke-width="1.2"/>
+<circle cx="137" cy="224.88" r="10" fill="#a01010" stroke="#111" stroke-width="1.5"/><text x="137" y="229.38" font-size="13" text-anchor="middle" font-weight="bold" fill="#fff">1</text>
+<path d="M46,224.88 h30 m-8,-5 l8,5 l-8,5" fill="none" stroke="#111" stroke-width="2"/>
+<text x="108" y="229.88" font-size="16" text-anchor="middle" font-weight="bold" fill="#111">+</text>
+<text x="210" y="229.38" font-size="13" text-anchor="start" fill="#111">battery plus, 11.1 V nominal,</text>
+<text x="210" y="245.88" font-size="13" text-anchor="start" fill="#111">live also with the switch off</text>
+<text x="24" y="198.4" font-size="13" text-anchor="start" fill="#111">wires</text>
+<text x="462" y="98" font-size="14" text-anchor="start" font-weight="bold" fill="#111">Four of the ten servo sockets P1 to P10 (one shown)</text>
+<text x="462" y="117" font-size="13" text-anchor="start" fill="#111">Pin 1: the contact at the printed minus sign (inferred)</text>
+<rect x="505" y="143" width="34" height="82" rx="3" fill="#f3f3f3" stroke="#111" stroke-width="2"/>
+<polyline points="532,160 556,160" fill="none" stroke="#111" stroke-width="1.2"/>
+<circle cx="522" cy="160" r="10" fill="#333" stroke="#111" stroke-width="1.5"/><text x="522" y="164.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#fff">1</text>
+<text x="492" y="165" font-size="15" text-anchor="middle" font-weight="bold" fill="#111">-</text>
+<text x="562" y="164.5" font-size="13" text-anchor="start" fill="#111">ground</text>
+<polyline points="532,184 556,184" fill="none" stroke="#111" stroke-width="1.2"/>
+<circle cx="522" cy="184" r="10" fill="#a01010" stroke="#111" stroke-width="1.5"/><text x="522" y="188.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#fff">2</text>
+<text x="492" y="189" font-size="15" text-anchor="middle" font-weight="bold" fill="#111">+</text>
+<text x="562" y="188.5" font-size="13" text-anchor="start" fill="#111">VIN, 11.1 V nominal, behind the power switch</text>
+<polyline points="532,208 556,208" fill="none" stroke="#111" stroke-width="1.2"/>
+<circle cx="522" cy="208" r="10" fill="#fff" stroke="#111" stroke-width="1.5"/><text x="522" y="212.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#111">3</text>
+<text x="492" y="213" font-size="15" text-anchor="middle" font-weight="bold" fill="#111">S</text>
+<text x="562" y="212.5" font-size="13" text-anchor="start" fill="#111">SERVO_SIGNAL, 3.3 V (inferred)</text>
+<text x="462" y="248" font-size="13" text-anchor="start" font-weight="bold" fill="#a01010">Never connect a Jetson Nano or a 5 V part here.</text>
+<text x="24" y="306" font-size="14" text-anchor="start" font-weight="bold" fill="#111">J1, debug header of the microcontroller: four empty holes</text>
+<text x="24" y="325" font-size="13" text-anchor="start" fill="#111">Pin 1: the hole with the square pad (inferred)</text>
+<polyline points="52,366 52,463 146,463" fill="none" stroke="#111" stroke-width="1.2"/>
+<circle cx="52" cy="356" r="10" fill="#fff" stroke="#111" stroke-width="1.5"/><text x="52" y="360.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#111">4</text>
+<text x="152" y="467.5" font-size="13" text-anchor="start" fill="#111">SWDCLK, 3.3 V</text>
+<polyline points="76,366 76,440 146,440" fill="none" stroke="#111" stroke-width="1.2"/>
+<circle cx="76" cy="356" r="10" fill="#fff" stroke="#111" stroke-width="1.5"/><text x="76" y="360.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#111">3</text>
+<text x="152" y="444.5" font-size="13" text-anchor="start" fill="#111">SWDIO, 3.3 V</text>
+<polyline points="100,366 100,417 146,417" fill="none" stroke="#111" stroke-width="1.2"/>
+<circle cx="100" cy="356" r="10" fill="#333" stroke="#111" stroke-width="1.5"/><text x="100" y="360.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#fff">2</text>
+<text x="152" y="421.5" font-size="13" text-anchor="start" fill="#111">ground</text>
+<polyline points="124,366 124,394 146,394" fill="none" stroke="#111" stroke-width="1.2"/>
+<rect x="114" y="346" width="20" height="20" fill="#f7e27a" stroke="#111" stroke-width="1.5"/><text x="124" y="360.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#111">1</text>
+<text x="152" y="398.5" font-size="13" text-anchor="start" fill="#111">3V3, 3.3 V out; never put 5 V on it</text>
+<text x="462" y="306" font-size="14" text-anchor="start" font-weight="bold" fill="#111">What the marks mean</text>
+<circle cx="474" cy="330" r="8" fill="#a01010" stroke="#111" stroke-width="1.5"/>
+<text x="492" y="334.5" font-size="13" text-anchor="start" fill="#111">battery or charger voltage, up to about 12.6 V</text>
+<circle cx="474" cy="352" r="8" fill="#f0a030" stroke="#111" stroke-width="1.5"/>
+<text x="492" y="356.5" font-size="13" text-anchor="start" fill="#111">5 V supply</text>
+<circle cx="474" cy="374" r="8" fill="#f7e27a" stroke="#111" stroke-width="1.5"/>
+<text x="492" y="378.5" font-size="13" text-anchor="start" fill="#111">3.3 V supply</text>
+<circle cx="474" cy="396" r="8" fill="#333" stroke="#111" stroke-width="1.5"/>
+<text x="492" y="400.5" font-size="13" text-anchor="start" fill="#111">ground</text>
+<circle cx="474" cy="418" r="8" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="492" y="422.5" font-size="13" text-anchor="start" fill="#111">signal</text>
+<circle cx="474" cy="440" r="8" fill="#fff" stroke="#888" stroke-width="1.5" stroke-dasharray="3 2"/>
+<text x="492" y="444.5" font-size="13" text-anchor="start" fill="#111">not connected</text>
+<text x="462" y="467" font-size="13" text-anchor="start" fill="#111">&quot;In&quot; and &quot;out&quot; are as seen from the control board. In the</text>
+<text x="462" y="484" font-size="13" text-anchor="start" fill="#111">rows of contacts, the spacing is to scale (inferred sizes).</text>
+<rect x="12" y="496" width="876" height="28" fill="#dfe7f0"/>
+<text x="24" y="515" font-size="14" text-anchor="start" font-weight="bold" fill="#111">On the underside, board turned over from left to right (inferred)</text>
+<text x="876" y="515" font-size="13" text-anchor="end" fill="#111">power switch at the right</text>
+<text x="24" y="548" font-size="14" text-anchor="start" font-weight="bold" fill="#111">Six more servo sockets, two groups of three (one shown)</text>
+<text x="24" y="567" font-size="13" text-anchor="start" fill="#111">Pin 1: inferred from the solder joints; print not known</text>
+<rect x="35" y="581" width="94" height="34" rx="3" fill="#f3f3f3" stroke="#111" stroke-width="2"/>
+<polyline points="52,608 52,682 130,682" fill="none" stroke="#111" stroke-width="1.2"/>
+<circle cx="52" cy="598" r="10" fill="#fff" stroke="#111" stroke-width="1.5"/><text x="52" y="602.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#111">3</text>
+<text x="136" y="686.5" font-size="13" text-anchor="start" fill="#111">SERVO_SIGNAL, 3.3 V (inferred)</text>
+<polyline points="82,608 82,659 130,659" fill="none" stroke="#111" stroke-width="1.2"/>
+<circle cx="82" cy="598" r="10" fill="#a01010" stroke="#111" stroke-width="1.5"/><text x="82" y="602.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#fff">2</text>
+<text x="136" y="663.5" font-size="13" text-anchor="start" fill="#111">VIN, 11.1 V nominal; never a 5 V part here</text>
+<polyline points="112,608 112,636 130,636" fill="none" stroke="#111" stroke-width="1.2"/>
+<circle cx="112" cy="598" r="10" fill="#333" stroke="#111" stroke-width="1.5"/><text x="112" y="602.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#fff">1</text>
+<text x="136" y="640.5" font-size="13" text-anchor="start" fill="#111">ground</text>
+<text x="462" y="548" font-size="14" text-anchor="start" font-weight="bold" fill="#111">P02 (left, for the display) and P01 (right); one shown</text>
+<text x="462" y="567" font-size="13" text-anchor="start" fill="#111">Pin 1: the contact marked 5V (inferred)</text>
+<rect x="473" y="581" width="124" height="34" rx="3" fill="#f3f3f3" stroke="#111" stroke-width="2"/>
+<polyline points="490,608 490,705 598,705" fill="none" stroke="#111" stroke-width="1.2"/>
+<circle cx="490" cy="598" r="10" fill="#f0a030" stroke="#111" stroke-width="1.5"/><text x="490" y="602.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#111">1</text>
+<text x="604" y="709.5" font-size="13" text-anchor="start" fill="#111">5V, 5 V out</text>
+<polyline points="520,608 520,682 598,682" fill="none" stroke="#111" stroke-width="1.2"/>
+<circle cx="520" cy="598" r="10" fill="#333" stroke="#111" stroke-width="1.5"/><text x="520" y="602.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#fff">2</text>
+<text x="604" y="686.5" font-size="13" text-anchor="start" fill="#111">ground</text>
+<polyline points="550,608 550,659 598,659" fill="none" stroke="#111" stroke-width="1.2"/>
+<circle cx="550" cy="598" r="10" fill="#fff" stroke="#111" stroke-width="1.5"/><text x="550" y="602.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#111">3</text>
+<text x="604" y="663.5" font-size="13" text-anchor="start" fill="#111">SDA (on P01: SDA1), 3.3 V</text>
+<polyline points="580,608 580,636 598,636" fill="none" stroke="#111" stroke-width="1.2"/>
+<circle cx="580" cy="598" r="10" fill="#fff" stroke="#111" stroke-width="1.5"/><text x="580" y="602.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#111">4</text>
+<text x="604" y="640.5" font-size="13" text-anchor="start" fill="#111">SCL (on P01: SCL1), 3.3 V</text>
+<rect x="12" y="726" width="876" height="28" fill="#dfe7f0"/>
+<text x="24" y="745" font-size="14" text-anchor="start" font-weight="bold" fill="#111">At the edges, seen into the mouth of the socket</text>
+<text x="876" y="745" font-size="13" text-anchor="end" fill="#111">shapes not to scale</text>
+<text x="24" y="778" font-size="14" text-anchor="start" font-weight="bold" fill="#111">DC-IN, charger jack, left edge</text>
+<text x="24" y="797" font-size="13" text-anchor="start" fill="#111">Pin 1: the center pin (inferred)</text>
+<circle cx="74" cy="858" r="42" fill="#f3f3f3" stroke="#111" stroke-width="2"/>
+<circle cx="74" cy="858" r="33" fill="none" stroke="#333" stroke-width="8"/>
+<path d="M86,858 h32" stroke="#fff" stroke-width="7"/>
+<polyline points="84,858 140,858" fill="none" stroke="#111" stroke-width="1.2"/><polyline points="98,834 114,818 140,818" fill="none" stroke="#111" stroke-width="1.2"/>
+<circle cx="74" cy="858" r="10" fill="#a01010" stroke="#111" stroke-width="1.5"/><text x="74" y="862.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#fff">1</text>
+<text x="146" y="822.5" font-size="13" text-anchor="start" fill="#111">2: ground, the sleeve</text>
+<text x="146" y="862.5" font-size="13" text-anchor="start" fill="#111">1: charger plus, 12.6 V in;</text>
+<text x="146" y="879" font-size="13" text-anchor="start" fill="#111">without the charger, battery voltage at all times</text>
+<text x="146" y="902" font-size="13" text-anchor="start" fill="#111">3: ground, switched contact of the sleeve;</text>
+<text x="146" y="918" font-size="13" text-anchor="start" fill="#111">its place is not known</text>
+<text x="462" y="778" font-size="14" text-anchor="start" font-weight="bold" fill="#111">USB-1, printed USB-OTG, right edge: gamepad receiver</text>
+<text x="462" y="797" font-size="13" text-anchor="start" fill="#111">Pin 1: which end of the row is up is not known</text>
+<rect x="488" y="816" width="48" height="112" rx="3" fill="#f3f3f3" stroke="#111" stroke-width="2"/>
+<polyline points="522,835 558,835" fill="none" stroke="#111" stroke-width="1.2"/>
+<circle cx="512" cy="835" r="10" fill="#f0a030" stroke="#111" stroke-width="1.5"/><text x="512" y="839.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#111">1</text>
+<text x="564" y="839.5" font-size="13" text-anchor="start" fill="#111">VCC, 5 V out, no fuse</text>
+<polyline points="522,860 558,860" fill="none" stroke="#111" stroke-width="1.2"/>
+<circle cx="512" cy="860" r="10" fill="#fff" stroke="#111" stroke-width="1.5"/><text x="512" y="864.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#111">2</text>
+<text x="564" y="864.5" font-size="13" text-anchor="start" fill="#111">D-, voltage not recorded</text>
+<polyline points="522,885 558,885" fill="none" stroke="#111" stroke-width="1.2"/>
+<circle cx="512" cy="885" r="10" fill="#fff" stroke="#111" stroke-width="1.5"/><text x="512" y="889.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#111">3</text>
+<text x="564" y="889.5" font-size="13" text-anchor="start" fill="#111">D+, voltage not recorded</text>
+<polyline points="522,910 558,910" fill="none" stroke="#111" stroke-width="1.2"/>
+<circle cx="512" cy="910" r="10" fill="#333" stroke="#111" stroke-width="1.5"/><text x="512" y="914.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#fff">4</text>
+<text x="564" y="914.5" font-size="13" text-anchor="start" fill="#111">GND, ground</text>
+<text x="24" y="964" font-size="14" text-anchor="start" font-weight="bold" fill="#111">Two USB-C sockets that look alike: read the print before you plug in</text>
+<text x="24" y="983" font-size="13" text-anchor="start" fill="#111">16 contacts each. Where each contact lies in the mouth is not recorded, so they are listed by name. No voltage is recorded for the signals.</text>
+<rect x="24" y="999" width="66" height="26" rx="13" fill="#f3f3f3" stroke="#111" stroke-width="2"/>
+<rect x="37" y="1009" width="40" height="6" rx="3" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="102" y="1010" font-size="14" text-anchor="start" font-weight="bold" fill="#111">5V5A-OUT, printed 5V5A OUT, right edge</text>
+<text x="102" y="1027" font-size="13" text-anchor="start" fill="#111">supply of the computer, and nothing else</text>
+<circle cx="36" cy="1052" r="7" fill="#f0a030" stroke="#111" stroke-width="1.5"/>
+<text x="52" y="1056.5" font-size="13" text-anchor="start" font-weight="bold" fill="#111">A4, A9</text>
+<text x="116" y="1056.5" font-size="13" text-anchor="start" fill="#111">VBUS, 5 V out</text>
+<circle cx="36" cy="1074" r="7" fill="#333" stroke="#111" stroke-width="1.5"/>
+<text x="52" y="1078.5" font-size="13" text-anchor="start" font-weight="bold" fill="#111">A1, A12</text>
+<text x="116" y="1078.5" font-size="13" text-anchor="start" fill="#111">GND1, ground</text>
+<circle cx="36" cy="1096" r="7" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="52" y="1100.5" font-size="13" text-anchor="start" font-weight="bold" fill="#111">A5, B5</text>
+<text x="116" y="1100.5" font-size="13" text-anchor="start" fill="#111">CC1, CC2, to the chip U4</text>
+<circle cx="36" cy="1118" r="7" fill="#fff" stroke="#888" stroke-width="1.5" stroke-dasharray="3 2"/>
+<text x="52" y="1122.5" font-size="13" text-anchor="start" font-weight="bold" fill="#111">A6, B6</text>
+<text x="116" y="1122.5" font-size="13" text-anchor="start" fill="#111">DP, not connected</text>
+<circle cx="36" cy="1140" r="7" fill="#fff" stroke="#888" stroke-width="1.5" stroke-dasharray="3 2"/>
+<text x="52" y="1144.5" font-size="13" text-anchor="start" font-weight="bold" fill="#111">A7, B7</text>
+<text x="116" y="1144.5" font-size="13" text-anchor="start" fill="#111">DM, not connected</text>
+<circle cx="36" cy="1162" r="7" fill="#fff" stroke="#888" stroke-width="1.5" stroke-dasharray="3 2"/>
+<text x="52" y="1166.5" font-size="13" text-anchor="start" font-weight="bold" fill="#111">A8, B8</text>
+<text x="116" y="1166.5" font-size="13" text-anchor="start" fill="#111">SBU1, SBU2, not connected</text>
+<rect x="462" y="999" width="66" height="26" rx="13" fill="#f3f3f3" stroke="#111" stroke-width="2"/>
+<rect x="475" y="1009" width="40" height="6" rx="3" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="540" y="1010" font-size="14" text-anchor="start" font-weight="bold" fill="#111">UART, printed UART, right edge</text>
+<text x="540" y="1027" font-size="13" text-anchor="start" fill="#111">data link to the computer</text>
+<circle cx="474" cy="1052" r="7" fill="#f0a030" stroke="#111" stroke-width="1.5"/>
+<text x="490" y="1056.5" font-size="13" text-anchor="start" font-weight="bold" fill="#111">A4, A9</text>
+<text x="554" y="1056.5" font-size="13" text-anchor="start" fill="#111">VBUS, 5 V in, from the computer</text>
+<circle cx="474" cy="1074" r="7" fill="#333" stroke="#111" stroke-width="1.5"/>
+<text x="490" y="1078.5" font-size="13" text-anchor="start" font-weight="bold" fill="#111">A1, A12</text>
+<text x="554" y="1078.5" font-size="13" text-anchor="start" fill="#111">ground</text>
+<circle cx="474" cy="1096" r="7" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="490" y="1100.5" font-size="13" text-anchor="start" font-weight="bold" fill="#111">A5, B5</text>
+<text x="554" y="1100.5" font-size="13" text-anchor="start" fill="#111">CC1, CC2, 5.1 kohm to ground each</text>
+<circle cx="474" cy="1118" r="7" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="490" y="1122.5" font-size="13" text-anchor="start" font-weight="bold" fill="#111">A6, B6</text>
+<text x="554" y="1122.5" font-size="13" text-anchor="start" fill="#111">USB1_D+</text>
+<circle cx="474" cy="1140" r="7" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="490" y="1144.5" font-size="13" text-anchor="start" font-weight="bold" fill="#111">A7, B7</text>
+<text x="554" y="1144.5" font-size="13" text-anchor="start" fill="#111">USB1_D-</text>
+<circle cx="474" cy="1162" r="7" fill="#fff" stroke="#888" stroke-width="1.5" stroke-dasharray="3 2"/>
+<text x="490" y="1166.5" font-size="13" text-anchor="start" font-weight="bold" fill="#111">A8, B8</text>
+<text x="554" y="1166.5" font-size="13" text-anchor="start" fill="#111">SBU1, SBU2, not connected</text>
+</svg>

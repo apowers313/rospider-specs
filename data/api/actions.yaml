@@ -1,0 +1,104 @@
+about: One record per ROS 2 action (a long-running request that reports progress and can be canceled) that a program can use on the robot.
+index: name
+require: [origin]
+fields:
+  name: {type: string, required: true, label: Action, meaning: "The full action name."}
+  type: {type: string, required: true, ref: "data/api/message-types.yaml#name", meaning: "The action type, written package/action/Name."}
+  node: {type: string, required: true, ref: "data/api/nodes.yaml#name", meaning: "The node that carries the action out, by its full name as in data/api/nodes.yaml."}
+  goal: {type: string, required: true, meaning: "What is asked for."}
+  feedback: {type: string, meaning: "What is reported while it runs; n/a if the type has no progress fields."}
+  result: {type: string, meaning: "What is reported at the end, and whether that is measured or only assumed."}
+  can_cancel: {type: boolean, label: Can be canceled, meaning: "True if a cancel request really stops the work."}
+  after_cancel: {type: string, meaning: "The state the robot is left in after a cancel."}
+  moves_robot: {type: boolean, required: true, label: Moves the robot, meaning: "True if using it can make any joint move or let any joint go limp, directly or by starting or commanding something that does."}
+  hazards: {type: list, ref: "data/hazards.yaml#id", meaning: "Ids of the records in data/hazards.yaml that apply to using this. Read them before you use it."}
+  on_failure: {type: string, meaning: "What the caller sees when the goal is refused or cannot be reached."}
+  page: {type: string, ref: page, meaning: "The page that describes how to use it."}
+records:
+  - id: arm-controller-follow-joint-trajectory
+    name: "/arm_controller/follow_joint_trajectory"
+    type: control_msgs/action/FollowJointTrajectory
+    node: "/controller_manager"
+    goal: "Move the arm joints 1 to 4 through a list of points: joint angles in radians, each with the time from the start. The goal must name joint1, joint2, joint3 and joint4."
+    feedback: "Nothing is reported while it runs; the code prepares a progress message but never sends it."
+    result: "Success once the time of the last point has passed; assumed, not measured."
+    can_cancel: {value: false, known_by: inferred, evidence: ["source:maker-code src/driver/servo_controller/servo_controller/joint_trajectory_action_controller.py, function __init__"], reason: "The maker's program gives ROS 2 no function that decides about cancel requests, and ROS 2 then refuses every one."}
+    after_cancel: n/a
+    moves_robot: true
+    hazards: n/a
+    on_failure: "The goal is accepted and then aborted if it has no points, lacks one of the joints, or its first point has no positions. Judge by the status of the goal: in the first two cases `error_code` stays 0, which means success; in the third it is -1 (INVALID_GOAL). `error_string` is always empty."
+    page: api/manipulator.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/servo_controller/servo_controller/joint_trajectory_action_controller.py, function follow_trajectory_callback", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml", "evidence/2026-12-29-computer-and-container/ros-actions.txt /arm_controller/follow_joint_trajectory"]
+    note: "Points at the same time as the one before are skipped without a word, a first point at time 0 too. A later point without positions sends every joint of the group to angle 0; a point with too few of them aborts the goal before anything moves. A start time in `trajectory.header.stamp` is honored: 0 means now. Angles beyond the servo's range are cut to it without a word. The maker's settings file lists joint4 twice and joint5 not at all, so this action does not turn the gripper joint 5; use /servo_controller for it."
+
+  - id: gripper-controller-follow-joint-trajectory
+    name: "/gripper_controller/follow_joint_trajectory"
+    type: control_msgs/action/FollowJointTrajectory
+    node: "/controller_manager"
+    goal: "Move the gripper through a list of points: joint angles in radians, each with the time from the start. The goal must name r_joint."
+    feedback: "Nothing is reported while it runs; the code prepares a progress message but never sends it."
+    result: "Success once the time of the last point has passed; assumed, not measured."
+    can_cancel: {value: false, known_by: inferred, evidence: ["source:maker-code src/driver/servo_controller/servo_controller/joint_trajectory_action_controller.py, function __init__"], reason: "The maker's program gives ROS 2 no function that decides about cancel requests, and ROS 2 then refuses every one."}
+    after_cancel: n/a
+    moves_robot: true
+    hazards: n/a
+    on_failure: "The goal is accepted and then aborted if it has no points, lacks one of the joints, or its first point has no positions. Judge by the status of the goal: in the first two cases `error_code` stays 0, which means success; in the third it is -1 (INVALID_GOAL). `error_string` is always empty."
+    page: api/manipulator.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/servo_controller/servo_controller/joint_trajectory_action_controller.py, function follow_trajectory_callback", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml", "evidence/2026-12-29-computer-and-container/ros-actions.txt /gripper_controller/follow_joint_trajectory"]
+    note: "Points at the same time as the one before are skipped without a word, a first point at time 0 too. A later point without positions sends every joint of the group to angle 0; a point with too few of them aborts the goal before anything moves. A start time in `trajectory.header.stamp` is honored: 0 means now. Angles beyond the servo's range are cut to it without a word."
+
+  - id: leg-controller-follow-joint-trajectory
+    name: "/leg_controller/follow_joint_trajectory"
+    type: control_msgs/action/FollowJointTrajectory
+    node: "/controller_manager"
+    goal: "Move the 18 leg joints through a list of points: joint angles in radians, each with the time from the start. The goal must name all 18 leg joints, such as coxa_LF_joint."
+    feedback: "Nothing is reported while it runs; the code prepares a progress message but never sends it."
+    result: "Success once the time of the last point has passed; assumed, not measured."
+    can_cancel: {value: false, known_by: inferred, evidence: ["source:maker-code src/driver/servo_controller/servo_controller/joint_trajectory_action_controller.py, function __init__"], reason: "The maker's program gives ROS 2 no function that decides about cancel requests, and ROS 2 then refuses every one."}
+    after_cancel: n/a
+    moves_robot: true
+    hazards: n/a
+    on_failure: "The goal is accepted and then aborted if it has no points, lacks one of the joints, or its first point has no positions. Judge by the status of the goal: in the first two cases `error_code` stays 0, which means success; in the third it is -1 (INVALID_GOAL). `error_string` is always empty."
+    page: api/ros2-services.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/servo_controller/servo_controller/joint_trajectory_action_controller.py, function follow_trajectory_callback", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml", "evidence/2026-12-29-computer-and-container/ros-actions.txt /leg_controller/follow_joint_trajectory"]
+    note: "Points at the same time as the one before are skipped without a word, a first point at time 0 too. A later point without positions sends every joint of the group to angle 0; a point with too few of them aborts the goal before anything moves. A start time in `trajectory.header.stamp` is honored: 0 means now. Angles beyond the servo's range are cut to it without a word. The leg positions go to the servos without the walking program knowing of it."
+
+  - id: navigate-to-pose
+    name: "/navigate_to_pose"
+    type: nav2_msgs/action/NavigateToPose
+    node: "/bt_navigator"
+    goal: "A place on the map: position in meters and orientation, in the frame map. The name of a behavior tree may stay empty."
+    feedback: "Position now, time under way, estimated time left, number of recoveries, distance left."
+    result: "Reached, given up or canceled; worked out from the position on the map."
+    can_cancel: true
+    after_cancel: "Nav2 sends a velocity of zero; by the maker's code the legs go on stepping on the spot until a Traveling message with gait 0 ends it."
+    moves_robot: true
+    hazards: [velocity-command-never-ends]
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["source:maker-code src/navigation/launch/include/navigation_base.launch.py", "source:nav2-source"]
+    note: "It exists only while navigation runs. Not tried on the robot."
+
+  - id: follow-waypoints
+    name: "/follow_waypoints"
+    type: nav2_msgs/action/FollowWaypoints
+    node: "/waypoint_follower"
+    goal: "A list of places on the map, walked to in order with a wait of 200 ms at each."
+    feedback: "The number of the place it is walking to."
+    result: "Reached, given up or canceled; worked out from the position on the map."
+    can_cancel: true
+    after_cancel: "Nav2 sends a velocity of zero; by the maker's code the legs go on stepping on the spot until a Traveling message with gait 0 ends it."
+    moves_robot: true
+    hazards: [velocity-command-never-ends]
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["source:maker-code src/navigation/launch/include/navigation_base.launch.py", "source:nav2-source"]
+    note: "It exists only while navigation runs. Not tried on the robot."

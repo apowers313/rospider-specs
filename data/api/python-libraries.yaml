@@ -1,0 +1,2733 @@
+about: One record per Python library of the maker that a program can import, and one per class, function or method in it that is worth calling. What a compiled library file is, and which terms it comes under, is in data/software/closed-libraries.yaml.
+complete: true
+index: name
+require: [origin]
+fields:
+  name: {type: string, required: true, meaning: "The library's module name, or the name of the class, function or method."}
+  kind: {type: string, required: true, values: [library, callable], meaning: "library: a module that can be imported. callable: a class, function or method in one."}
+  group: {type: string, required: true, values: [control-board, leg-motion, arm-motion, stored-motion-player, helpers, other], meaning: "The subject it belongs to; each group but 'other' has its own section on the page."}
+  closed_library: {type: string, ref: "data/software/closed-libraries.yaml#library", label: Compiled file, meaning: "The file name of the compiled library that holds it, as written in data/software/closed-libraries.yaml; n/a for code that has its source."}
+  purpose: {type: string, required: true, meaning: "What it does, in one sentence."}
+  import_line: {type: string, label: Import, meaning: "The Python line that makes it available."}
+  source_public: {type: string, values: ["yes", "no", partly], label: Source public, meaning: "Whether its source code is published; 'no' for a library that exists only in compiled form."}
+  opens: {type: string, label: Takes hold of, meaning: "The device, port or pins it opens and keeps while in use, or 'nothing'; two programs cannot safely share one."}
+  needs_ros: {type: boolean, label: Needs ROS, meaning: "True if it works only with ROS 2 set up and running."}
+  call: {type: string, meaning: "How it is called: the name with its arguments and their defaults. n/a for a library. Never a default that is a key, a token, a password, an account or a network name."}
+  arguments: {type: list, meaning: "One entry per argument, each in double quotes and without a colon, written \"name -- meaning, unit, allowed values\". n/a for a library, and for a call without arguments."}
+  returns: {type: string, meaning: "What it returns, with unit, and what it returns on failure. n/a for a library."}
+  moves_robot: {type: boolean, required: true, label: Moves the robot, meaning: "True if using it can make any joint move or let any joint go limp, directly or by starting or commanding something that does."}
+  hazards: {type: list, ref: "data/hazards.yaml#id", meaning: "Ids of the records in data/hazards.yaml that apply to using this. Read them before you use it."}
+  ros_alternative: {type: string, label: ROS interface for the same, meaning: "The topic or service that does the same through the robot's running programs, or 'none' if there is no such interface."}
+records:
+  - id: lib-ros-robot-controller-sdk
+    name: "ros_robot_controller.ros_robot_controller_sdk"
+    kind: "library"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Talks to the control board over its serial link: servos, buzzer, light, display, battery, buttons, motion sensor and gamepad."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    opens: "/dev/rrc"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: true
+    hazards: ["serial-port-reset-lines"]
+    ros_alternative: "the topics and services of /ros_robot_controller"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py class Board"]
+    note: "It is one file that needs only pySerial, so it also works outside ROS and outside the container. The maker's desktop programs carry copies of it."
+
+  - id: lib-controller-client
+    name: "controller.controller_client"
+    kind: "library"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Sends walking, body and stored motion commands to the running walking program; the easiest way in from Python."
+    import_line: "from controller.controller_client import ControllerClient"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: true
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: "the topics and the service of /controller"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/controller_client.py"]
+
+  - id: lib-step-controller
+    name: "controller.step_controller"
+    kind: "library"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "The walking program itself as a class: works out steps and body poses and sends the leg servo positions."
+    import_line: "from controller.step_controller import StepController"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: true
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: "the topics of /controller"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/step_controller.py"]
+    note: "Each object keeps its own idea of the stance and starts its own thread. A second one beside the running /controller works against it."
+
+  - id: lib-build-in-pose
+    name: "controller.build_in_pose"
+    kind: "library"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "The built-in stances as foot positions in mm, with their body heights."
+    import_line: "from controller import build_in_pose"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/build_in_pose.py"]
+    note: "Constants only, such as `build_in_pose.DEFAULT_POSE`: six (x, y, z) places, leg 1 to 6."
+
+  - id: lib-kinematics
+    name: "kinematics.kinematics"
+    kind: "library"
+    group: "leg-motion"
+    closed_library: "kinematics.so"
+    purpose: "Compiled leg calculation: joint angles from a foot position, foot positions after a movement of the body, and the foot positions of each part of a step."
+    import_line: "from kinematics import kinematics"
+    source_public: "no"
+    opens: "nothing"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics_calculate.py", "source:maker-code src/driver/controller/controller/step_controller.py", "source:maker-code src/driver/kinematics/kinematics/kinematics.so the help texts in the file"]
+    note: "Lengths in mm from the center of the body, x ahead, y left, z up. Legs: 1 left front, 2 left middle, 3 left rear, 4 right rear, 5 right middle, 6 right front."
+
+  - id: lib-kinematics-calculate
+    name: "kinematics.kinematics_calculate"
+    kind: "library"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Moves all six feet as one when the body is shifted or tilted."
+    import_line: "from kinematics import kinematics_calculate"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics_calculate.py"]
+
+  - id: lib-x-joint-control
+    name: "kinematics.x_joint_control"
+    kind: "library"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Turns leg joint angles into servo positions and publishes them."
+    import_line: "from kinematics.x_joint_control import JointControl"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: true
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: "/servo_controller"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py"]
+    note: "Its joint numbers 1 to 18 are not the servo IDs; the table SERVOS in kinematics/config.py joins the two."
+
+  - id: lib-forward-kinematics
+    name: "arm_kinematics.forward_kinematics"
+    kind: "library"
+    group: "arm-motion"
+    closed_library: "forward_kinematics.so"
+    purpose: "Compiled calculation of the gripper's place from the arm's joint angles."
+    import_line: "from arm_kinematics.forward_kinematics import ForwardKinematics"
+    source_public: "no"
+    opens: "nothing"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/arm_kinematics/set_joint_value_target"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/kinematics_demo.py"]
+
+  - id: lib-inverse-kinematics
+    name: "arm_kinematics.inverse_kinematics"
+    kind: "library"
+    group: "arm-motion"
+    closed_library: "inverse_kinematics.so"
+    purpose: "Compiled calculation of the arm's joint angles from a place and pitch of the gripper."
+    import_line: "from arm_kinematics.inverse_kinematics import get_ik, set_link, get_link, set_joint_range, get_joint_range"
+    source_public: "no"
+    opens: "nothing"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/arm_kinematics/set_pose_target"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/kinematics_demo.py"]
+
+  - id: lib-transform
+    name: "arm_kinematics.transform"
+    kind: "library"
+    group: "arm-motion"
+    closed_library: n/a
+    purpose: "Turns arm servo positions into joint angles and back, and rotations from one form into another; holds the arm's lengths and joint ranges."
+    import_line: "from arm_kinematics import transform"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: true
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py"]
+    note: "It imports ROS message types, so the container's ROS set-up must be loaded; no program need run."
+
+  - id: lib-kinematics-control
+    name: "arm_kinematics.kinematics_control"
+    kind: "library"
+    group: "arm-motion"
+    closed_library: n/a
+    purpose: "Builds the requests for the two calculating services of /arm_kinematics."
+    import_line: "from arm_kinematics.kinematics_control import set_pose_target, set_joint_value_target"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: true
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/kinematics_control.py"]
+
+  - id: lib-action-group-controller
+    name: "servo_controller.action_group_controller"
+    kind: "library"
+    group: "stored-motion-player"
+    closed_library: n/a
+    purpose: "Plays the maker's stored motions, files ending in .d6a, through the servo topic."
+    import_line: "from servo_controller.action_group_controller import ActionGroupController"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: true
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: "/controller/run_actionset"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/servo_controller/servo_controller/action_group_controller.py"]
+
+  - id: lib-bus-servo-control
+    name: "servo_controller.bus_servo_control"
+    kind: "library"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "One function that publishes servo positions on the servo topic."
+    import_line: "from servo_controller.bus_servo_control import set_servo_position"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: true
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: "/servo_controller"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/servo_controller/servo_controller/bus_servo_control.py"]
+
+  - id: lib-sdk-common
+    name: "sdk.common"
+    kind: "library"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Small tools for pictures, geometry, rotations and settings files."
+    import_line: "from sdk import common"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: true
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/common.py"]
+    note: "Its function loginfo cannot work as written. plot_one_box fails unless a color is given, because it uses a module that it does not import."
+
+  - id: lib-sdk-pid
+    name: "sdk.pid"
+    kind: "library"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "A PID controller; the file's opening comment calls it the Ivmech PID Controller."
+    import_line: "from sdk.pid import PID"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "off-the-shelf-modified"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/pid.py", "source:ivmech-ivpid-source section \"PID.py\""]
+    note: "Compared on 2026-12-29: apart from comments, blank lines and a small test at its end it is PID.py of the public project ivPID as of 2016-04-30, commit d1e77ea. The project's newer editions differ in clear() and update()."
+
+  - id: lib-sdk-fps
+    name: "sdk.fps"
+    kind: "library"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Measures the picture rate and writes it into a picture."
+    import_line: "from sdk import fps"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/fps.py"]
+
+  - id: lib-sdk-led
+    name: "sdk.led"
+    kind: "library"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Switches the light on the expansion board."
+    import_line: "from sdk import led"
+    source_public: "yes"
+    opens: "GPIO 24 of the computer"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/led.py", "evidence/2026-12-29-computer-and-container/container-python.txt", "source:linux-kernel-gpio-sysfs"]
+    note: "It needs Jetson.GPIO, which is on the computer but not in the container, so the import should fail in the container (inferred). Importing it already lights the light (inferred). The maker's network program uses the same light."
+
+  - id: lib-sdk-button
+    name: "sdk.button"
+    kind: "library"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Reads the two buttons on the expansion board."
+    import_line: "from sdk import button"
+    source_public: "yes"
+    opens: "GPIO 25 and 4 of the computer"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/button.py", "evidence/2026-12-29-computer-and-container/container-python.txt"]
+    note: "It needs Jetson.GPIO, as sdk.led does. The maker's program button_scan.py acts on the same buttons: one ends the network choice made in the phone app, the other shuts the computer down."
+
+  - id: lib-app-common
+    name: "app.common"
+    kind: "library"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "The heartbeat of the phone app's modes, and picking a color from a picture."
+    import_line: "from app.common import Heart, ColorPicker"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: true
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/app/app/common.py"]
+
+  - id: lib-speech
+    name: "speech.speech"
+    kind: "library"
+    group: "helpers"
+    closed_library: "speech.so"
+    purpose: "Compiled access to language, picture and speech models of outside companies, and to the sound device."
+    import_line: "from speech import speech"
+    source_public: "no"
+    opens: "the microphone or loudspeaker, while it listens or speaks"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models/large_models/large_models/agent_process.py (inside the container)", "robot:/home/ubuntu/ros2_ws/src/large_models/large_models/large_models/tts_node.py (inside the container)", "robot:/home/ubuntu/ros2_ws/src/large_models/large_models/large_models/vocal_detect.py (inside the container)", "evidence/2026-12-29-computer-and-container/container-python-added.txt speech==1.1", "source:maker-mentorpi-source section \"large_models/large_models/speech_pkg/requirements.txt\""]
+    note: "Installed as the Python package speech 1.1. It sends text, pictures or sound to the service whose address you give; see the page on accounts and security. An older copy in the maker's public code of the MentorPi lists what it needs: opencv-python, pyserial, wave, torch, webrtcvad, numpy, sounddevice, openai and librosa."
+
+  - id: lib-speech-awake
+    name: "speech.awake"
+    kind: "library"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Waits for the wake word of the six-microphone array or the WonderEcho Pro."
+    import_line: "from speech import awake"
+    source_public: "yes"
+    opens: "the serial port of the voice unit"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/large_models/speech_pkg/speech/awake.py (inside the container)"]
+    note: "It comes as plain text on the robot. An older copy is in the maker's public code of another robot, the MentorPi."
+
+  - id: call-board-init
+    name: "Board"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Opens the serial link, with the lines RTS and DTR off, and starts the receiving thread."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`Board(device=\"/dev/rrc\", baudrate=1000000, timeout=5)`"
+    arguments: ["device -- serial device", "baudrate -- bits per second; the board uses 1000000", "timeout -- s"]
+    returns: "the object; an error of pySerial if the port cannot be opened"
+    moves_robot: false
+    hazards: ["serial-port-reset-lines"]
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py class Board"]
+    note: "Stop the robot's programs first; their driver holds the same port. There is no function to close it: call `board.port.close()` after `enable_reception(False)`."
+
+  - id: call-board-enable-reception
+    name: "Board.enable_reception"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Switches receiving on or off. It is off at first, and every read needs it on."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`enable_reception(enable=True)`"
+    arguments: ["enable -- True or False"]
+    returns: "nothing"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/ros_robot_controller/enable_reception"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function enable_reception"]
+    note: "By the code the receiving thread ends for good when nothing arrives for 5 s while receiving is on."
+
+  - id: call-board-get-battery
+    name: "Board.get_battery"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Reads the supply voltage from the last report."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`get_battery()`"
+    arguments: n/a
+    returns: "mV as a whole number; None if no report has come"
+    moves_robot: false
+    hazards: ["low-battery-only-beeps"]
+    ros_alternative: "/ros_robot_controller/battery"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function get_battery"]
+    note: "The comment in the code calls the unit mAh."
+
+  - id: call-board-get-button
+    name: "Board.get_button"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Reads the last event of the buttons K1 and K2 of the board."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`get_button()`"
+    arguments: n/a
+    returns: "(button, state), button 1 or 2, state 1 pressed and 0 clicked; None if there is none"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/ros_robot_controller/button"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function get_button"]
+    note: "The comment in the code gives the two states the other way round. Other events, such as a long press, give None."
+
+  - id: call-board-get-imu
+    name: "Board.get_imu"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Reads the oldest waiting sample of the motion sensor."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`get_imu()`"
+    arguments: n/a
+    returns: "(ax, ay, az, gx, gy, gz): accelerations in g, turning rates in degrees per second; None if there is none"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/ros_robot_controller/imu_raw"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function get_imu"]
+    note: "The units follow from the driver, which multiplies by 9.80665 and turns degrees into radians. The values are raw, with an offset at rest."
+
+  - id: call-board-get-gamepad
+    name: "Board.get_gamepad"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Reads the state of the gamepad."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`get_gamepad()`"
+    arguments: n/a
+    returns: "(axes, buttons): 8 numbers from -1 to 1 (lx, ly, rx, ry, r2, l2, hat_x, hat_y) and 16 of 0 or 1; None if there is none"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/ros_robot_controller/joy"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function get_gamepad"]
+
+  - id: call-board-get-sbus
+    name: "Board.get_sbus"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Reads a radio receiver for model aircraft; the board has no socket for one."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`get_sbus()`"
+    arguments: n/a
+    returns: "16 numbers, 2 x (raw - 192) / 1600 - 1, which is -1 to 1 for raw values from 192 to 1792; on a lost signal 0.5, and 0 for places 4 to 7 counted from 0; None if there is none"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/ros_robot_controller/sbus"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function get_sbus"]
+
+  - id: call-board-set-led
+    name: "Board.set_led"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Blinks, lights or darkens the light LED1 of the board."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`set_led(on_time, off_time, repeat=1, led_id=1)`"
+    arguments: ["on_time -- s, 0 to 65.535", "off_time -- s, 0 to 65.535; 0 leaves it on", "repeat -- rounds, 0 to 65535; 0 goes on without end", "led_id -- 1; the published firmware file acts on no other"]
+    returns: "nothing; no error is reported"
+    moves_robot: false
+    hazards: ["beep-time-out-of-range"]
+    ros_alternative: "/ros_robot_controller/set_led"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function set_led", "source:maker-control-board-firmware address 0x0801149E, the loads of the three times"]
+    note: "The published firmware file reads the times from other bytes than the library writes, so what the light does has to be tried."
+
+  - id: call-board-set-buzzer
+    name: "Board.set_buzzer"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Sounds the buzzer."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`set_buzzer(freq, on_time, off_time, repeat=1)`"
+    arguments: ["freq -- Hz, whole number", "on_time -- s, 0 to 65.535", "off_time -- s, 0 to 65.535; 0 makes one tone without end", "repeat -- tones, 0 to 65535; 0 goes on until the next command"]
+    returns: "nothing; no error is reported"
+    moves_robot: false
+    hazards: ["beep-time-out-of-range"]
+    ros_alternative: "/ros_robot_controller/set_buzzer"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function set_buzzer"]
+
+  - id: call-board-set-oled-text
+    name: "Board.set_oled_text"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Writes a line of the small display."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`set_oled_text(line, text)`"
+    arguments: ["line -- 1 or 2", "text -- plain ASCII, at most 23 characters by the published firmware file; an empty text clears the line"]
+    returns: "nothing; no error is reported"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/ros_robot_controller/set_oled"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function set_oled_text", "source:maker-control-board-firmware address 0x080114B0"]
+
+  - id: call-board-set-motor-speed
+    name: "Board.set_motor_speed"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Sets the speed of wheel motors; the ROSpider has none."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`set_motor_speed(speeds)`"
+    arguments: ["speeds -- list of [motor number, revolutions per second]"]
+    returns: "nothing; no error is reported"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/ros_robot_controller/set_motor"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function set_motor_speed"]
+
+  - id: call-board-pwm-servo
+    name: "Board.pwm_servo_set_position"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Moves hobby servos; the board has no socket for them."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`pwm_servo_set_position(duration, positions)`"
+    arguments: ["duration -- s", "positions -- list of [servo ID, pulse width in microseconds]"]
+    returns: "nothing; no error is reported"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/ros_robot_controller/pwm_servo/set_state"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function pwm_servo_set_position"]
+
+  - id: call-board-pwm-servo-set-offset
+    name: "Board.pwm_servo_set_offset"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Shifts the pulse width of a hobby servo; the board has no socket for one."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`pwm_servo_set_offset(servo_id, offset)`"
+    arguments: ["servo_id -- number of the output, 1 to 4", "offset -- -128 to 127"]
+    returns: "nothing; no error is reported"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/ros_robot_controller/pwm_servo/set_state, field offset"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function pwm_servo_set_offset"]
+
+  - id: call-board-pwm-servo-read-position
+    name: "Board.pwm_servo_read_position"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Asks the board for the pulse width of a hobby servo; the board has no socket for one."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`pwm_servo_read_position(servo_id)`"
+    arguments: ["servo_id -- number of the output, 1 to 4"]
+    returns: "the pulse width in microseconds as a bare number, not in a list; waits for ever if the board does not answer"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none that works; a request to /ros_robot_controller/pwm_servo/get_state ends the driver"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py functions pwm_servo_read_position and pwm_servo_read_and_unpack"]
+
+  - id: call-board-pwm-servo-read-offset
+    name: "Board.pwm_servo_read_offset"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Asks the board for the offset of a hobby servo; the board has no socket for one."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`pwm_servo_read_offset(servo_id)`"
+    arguments: ["servo_id -- number of the output, 1 to 4"]
+    returns: "the offset as a bare number, not in a list; waits for ever if the board does not answer"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none that works; a request to /ros_robot_controller/pwm_servo/get_state ends the driver"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py functions pwm_servo_read_offset and pwm_servo_read_and_unpack"]
+
+  - id: call-board-set-position
+    name: "Board.bus_servo_set_position"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Moves one or more servos to positions within a time."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`bus_servo_set_position(duration, positions)`"
+    arguments: ["duration -- s; 0 to 65.535; the packet holds whole ms, and a time outside wraps round without an error, so 66 s becomes 0.46 s, a jump", "positions -- list of [servo ID, position], position in counts from 0 to 1000, 500 is the middle"]
+    returns: "nothing; no error is reported"
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: "/ros_robot_controller/bus_servo/set_position; better /servo_controller, which limits the values"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_set_position"]
+    note: "It checks nothing. Positions must be whole numbers; one below 0 or above 65535 raises an error, one from 1001 to 65535 is sent on as it is. The whole range of 1000 counts is 240 degrees."
+
+  - id: call-board-stop
+    name: "Board.bus_servo_stop"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Stops servos where they are; they keep holding."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`bus_servo_stop(servo_id)`"
+    arguments: ["servo_id -- a list of servo IDs, also for one servo"]
+    returns: "nothing; no error is reported"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/ros_robot_controller/bus_servo/set_state, field stop"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_stop"]
+    note: "Not tried on the robot."
+
+  - id: call-board-enable-torque
+    name: "Board.bus_servo_enable_torque"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: {value: "Releases a servo or makes it hold. The name is most likely the wrong way round: True releases, False holds.", known_by: "maker-firmware", evidence: ["source:maker-control-board-firmware address 0x080118F2"]}
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`bus_servo_enable_torque(servo_id, enable)`"
+    arguments: ["servo_id -- ID of the servo, 1 to 24", "enable -- True most likely lets the servo go limp, False makes it hold"]
+    returns: "nothing; no error is reported"
+    moves_robot: true
+    hazards: ["enable-torque-releases-servo", "servos-go-limp"]
+    ros_alternative: "/ros_robot_controller/bus_servo/set_state, field enable_torque"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_enable_torque", "source:maker-control-board-firmware address 0x080118F2"]
+    note: "By the published firmware file the packet for True sends the servo the command to release. Not tried on the robot."
+
+  - id: call-board-set-id
+    name: "Board.bus_servo_set_id"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Gives a servo another ID, which it keeps without power."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`bus_servo_set_id(servo_id_now, servo_id_new)`"
+    arguments: ["servo_id_now -- present ID; 254 reaches every connected servo", "servo_id_new -- new ID"]
+    returns: "nothing; no error is reported"
+    moves_robot: false
+    hazards: ["servo-id-write-reaches-all"]
+    ros_alternative: "/ros_robot_controller/bus_servo/set_state, fields present_id and target_id"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_set_id"]
+
+  - id: call-board-set-offset
+    name: "Board.bus_servo_set_offset"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Shifts the zero point of a servo for trying; the servo turns by the difference at once."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`bus_servo_set_offset(servo_id, offset)`"
+    arguments: ["servo_id -- ID of the servo, 1 to 24", "offset -- counts; the servo protocol allows -125 to 125"]
+    returns: "nothing; no error is reported"
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: "/ros_robot_controller/bus_servo/set_state, field offset"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_set_offset"]
+
+  - id: call-board-save-offset
+    name: "Board.bus_servo_save_offset"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Stores the offset in the servo, so that it is kept without power."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`bus_servo_save_offset(servo_id)`"
+    arguments: ["servo_id -- ID of the servo, 1 to 24"]
+    returns: "nothing; no error is reported"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/ros_robot_controller/bus_servo/set_state, field save_offset"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_save_offset"]
+
+  - id: call-board-set-angle-limit
+    name: "Board.bus_servo_set_angle_limit"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Sets the range of positions within which a servo moves."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`bus_servo_set_angle_limit(servo_id, limit)`"
+    arguments: ["servo_id -- ID of the servo, 1 to 24", "limit -- [lowest, highest] in counts, 0 to 1000"]
+    returns: "nothing; no error is reported"
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: "/ros_robot_controller/bus_servo/set_state, field position_limit"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_set_angle_limit"]
+
+  - id: call-board-set-vin-limit
+    name: "Board.bus_servo_set_vin_limit"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Sets the supply voltages between which a servo works; outside them it lets go."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`bus_servo_set_vin_limit(servo_id, limit)`"
+    arguments: ["servo_id -- ID of the servo, 1 to 24", "limit -- [lowest, highest] in mV"]
+    returns: "nothing; no error is reported"
+    moves_robot: true
+    hazards: ["servos-go-limp", "hot-servo-lets-go"]
+    ros_alternative: "/ros_robot_controller/bus_servo/set_state, field voltage_limit"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_set_vin_limit"]
+
+  - id: call-board-set-temp-limit
+    name: "Board.bus_servo_set_temp_limit"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Sets the inside temperature at which a servo lets go."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`bus_servo_set_temp_limit(servo_id, limit)`"
+    arguments: ["servo_id -- ID of the servo, 1 to 24", "limit -- degrees C"]
+    returns: "nothing; no error is reported"
+    moves_robot: true
+    hazards: ["servos-go-limp", "hot-servo-lets-go"]
+    ros_alternative: "/ros_robot_controller/bus_servo/set_state, field max_temperature_limit"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_set_temp_limit"]
+
+  - id: call-board-read-id
+    name: "Board.bus_servo_read_id"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Reads the ID of a servo; with 254, of the only servo connected."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`bus_servo_read_id(servo_id=254)`"
+    arguments: ["servo_id -- ID, or 254 for any"]
+    returns: "the ID, in a list of one; None if the board reports that the servo is silent; waits for ever if the board does not answer or receiving is off"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/ros_robot_controller/bus_servo/get_state, field get_id"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_read_id"]
+
+  - id: call-board-read-position
+    name: "Board.bus_servo_read_position"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Reads where a servo is."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`bus_servo_read_position(servo_id)`"
+    arguments: ["servo_id -- ID of the servo, 1 to 24"]
+    returns: "the position in counts; it can be below 0 or above 1000, in a list of one; None if the board reports that the servo is silent; waits for ever if the board does not answer or receiving is off"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/ros_robot_controller/bus_servo/get_state, field get_position"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_read_position"]
+
+  - id: call-board-read-offset
+    name: "Board.bus_servo_read_offset"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Reads the stored offset of a servo."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`bus_servo_read_offset(servo_id)`"
+    arguments: ["servo_id -- ID of the servo, 1 to 24"]
+    returns: "the offset in counts, in a list of one; None if the board reports that the servo is silent; waits for ever if the board does not answer or receiving is off"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/ros_robot_controller/bus_servo/get_state, field get_offset"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_read_offset"]
+
+  - id: call-board-read-vin
+    name: "Board.bus_servo_read_vin"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Reads the supply voltage that a servo measures."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`bus_servo_read_vin(servo_id)`"
+    arguments: ["servo_id -- ID of the servo, 1 to 24"]
+    returns: "mV, in a list of one; None if the board reports that the servo is silent; waits for ever if the board does not answer or receiving is off"
+    moves_robot: false
+    hazards: ["servo-state-request-ends-driver"]
+    ros_alternative: "none that is safe; the ROS request for it ends the driver"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_read_vin"]
+
+  - id: call-board-read-temp
+    name: "Board.bus_servo_read_temp"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Reads the inside temperature of a servo."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`bus_servo_read_temp(servo_id)`"
+    arguments: ["servo_id -- ID of the servo, 1 to 24"]
+    returns: "degrees C, in a list of one; None if the board reports that the servo is silent; waits for ever if the board does not answer or receiving is off"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/ros_robot_controller/bus_servo/get_state, field get_temperature"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_read_temp"]
+
+  - id: call-board-read-temp-limit
+    name: "Board.bus_servo_read_temp_limit"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Reads the temperature at which a servo lets go."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`bus_servo_read_temp_limit(servo_id)`"
+    arguments: ["servo_id -- ID of the servo, 1 to 24"]
+    returns: "degrees C, in a list of one; None if the board reports that the servo is silent; waits for ever if the board does not answer or receiving is off"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/ros_robot_controller/bus_servo/get_state, field get_max_temperature_limit"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_read_temp_limit"]
+
+  - id: call-board-read-angle-limit
+    name: "Board.bus_servo_read_angle_limit"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Reads the position limits stored in a servo."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`bus_servo_read_angle_limit(servo_id)`"
+    arguments: ["servo_id -- ID of the servo, 1 to 24"]
+    returns: "[lowest, highest] in counts; None if the board reports that the servo is silent; waits for ever if the board does not answer or receiving is off"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/ros_robot_controller/bus_servo/get_state, field get_position_limit"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_read_angle_limit"]
+
+  - id: call-board-read-vin-limit
+    name: "Board.bus_servo_read_vin_limit"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Reads the voltage limits stored in a servo."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`bus_servo_read_vin_limit(servo_id)`"
+    arguments: ["servo_id -- ID of the servo, 1 to 24"]
+    returns: "[lowest, highest] in mV; None if the board reports that the servo is silent; waits for ever if the board does not answer or receiving is off"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/ros_robot_controller/bus_servo/get_state, field get_voltage_limit"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_read_vin_limit"]
+
+  - id: call-board-read-torque-state
+    name: "Board.bus_servo_read_torque_state"
+    kind: "callable"
+    group: "control-board"
+    closed_library: n/a
+    purpose: "Reads whether a servo holds its position."
+    import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
+    source_public: "yes"
+    needs_ros: false
+    call: "`bus_servo_read_torque_state(servo_id)`"
+    arguments: ["servo_id -- ID of the servo, 1 to 24"]
+    returns: "1 holding, 0 released, in a list of one; None if the board reports that the servo is silent; waits for ever if the board does not answer or receiving is off"
+    moves_robot: false
+    hazards: ["servo-state-request-ends-driver"]
+    ros_alternative: "none that is safe; the ROS request for it ends the driver"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_read_torque_state"]
+
+  - id: call-client-init
+    name: "ControllerClient"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Makes a ROS node named /controller_client and waits until the walking program runs."
+    import_line: "from controller.controller_client import ControllerClient"
+    source_public: "yes"
+    needs_ros: true
+    call: "`ControllerClient()`"
+    arguments: n/a
+    returns: "the object; waits without end if /controller is not running"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/controller_client.py class ControllerClient"]
+    note: "Call rclpy.init() first."
+
+  - id: call-client-traveling
+    name: "ControllerClient.traveling"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Walks a number of steps, or takes a stance."
+    import_line: "from controller.controller_client import ControllerClient"
+    source_public: "yes"
+    needs_ros: true
+    call: "`traveling(gait=2, stride=30.0, height=15.0, direction=0.0, rotation=0.0, time=0.6, steps=1, interrupt=True, relative_height=False)`"
+    arguments: ["gait -- 1 ripple, 2 tripod, 0 stops after the current step, -1 and -2 take a built-in stance; the same values as the field gait of /controller/traveling", "stride -- mm", "height -- mm", "direction -- rad", "rotation -- rad for each step", "time -- s for each step", "steps -- 0 walks without end", "interrupt -- has no effect", "relative_height -- True or False: height in percent of the body height"]
+    returns: "nothing; it returns at once and does not wait for the walk"
+    moves_robot: true
+    hazards: ["zero-steps-means-forever"]
+    ros_alternative: "/controller/traveling"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/controller_client.py function traveling"]
+    note: "The fields are described on the page on walking."
+
+  - id: call-client-cmd-vel
+    name: "ControllerClient.cmd_vel"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Walks at a velocity until another command arrives."
+    import_line: "from controller.controller_client import ControllerClient"
+    source_public: "yes"
+    needs_ros: true
+    call: "`cmd_vel(v_x, v_y, a_z)`"
+    arguments: ["v_x -- m/s ahead, cut to 0.12", "v_y -- m/s to the left, cut to 0.10", "a_z -- rad/s to the left, cut to 0.6"]
+    returns: "nothing"
+    moves_robot: true
+    hazards: ["velocity-command-never-ends"]
+    ros_alternative: "/controller/cmd_vel"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/controller_client.py function cmd_vel"]
+
+  - id: call-client-set-build-in-pose
+    name: "ControllerClient.set_build_in_pose"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Asks for a built-in stance by its name."
+    import_line: "from controller.controller_client import ControllerClient"
+    source_public: "yes"
+    needs_ros: true
+    call: "`set_build_in_pose(pose_name, duration)`"
+    arguments: ["pose_name -- such as DEFAULT_POSE", "duration -- s"]
+    returns: "nothing; the answer of the service is dropped"
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: "/controller/set_pose_1"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/controller_client.py function set_build_in_pose"]
+    note: "It waits for the answer without running ROS itself, so it blocks for ever unless the object is spun in another thread. A wrong name ends the walking program (read in the code)."
+
+  - id: call-client-run-actionset
+    name: "ControllerClient.run_actionset"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Meant to play a stored motion or a dance. By the code it always fails."
+    import_line: "from controller.controller_client import ControllerClient"
+    source_public: "yes"
+    needs_ros: true
+    call: "`run_actionset(action_name, repeat, default_path=True)`"
+    arguments: ["action_name -- name without the ending .d6a, or dance_1, dance_2, dance_3, stop", "repeat -- has no effect", "default_path -- has no effect"]
+    returns: "an AttributeError"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/controller/run_actionset"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/controller_client.py function run_actionset", "source:maker-code src/driver/controller/controller/move_controller.py function run_actionset_callback", "source:ros2-rosidl-python-source rosidl_generator_py/resource/_msg.py.em, the fixed list of fields of a message class"]
+    note: "It fills the fields repeat and default_path, which the message type interfaces/msg/RunActionSet does not have, so nothing is sent. Publish on /controller/run_actionset yourself. No program of the maker's calls it."
+
+  - id: call-client-pose-transform-euler
+    name: "ControllerClient.pose_transform_euler"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Changes the height and tilt of the body by an amount, over standing feet."
+    import_line: "from controller.controller_client import ControllerClient"
+    source_public: "yes"
+    needs_ros: true
+    call: "`pose_transform_euler(translation, euler, duration)`"
+    arguments: ["translation -- (x, y, z) in mm; by the code x and y are refused", "euler -- (roll, pitch, yaw) in rad", "duration -- s"]
+    returns: "nothing"
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: "/controller/pose_transform_euler"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/controller_client.py function pose_transform_euler"]
+
+  - id: call-client-set-pose-euler
+    name: "ControllerClient.set_pose_euler"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Takes a body position and tilt over standing feet, in 0.4 s."
+    import_line: "from controller.controller_client import ControllerClient"
+    source_public: "yes"
+    needs_ros: true
+    call: "`set_pose_euler(trans, rotate)`"
+    arguments: ["trans -- (x, y, z) in mm; z is the body height, 130 in DEFAULT_POSE", "rotate -- (roll, pitch, yaw) in rad"]
+    returns: "nothing"
+    moves_robot: true
+    hazards: ["body-height-is-absolute"]
+    ros_alternative: "/controller/set_pose_euler"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/controller_client.py function set_pose_euler"]
+
+  - id: call-client-set-leg
+    name: "ControllerClient.set_leg_absolute"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Moves the foot of one leg to a place; set_leg_relatively, with the same arguments, moves it by a distance."
+    import_line: "from controller.controller_client import ControllerClient"
+    source_public: "yes"
+    needs_ros: true
+    call: "`set_leg_absolute(leg_id, x, y, z, duration)`"
+    arguments: ["leg_id -- 1 to 6", "x, y, z -- mm from the center of the body", "duration -- s"]
+    returns: "nothing"
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: "/controller/set_leg_absolute and /controller/set_leg_relatively"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/controller_client.py function set_leg_absolute"]
+
+  - id: call-step-init
+    name: "StepController"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Makes a ROS node named /step_controller and starts its working thread."
+    import_line: "from controller.step_controller import StepController"
+    source_public: "yes"
+    needs_ros: true
+    call: "`StepController()`"
+    arguments: n/a
+    returns: "the object"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/step_controller.py class StepController"]
+    note: "It assumes that the robot stands in DEFAULT_POSE; it does not read where the legs are. As the maker's code does, wait for the service /controller_manager/init_finish first."
+
+  - id: call-step-set-build-in-pose
+    name: "StepController.set_build_in_pose"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Takes a built-in stance."
+    import_line: "from controller.step_controller import StepController"
+    source_public: "yes"
+    needs_ros: true
+    call: "`set_build_in_pose(pose_name, duration, interrupt=True)`"
+    arguments: ["pose_name -- such as DEFAULT_POSE", "duration -- s", "interrupt -- has no effect"]
+    returns: "nothing; an unknown name raises an error"
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: "/controller/set_pose_1"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/step_controller.py function set_build_in_pose"]
+
+  - id: call-step-set-step-mode
+    name: "StepController.set_step_mode"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Walks; the same values as ControllerClient.traveling. Gaits 11 and 12 only set the gait for later velocity commands."
+    import_line: "from controller.step_controller import StepController"
+    source_public: "yes"
+    needs_ros: true
+    call: "`set_step_mode(gait, amplitude, height, direction, rotation, duration, repeat=1, relative_height=False)`"
+    arguments: ["gait -- 1 ripple, 2 tripod", "amplitude -- step length in mm", "height -- mm", "direction -- rad", "rotation -- rad for each step", "duration -- s for each step", "repeat -- number of steps; 0 walks without end", "relative_height -- True or False"]
+    returns: "nothing; the event `stopped` is set when nothing runs any more"
+    moves_robot: true
+    hazards: ["zero-steps-means-forever"]
+    ros_alternative: "/controller/traveling"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/step_controller.py function set_step_mode"]
+    note: "Further arguments of the function (rectify, integral, interrupt, feedback_cb) have no effect."
+
+  - id: call-step-stop-running
+    name: "StepController.stop_running"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Lets the robot finish its step and stops, then calls callback."
+    import_line: "from controller.step_controller import StepController"
+    source_public: "yes"
+    needs_ros: true
+    call: "`stop_running(timeout=0, callback=None)`"
+    arguments: ["timeout -- s to wait; None waits without end, 0 does not wait", "callback -- a function without arguments"]
+    returns: "nothing"
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/step_controller.py function stop_running"]
+    note: "It is the only call that clears the event `stopped`. After set_step_mode clear the event yourself, then wait for it."
+
+  - id: call-step-transform-pose-euler
+    name: "StepController.transform_pose_euler"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Shifts and tilts the body by an amount over standing feet; without the limits of the topic."
+    import_line: "from controller.step_controller import StepController"
+    source_public: "yes"
+    needs_ros: true
+    call: "`transform_pose_euler(translate, axis, euler, duration, degrees=True)`"
+    arguments: ["translate -- (x, y, z) in mm", "axis -- order of the turns, such as xyz", "euler -- angles in that order", "duration -- s", "degrees -- True for degrees, False for rad"]
+    returns: "nothing"
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: "/controller/pose_transform_euler"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/step_controller.py function transform_pose_euler"]
+
+  - id: call-step-transform-absolutely
+    name: "StepController.transform_absolutely"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Takes a body position and tilt over standing feet."
+    import_line: "from controller.step_controller import StepController"
+    source_public: "yes"
+    needs_ros: true
+    call: "`transform_absolutely(translate, euler, duration)`"
+    arguments: ["translate -- (x, y, z) in mm; z is the body height", "euler -- (roll, pitch, yaw) in rad", "duration -- s"]
+    returns: "nothing"
+    moves_robot: true
+    hazards: ["body-height-is-absolute"]
+    ros_alternative: "/controller/set_pose_euler"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/step_controller.py function transform_absolutely"]
+
+  - id: call-step-set-pose-base
+    name: "StepController.set_pose_base"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Moves all six feet to given places at once."
+    import_line: "from controller.step_controller import StepController"
+    source_public: "yes"
+    needs_ros: true
+    call: "`set_pose_base(new_pose, duration, pseudo=False, update_pose=False)`"
+    arguments: ["new_pose -- six (x, y, z) in mm, leg 1 to 6", "duration -- s", "pseudo -- True only calculates", "update_pose -- True also remembers it as the present stance"]
+    returns: "nothing; an error if a foot cannot reach its place"
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/step_controller.py function set_pose_base"]
+
+  - id: call-step-set-leg-position
+    name: "StepController.set_leg_position"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Moves the foot of one leg to a place."
+    import_line: "from controller.step_controller import StepController"
+    source_public: "yes"
+    needs_ros: true
+    call: "`set_leg_position(leg_id, position, duration, pseudo=False, update_pose=False)`"
+    arguments: ["leg_id -- 1 to 6", "position -- (x, y, z) in mm", "duration -- s", "pseudo -- True only calculates", "update_pose -- True also remembers it"]
+    returns: "the three joint angles in rad: hip, upper leg, lower leg"
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: "/controller/set_leg_absolute"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/step_controller.py function set_leg_position"]
+
+  - id: call-kinematics-set-leg-position
+    name: "kinematics.set_leg_position"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: "kinematics.so"
+    purpose: "Works out the joint angles that bring a foot to a place. It moves nothing."
+    import_line: "from kinematics import kinematics"
+    source_public: "no"
+    needs_ros: false
+    call: "`kinematics.set_leg_position(leg, p)`"
+    arguments: ["leg -- 1 to 6", "p -- (x, y, z) in mm from the center of the body"]
+    returns: "three angles in rad: hip, upper leg, lower leg; an error if the place cannot be reached"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/step_controller.py function set_pose_base", "source:maker-code src/driver/kinematics/kinematics/x_joint_control.py function set_multi_joints", "source:maker-code src/driver/kinematics/kinematics/kinematics.so the help texts in the file"]
+    note: "In spite of its name it only calculates."
+
+  - id: call-kinematics-transform-pose
+    name: "kinematics.transform_pose"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: "kinematics.so"
+    purpose: "Works out where a foot is after the body has been shifted and turned."
+    import_line: "from kinematics import kinematics"
+    source_public: "no"
+    needs_ros: false
+    call: "`kinematics.transform_pose(leg, current_pos, translate, quaternions)`"
+    arguments: ["leg -- 1 to 6", "current_pos -- (x, y, z) of the foot in mm", "translate -- (x, y, z) in mm", "quaternions -- (x, y, z, w)"]
+    returns: "the new (x, y, z) in mm"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics_calculate.py", "source:maker-code src/driver/kinematics/kinematics/kinematics.so the help texts in the file"]
+
+  - id: call-kinematics-set-step-mode
+    name: "kinematics.set_step_mode"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: "kinematics.so"
+    purpose: "Works out the foot positions of one sixth of a step."
+    import_line: "from kinematics import kinematics"
+    source_public: "no"
+    needs_ros: false
+    call: "`kinematics.set_step_mode(subdivision, step, leg_positions, gait, amplitude, height, direction, rotation)`"
+    arguments: ["subdivision -- number of positions wanted", "step -- which sixth, 0 to 5", "leg_positions -- six (x, y, z) in mm, where the feet are at the beginning of this sixth", "gait -- 1 ripple, 2 tripod", "amplitude -- step length in mm", "height -- mm", "direction -- rad", "rotation -- rad with an amplitude of 0, otherwise a share from -1 to 1 of turning in the walk"]
+    returns: "one list of 6 x subdivision places [x, y, z] in mm: first all places of leg 1, then those of leg 2, and so on"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/move.py function MovingGenerator", "source:maker-code src/driver/kinematics/kinematics/kinematics.so the help texts in the file"]
+
+  - id: call-kinematics-cmd-vel
+    name: "kinematics.cmd_vel_basic_data"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: "kinematics.so"
+    purpose: "First of three calls that work out walking at a velocity; the others are cmd_vel_aep_pep and cmd_vel_new_point."
+    import_line: "from kinematics import kinematics"
+    source_public: "no"
+    needs_ros: false
+    call: "`kinematics.cmd_vel_basic_data(velocity_x, velocity_y, angular_z, period)`"
+    arguments: ["velocity_x, velocity_y -- mm/s", "angular_z -- rad/s", "period -- s for each step"]
+    returns: "a list of four numbers that cmd_vel_aep_pep takes: two offsets in mm, a sine and a cosine"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/move.py function CmdVelGenerator", "source:maker-code src/driver/kinematics/kinematics/kinematics.so the help texts in the file"]
+
+  - id: call-kinematics-cmd-vel-ends
+    name: "kinematics.cmd_vel_aep_pep"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: "kinematics.so"
+    purpose: "Second call for walking at a velocity: works out the front end and the rear end of the way of each foot."
+    import_line: "from kinematics import kinematics"
+    source_public: "no"
+    needs_ros: false
+    call: "`kinematics.cmd_vel_aep_pep(cur_pose, aep_offset_x, aep_offset_y, frac_theta_2_sin, frac_theta_2_cos)`"
+    arguments: ["cur_pose -- six (x, y, z) in mm, the stance", "the other four -- what cmd_vel_basic_data returned"]
+    returns: "a list of two lists of six places [x, y, z] in mm: front ends, then rear ends"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/move.py function CmdVelGenerator", "source:maker-code src/driver/kinematics/kinematics/kinematics.so function at 0xB270"]
+
+  - id: call-kinematics-cmd-vel-point
+    name: "kinematics.cmd_vel_new_point"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: "kinematics.so"
+    purpose: "Third call for walking at a velocity: works out where all six feet are at one moment of the cycle."
+    import_line: "from kinematics import kinematics"
+    source_public: "no"
+    needs_ros: false
+    call: "`kinematics.cmd_vel_new_point(gait, height, phase, aep, pep)`"
+    arguments: ["gait -- a number of its own: 1 tripod, 2 ripple, 3 one foot at a time; another number is an internal error", "height -- mm", "phase -- rad, 0 to 2 pi for one cycle", "aep, pep -- the two lists of cmd_vel_aep_pep"]
+    returns: "a list of six places [x, y, z] in mm"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/move.py function CmdVelGenerator", "source:maker-code src/driver/kinematics/kinematics/kinematics.so function at 0xB734 and tables at 0x48ED0"]
+    note: "Here 1 is tripod and 2 is ripple, the other way round than in walking commands and in set_step_mode."
+
+  - id: call-kc-transform-euler
+    name: "kinematics_calculate.transform_euler"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Works out where all six feet are after the body has been shifted and turned, the turn given as angles."
+    import_line: "from kinematics import kinematics_calculate"
+    source_public: "yes"
+    needs_ros: false
+    call: "`kinematics_calculate.transform_euler(pose, translate, axis, euler, degrees=True)`"
+    arguments: ["pose -- six (x, y, z) in mm", "translate -- (x, y, z) in mm", "axis -- order of the turns, such as xyz", "euler -- angles in that order", "degrees -- True for degrees, False for rad"]
+    returns: "six (x, y, z) in mm"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics_calculate.py function transform_euler"]
+
+  - id: call-kc-transform-quat
+    name: "kinematics_calculate.transform_quat"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Works out where all six feet are after the body has been shifted and turned, the turn given as a quaternion."
+    import_line: "from kinematics import kinematics_calculate"
+    source_public: "yes"
+    needs_ros: false
+    call: "`kinematics_calculate.transform_quat(pose, translate, quaternion)`"
+    arguments: ["pose -- six (x, y, z) in mm", "translate -- (x, y, z) in mm", "quaternion -- (x, y, z, w)"]
+    returns: "six (x, y, z) in mm"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics_calculate.py function transform_quat"]
+
+  - id: call-joint-control-set-multi-joints
+    name: "JointControl.set_multi_joints"
+    kind: "callable"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "Moves several leg joints to angles."
+    import_line: "from kinematics.x_joint_control import JointControl"
+    source_public: "yes"
+    needs_ros: true
+    call: "`set_multi_joints(duration, data, joints_state=None)`"
+    arguments: ["duration -- s", "data -- list of (joint number 1 to 18, angle in rad); joint numbers count hip, upper leg, lower leg from leg 1 on", "joints_state -- a dictionary from joint name, such as coxa_joint_LF, to the present angle in rad, or None"]
+    returns: "the new dictionary; an error for an unknown joint or an angle beyond 120 degrees either way"
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: "/servo_controller"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py function set_multi_joints"]
+    note: "Make the object with JointControl(); it is a ROS node named /joint_control. set_joint does the same for one joint."
+
+  - id: call-arm-fk-init
+    name: "ForwardKinematics"
+    kind: "callable"
+    group: "arm-motion"
+    closed_library: "forward_kinematics.so"
+    purpose: "Makes the calculator for the gripper's place."
+    import_line: "from arm_kinematics.forward_kinematics import ForwardKinematics"
+    source_public: "no"
+    needs_ros: false
+    call: "`ForwardKinematics(debug=False)`"
+    arguments: ["debug -- True prints an angle that is out of its range"]
+    returns: "the object"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/kinematics_demo.py"]
+
+  - id: call-arm-get-fk
+    name: "ForwardKinematics.get_fk"
+    kind: "callable"
+    group: "arm-motion"
+    closed_library: "forward_kinematics.so"
+    purpose: "Works out the gripper's place from five joint angles."
+    import_line: "from arm_kinematics.forward_kinematics import ForwardKinematics"
+    source_public: "no"
+    needs_ros: false
+    call: "`get_fk(angle)`"
+    arguments: ["angle -- five angles in rad, joint1 to joint5, as pulse2angle gives them"]
+    returns: "[[x, y, z] in m, orientation as a quaternion message]; False if an angle is out of range"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/arm_kinematics/set_joint_value_target"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/search_kinematics_solutions_node.py", "source:maker-code src/driver/arm_kinematics/arm_kinematics/kinematics_demo.py", "source:maker-code src/driver/arm_kinematics/arm_kinematics/forward_kinematics.so, function get_fk"]
+
+  - id: call-arm-get-ik
+    name: "get_ik"
+    kind: "callable"
+    group: "arm-motion"
+    closed_library: "inverse_kinematics.so"
+    purpose: "Works out all arm positions that bring the gripper to a place with a pitch."
+    import_line: "from arm_kinematics.inverse_kinematics import get_ik, set_link, get_link, set_joint_range, get_joint_range"
+    source_public: "no"
+    needs_ros: false
+    call: "`get_ik(position, pitch, pitch_range, roll=0, resolution=1)`"
+    arguments: ["position -- [x, y, z] in m", "pitch -- degrees, -180 to 180, positive down", "pitch_range -- [lowest, highest] pitch in degrees to try if the wanted one has no solution", "roll -- degrees, turn of the wrist", "resolution -- degrees between tries, not 0"]
+    returns: "a list with one or two entries, each [list of positions, each five joint angles in rad, [roll, pitch, yaw] in degrees]; an empty list if there is none"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/arm_kinematics/set_pose_target"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/search_kinematics_solutions_node.py", "source:maker-code src/driver/arm_kinematics/arm_kinematics/kinematics_demo.py", "source:maker-code src/driver/arm_kinematics/arm_kinematics/inverse_kinematics.so, function get_ik"]
+    note: "position and pitch_range must be lists. The maker's service hands its resolution over as the fourth value, which is the roll. The service picks the solution nearest to the present position; this function gives them all."
+
+  - id: call-arm-get-position-ik
+    name: "get_position_ik"
+    kind: "callable"
+    group: "arm-motion"
+    closed_library: "inverse_kinematics.so"
+    purpose: "Works out the arm position for a place and a full orientation of the gripper."
+    import_line: "from arm_kinematics.inverse_kinematics import get_position_ik"
+    source_public: "no"
+    needs_ros: false
+    call: "`get_position_ik(x, y, z, roll, pitch, yaw)`"
+    arguments: ["x, y, z -- m", "roll, pitch, yaw -- degrees"]
+    returns: "a list of solutions for angle2pulse; an empty list if there is none"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/kinematics_demo.py", "source:maker-code src/driver/arm_kinematics/arm_kinematics/inverse_kinematics.so, function get_position_ik"]
+    note: "Only the maker's demonstration uses it. It does not check that the yaw fits the place: with one that does not, a solution can be wrong."
+
+  - id: call-arm-links
+    name: "get_link, set_link"
+    kind: "callable"
+    group: "arm-motion"
+    closed_library: "inverse_kinematics.so"
+    purpose: "Reads or changes the arm's lengths used in the calculation; get_link() reads them."
+    import_line: "from arm_kinematics.inverse_kinematics import get_ik, set_link, get_link, set_joint_range, get_joint_range"
+    source_public: "no"
+    needs_ros: false
+    call: "`set_link(base_link, link1, link2, link3, tool_link)`"
+    arguments: ["base_link, link1, link2, link3, tool_link -- m"]
+    returns: "get_link gives the five lengths in m"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/arm_kinematics/get_link and /arm_kinematics/set_link"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/search_kinematics_solutions_node.py", "source:maker-code src/driver/arm_kinematics/arm_kinematics/kinematics_demo.py"]
+    note: "ForwardKinematics has functions of the same names with lengths of its own; change both."
+
+  - id: call-arm-ranges
+    name: "get_joint_range, set_joint_range"
+    kind: "callable"
+    group: "arm-motion"
+    closed_library: "inverse_kinematics.so"
+    purpose: "Reads or changes the joint ranges used in the calculation; get_joint_range('deg') reads them."
+    import_line: "from arm_kinematics.inverse_kinematics import get_ik, set_link, get_link, set_joint_range, get_joint_range"
+    source_public: "no"
+    needs_ros: false
+    call: "`set_joint_range(joint1, joint2, joint3, joint4, joint5, 'deg')`"
+    arguments: ["joint1 to joint5 -- [lowest, highest]", "the last argument -- the unit, deg or rad"]
+    returns: "get_joint_range gives five pairs"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/arm_kinematics/get_joint_range and /arm_kinematics/set_joint_range"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/search_kinematics_solutions_node.py", "source:maker-code src/driver/arm_kinematics/arm_kinematics/kinematics_demo.py"]
+    note: "ForwardKinematics has functions of the same names with ranges of its own; change both."
+
+  - id: call-arm-pulse2angle
+    name: "transform.pulse2angle"
+    kind: "callable"
+    group: "arm-motion"
+    closed_library: n/a
+    purpose: "Turns the positions of servos 19 to 23 into the joint angles of the calculation."
+    import_line: "from arm_kinematics import transform"
+    source_public: "yes"
+    needs_ros: true
+    call: "`transform.pulse2angle(pulse)`"
+    arguments: ["pulse -- five positions in counts, servo 19 to 23"]
+    returns: "five angles in rad"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py function pulse2angle"]
+    note: "1000 counts are 240 degrees. At 500 counts: joint1 0, joint2 -90, joint3 0, joint4 -90, joint5 0 degrees. More counts turn joints 1 and 5 to larger angles, joints 2, 3 and 4 to smaller ones."
+
+  - id: call-arm-angle2pulse
+    name: "transform.angle2pulse"
+    kind: "callable"
+    group: "arm-motion"
+    closed_library: n/a
+    purpose: "Turns joint angles of the calculation into positions of servos 19 to 23."
+    import_line: "from arm_kinematics import transform"
+    source_public: "yes"
+    needs_ros: true
+    call: "`transform.angle2pulse(angle, convert_int=False)`"
+    arguments: ["angle -- a list of solutions, each five angles in rad", "convert_int -- True rounds toward zero"]
+    returns: "a list with five positions in counts for each solution; it does not limit them to 0 to 1000"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py function angle2pulse"]
+
+  - id: call-arm-qua2rpy
+    name: "transform.qua2rpy"
+    kind: "callable"
+    group: "arm-motion"
+    closed_library: n/a
+    purpose: "Turns a quaternion into roll, pitch and yaw."
+    import_line: "from arm_kinematics import transform"
+    source_public: "yes"
+    needs_ros: true
+    call: "`transform.qua2rpy(qua)`"
+    arguments: ["qua -- a Quaternion message, or (x, y, z, w)"]
+    returns: "(roll, pitch, yaw) in degrees"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py function qua2rpy"]
+    note: "sdk.common has a function of the same name that gives rad."
+
+  - id: call-arm-set-pose-target
+    name: "set_pose_target"
+    kind: "callable"
+    group: "arm-motion"
+    closed_library: n/a
+    purpose: "Builds the request for the service /arm_kinematics/set_pose_target. It neither calls the service nor moves the arm."
+    import_line: "from arm_kinematics.kinematics_control import set_pose_target, set_joint_value_target"
+    source_public: "yes"
+    needs_ros: true
+    call: "`set_pose_target(position, pitch, pitch_range=[-180.0, 180.0], resolution=1.0, duration=1.0)`"
+    arguments: ["position -- [x, y, z] in m", "pitch -- degrees", "pitch_range -- [lowest, highest] in degrees", "resolution -- degrees", "duration -- s; not used by the service"]
+    returns: "a request of the type arm_kinematics_msgs/srv/SetRobotPose"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/arm_kinematics/set_pose_target"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/kinematics_control.py function set_pose_target"]
+
+  - id: call-arm-set-joint-value-target
+    name: "set_joint_value_target"
+    kind: "callable"
+    group: "arm-motion"
+    closed_library: n/a
+    purpose: "Builds the request for the service /arm_kinematics/set_joint_value_target. It moves nothing."
+    import_line: "from arm_kinematics.kinematics_control import set_pose_target, set_joint_value_target"
+    source_public: "yes"
+    needs_ros: true
+    call: "`set_joint_value_target(joint_value)`"
+    arguments: ["joint_value -- five positions in counts, servo 19 to 23"]
+    returns: "a request of the type arm_kinematics_msgs/srv/SetJointValue"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/arm_kinematics/set_joint_value_target"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/kinematics_control.py function set_joint_value_target"]
+
+  - id: call-player-init
+    name: "ActionGroupController"
+    kind: "callable"
+    group: "stored-motion-player"
+    closed_library: n/a
+    purpose: "Makes a player."
+    import_line: "from servo_controller.action_group_controller import ActionGroupController"
+    source_public: "yes"
+    needs_ros: true
+    call: "`ActionGroupController(pub, action_path, status_pub=None)`"
+    arguments: ["pub -- a publisher of servo_controller_msgs/msg/ServosPosition on servo_controller", "action_path -- the folder /home/ubuntu/software/actionset_editor/ActionGroups", "status_pub -- a publisher of std_msgs/msg/Bool for the messages of /action_complete, or None"]
+    returns: "the object"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/servo_controller/servo_controller/action_group_controller.py class ActionGroupController"]
+
+  - id: call-player-run-action
+    name: "ActionGroupController.run_action"
+    kind: "callable"
+    group: "stored-motion-player"
+    closed_library: n/a
+    purpose: "Plays a stored motion and waits until it has ended."
+    import_line: "from servo_controller.action_group_controller import ActionGroupController"
+    source_public: "yes"
+    needs_ros: true
+    call: "`run_action(actNum, lock_servos='')`"
+    arguments: ["actNum -- the name without the ending .d6a", "lock_servos -- a dictionary from servo ID, as text, to a position in counts that replaces the stored one, such as {'24': 700}"]
+    returns: "nothing, also when the file does not exist or another motion runs in the same object; it only prints a line"
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: "/controller/run_actionset"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/servo_controller/servo_controller/action_group_controller.py function run_action"]
+    note: "Every stored motion commands the legs and the arm."
+
+  - id: call-player-start-action-thread
+    name: "ActionGroupController.start_action_thread"
+    kind: "callable"
+    group: "stored-motion-player"
+    closed_library: n/a
+    purpose: "Plays a stored motion and returns at once."
+    import_line: "from servo_controller.action_group_controller import ActionGroupController"
+    source_public: "yes"
+    needs_ros: true
+    call: "`start_action_thread(actNum, lock_servos='')`"
+    arguments: ["actNum -- as for run_action", "lock_servos -- as for run_action"]
+    returns: "nothing; the end is told only through status_pub"
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: "/controller/run_actionset"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/servo_controller/servo_controller/action_group_controller.py function start_action_thread"]
+
+  - id: call-player-stop-action-group
+    name: "ActionGroupController.stop_action_group"
+    kind: "callable"
+    group: "stored-motion-player"
+    closed_library: n/a
+    purpose: "Ends the motion that this object plays, before its next stored position."
+    import_line: "from servo_controller.action_group_controller import ActionGroupController"
+    source_public: "yes"
+    needs_ros: true
+    call: "`stop_action_group()`"
+    arguments: n/a
+    returns: "nothing"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "/controller/run_actionset"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/servo_controller/servo_controller/action_group_controller.py function stop_action_group"]
+    note: "The step under way is finished first. After a stop no message that the motion has ended is sent."
+
+  - id: call-set-servo-position
+    name: "set_servo_position"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Moves servos to positions within a time, through the servo program."
+    import_line: "from servo_controller.bus_servo_control import set_servo_position"
+    source_public: "yes"
+    needs_ros: true
+    call: "`set_servo_position(pub, duration, positions)`"
+    arguments: ["pub -- a publisher of servo_controller_msgs/msg/ServosPosition on /servo_controller", "duration -- s; the servo program limits it to 0.02 to 30", "positions -- ((servo ID, position in counts), ...); the servo program limits positions to 0 to 1000"]
+    returns: "nothing"
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: "/servo_controller"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/servo_controller/servo_controller/bus_servo_control.py", "source:maker-code src/driver/servo_controller/servo_controller/controller_manager.py"]
+    note: "The usual way of the maker's programs to move the arm. Servos 1 to 18 are the legs, 19 to 24 the arm."
+
+  - id: call-helper-yaml
+    name: "common.get_yaml_data, common.save_yaml_data"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Reads a settings file; common.save_yaml_data(data, yaml_file) writes one."
+    import_line: "from sdk import common"
+    source_public: "yes"
+    needs_ros: true
+    call: "`common.get_yaml_data(yaml_file)`"
+    arguments: ["yaml_file -- path", "data -- what to write; keys are written in alphabetical order"]
+    returns: "the content; None for an empty file; an error if the file is missing"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/common.py function get_yaml_data"]
+
+  - id: call-helper-val-map
+    name: "common.val_map, common.set_range"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Turns a number from one range into another; common.set_range(x, x_min, x_max) cuts it to a range."
+    import_line: "from sdk import common"
+    source_public: "yes"
+    needs_ros: true
+    call: "`common.val_map(x, in_min, in_max, out_min, out_max)`"
+    arguments: ["x -- the number", "the others -- the ends of the two ranges"]
+    returns: "the new number"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/common.py function val_map"]
+
+  - id: call-helper-qua2rpy
+    name: "common.qua2rpy, common.rpy2qua"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Turns a quaternion into roll, pitch and yaw; common.rpy2qua(roll, pitch, yaw) turns them back."
+    import_line: "from sdk import common"
+    source_public: "yes"
+    needs_ros: true
+    call: "`common.qua2rpy(qua)`"
+    arguments: ["qua -- a Quaternion message, or (x, y, z, w)"]
+    returns: "(roll, pitch, yaw) in rad"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/common.py function qua2rpy"]
+    note: "arm_kinematics.transform has a function of the same name that gives degrees."
+
+  - id: call-helper-mat
+    name: "common.xyz_quat_to_mat and relatives"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Makes a 4 x 4 matrix from a place and a rotation; xyz_euler_to_mat and xyz_rot_to_mat do so from angles or a rotation matrix, mat_to_xyz_euler goes back."
+    import_line: "from sdk import common"
+    source_public: "yes"
+    needs_ros: true
+    call: "`common.xyz_quat_to_mat(xyz, quat)`"
+    arguments: ["xyz -- place", "quat -- (w, x, y, z), the order of the library transforms3d", "angles -- (roll, pitch, yaw) in degrees; with degrees=False in rad"]
+    returns: "a 4 x 4 array"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/common.py function xyz_quat_to_mat"]
+    note: "The order of the quaternion differs from that of qua2rpy."
+
+  - id: call-helper-contour
+    name: "common.get_area_max_contour"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Picks the largest area from a list that OpenCV found."
+    import_line: "from sdk import common"
+    source_public: "yes"
+    needs_ros: true
+    call: "`common.get_area_max_contour(contours, threshold=50)`"
+    arguments: ["contours -- list of outlines", "threshold -- area in square pixels that the outline must exceed"]
+    returns: "(outline, area) of the largest; the outline is None if its area is not above the threshold, but the area is that of the largest all the same; (None, 0) for an empty list"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/common.py function get_area_max_contour"]
+
+  - id: call-helper-pid
+    name: "PID"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "A PID controller: set SetPoint, call update(measured value), read output."
+    import_line: "from sdk.pid import PID"
+    source_public: "yes"
+    needs_ros: false
+    call: "`PID(P=0.2, I=0.0, D=0.0)`"
+    arguments: ["P, I, D -- the three gains, for an error in the unit of the measured value and seconds"]
+    returns: "the object"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/pid.py class PID"]
+    note: "clear() also sets SetPoint back to 0, so set it again before the next update()."
+
+  - id: call-helper-fps
+    name: "fps.FPS"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Measures the picture rate: call update() once for each picture; show_fps(picture) writes the rate into it."
+    import_line: "from sdk import fps"
+    source_public: "yes"
+    needs_ros: false
+    call: "`fps.FPS()`"
+    arguments: n/a
+    returns: "the object; update() gives pictures per second"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/fps.py class FPS"]
+
+  - id: call-helper-heart
+    name: "Heart"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Offers a heartbeat service: after the first true, callback is called if no further true comes within the time."
+    import_line: "from app.common import Heart"
+    source_public: "yes"
+    needs_ros: true
+    call: "`Heart(node, srv_name, timeout, callback)`"
+    arguments: ["node -- a ROS node", "srv_name -- name of the service", "timeout -- s", "callback -- a function with one argument, which is the Heart object"]
+    returns: "the object"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/app/app/common.py class Heart"]
+    note: "The time is checked once a second, so callback comes 5 to 6 s after the last true if timeout is 5. It is called once. A false switches the watch off. The reply is always success true with the message start."
+
+  - id: call-helper-awake
+    name: "awake.CircleMic, awake.WonderEchoPro"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Opens a voice unit: call start(), then wakeup() again and again; exit() closes it."
+    import_line: "from speech import awake"
+    source_public: "yes"
+    needs_ros: false
+    call: "`awake.CircleMic(port, awake_word, mic_type, enable_setting) or awake.WonderEchoPro(port)`"
+    arguments: ["port -- serial device, /dev/ring_mic in the maker's settings", "awake_word -- wake word in Chinese syllables with tone numbers", "mic_type -- mic6_circle for the ring", "enable_setting -- True writes the wake word into the unit"]
+    returns: "the object; when the wake word was heard, wakeup() of WonderEchoPro gives True and that of CircleMic the direction of the voice in degrees; otherwise both give False (0 degrees looks the same as False in a plain test)"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/large_models/speech_pkg/speech/awake.py (inside the container)"]
+
+  - id: call-speech-openai-api
+    name: "speech.OpenAIAPI"
+    kind: "callable"
+    group: "helpers"
+    closed_library: "speech.so"
+    purpose: "Talks to a language or picture model with OpenAI's kind of interface: llm(text, prompt, model=), vllm(text, picture, prompt=, model=), llm_multi_turn(messages, model=). data_process(box, width, height) turns the corners that a Chinese picture model gives, on a scale of 0 to 999, into pixels of the picture: whole number of x * width / 999 and of y * height / 999, in both public builds of the package. All calls with their defaults are on the rebuild page speech-package.md."
+    import_line: "from speech import speech"
+    source_public: "no"
+    needs_ros: false
+    call: "`speech.OpenAIAPI(api_key, base_url)`"
+    arguments: ["api_key -- your own key for the service", "base_url -- web address of the service"]
+    returns: "the object; its functions give the answer as text; llm_origin(params) and vllm_origin(params), which take the request as a dictionary of the service's own fields, give the answer object of the openai package"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models/large_models/large_models/agent_process.py (inside the container)", "robot:/home/ubuntu/large_models/llm_demo.py (inside the container)", "robot:/home/ubuntu/large_models/openai_vllm_understand.py (inside the container)", "source:maker-mentorpi-source section \"large_models/large_models/speech_pkg/speech/jetson_orin\", function data_process", "source:maker-microros-source section \"large_models/speech_pkg/speech/jetson_orin\", function data_process"]
+    note: "It sends what you give it to that service. Arguments as the maker's code uses them; the file itself has no source. The picture is an array as OpenCV gives it. The prompt may be left out."
+
+  - id: call-speech-asr
+    name: "speech.RealTimeOpenAIASR, speech.RealTimeASR"
+    kind: "callable"
+    group: "helpers"
+    closed_library: "speech.so"
+    purpose: "Listens and turns speech into text with asr(); the first uses OpenAI, the second Alibaba Cloud."
+    import_line: "from speech import speech"
+    source_public: "no"
+    needs_ros: false
+    call: "`speech.RealTimeOpenAIASR(log=None)`"
+    arguments: ["log -- a ROS logger, or left out", "rate, channel, device -- sample rate in Hz, number of channels and sound device; the maker's demonstrations name 16000, 1 and 0"]
+    returns: "the object; asr(model=, save_path=) gives the text, or False if it heard none (so in the public builds; test it with if); the first class also has update_session(model=, language=, threshold=, prefix_padding_ms=, silence_duration_ms=)"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models/large_models/large_models/vocal_detect.py (inside the container)", "robot:/home/ubuntu/large_models/asr_demo.py (inside the container)", "robot:/home/ubuntu/large_models/openai_asr_demo.py (inside the container)"]
+    note: "Arguments as the maker's code uses them. For the first class the demonstration sets threshold 0.2, prefix_padding_ms 300 and silence_duration_ms 800; for asr() of the second it also names semantic_punctuation_enabled and max_sentence_silence (1500)."
+
+  - id: call-speech-tts
+    name: "speech.RealTimeOpenAITTS, speech.RealTimeTTS"
+    kind: "callable"
+    group: "helpers"
+    closed_library: "speech.so"
+    purpose: "Speaks a text with tts(text, model=, voice=); the first uses OpenAI, the second Alibaba Cloud."
+    import_line: "from speech import speech"
+    source_public: "no"
+    needs_ros: false
+    call: "`speech.RealTimeOpenAITTS(log=None)`"
+    arguments: ["log -- a ROS logger, or left out", "samplerate, channels, device -- of the second class; the maker's demonstration names 16000, 1 and 0"]
+    returns: "the object; the first class also has save_audio(text, model=, voice=, speed=, instructions=, audio_format=, save_path=), which writes a file"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models/large_models/large_models/tts_node.py (inside the container)", "robot:/home/ubuntu/large_models/tts_demo.py (inside the container)", "robot:/home/ubuntu/large_models/openai_tts_demo.py (inside the container)"]
+    note: "Arguments as the maker's code uses them. tts() of the first class also takes speed and instructions, that of the second save_path, play and block."
+
+  - id: call-speech-sound
+    name: "speech.play_audio, speech.set_volume"
+    kind: "callable"
+    group: "helpers"
+    closed_library: "speech.so"
+    purpose: "Plays a sound file; speech.set_volume(percent) sets the volume."
+    import_line: "from speech import speech"
+    source_public: "no"
+    needs_ros: false
+    call: "`speech.play_audio(file, block=True)`"
+    arguments: ["file -- path of the file, without a blank, because it is put into a shell command", "block -- True waits for the end of the sound, False returns at once"]
+    returns: "nothing (so in the public builds)"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models/large_models/large_models/tts_node.py (inside the container)", "source:maker-microros-source section \"large_models/speech_pkg/speech/jetson_orin\", functions play_audio and set_volume"]
+    note: "The sound goes to the sound system's default device; only set_volume looks for a sound card by name. Without a USB sound card set_volume raises CalledProcessError (so in a public build), so catch it."
+
+  - id: lib-controller-move
+    name: "controller.move"
+    kind: "library"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "The generators that hand the walking program the foot positions of a walk, one after the other."
+    import_line: "from controller.move import MovingGenerator, MovingParams, CmdVelGenerator, CmdVelParams"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/move.py"]
+
+  - id: lib-pose-transformer
+    name: "controller.pose_transformer"
+    kind: "library"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "The generator that hands the walking program the steps of a change of the body's position and tilt."
+    import_line: "from controller.pose_transformer import PoseTransformer, PoseTransformerParams"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/controller/pose_transformer.py", "source:maker-code src/driver/kinematics/kinematics/pose_transformer.py"]
+    note: "The package kinematics holds a second copy, equal byte for byte, that no program imports."
+
+  - id: lib-kinematics-config
+    name: "kinematics.config"
+    kind: "library"
+    group: "leg-motion"
+    closed_library: n/a
+    purpose: "The table that joins joint numbers, servo IDs and directions of turning, as constants."
+    import_line: "from kinematics import config"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py"]
+
+  - id: lib-servo-manager
+    name: "servo_controller.servo_controller"
+    kind: "library"
+    group: "other"
+    closed_library: n/a
+    purpose: "The class ServoManager, with which the servo program limits and sends servo positions."
+    import_line: "from servo_controller.servo_controller import ServoManager"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: true
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/servo_controller/servo_controller/servo_controller.py"]
+
+  - id: lib-joint-position-controller
+    name: "servo_controller.joint_position_controller"
+    kind: "library"
+    group: "other"
+    closed_library: n/a
+    purpose: "The class JointPositionController, which stands for one joint of the servo program."
+    import_line: "from servo_controller.joint_position_controller import JointPositionController"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: true
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/servo_controller/servo_controller/joint_position_controller.py"]
+
+  - id: lib-joint-trajectory
+    name: "servo_controller.joint_trajectory_action_controller"
+    kind: "library"
+    group: "other"
+    closed_library: n/a
+    purpose: "The class behind the trajectory action of the servo program."
+    import_line: "from servo_controller.joint_trajectory_action_controller import JointTrajectoryActionController"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: true
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: true
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/servo_controller/servo_controller/joint_trajectory_action_controller.py"]
+
+  - id: lib-voice-play
+    name: "xf_mic_asr_offline.voice_play"
+    kind: "library"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Plays one of the spoken answers by its name, in Chinese or English."
+    import_line: "from xf_mic_asr_offline import voice_play"
+    source_public: "yes"
+    opens: "the loudspeaker, while it plays"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/xf_mic_asr_offline/voice_play.py (inside the container)"]
+    note: "The public copy differs from it only in a comment."
+
+  - id: lib-position-reorder
+    name: "example.rgbd_example.include.position_change_detect"
+    kind: "library"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Keeps the numbers of alike objects the same from one picture to the next."
+    import_line: "from example.rgbd_example.include.position_change_detect import position_reorder"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/rgbd_example/include/position_change_detect.py"]
+
+  - id: lib-mediapipe-visual
+    name: "example.mediapipe_example.include.mediapipe_visual"
+    kind: "library"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Draws the results of MediaPipe (faces, hands, body) into a picture."
+    import_line: "from example.mediapipe_example.include.mediapipe_visual import draw_hand_landmarks_on_image"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/mediapipe_example/include/mediapipe_visual.py"]
+
+  - id: lib-obj-loader
+    name: "example.opencv_example.include.obj_loader"
+    kind: "library"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Reads a three-dimensional model from a Wavefront OBJ file."
+    import_line: "from example.opencv_example.include.obj_loader import OBJ"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/opencv_example/include/obj_loader.py"]
+
+  - id: lib-app-model
+    name: "app.model.palm_detection, app.model.hand_landmark, app.model.utils"
+    kind: "library"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Finds hands and the 21 points of each hand with two ONNX models; no program of the maker imports it."
+    import_line: "from app.model.palm_detection import PalmDetection"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "off-the-shelf-modified"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/app/app/model", "source:pinto0309-hand-gesture-source section \"model\""]
+    note: "Taken from the public project of PINTO0309. The maker changed the import lines and model paths, added a trial run at the start, and brought in two faults when more than one hand is seen."
+
+  - id: lib-large-models-config
+    name: "large_models.config"
+    kind: "library"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "The settings of the language model programs as names to import: services, models, and paths of the spoken answers."
+    import_line: "from large_models.config import *"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models/large_models/large_models/config.py (inside the container)"]
+    note: "It needs the environment variable ASR_LANGUAGE and the package dashscope. The public copy also has names for models that run on the robot itself."
+
+  - id: lib-track-anything
+    name: "large_models_examples.track_anything"
+    kind: "library"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "The class ObjectTracker: follows a marked object in pictures and works out walking speeds that keep it in place."
+    import_line: "from large_models_examples.track_anything import ObjectTracker"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/track_anything.py (inside the container)"]
+    note: "It only calculates; the program that uses it publishes the speeds. The class in the public code differs: its calls take a separate tracker and a depth picture."
+
+  - id: lib-tracker
+    name: "large_models_examples.tracker"
+    kind: "library"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "The object follower NanoTrack for NVIDIA's TensorRT."
+    import_line: "from large_models_examples.tracker import Tracker"
+    source_public: "yes"
+    opens: "nothing"
+    needs_ros: false
+    call: n/a
+    arguments: n/a
+    returns: n/a
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: n/a
+    origin: "off-the-shelf-modified"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/tracker.py (inside the container)", "source:siamtrackers-nanotrack-source section \"NanoTrack/nanotrack/tracker\"", "evidence/2026-12-29-computer-and-container/container-python.txt tensorrt"]
+    note: "It cannot be imported in the container, which lacks tensorrt and pycuda."
+
+  - id: call-helper-range-rgb
+    name: "common.range_rgb"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Five drawing colors by name: red, blue, green, black and white."
+    import_line: "from sdk import common"
+    source_public: "yes"
+    needs_ros: true
+    call: "`common.range_rgb[name]`"
+    arguments: ["name -- red, blue, green, black or white"]
+    returns: "(blue, green, red), 0 to 255; an unknown name raises KeyError"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/common.py range_rgb"]
+    note: "In spite of its name the order of the numbers is that of OpenCV, blue first."
+
+  - id: call-helper-distance
+    name: "common.distance"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Works out the distance between two points in a plane."
+    import_line: "from sdk import common"
+    source_public: "yes"
+    needs_ros: true
+    call: "`common.distance(point_1, point_2)`"
+    arguments: ["point_1, point_2 -- (x, y)"]
+    returns: "the distance, in the unit of the points"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/common.py function distance"]
+
+  - id: call-helper-box-center
+    name: "common.box_center"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Works out the middle of a box."
+    import_line: "from sdk import common"
+    source_public: "yes"
+    needs_ros: true
+    call: "`common.box_center(box)`"
+    arguments: ["box -- (x1, y1, x2, y2)"]
+    returns: "(x, y), not rounded"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/common.py function box_center"]
+
+  - id: call-helper-point-remapped
+    name: "common.point_remapped"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Moves a point from a picture of one size to a picture of another size."
+    import_line: "from sdk import common"
+    source_public: "yes"
+    needs_ros: true
+    call: "`common.point_remapped(point, now, new, data_type=float)`"
+    arguments: ["point -- (x, y)", "now -- (width, height) of the picture the point is from", "new -- (width, height) of the other picture", "data_type -- float, or int to cut off the fraction"]
+    returns: "(x, y) of the type asked for"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/common.py function point_remapped"]
+
+  - id: call-helper-angle
+    name: "common.vector_2d_angle"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Works out the angle from one vector to another in a plane."
+    import_line: "from sdk import common"
+    source_public: "yes"
+    needs_ros: true
+    call: "`common.vector_2d_angle(v1, v2)`"
+    arguments: ["v1, v2 -- NumPy arrays of two numbers"]
+    returns: "degrees, -180 to 180, positive from the x axis toward the y axis; nan if a vector has no length"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/common.py function vector_2d_angle"]
+
+  - id: call-helper-jpeg
+    name: "common.bgr8_to_jpeg"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Packs a picture as JPEG."
+    import_line: "from sdk import common"
+    source_public: "yes"
+    needs_ros: true
+    call: "`common.bgr8_to_jpeg(value, quality=75)`"
+    arguments: ["value -- a BGR picture", "quality -- has no effect in the original; a rebuilt copy takes 95 as its default and uses it"]
+    returns: "the JPEG file as bytes, in the quality that OpenCV uses by default"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/common.py function bgr8_to_jpeg"]
+
+  - id: call-helper-warp
+    name: "common.warp_affine"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Turns a picture so that the line between two points becomes level."
+    import_line: "from sdk import common"
+    source_public: "yes"
+    needs_ros: true
+    call: "`common.warp_affine(image, points, scale=1.0)`"
+    arguments: ["image -- a picture", "points -- ((x1, y1), (x2, y2))", "scale -- factor of size"]
+    returns: "the turned picture, of the same size"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/common.py function warp_affine"]
+    note: "It takes width and height for each other, so a picture that is not square is turned about a point beside its middle."
+
+  - id: call-helper-faces
+    name: "common.mp_face_location, common.show_faces"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Turns the faces that MediaPipe found into boxes and points in pixels; common.show_faces draws them."
+    import_line: "from sdk import common"
+    source_public: "yes"
+    needs_ros: true
+    call: "`common.mp_face_location(results, img)`"
+    arguments: ["results -- the result of MediaPipe's face detection", "img -- the picture, for its size"]
+    returns: "(boxes, keypoints), two lists with one entry per face; two empty lists if there is none"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/common.py functions mp_face_location and show_faces"]
+
+  - id: call-helper-plot
+    name: "common.plot_one_box, common.colors"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Draws a box with a label into a picture; common.colors(i, bgr=False) gives one of 20 colors by a number."
+    import_line: "from sdk import common"
+    source_public: "yes"
+    needs_ros: true
+    call: "`common.plot_one_box(x, img, color=None, label=None, line_thickness=None)`"
+    arguments: ["x -- (x1, y1, x2, y2) in pixels", "img -- the picture, which is changed", "color -- three numbers; must be given", "label -- text above the box, or None", "line_thickness -- pixels; without it from the size of the picture"]
+    returns: "nothing; NameError if no color is given"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/common.py functions plot_one_box and Colors"]
+
+  - id: call-helper-loginfo
+    name: "common.loginfo, common.empty_func"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "loginfo was meant to print a green line but raises TypeError when called; empty_func returns its argument."
+    import_line: "from sdk import common"
+    source_public: "yes"
+    needs_ros: true
+    call: "`common.empty_func(img=None)`"
+    arguments: ["img -- anything"]
+    returns: "the argument"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/common.py functions loginfo and empty_func"]
+
+  - id: call-helper-led
+    name: "led.on, led.off, led.set"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Switches the light of the expansion board on; led.off() switches it off, led.set(level) puts the pin at a level."
+    import_line: "from sdk import led"
+    source_public: "yes"
+    needs_ros: false
+    call: "`led.on()`"
+    arguments: ["level -- 0 lights it, 1 darkens it"]
+    returns: "nothing"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/led.py"]
+
+  - id: call-helper-button
+    name: "button.get_button_status"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Reads one of the two buttons of the expansion board."
+    import_line: "from sdk import button"
+    source_public: "yes"
+    needs_ros: false
+    call: "`button.get_button_status(key)`"
+    arguments: ["key -- key1 or key2"]
+    returns: "0 while pressed, 1 otherwise; None for another name"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/sdk/sdk/button.py"]
+
+  - id: call-helper-color-picker
+    name: "ColorPicker"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Averages the color at one place over several pictures: make the object, then call it with each picture until it gives a result."
+    import_line: "from app.common import ColorPicker"
+    source_public: "yes"
+    needs_ros: true
+    call: "`ColorPicker(point, repeat)`"
+    arguments: ["point -- an object with x and y from 0 to 1, as parts of the width and height, such as a geometry_msgs/msg/Point", "repeat -- number of pictures before the first result"]
+    returns: "the object; object(image, result_image) gives (None or ((l, a, b), (r, g, b)), result_image)"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/app/app/common.py class ColorPicker"]
+
+  - id: call-helper-voice-play
+    name: "voice_play.play"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Sets the volume and plays a spoken answer; voice_play.get_path(f, language) gives only its path."
+    import_line: "from xf_mic_asr_offline import voice_play"
+    source_public: "yes"
+    needs_ros: false
+    call: "`voice_play.play(voice, volume=80, language='Chinese')`"
+    arguments: ["voice -- the file name without .wav", "volume -- percent", "language -- Chinese; any other word takes the English files"]
+    returns: "nothing; an error is printed and not raised"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/xf_mic_asr_offline/voice_play.py (inside the container)"]
+
+  - id: call-helper-reorder
+    name: "position_reorder"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Gives the objects of a new picture the names they had in the last one."
+    import_line: "from example.rgbd_example.include.position_change_detect import position_reorder"
+    source_public: "yes"
+    needs_ros: false
+    call: "`position_reorder(current_points, last_points, distance=10)`"
+    arguments: ["current_points -- list of [name, (x, y), ...]; the name ends in one digit", "last_points -- the same from the last picture", "distance -- pixels; an object that moved less keeps its name"]
+    returns: "the list with new names; an empty list if no object kept its place"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/rgbd_example/include/position_change_detect.py function position_reorder"]
+
+  - id: call-helper-object-tracker
+    name: "ObjectTracker"
+    kind: "callable"
+    group: "helpers"
+    closed_library: n/a
+    purpose: "Follows a marked object and works out two walking speeds."
+    import_line: "from large_models_examples.track_anything import ObjectTracker"
+    source_public: "yes"
+    needs_ros: false
+    call: "`ObjectTracker(use_mouse=False, automatic=False, log=None)`"
+    arguments: ["use_mouse -- True lets the user draw the box in a window", "automatic -- True if the box comes from set_track_target", "log -- a ROS logger; must be given"]
+    returns: "the object; track(image) gives (speed ahead in m/s, turning rate in rad/s, picture); get_target(image) gives (picture, box or None), the box as (x, y, width, height) in whole pixels"
+    moves_robot: false
+    hazards: n/a
+    ros_alternative: "none"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/track_anything.py (inside the container)"]

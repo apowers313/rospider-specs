@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" font-family="sans-serif" font-size="15" fill="#111">
+<title>Axes of the body and axes of the motion sensor, robot seen from above</title>
+<desc>Two views of the body from above, front at the top. Left: the axes of the body, frame base_link, with x to the front, y to the left and z up toward the viewer. Right: the axes of the motion sensor, frame imu_link, with x to the right, y to the front and z up toward the viewer. The place of the sensor in the body has not been measured.</desc>
+<rect width="900" height="470" fill="#fff"/>
+<text x="225" y="30" text-anchor="middle" font-size="18" font-weight="bold">Axes of the body (base_link)</text>
+<text x="675" y="30" text-anchor="middle" font-size="18" font-weight="bold">Axes of the sensor (imu_link)</text>
+<line x1="450" y1="15" x2="450" y2="415" stroke="#bbb" stroke-width="1.5"/>
+<g fill="#f1f1f1" stroke="#888" stroke-width="2">
+<rect x="105" y="75" width="240" height="310" rx="18"/>
+<rect x="555" y="75" width="240" height="310" rx="18"/>
+</g>
+<g text-anchor="middle" fill="#444">
+<text x="225" y="66">front of the robot</text>
+<text x="675" y="66">front of the robot</text>
+<text x="225" y="405">rear</text>
+<text x="675" y="405">rear</text>
+<text x="65" y="355">left</text>
+<text x="385" y="355">right</text>
+<text x="515" y="355">left</text>
+<text x="835" y="355">right</text>
+</g>
+<g stroke-width="4" fill="none">
+<line x1="225" y1="260" x2="225" y2="132" stroke="#b00020"/>
+<line x1="225" y1="260" x2="132" y2="260" stroke="#00703c"/>
+<line x1="675" y1="260" x2="768" y2="260" stroke="#b00020"/>
+<line x1="675" y1="260" x2="675" y2="132" stroke="#00703c"/>
+</g>
+<polygon points="225,116 217,134 233,134" fill="#b00020"/>
+<polygon points="116,260 134,252 134,268" fill="#00703c"/>
+<polygon points="784,260 766,252 766,268" fill="#b00020"/>
+<polygon points="675,116 667,134 683,134" fill="#00703c"/>
+<g stroke="#0b4fa8" stroke-width="3" fill="#fff">
+<circle cx="225" cy="260" r="12"/>
+<circle cx="675" cy="260" r="12"/>
+</g>
+<g fill="#0b4fa8">
+<circle cx="225" cy="260" r="4"/>
+<circle cx="675" cy="260" r="4"/>
+</g>
+<g font-size="20" font-weight="bold">
+<text x="238" y="140" fill="#b00020">x</text>
+<text x="124" y="244" fill="#00703c">y</text>
+<text x="764" y="244" fill="#b00020">x</text>
+<text x="688" y="140" fill="#00703c">y</text>
+<text x="225" y="298" text-anchor="middle" fill="#0b4fa8">z</text>
+<text x="675" y="298" text-anchor="middle" fill="#0b4fa8">z</text>
+</g>
+<text x="225" y="318" text-anchor="middle" fill="#0b4fa8">up, toward you</text>
+<text x="675" y="318" text-anchor="middle" fill="#0b4fa8">up, toward you</text>
+<text x="450" y="445" text-anchor="middle" fill="#444">Seen from above, not to scale. Where in the body the sensor sits has not been measured; only the directions count here.</text>
+</svg>

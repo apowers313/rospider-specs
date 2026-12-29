@@ -1,0 +1,27 @@
+# Sizes of the folders the maker added in the container
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: du -sh /home/ubuntu/* /home/ubuntu/.[a-zA-Z]* /opt/* /usr/local/* 2>/dev/null | sort -h | tail -22
+# Cleaned as CONTRIBUTING.md says.
+
+380K	/home/ubuntu/Pictures
+400K	/usr/local/include
+916K	/home/ubuntu/.config
+2.6M	/home/ubuntu/get-pip.py
+2.6M	/home/ubuntu/my_data
+9.0M	/home/ubuntu/.cache
+11M	/home/ubuntu/kinematics
+12M	/home/ubuntu/.gz
+12M	/home/ubuntu/runs
+31M	/usr/local/bin
+34M	/usr/local/share
+40M	/home/ubuntu/software
+74M	/home/ubuntu/.zsh
+74M	/home/ubuntu/large_models
+194M	/home/ubuntu/.nvm
+230M	/home/ubuntu/noetic_ws
+253M	/usr/local/lib
+286M	/home/ubuntu/.ros
+603M	/opt/ros
+989M	/home/ubuntu/ros2_ws
+1.6G	/home/ubuntu/.local
+1.8G	/home/ubuntu/third_party_ros2

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" font-family="sans-serif" fill="#111">
+<title>Which part of a person's arm drives which servo of the front legs</title>
+<desc>Left: the mirrored picture of a person with the points 11 to 16 at shoulders, elbows and wrists; the odd points are at the right and belong to the person's right arm. Right: the front of the robot, with the left front leg at the right. The angle of the upper arm drives servos 3 and 4, the angle of the forearm servos 1 and 2, and the length of the upper arm the hips, servos 5 and 6. The figure is schematic.</desc>
+<rect width="900" height="470" fill="#fff"/>
+<text x="215" y="30" font-size="17" font-weight="bold" text-anchor="middle">Person in the mirrored picture</text>
+<text x="670" y="30" font-size="17" font-weight="bold" text-anchor="middle">Robot, seen from the front</text>
+<rect x="20" y="45" width="390" height="335" fill="none" stroke="#8899aa" stroke-width="1.5"/>
+<circle cx="215" cy="135" r="34" fill="#eef2f7" stroke="#8899aa" stroke-width="2"/>
+<polygon points="155,215 275,215 255,375 175,375" fill="#eef2f7" stroke="#8899aa" stroke-width="2"/>
+<g stroke-width="7" stroke-linecap="round" fill="none">
+<line x1="275" y1="215" x2="330" y2="160" stroke="#b33"/><line x1="155" y1="215" x2="100" y2="160" stroke="#b33"/>
+<line x1="330" y1="160" x2="355" y2="85" stroke="#06c"/><line x1="100" y1="160" x2="75" y2="85" stroke="#06c"/>
+</g>
+<g fill="#222"><circle cx="275" cy="215" r="7"/><circle cx="155" cy="215" r="7"/><circle cx="330" cy="160" r="7"/><circle cx="100" cy="160" r="7"/><circle cx="355" cy="85" r="7"/><circle cx="75" cy="85" r="7"/></g>
+<g font-size="15">
+<text x="285" y="235">11 shoulder</text><text x="62" y="235">shoulder 12</text>
+<text x="341" y="175">13 elbow</text><text x="27" y="175">elbow 14</text>
+<text x="352" y="72" text-anchor="middle">15 wrist</text><text x="80" y="72" text-anchor="middle">wrist 16</text>
+</g>
+<g font-size="14" fill="#555" text-anchor="middle"><text x="338" y="300">the person's</text><text x="338" y="318">right arm</text><text x="92" y="300">the person's</text><text x="92" y="318">left arm</text></g>
+<line x1="430" y1="45" x2="430" y2="380" stroke="#ccc" stroke-width="1"/>
+<rect x="595" y="205" width="150" height="50" rx="8" fill="#eef2f7" stroke="#8899aa" stroke-width="2"/>
+<g stroke-width="7" stroke-linecap="round" fill="none">
+<line x1="745" y1="230" x2="780" y2="230" stroke="#8899aa"/><line x1="595" y1="230" x2="560" y2="230" stroke="#8899aa"/>
+<line x1="780" y1="230" x2="830" y2="180" stroke="#b33"/><line x1="560" y1="230" x2="510" y2="180" stroke="#b33"/>
+<line x1="830" y1="180" x2="858" y2="95" stroke="#06c"/><line x1="510" y1="180" x2="482" y2="95" stroke="#06c"/>
+</g>
+<g fill="#fff" stroke="#222" stroke-width="2"><circle cx="745" cy="230" r="13"/><circle cx="785" cy="230" r="13"/><circle cx="830" cy="180" r="13"/><circle cx="595" cy="230" r="13"/><circle cx="555" cy="230" r="13"/><circle cx="510" cy="180" r="13"/></g>
+<g font-size="15" text-anchor="middle"><text x="745" y="235">5</text><text x="785" y="235">3</text><text x="830" y="185">1</text><text x="595" y="235">6</text><text x="555" y="235">4</text><text x="510" y="185">2</text></g>
+<g font-size="14" fill="#555" text-anchor="middle"><text x="790" y="300">the robot's left</text><text x="790" y="318">front leg</text><text x="550" y="300">the robot's right</text><text x="550" y="318">front leg</text></g>
+<g font-size="14">
+<text x="40" y="410" fill="#b33">red: the angle of the upper arm sets the upper leg, servos 3 and 4</text>
+<text x="40" y="432" fill="#06c">blue: the angle of the forearm sets the lower leg, servos 1 and 2</text>
+<text x="40" y="454">the length of the upper arm in the picture sets the hip, servos 5 and 6</text>
+</g>
+</svg>

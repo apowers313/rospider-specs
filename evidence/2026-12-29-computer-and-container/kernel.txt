@@ -1,0 +1,29 @@
+# Kernel version and selected settings
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: uname -a; cat /proc/version; echo; zcat /proc/config.gz 2>/dev/null | grep -E "^CONFIG_(PREEMPT[A-Z_]*|HZ|CAN|SPI_SPIDEV|I2C_CHARDEV|USB_ACM|USB_SERIAL_CH341|IIO|OVERLAY_FS|CGROUPS|NAMESPACES)="; echo; cat /etc/modules 2>&1; ls /etc/modules-load.d 2>&1
+# Cleaned as CONTRIBUTING.md says.
+
+Linux jetauto 4.9.337-tegra #1 SMP PREEMPT Tue Jun 11 16:07:05 PDT 2024 aarch64 aarch64 aarch64 GNU/Linux
+Linux version 4.9.337-tegra (buildbrain@mobile-u64-5496-d8000) (gcc version 7.3.1 20180425 [linaro-7.3-2018.05 revision d29120a424ecfbc167ef90065c0eeb7f91977701] (Linaro GCC 7.3-2018.05) ) #1 SMP PREEMPT Tue Jun 11 16:07:05 PDT 2024
+
+CONFIG_PREEMPT_RCU=y
+CONFIG_CGROUPS=y
+CONFIG_NAMESPACES=y
+CONFIG_PREEMPT=y
+CONFIG_PREEMPT_COUNT=y
+CONFIG_HZ=250
+CONFIG_CAN=m
+CONFIG_I2C_CHARDEV=y
+CONFIG_SPI_SPIDEV=m
+CONFIG_USB_ACM=m
+CONFIG_USB_SERIAL_CH341=m
+CONFIG_IIO=y
+CONFIG_OVERLAY_FS=m
+
+# /etc/modules: kernel modules to load at boot time.
+#
+# This file contains the names of kernel modules that should be loaded
+# at boot time, one per line. Lines beginning with "#" are ignored.
+
+modules.conf
+nv.conf

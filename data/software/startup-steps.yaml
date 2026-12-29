@@ -1,0 +1,294 @@
+about: One record per step between switching the robot on and all of its programs running; the origin is that of the program or file that runs in the step.
+complete: true
+require: [origin]
+fields:
+  step: {type: integer, required: true, meaning: "Position in the order of starting, from 1. Steps that run side by side get neighboring numbers and say so in the note."}
+  what_runs: {type: string, required: true, meaning: "What starts in this step, in plain words, with its exact name."}
+  started_by: {type: string, required: true, meaning: "What starts it: the step, unit, script or launch file before it."}
+  runs_on: {type: string, required: true, values: [control-board, computer, container], meaning: "Where it runs. computer means the computer's own system, outside the container."}
+  time_after_power_on_s: {type: number, label: Seconds after power-on, meaning: "Measured time from the power switch to the start of this step. The conditions are in the note."}
+  time_after_kernel_start_s: {type: number, label: Seconds after the kernel started, meaning: "Measured time from the start of the Linux kernel to the start of this step, on the start of 2026-12-29: the computer on its own wall supply, the control board without battery power. Whole seconds, right to about 1 s. The time from the power switch to the kernel is not in it."}
+  waits_for: {type: string, meaning: "What it waits for before it goes on: a fixed delay, a device or another program."}
+  command: {type: string, meaning: "The file or command that is run, with its path. What a script does is in data/software/scripts.yaml."}
+  log: {type: string, meaning: "Where its messages can be read."}
+  how_to_tell: {type: string, label: How to tell it worked, meaning: "A command and its expected result, or a light or sound."}
+  if_it_fails: {type: string, meaning: "What you see when this step fails, and whether anything tries again."}
+  page: {type: string, ref: page, meaning: "The page of this spec that describes what runs."}
+records:
+  - id: control-board-firmware
+    step: 1
+    what_runs: "The control board's firmware"
+    started_by: {value: "the power switch", known_by: maker-schematic, evidence: ["source:maker-schematic sheet 2, switch S1 between the battery and the board's supply"]}
+    runs_on: control-board
+    time_after_kernel_start_s: "n/a"
+    time_after_power_on_s: {unknown: robot-on, note: "how soon the display shows its first lines"}
+    page: "software/control-board-firmware.md"
+    how_to_tell: "By the firmware file, the display shows `---.---.---.---` in two lines and, one to two seconds later, a third line such as `BAT:11031mv`, the battery voltage in millivolts, until the computer sends its own text."
+    note: "It runs side by side with the start of the computer and does not wait for it."
+    origin: maker-custom
+    known_by: maker-firmware
+    evidence: ["source:maker-control-board-firmware address 0x08019A98, the first text of the two lines", "source:maker-control-board-firmware address 0x080198AB, the text of the voltage line"]
+
+  - id: start-up-code
+    step: 2
+    what_runs: "NVIDIA's start-up code: boot ROM, TegraBoot, CBoot and U-Boot, one after the other"
+    started_by: "the power switch"
+    runs_on: computer
+    time_after_kernel_start_s: "n/a"
+    time_after_power_on_s: {unknown: robot-on, note: "measure from the power switch, on the battery"}
+    page: "software/storage-and-boot.md"
+    how_to_tell: {unknown: robot-on, note: "what a person sees before the kernel starts"}
+    if_it_fails: "The computer does not start at all."
+    note: "NVIDIA's description of the module, not a reading of this robot. It comes before the kernel, so the time is not in the kernel's records."
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]
+
+  - id: kernel
+    step: 3
+    what_runs: "The Linux kernel 4.9.337-tegra"
+    started_by: "U-Boot"
+    runs_on: computer
+    time_after_kernel_start_s: 0
+    time_after_power_on_s: {unknown: robot-on, note: "measure from the power switch, on the battery"}
+    command: "a file named Image in a folder /boot; software/storage-and-boot.md says which copy"
+    waits_for: "the memory card, found after 2.3 s; its system partition is mounted after 3.1 s"
+    log: dmesg
+    how_to_tell: "uname -r prints 4.9.337-tegra"
+    page: "software/storage-and-boot.md"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/kernel.txt", "pending: reading of 2026-12-29, the kernel's messages (not published)"]
+
+  - id: systemd
+    step: 4
+    what_runs: "systemd, which starts all services of the computer"
+    started_by: "the kernel"
+    runs_on: computer
+    time_after_kernel_start_s: 4
+    time_after_power_on_s: {unknown: robot-on, note: "measure from the power switch, on the battery"}
+    log: "journalctl -b"
+    how_to_tell: "systemd-analyze prints the time the start took: 39.2 s on 2026-12-29"
+    page: "software/systemd-services.md"
+    note: "The services below start side by side as soon as what they wait for is there. The whole start of the computer's own system was over after 39 s, before the robot's programs were running."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/start-up-timing.txt", "pending: reading of 2026-12-29, the kernel's messages (not published)"]
+
+  - id: control-board-port
+    step: 5
+    what_runs: "The serial port of the control board appears as /dev/rrc"
+    started_by: "the kernel, when it finds the board on USB"
+    runs_on: computer
+    time_after_kernel_start_s: 8
+    time_after_power_on_s: {unknown: robot-on, note: "measure from the power switch, on the battery"}
+    how_to_tell: "ls -l /dev/rrc shows a link to ttyACM0"
+    if_it_fails: "/dev/rrc is missing: the board has no power or its USB cable is loose."
+    page: "hardware/control-board.md"
+    note: "The control board's own firmware runs from the moment the board has power, before this port is there."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-29, the kernel's messages (not published)", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt /dev/rrc"]
+
+  - id: wifi-services
+    step: 6
+    what_runs: "The maker's services wifi, button_scan, find_device and remote"
+    started_by: systemd
+    runs_on: computer
+    time_after_kernel_start_s: 10
+    time_after_power_on_s: {unknown: robot-on, note: "measure from the power switch, on the battery"}
+    waits_for: "NetworkManager.service"
+    command: "the four scripts in /home/ubuntu/wifi_manager"
+    log: "/home/ubuntu/wifi_manager/wifi.log for the network; the others throw their messages away"
+    how_to_tell: "the blue network light flashes, then follows the state of the network"
+    if_it_fails: "If your network cannot be joined, the hotspot opens. The other three services are started again by systemd after 5 s."
+    page: "software/network.md"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)", "robot:/etc/systemd/system/wifi.service"]
+
+  - id: start-node
+    step: 7
+    what_runs: "The maker's start script start_node.sh"
+    started_by: "start_app_node.service"
+    runs_on: computer
+    time_after_kernel_start_s: 10
+    time_after_power_on_s: {unknown: robot-on, note: "measure from the power switch, on the battery"}
+    waits_for: "NetworkManager.service; then waits 5 s by itself"
+    command: "/bin/bash /home/ubuntu/software/start_node.sh"
+    log: "none, its messages are thrown away"
+    how_to_tell: "systemctl status start_app_node.service shows active (running)"
+    if_it_fails: "The robot's programs do not start; nothing tries again."
+    page: "software/startup.md"
+    note: "It runs side by side with the four services above."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)", "robot:/home/ubuntu/software/start_node.sh", "robot:/etc/systemd/system/start_app_node.service"]
+
+  - id: docker-first
+    step: 8
+    what_runs: "Docker, and with it the container, for the first time"
+    started_by: "systemd (docker.service); Docker starts the container because of its restart setting"
+    runs_on: computer
+    time_after_kernel_start_s: {unknown: robot-on, note: "the first Docker process had been replaced when the reading was taken; journalctl -u docker.service has the time"}
+    time_after_power_on_s: {unknown: robot-on, note: "measure from the power switch, on the battery"}
+    waits_for: "containerd, which started after 11 s"
+    log: "journalctl -u docker.service"
+    page: "software/container.md"
+    note: "Only for a few seconds: the next step but one starts it again."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/start-up-timing.txt docker.service and containerd.service", "pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)", "pending: reading of 2026-12-29, set-up of the container (not published)"]
+
+  - id: desktop
+    step: 9
+    what_runs: "The graphical desktop"
+    started_by: "systemd (gdm.service)"
+    runs_on: computer
+    time_after_kernel_start_s: 16
+    time_after_power_on_s: {unknown: robot-on, note: "measure from the power switch, on the battery"}
+    log: "journalctl -u gdm.service"
+    how_to_tell: "systemctl status gdm.service shows active (running)"
+    if_it_fails: "No desktop; the robot's programs start all the same (inferred, not tried)."
+    page: "software/operating-system.md"
+    note: "PulseAudio, which plays the container's sound, runs only while a session of the desktop is open."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)"]
+
+  - id: docker-again
+    step: 10
+    what_runs: "Docker again, then the container"
+    started_by: "start_node.sh, 5 s after its own start"
+    runs_on: computer
+    time_after_kernel_start_s: 16
+    time_after_power_on_s: {unknown: robot-on, note: "measure from the power switch, on the battery"}
+    waits_for: "nothing; the script waits another 10 s after it"
+    command: "systemctl restart docker"
+    log: "journalctl -u docker.service"
+    how_to_tell: "docker ps shows rospider with the status Up"
+    if_it_fails: "docker ps does not list rospider, and the next step fails."
+    page: "software/container.md"
+    note: "The container's own first program ran at 20 s. It is only a shell; the robot's programs are not started by the container itself."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)", "robot:/home/ubuntu/software/start_node.sh"]
+
+  - id: launch-file
+    step: 11
+    what_runs: "The launch file bringup.launch.py of the package bringup"
+    started_by: "start_node.sh, through docker exec"
+    runs_on: container
+    time_after_kernel_start_s: 31
+    time_after_power_on_s: {unknown: robot-on, note: "measure from the power switch, on the battery"}
+    waits_for: "the fixed 10 s of start_node.sh"
+    command: "ros2 launch bringup bringup.launch.py, in a shell that has read ~/.zshrc"
+    log: "a new folder for each start under /home/ubuntu/.ros/log in the container"
+    how_to_tell: "docker top rospider lists ros2 launch"
+    if_it_fails: "No ROS 2 program runs; nothing tries again."
+    page: "api/ros2-launch-files.md"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)", "robot:/home/ubuntu/software/start_node.sh", "robot:/home/ubuntu/ros2_ws/src/bringup/launch/bringup.launch.py"]
+
+  - id: ros-programs
+    step: 12
+    what_runs: "28 programs, of which 26 keep running: control board driver, servos, walking, arm, motion sensor, camera, lidar, gamepad, the phone app's modes, the start pose, and others"
+    started_by: "bringup.launch.py and the launch files it includes"
+    runs_on: container
+    time_after_kernel_start_s: 58
+    time_after_power_on_s: {unknown: robot-on, note: "measure from the power switch, on the battery"}
+    waits_for: "the launch program itself, which needed 27 s to load on this start"
+    log: "the same folder as the step before"
+    how_to_tell: "ros2 node list shows about forty names"
+    if_it_fails: {value: "A program that ends is not started again; the others go on.", known_by: maker-code, evidence: ["robot:/home/ubuntu/ros2_ws/src/bringup/launch/bringup.launch.py (no restart is asked for)"]}
+    page: "api/ros2-nodes.md"
+    note: "They start within 1 s of each other and get ready at different times. On 2026-12-28, when the launch file was started by hand on a computer that was already warm, the programs were started within 8 s; the control board driver was ready 29 s and the servo program 40 s after the launch. Some are not the maker's own work."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)", "pending: reading of 2026-12-29, the container's list of running programs with their command lines (not published)", "robot:/home/ubuntu/ros2_ws/src/bringup/launch/bringup.launch.py", "pending: reading of 2026-12-28, maker-programs-restarted.log, the start of the robot's programs by hand on the battery"]
+
+  - id: gyro-zero
+    step: 13
+    what_runs: "Zero setting of the gyroscope by the program imu_calib"
+    started_by: "bringup.launch.py"
+    runs_on: container
+    time_after_kernel_start_s: {unknown: robot-on, note: "the time after a power-on"}
+    time_after_power_on_s: {unknown: robot-on, note: "measure from the power switch, on the battery"}
+    waits_for: "the first readings of the motion sensor"
+    how_to_tell: "the log says that the gyro calibration is complete"
+    if_it_fails: {unknown: robot-on, note: "what the program does when the control board sends no readings"}
+    page: "hardware/imu.md"
+    note: "On 2026-12-28 it ran from 27 s to 32 s after the launch. The robot must stand still while it runs, or its sense of turning is wrong until the next start. The program is a ROS 2 rewrite of a public ROS 1 package; who rewrote it is not known."
+    origin: unknown
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, maker-programs-restarted.log, the start of the robot's programs by hand on the battery", "source:dpkoch-imu-calib-source the names of files and settings"]
+
+  - id: display-text
+    step: 14
+    what_runs: "The hotspot's name and the robot's address appear on the display"
+    started_by: "the program oled_show"
+    runs_on: container
+    time_after_kernel_start_s: {unknown: robot-on, note: "the time after a power-on"}
+    time_after_power_on_s: {unknown: robot-on, note: "measure from the power switch, on the battery"}
+    waits_for: "the servo program, until it reports that it is ready"
+    command: "/home/ubuntu/ros2_ws/src/driver/controller/controller/oled_show.py"
+    log: "the folder of the launch file; it says only that oled_show has finished"
+    how_to_tell: "the display shows a line that begins with SSID: and one that begins with IP:"
+    if_it_fails: "The display keeps its first lines until the beep, when startup_check writes the same text."
+    page: "software/startup.md"
+    note: "On 2026-12-28 the program had ended between 40 s and 43 s after the launch file was started by hand, just before the start pose. The display itself was not looked at."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/controller/oled_show.py", "pending: reading of 2026-12-28, maker-programs-restarted.log, the start of the robot's programs by hand on the battery"]
+
+  - id: start-pose
+    step: 15
+    what_runs: "The start pose: the legs and the arm move"
+    started_by: "the program init_pose"
+    runs_on: container
+    time_after_kernel_start_s: {unknown: robot-on, note: "on the battery, from the power switch"}
+    time_after_power_on_s: {unknown: robot-on, note: "measure from the power switch, on the battery"}
+    waits_for: "the servo program, until it reports that it is ready"
+    command: "plays the stored motion init; see stored motions"
+    how_to_tell: "the robot takes its stance; the log says start for init_pose"
+    if_it_fails: {unknown: robot-on}
+    page: "api/walking.md"
+    note: "On 2026-12-28 it was done 43 s after the launch file was started by hand. On 2026-12-29 the battery did not feed the servos, so nothing moved."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, maker-programs-restarted.log, the start of the robot's programs by hand on the battery", "robot:/home/ubuntu/ros2_ws/src/driver/controller/controller/init_pose.py", "robot:/home/ubuntu/ros2_ws/src/bringup/launch/bringup.launch.py"]
+
+  - id: web-bridge
+    step: 16
+    what_runs: "The bridge for web clients, rosbridge_websocket, and rosapi"
+    started_by: "a second ros2 launch, started by bringup.launch.py"
+    runs_on: container
+    time_after_kernel_start_s: 80
+    time_after_power_on_s: {unknown: robot-on, note: "measure from the power switch, on the battery"}
+    command: "ros2 launch rosbridge_server rosbridge_websocket_launch.xml"
+    log: "its own folder under /home/ubuntu/.ros/log in the container"
+    how_to_tell: "ros2 node list shows /rosbridge_websocket"
+    if_it_fails: {value: "Web clients cannot connect to ROS.", known_by: inferred, reason: "It is the program they connect to.", evidence: ["robot:/home/ubuntu/ros2_ws/src/bringup/launch/bringup.launch.py"]}
+    page: "api/network-services.md"
+    note: "They are the last programs to start."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)", "pending: reading of 2026-12-29, the container's list of running programs with their command lines (not published)", "robot:/home/ubuntu/ros2_ws/src/bringup/launch/bringup.launch.py"]
+
+  - id: ready-beep
+    step: 17
+    what_runs: "One short beep, and the hotspot's name and the address on the display"
+    started_by: "the program startup_check, which started with the others"
+    runs_on: container
+    time_after_kernel_start_s: {unknown: robot-on, note: "by the code about 100 s after the program itself has started, so not before 158 s on the start of 2026-12-29"}
+    time_after_power_on_s: {unknown: robot-on, note: "measure from the power switch, on the battery"}
+    waits_for: "a fixed 100 s; it checks nothing"
+    how_to_tell: "you hear it"
+    if_it_fails: "No beep; the other programs do not depend on it."
+    page: "software/startup.md"
+    note: "If a voice module is connected (/dev/ring_mic exists), startup_check also starts the voice control when it starts itself, not after the wait."
+    conflict: "Hiwonder's manual says that the start is over with the beep and then the start pose; on 2026-12-28 the start pose came 43 s after the launch, before the beep. Hiwonder's public code waits 50 s instead of 100 s."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/bringup/bringup/startup_check.py"]

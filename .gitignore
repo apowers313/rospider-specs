@@ -1,0 +1,9 @@
+# Words that must never appear in this repository: one private name, network name,
+# address or serial number per line. tools/build.py refuses any file that holds one.
+.private-words
+# Private rules for leaving single lines out of a reading (see tools/read-robot/clean_reading.py).
+.private-lines
+# Full-size original photographs stay outside the repository history.
+originals/
+__pycache__/
+.DS_Store

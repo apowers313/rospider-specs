@@ -1,0 +1,24 @@
+about: One record per network port on which a program of the robot listens, as shipped by the maker.
+require: [origin]
+fields:
+  port: {type: string, required: true, meaning: "The port number, or a range written first-last for a program that opens many."}
+  transport: {type: string, required: true, values: [tcp, udp], meaning: "The transport protocol."}
+  service: {type: string, required: true, meaning: "What it is, in plain words."}
+  program: {type: string, required: true, meaning: "The program that listens, by the name it has in the process list."}
+  runs_in: {type: string, required: true, values: [computer, container], label: Runs in, meaning: "Whether the program runs on the computer's own system or in the container."}
+  purpose: {type: string, required: true, meaning: "What it is for; for a port that is not open after a normal start, also what must be running or plugged in."}
+  started_by: {type: string, label: Started by, meaning: "The service unit, launch file or program that starts it."}
+  reachable_from:
+    type: list
+    required: true
+    label: Reachable from
+    values: [robot-only, hotspot, home-network, usb]
+    meaning: "Where a client can be: hotspot (the robot's own Wi-Fi), home-network (the network the robot has joined, by radio or cable), usb (a USB cable to the computer), or robot-only (only programs on the robot itself). Several are written as a list in this order. Never a network name or an address."
+  login_required: {type: boolean, required: true, label: Login required, meaning: "True if a client must log in before it can use the service."}
+  moves_robot: {type: boolean, required: true, label: Can move the robot, meaning: "True if using it can make any joint move or let any joint go limp, directly or by starting or commanding something that does."}
+  shows_camera: {type: boolean, label: Shows the camera, meaning: "True if a client can see the camera's pictures through it."}
+  how_to_restrict: {type: string, required: true, label: How to restrict, meaning: "How an owner limits who can reach it, or turns it off."}
+  stops_working: {type: string, required: true, label: What stops working then, meaning: "What no longer works when it is restricted or turned off."}
+  page: {type: string, required: true, ref: page, meaning: "The page that says how a program uses it."}
+  disclosure_checked: {type: boolean, required: true, must_be_known: true, values: [true], meaning: "True once this record was compared with SECURITY.md and follows it."}
+records: []

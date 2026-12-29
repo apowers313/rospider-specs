@@ -1,0 +1,1533 @@
+about: "One record per part with two contacts that is drawn on the control board and has no record of its own elsewhere: resistors, capacitors, coils, the ferrite bead, the temperature sensor and the copper bridge. With its two nets each record is a piece of the net list; what the nets join is in data/hardware/control-board-nets.yaml. Chips, transistors, diodes, the fuse and the crystal are in data/hardware/chips.yaml, sockets in data/hardware/connectors.yaml, buttons, lights and the buzzer in data/hardware/controls-and-lights.yaml."
+complete: true
+require: [origin]
+fields:
+  designator: {type: string, required: true, meaning: "The part's name in the maker's schematic."}
+  kind: {type: string, required: true, values: [resistor, capacitor, coil, ferrite bead, temperature sensor, link], meaning: "What sort of part it is."}
+  value: {type: string, required: true, meaning: "Its value, with rating and tolerance where the drawing prints them."}
+  circuit: {type: string, required: true, values: [power-input, computer-supply, usb-c-output, board-5v, battery-sense, board-3v3, microcontroller, clock-and-reset, computer-link, servo-bus, motion-sensor, i2c-headers, usb-host, buzzer, buttons, lights, debug], meaning: "The part of the board that it belongs to."}
+  net_a: {type: string, required: true, label: From net, ref: "data/hardware/control-board-nets.yaml#net", meaning: "The net at one contact; for a polarized capacitor the plus side."}
+  net_b: {type: string, required: true, label: To net, ref: "data/hardware/control-board-nets.yaml#net", meaning: "The net at the other contact."}
+  fitted: {type: boolean, required: true, meaning: "False if the drawing marks the part as left out (NC)."}
+  job: {type: string, required: true, meaning: "What it does, in a few words."}
+records:
+  - id: part-ec2
+    designator: EC2
+    kind: capacitor
+    value: "100 uF, 16 V, polarized"
+    circuit: power-input
+    net_a: "VIN"
+    net_b: "GND"
+    fitted: true
+    job: "Store on VIN next to the power switch."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, power input"]
+
+  - id: part-c19
+    designator: C19
+    kind: capacitor
+    value: "10 uF"
+    circuit: power-input
+    net_a: "VIN"
+    net_b: "GND"
+    fitted: true
+    job: "Store on VIN."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, power input"]
+
+  - id: part-c27
+    designator: C27
+    kind: capacitor
+    value: "100 nF"
+    circuit: power-input
+    net_a: "VIN"
+    net_b: "GND"
+    fitted: true
+    job: "Bypass on VIN."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, power input"]
+
+  - id: part-c59
+    designator: C59
+    kind: capacitor
+    value: "22 uF, 25 V"
+    circuit: computer-supply
+    net_a: "VIN"
+    net_b: "GND"
+    fitted: true
+    job: "Input capacitor of U6; place it at pins 1 and 3."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: part-c60
+    designator: C60
+    kind: capacitor
+    value: "100 nF, 50 V"
+    circuit: computer-supply
+    net_a: "VIN"
+    net_b: "GND"
+    fitted: true
+    job: "Input bypass of U6."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: part-r49
+    designator: R49
+    kind: resistor
+    value: "10 kohm"
+    circuit: computer-supply
+    net_a: "VIN"
+    net_b: "u6-enable"
+    fitted: true
+    job: "Lifts the enable input of U6, so that it starts by itself."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: part-r48
+    designator: R48
+    kind: resistor
+    value: "100 kohm"
+    circuit: computer-supply
+    net_a: "u6-enable"
+    net_b: "GND"
+    fitted: true
+    job: "With R49 puts 0.91 of VIN on the enable input."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: part-r46
+    designator: R46
+    kind: resistor
+    value: "10 kohm"
+    circuit: computer-supply
+    net_a: "u6-power-good"
+    net_b: "GND"
+    fitted: true
+    job: "Holds the power-good output of U6 low; nothing reads it."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: part-r50
+    designator: R50
+    kind: resistor
+    value: "10 kohm"
+    circuit: computer-supply
+    net_a: "u6-current-limit"
+    net_b: "GND"
+    fitted: true
+    job: "Pulls the ILMT input of U6 low; the level there chooses the current limit of the chip."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: part-c61
+    designator: C61
+    kind: capacitor
+    value: "100 nF"
+    circuit: computer-supply
+    net_a: "u6-boot"
+    net_b: "u6-switch"
+    fitted: true
+    job: "Boot capacitor of the high-side switch of U6."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: part-c62
+    designator: C62
+    kind: capacitor
+    value: "2.2 uF (printed as the number code 225)"
+    circuit: computer-supply
+    net_a: "u6-vcc"
+    net_b: "GND"
+    fitted: true
+    job: "Capacitor of the internal 3.3 V supply of U6."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: part-c64
+    designator: C64
+    kind: capacitor
+    value: "1 uF (printed as the number code 105)"
+    circuit: computer-supply
+    net_a: "u6-bypass"
+    net_b: "GND"
+    fitted: true
+    job: "Capacitor at the unused BYP input of U6."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: part-l3
+    designator: L3
+    kind: coil
+    value: "1.5 uH"
+    circuit: computer-supply
+    net_a: "u6-switch"
+    net_b: "5V5A"
+    fitted: true
+    job: "Power coil of U6; it carries the whole current of the computer."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: part-r52
+    designator: R52
+    kind: resistor
+    value: "100 kohm"
+    circuit: computer-supply
+    net_a: "5V5A"
+    net_b: "u6-feedback"
+    fitted: true
+    job: "Upper resistor of the voltage setting of U6."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: part-r53
+    designator: R53
+    kind: resistor
+    value: "13 kohm"
+    circuit: computer-supply
+    net_a: "u6-feedback"
+    net_b: "GND"
+    fitted: true
+    job: "Lower resistor of the voltage setting of U6."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: part-r51
+    designator: R51
+    kind: resistor
+    value: "1 kohm"
+    circuit: computer-supply
+    net_a: "5V5A"
+    net_b: "u6-feed-forward"
+    fitted: true
+    job: "With C63 speeds up the regulation of U6."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: part-c63
+    designator: C63
+    kind: capacitor
+    value: "2.2 nF (printed as the number code 222)"
+    circuit: computer-supply
+    net_a: "u6-feed-forward"
+    net_b: "u6-feedback"
+    fitted: true
+    job: "With R51 speeds up the regulation of U6."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: part-r56
+    designator: R56
+    kind: resistor
+    value: "no value printed"
+    circuit: computer-supply
+    net_a: "u6-feedback"
+    net_b: "FB"
+    fitted: {unknown: teardown-photo, note: "drawn as an ordinary part, but without a value"}
+    job: "Would let U4 raise the voltage of 5V5A."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: part-c58
+    designator: C58
+    kind: capacitor
+    value: "100 nF"
+    circuit: computer-supply
+    net_a: "5V5A"
+    net_b: "GND"
+    fitted: true
+    job: "Output bypass of U6."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: part-c24
+    designator: C24
+    kind: capacitor
+    value: "10 uF"
+    circuit: computer-supply
+    net_a: "5V5A"
+    net_b: "GND"
+    fitted: true
+    job: "Output capacitor of U6."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: part-c1
+    designator: C1
+    kind: capacitor
+    value: "220 uF, 10 V, polarized"
+    circuit: computer-supply
+    net_a: "5V5A"
+    net_b: "GND"
+    fitted: true
+    job: "Output store of U6."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: part-pp1
+    designator: PP1
+    kind: link
+    value: "copper bridge on the board, no part"
+    circuit: usb-c-output
+    net_a: "5V5A"
+    net_b: "VBUS"
+    fitted: true
+    job: "Joins the converter to the socket in place of U8."
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: part-c53
+    designator: C53
+    kind: capacitor
+    value: "1 uF"
+    circuit: usb-c-output
+    net_a: "VBUS"
+    net_b: "GND"
+    fitted: true
+    job: "Bypass at the socket."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: part-c25
+    designator: C25
+    kind: capacitor
+    value: "100 nF"
+    circuit: usb-c-output
+    net_a: "VBUS"
+    net_b: "GND"
+    fitted: true
+    job: "Bypass at the VOUT1 input of U4."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: part-c36
+    designator: C36
+    kind: capacitor
+    value: "1 uF"
+    circuit: usb-c-output
+    net_a: "5V5A"
+    net_b: "GND"
+    fitted: true
+    job: "Bypass at the VIN input of U4."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: part-c35
+    designator: C35
+    kind: capacitor
+    value: "2.2 uF"
+    circuit: usb-c-output
+    net_a: "u4-vcc"
+    net_b: "GND"
+    fitted: true
+    job: "Capacitor of the internal supply of U4."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: part-r45
+    designator: R45
+    kind: resistor
+    value: "100 kohm"
+    circuit: usb-c-output
+    net_a: "u8-gate"
+    net_b: "VBUS"
+    fitted: true
+    job: "Holds U8 off; idle while U8 is left out."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: part-r24
+    designator: R24
+    kind: resistor
+    value: "100 kohm"
+    circuit: usb-c-output
+    net_a: "u4-ntc"
+    net_b: "GND"
+    fitted: true
+    job: "Stands in for the temperature sensor, so that U4 never reports overheating."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: part-rntc
+    designator: RNTC
+    kind: temperature sensor
+    value: "100 kohm, B value 3950"
+    circuit: usb-c-output
+    net_a: "u4-ntc"
+    net_b: "GND"
+    fitted: false
+    job: "Temperature sensor of U4, in parallel to R24."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: part-r37
+    designator: R37
+    kind: resistor
+    value: "1 kohm"
+    circuit: usb-c-output
+    net_a: "u4-cmpv"
+    net_b: "GND"
+    fitted: true
+    job: "Ties the input CMPV of U4 low; it serves another kind of converter than U6."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: part-r39
+    designator: R39
+    kind: resistor
+    value: "100 ohm"
+    circuit: usb-c-output
+    net_a: "u4-cmpi"
+    net_b: "u4-compensation"
+    fitted: true
+    job: "With C48 the compensation of the current loop of U4."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: part-c48
+    designator: C48
+    kind: capacitor
+    value: "3.3 nF"
+    circuit: usb-c-output
+    net_a: "u4-compensation"
+    net_b: "FB"
+    fitted: true
+    job: "With R39 the compensation of the current loop of U4."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: part-r42
+    designator: R42
+    kind: resistor
+    value: "1 kohm"
+    circuit: usb-c-output
+    net_a: "u4-feedback"
+    net_b: "FB"
+    fitted: true
+    job: "From the voltage control output of U4 toward the converter."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: part-r47
+    designator: R47
+    kind: resistor
+    value: "0.010 ohm, 2 W"
+    circuit: usb-c-output
+    net_a: "GND1"
+    net_b: "GND"
+    fitted: true
+    job: "Current measurement of U4: the return current of the socket passes it."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: part-r54
+    designator: R54
+    kind: resistor
+    value: "0 ohm assumed; the drawing prints NC and no value"
+    circuit: usb-c-output
+    net_a: "u4-dp"
+    net_b: "DP"
+    fitted: false
+    job: "Would join the D+ wire of the socket to U4."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: part-r55
+    designator: R55
+    kind: resistor
+    value: "0 ohm assumed; the drawing prints NC and no value"
+    circuit: usb-c-output
+    net_a: "u4-dm"
+    net_b: "DM"
+    fitted: false
+    job: "Would join the D- wire of the socket to U4."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: part-c33
+    designator: C33
+    kind: capacitor
+    value: "22 uF"
+    circuit: board-5v
+    net_a: "VIN"
+    net_b: "GND"
+    fitted: true
+    job: "Input capacitor of U7."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, onboard 5 V supply"]
+
+  - id: part-c34
+    designator: C34
+    kind: capacitor
+    value: "4.7 uF"
+    circuit: board-5v
+    net_a: "VIN"
+    net_b: "GND"
+    fitted: true
+    job: "Input capacitor of U7."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, onboard 5 V supply"]
+
+  - id: part-r21
+    designator: R21
+    kind: resistor
+    value: "100 kohm"
+    circuit: board-5v
+    net_a: "VIN"
+    net_b: "u7-enable"
+    fitted: true
+    job: "Switches U7 on as soon as VIN is there."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, onboard 5 V supply"]
+
+  - id: part-c32
+    designator: C32
+    kind: capacitor
+    value: "10 nF"
+    circuit: board-5v
+    net_a: "u7-boot"
+    net_b: "u7-switch"
+    fitted: true
+    job: "Boot capacitor of U7."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, onboard 5 V supply"]
+
+  - id: part-l2
+    designator: L2
+    kind: coil
+    value: "15 uH"
+    circuit: board-5v
+    net_a: "u7-switch"
+    net_b: "5V"
+    fitted: true
+    job: "Power coil of U7."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, onboard 5 V supply"]
+
+  - id: part-c46
+    designator: C46
+    kind: capacitor
+    value: "220 uF, 10 V, polarized"
+    circuit: board-5v
+    net_a: "5V"
+    net_b: "GND"
+    fitted: true
+    job: "Output store of U7."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, onboard 5 V supply"]
+
+  - id: part-c30
+    designator: C30
+    kind: capacitor
+    value: "22 uF, 10 V"
+    circuit: board-5v
+    net_a: "5V"
+    net_b: "GND"
+    fitted: true
+    job: "Output capacitor of U7."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, onboard 5 V supply"]
+
+  - id: part-c31
+    designator: C31
+    kind: capacitor
+    value: "100 nF"
+    circuit: board-5v
+    net_a: "5V"
+    net_b: "GND"
+    fitted: true
+    job: "Output bypass of U7."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, onboard 5 V supply"]
+
+  - id: part-r31
+    designator: R31
+    kind: resistor
+    value: "10 kohm, 0.1 percent"
+    circuit: board-5v
+    net_a: "5V"
+    net_b: "FB1"
+    fitted: true
+    job: "Upper resistor of the voltage setting of U7."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, onboard 5 V supply"]
+
+  - id: part-r28
+    designator: R28
+    kind: resistor
+    value: "3.16 kohm"
+    circuit: board-5v
+    net_a: "FB1"
+    net_b: "GND"
+    fitted: true
+    job: "Lower resistor of the voltage setting of U7."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, onboard 5 V supply"]
+
+  - id: part-r27
+    designator: R27
+    kind: resistor
+    value: "100 kohm, 1 percent"
+    circuit: battery-sense
+    net_a: "VIN"
+    net_b: "VBAT_DAC"
+    fitted: true
+    job: "Upper resistor of the battery divider."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, voltage sensing"]
+
+  - id: part-r26
+    designator: R26
+    kind: resistor
+    value: "10 kohm, 1 percent"
+    circuit: battery-sense
+    net_a: "VBAT_DAC"
+    net_b: "GND"
+    fitted: true
+    job: "Lower resistor of the battery divider."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, voltage sensing"]
+
+  - id: part-c39
+    designator: C39
+    kind: capacitor
+    value: "1 uF"
+    circuit: board-3v3
+    net_a: "5V"
+    net_b: "GND"
+    fitted: true
+    job: "Input capacitor of U11."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 3.3 V supply"]
+
+  - id: part-c38
+    designator: C38
+    kind: capacitor
+    value: "1 uF"
+    circuit: board-3v3
+    net_a: "u11-output"
+    net_b: "GND"
+    fitted: true
+    job: "Output capacitor of U11, ahead of the fuse."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 3.3 V supply"]
+
+  - id: part-c45
+    designator: C45
+    kind: capacitor
+    value: "10 uF, 10 V, polarized"
+    circuit: board-3v3
+    net_a: "3V3"
+    net_b: "GND"
+    fitted: true
+    job: "Store on 3V3."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 3.3 V supply"]
+
+  - id: part-c23
+    designator: C23
+    kind: capacitor
+    value: "100 nF"
+    circuit: board-3v3
+    net_a: "3V3"
+    net_b: "GND"
+    fitted: true
+    job: "Bypass on 3V3."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 3.3 V supply"]
+
+  - id: part-cr1
+    designator: CR1
+    kind: resistor
+    value: "0 ohm"
+    circuit: microcontroller
+    net_a: "3V3"
+    net_b: "u1-pin-19"
+    fitted: true
+    job: "Feeds pin 19 of U1."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-cr2
+    designator: CR2
+    kind: resistor
+    value: "no value printed"
+    circuit: microcontroller
+    net_a: "u1-pin-19"
+    net_b: "AGND"
+    fitted: false
+    job: "Would ground pin 19 for a chip type that needs it."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-cr3
+    designator: CR3
+    kind: capacitor
+    value: "2.2 uF"
+    circuit: microcontroller
+    net_a: "u1-vcap-2"
+    net_b: "GND"
+    fitted: true
+    job: "Core supply of U1; a capacitor in spite of its name."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-cr4
+    designator: CR4
+    kind: capacitor
+    value: "2.2 uF"
+    circuit: microcontroller
+    net_a: "u1-vcap-1"
+    net_b: "GND"
+    fitted: true
+    job: "Core supply of U1; a capacitor in spite of its name."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-cr5
+    designator: CR5
+    kind: resistor
+    value: "0 ohm"
+    circuit: microcontroller
+    net_a: "AGND"
+    net_b: "GND"
+    fitted: true
+    job: "The single joint of analog and common ground."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-c22
+    designator: C22
+    kind: capacitor
+    value: "100 nF"
+    circuit: microcontroller
+    net_a: "AGND"
+    net_b: "GND"
+    fitted: true
+    job: "In parallel to CR5."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-l1
+    designator: L1
+    kind: ferrite bead
+    value: "120 ohm at 100 MHz"
+    circuit: microcontroller
+    net_a: "3V3"
+    net_b: "VDDA"
+    fitted: true
+    job: "Filters the analog supply."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-c13
+    designator: C13
+    kind: capacitor
+    value: "100 nF"
+    circuit: microcontroller
+    net_a: "VDDA"
+    net_b: "AGND"
+    fitted: true
+    job: "Bypass of the analog supply."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-c21
+    designator: C21
+    kind: capacitor
+    value: "100 nF"
+    circuit: microcontroller
+    net_a: "VDDA"
+    net_b: "AGND"
+    fitted: true
+    job: "Bypass of the analog supply."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-c8
+    designator: C8
+    kind: capacitor
+    value: "100 nF"
+    circuit: microcontroller
+    net_a: "VDDA"
+    net_b: "AGND"
+    fitted: true
+    job: "Bypass of the analog supply."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-c7
+    designator: C7
+    kind: capacitor
+    value: "10 uF"
+    circuit: microcontroller
+    net_a: "VDDA"
+    net_b: "AGND"
+    fitted: true
+    job: "Store of the analog supply."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-r33
+    designator: R33
+    kind: resistor
+    value: "0 ohm"
+    circuit: microcontroller
+    net_a: "VDDA"
+    net_b: "VREF+"
+    fitted: true
+    job: "Makes the analog supply the reference of the converter."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-r4
+    designator: R4
+    kind: resistor
+    value: "0 ohm"
+    circuit: microcontroller
+    net_a: "AGND"
+    net_b: "VREF-"
+    fitted: true
+    job: "Ground of the converter."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-c9
+    designator: C9
+    kind: capacitor
+    value: "100 nF"
+    circuit: microcontroller
+    net_a: "VREF+"
+    net_b: "VREF-"
+    fitted: true
+    job: "Bypass of the reference."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-c5
+    designator: C5
+    kind: capacitor
+    value: "100 nF"
+    circuit: microcontroller
+    net_a: "3V3"
+    net_b: "GND"
+    fitted: true
+    job: "Bypass at a supply pin of U1."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-c6
+    designator: C6
+    kind: capacitor
+    value: "100 nF"
+    circuit: microcontroller
+    net_a: "3V3"
+    net_b: "GND"
+    fitted: true
+    job: "Bypass at a supply pin of U1."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-c14
+    designator: C14
+    kind: capacitor
+    value: "100 nF"
+    circuit: microcontroller
+    net_a: "3V3"
+    net_b: "GND"
+    fitted: true
+    job: "Bypass at a supply pin of U1."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-c15
+    designator: C15
+    kind: capacitor
+    value: "100 nF"
+    circuit: microcontroller
+    net_a: "3V3"
+    net_b: "GND"
+    fitted: true
+    job: "Bypass at a supply pin of U1."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-c16
+    designator: C16
+    kind: capacitor
+    value: "100 nF"
+    circuit: microcontroller
+    net_a: "3V3"
+    net_b: "GND"
+    fitted: true
+    job: "Bypass at a supply pin of U1."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-c26
+    designator: C26
+    kind: capacitor
+    value: "100 nF"
+    circuit: microcontroller
+    net_a: "3V3"
+    net_b: "GND"
+    fitted: true
+    job: "Bypass at a supply pin of U1."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-r6
+    designator: R6
+    kind: resistor
+    value: "10 kohm"
+    circuit: microcontroller
+    net_a: "BOOT0"
+    net_b: "GND"
+    fitted: true
+    job: "Keeps BOOT0 low: normal start."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-r5
+    designator: R5
+    kind: resistor
+    value: "10 kohm"
+    circuit: microcontroller
+    net_a: "BOOT1"
+    net_b: "GND"
+    fitted: true
+    job: "Keeps BOOT1 low: with BOOT0 high the built-in loader starts."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: part-c2
+    designator: C2
+    kind: capacitor
+    value: "10 pF"
+    circuit: clock-and-reset
+    net_a: "OSCIN"
+    net_b: "GND"
+    fitted: true
+    job: "Load capacitor of the crystal."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, crystal and buttons"]
+
+  - id: part-c3
+    designator: C3
+    kind: capacitor
+    value: "10 pF"
+    circuit: clock-and-reset
+    net_a: "OSCOUT"
+    net_b: "GND"
+    fitted: true
+    job: "Load capacitor of the crystal."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, crystal and buttons"]
+
+  - id: part-r9
+    designator: R9
+    kind: resistor
+    value: "10 kohm"
+    circuit: clock-and-reset
+    net_a: "3V3"
+    net_b: "NRST"
+    fitted: true
+    job: "Pull-up of the reset line."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, crystal and buttons"]
+
+  - id: part-c12
+    designator: C12
+    kind: capacitor
+    value: "100 nF"
+    circuit: clock-and-reset
+    net_a: "NRST"
+    net_b: "GND"
+    fitted: true
+    job: "Delays the end of a reset; sits across the button RST."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, crystal and buttons"]
+
+  - id: part-r35
+    designator: R35
+    kind: resistor
+    value: "10 kohm"
+    circuit: clock-and-reset
+    net_a: "3V3"
+    net_b: "boot-button"
+    fitted: true
+    job: "Pull-up that the button BOOT joins to BOOT0."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, crystal and buttons"]
+
+  - id: part-r15
+    designator: R15
+    kind: resistor
+    value: "5.1 kohm"
+    circuit: computer-link
+    net_a: "uart-cc1"
+    net_b: "GND"
+    fitted: true
+    job: "Marks the socket as a device that takes 5 V."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: part-r25
+    designator: R25
+    kind: resistor
+    value: "5.1 kohm"
+    circuit: computer-link
+    net_a: "uart-cc2"
+    net_b: "GND"
+    fitted: true
+    job: "Marks the socket as a device that takes 5 V."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: part-c10
+    designator: C10
+    kind: capacitor
+    value: "100 nF"
+    circuit: computer-link
+    net_a: "u12-3v3"
+    net_b: "GND"
+    fitted: true
+    job: "Capacitor of the internal 3.3 V supply of U12."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: part-c11
+    designator: C11
+    kind: capacitor
+    value: "1 uF"
+    circuit: computer-link
+    net_a: "u12-vio"
+    net_b: "GND"
+    fitted: true
+    job: "Capacitor of the signal supply of U12."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: part-r3
+    designator: R3
+    kind: resistor
+    value: "0 ohm"
+    circuit: computer-link
+    net_a: "u12-3v3"
+    net_b: "u12-vio"
+    fitted: true
+    job: "Feeds the signal supply of U12 from its own 3.3 V."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: part-c50
+    designator: C50
+    kind: capacitor
+    value: "100 nF"
+    circuit: computer-link
+    net_a: "5V"
+    net_b: "GND"
+    fitted: true
+    job: "Bypass of U12."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: part-c49
+    designator: C49
+    kind: capacitor
+    value: "10 uF"
+    circuit: computer-link
+    net_a: "5V"
+    net_b: "GND"
+    fitted: true
+    job: "Store of U12."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: part-r18
+    designator: R18
+    kind: resistor
+    value: "10 kohm"
+    circuit: computer-link
+    net_a: "u12-dtr"
+    net_b: "q5-base"
+    fitted: true
+    job: "Base resistor of Q5."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: part-r38
+    designator: R38
+    kind: resistor
+    value: "10 kohm"
+    circuit: computer-link
+    net_a: "3V3"
+    net_b: "q5-collector"
+    fitted: true
+    job: "Collector resistor of Q5."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: part-r10
+    designator: R10
+    kind: resistor
+    value: "1 kohm"
+    circuit: computer-link
+    net_a: "RTS"
+    net_b: "q4-base"
+    fitted: true
+    job: "Base resistor of Q4."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: part-r2
+    designator: R2
+    kind: resistor
+    value: "1 kohm"
+    circuit: computer-link
+    net_a: "q4-collector"
+    net_b: "BOOT0"
+    fitted: true
+    job: "From Q4 to BOOT0."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: part-r34
+    designator: R34
+    kind: resistor
+    value: "0 ohm; the drawing prints NC/0R"
+    circuit: servo-bus
+    net_a: "servo-pull-up"
+    net_b: "u2-supply"
+    fitted: {unknown: teardown-photo, note: "probably left out: the drawing prints NC first, and the maker's photograph shows a bare place beside D4"}
+    job: "Direct supply of U2."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, servo bus circuit and servo sockets"]
+
+  - id: part-r23
+    designator: R23
+    kind: resistor
+    value: "1 kohm"
+    circuit: servo-bus
+    net_a: "servo-pull-up"
+    net_b: "SERVO_SIGNAL-TO"
+    fitted: true
+    job: "Pull-up of the servo wire."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, servo bus circuit and servo sockets"]
+
+  - id: part-r8
+    designator: R8
+    kind: resistor
+    value: "100 ohm"
+    circuit: servo-bus
+    net_a: "SERVO_SIGNAL-TO"
+    net_b: "SERVO_SIGNAL"
+    fitted: true
+    job: "In series between the buffer and the sockets."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, servo bus circuit and servo sockets"]
+
+  - id: part-ec1
+    designator: EC1
+    kind: capacitor
+    value: "100 uF, 16 V, polarized"
+    circuit: servo-bus
+    net_a: "VIN"
+    net_b: "GND"
+    fitted: true
+    job: "Store at the servo sockets."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, servo bus circuit and servo sockets"]
+
+  - id: part-ec3
+    designator: EC3
+    kind: capacitor
+    value: "100 uF, 16 V, polarized"
+    circuit: servo-bus
+    net_a: "VIN"
+    net_b: "GND"
+    fitted: true
+    job: "Store at the servo sockets."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, servo bus circuit and servo sockets"]
+
+  - id: part-c4
+    designator: C4
+    kind: capacitor
+    value: "100 nF"
+    circuit: servo-bus
+    net_a: "VIN"
+    net_b: "GND"
+    fitted: true
+    job: "Bypass at the servo sockets."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, servo bus circuit and servo sockets"]
+
+  - id: part-c20
+    designator: C20
+    kind: capacitor
+    value: "100 nF"
+    circuit: servo-bus
+    net_a: "VIN"
+    net_b: "GND"
+    fitted: true
+    job: "Bypass at the servo sockets."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, servo bus circuit and servo sockets"]
+
+  - id: part-r7
+    designator: R7
+    kind: resistor
+    value: "1 kohm"
+    circuit: motion-sensor
+    net_a: "3V3"
+    net_b: "SDA"
+    fitted: true
+    job: "Pull-up of the data wire."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, motion sensor circuit"]
+
+  - id: part-r11
+    designator: R11
+    kind: resistor
+    value: "1 kohm"
+    circuit: motion-sensor
+    net_a: "3V3"
+    net_b: "SCL"
+    fitted: true
+    job: "Pull-up of the clock wire."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, motion sensor circuit"]
+
+  - id: part-r16
+    designator: R16
+    kind: resistor
+    value: "0 ohm"
+    circuit: motion-sensor
+    net_a: "3V3"
+    net_b: "u3-address"
+    fitted: true
+    job: "Ties the address pin of U3 high: address 0x6A."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, motion sensor circuit"]
+
+  - id: part-r12
+    designator: R12
+    kind: resistor
+    value: "0 ohm"
+    circuit: motion-sensor
+    net_a: "3V3"
+    net_b: "u3-select"
+    fitted: true
+    job: "Ties the select pin of U3 high: I2C in place of SPI."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, motion sensor circuit"]
+
+  - id: part-c17
+    designator: C17
+    kind: capacitor
+    value: "100 nF"
+    circuit: motion-sensor
+    net_a: "3V3"
+    net_b: "GND"
+    fitted: true
+    job: "Bypass at pin 8 of U3."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, motion sensor circuit"]
+
+  - id: part-c18
+    designator: C18
+    kind: capacitor
+    value: "100 nF"
+    circuit: motion-sensor
+    net_a: "3V3"
+    net_b: "GND"
+    fitted: true
+    job: "Bypass at pin 5 of U3."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, motion sensor circuit"]
+
+  - id: part-r13
+    designator: R13
+    kind: resistor
+    value: "1 kohm"
+    circuit: i2c-headers
+    net_a: "3V3"
+    net_b: "SDA1"
+    fitted: true
+    job: "Pull-up of the data wire."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, I2C headers"]
+
+  - id: part-r1
+    designator: R1
+    kind: resistor
+    value: "1 kohm"
+    circuit: i2c-headers
+    net_a: "3V3"
+    net_b: "SCL1"
+    fitted: true
+    job: "Pull-up of the clock wire."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, I2C headers"]
+
+  - id: part-ru1
+    designator: RU1
+    kind: resistor
+    value: "0 ohm"
+    circuit: usb-host
+    net_a: "usb-1-dm"
+    net_b: "D-"
+    fitted: true
+    job: "In series in the data wire."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, USB host circuit"]
+
+  - id: part-ru2
+    designator: RU2
+    kind: resistor
+    value: "0 ohm"
+    circuit: usb-host
+    net_a: "usb-1-dp"
+    net_b: "D+"
+    fitted: true
+    job: "In series in the data wire."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, USB host circuit"]
+
+  - id: part-c28
+    designator: C28
+    kind: capacitor
+    value: "22 uF"
+    circuit: usb-host
+    net_a: "5V"
+    net_b: "GND"
+    fitted: true
+    job: "Store at the socket USB-1."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, USB host circuit"]
+
+  - id: part-r32
+    designator: R32
+    kind: resistor
+    value: "1 kohm"
+    circuit: buzzer
+    net_a: "BUZZ"
+    net_b: "q3-base"
+    fitted: true
+    job: "Base resistor of Q3."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, buzzer circuit"]
+
+  - id: part-r30
+    designator: R30
+    kind: resistor
+    value: "10 kohm"
+    circuit: buzzer
+    net_a: "q3-base"
+    net_b: "GND"
+    fitted: true
+    job: "Holds Q3 off while the pin floats, as in a reset."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, buzzer circuit"]
+
+  - id: part-r20
+    designator: R20
+    kind: resistor
+    value: "10 kohm"
+    circuit: buttons
+    net_a: "3V3"
+    net_b: "K1"
+    fitted: true
+    job: "Pull-up of the button K1."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, buttons"]
+
+  - id: part-r19
+    designator: R19
+    kind: resistor
+    value: "10 kohm"
+    circuit: buttons
+    net_a: "3V3"
+    net_b: "K2"
+    fitted: true
+    job: "Pull-up of the button K2."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, buttons"]
+
+  - id: part-r17
+    designator: R17
+    kind: resistor
+    value: "3.3 kohm"
+    circuit: lights
+    net_a: "5V5A"
+    net_b: "pwr1-anode"
+    fitted: true
+    job: "Current of the light PWR1."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, lights"]
+
+  - id: part-r22
+    designator: R22
+    kind: resistor
+    value: "1 kohm"
+    circuit: lights
+    net_a: "3V3"
+    net_b: "pwr2-anode"
+    fitted: true
+    job: "Current of the light PWR2."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, lights"]
+
+  - id: part-r29
+    designator: R29
+    kind: resistor
+    value: "1 kohm"
+    circuit: lights
+    net_a: "3V3"
+    net_b: "led1-anode"
+    fitted: true
+    job: "Current of the light LED1."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, lights"]
+
+  - id: part-r40
+    designator: R40
+    kind: resistor
+    value: "1 kohm"
+    circuit: lights
+    net_a: "3V3"
+    net_b: "led2-anode"
+    fitted: true
+    job: "Current of the light LED2."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, lights"]
+
+  - id: part-r41
+    designator: R41
+    kind: resistor
+    value: "1 kohm"
+    circuit: lights
+    net_a: "3V3"
+    net_b: "led3-anode"
+    fitted: true
+    job: "Current of the light LED3."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, lights"]

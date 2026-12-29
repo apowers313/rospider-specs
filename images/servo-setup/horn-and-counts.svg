@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 375" font-family="sans-serif" fill="#222">
+<title>Horn position at 0, 500 and 1000 counts</title>
+<desc>The servo housing stands upright with its shaft near the upper end. A mark on the horn points right at 500 counts, to seven o clock at 0 and to eleven o clock at 1000.</desc>
+<rect width="900" height="375" fill="#fff"/>
+<rect x="118" y="116" width="84" height="154" fill="#ddd" stroke="#222" stroke-width="2"/>
+<line x1="160" y1="150" x2="110" y2="237" stroke="#b00" stroke-width="9" stroke-linecap="round"/>
+<circle cx="160" cy="150" r="24" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="160" cy="150" r="7" fill="#222"/>
+<text x="160" y="320" font-size="20" text-anchor="middle" font-weight="bold">0 counts</text>
+<rect x="408" y="116" width="84" height="154" fill="#ddd" stroke="#222" stroke-width="2"/>
+<line x1="450" y1="150" x2="550" y2="150" stroke="#b00" stroke-width="9" stroke-linecap="round"/>
+<circle cx="450" cy="150" r="24" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="450" cy="150" r="7" fill="#222"/>
+<text x="450" y="320" font-size="20" text-anchor="middle" font-weight="bold">500 counts</text>
+<rect x="698" y="116" width="84" height="154" fill="#ddd" stroke="#222" stroke-width="2"/>
+<line x1="740" y1="150" x2="690" y2="63" stroke="#b00" stroke-width="9" stroke-linecap="round"/>
+<circle cx="740" cy="150" r="24" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="740" cy="150" r="7" fill="#222"/>
+<text x="740" y="320" font-size="20" text-anchor="middle" font-weight="bold">1000 counts</text>
+<path d="M 560 150 A 110 110 0 0 0 395 55" fill="none" stroke="#04c" stroke-width="3"/><path d="M 395 55 L 412 53 L 404 69 Z" fill="#04c"/>
+<text x="450" y="30" font-size="16" text-anchor="middle" font-weight="normal">counts rise: counterclockwise</text>
+<text x="450" y="355" font-size="16" text-anchor="middle" font-weight="normal">Seen on the side of the driven shaft. The red mark is one hole of the horn.</text>
+</svg>

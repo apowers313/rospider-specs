@@ -1,0 +1,1927 @@
+about: One record per launch file of the maker's workspace as it is on the examined robot, plus the upstream launch file that the maker's files start. Launch files that only the maker's public code has have no records; their packages are in data/software/ros-packages.yaml. The nodes that a file starts are in the started_by field of data/api/nodes.yaml.
+index: name
+complete: true
+require: [origin]
+fields:
+  name: {type: string, required: true, label: Launch file, meaning: "The file's name, as given to 'ros2 launch'."}
+  package: {type: string, required: true, meaning: "The ROS 2 package that holds it."}
+  purpose: {type: string, required: true, meaning: "What you get by starting it, in one sentence."}
+  starts_at_boot: {type: boolean, required: true, label: Used at every start, meaning: "True if it is started, directly or through another launch file, when the robot is switched on."}
+  moves_robot: {type: boolean, required: true, label: Can move the robot, meaning: "True if using it can make any joint move or let any joint go limp, directly or by starting or commanding something that does."}
+  hazards: {type: list, ref: "data/hazards.yaml#id", meaning: "Ids of the records in data/hazards.yaml that apply to using this. Read them before you use it."}
+  includes: {type: list, meaning: "Other launch files it starts, each written package/file. The list does not tell the order of starting, on which the values of arguments can depend; that order is on the rebuild page of the file."}
+  arguments: {type: list, meaning: "Launch arguments, each written name=default. An argument that only hands a ROS 2 parameter to a node is written as its name alone; the value is in data/api/parameters.yaml. Never a default that is a key, a token, a password, an account or a network name; write the argument's name alone."}
+  environment: {type: list, label: Environment variables read, meaning: "Environment variables that change what it does; names only."}
+  config_files: {type: list, meaning: "Settings files that it hands to its nodes."}
+  conflicts_with: {type: string, meaning: "What must be stopped first, because both would use the same device or node name."}
+  path: {type: string, meaning: "The file's path inside the maker's workspace."}
+records:
+  - id: app-hand-gesture
+    name: "hand_gesture.launch.py"
+    package: "app"
+    purpose: "Starts the phone app's hand sign mode: the program that recognizes hands and the one that acts on them; with debug:=true also the camera, the walking and arm programs, and a picture window."
+    starts_at_boot: true
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "app-mode-keeps-walking"]
+    includes: ["peripherals/depth_camera.launch.py (if debug is true)", "controller/controller.launch.py (if debug is true)"]
+    arguments: ["debug=false"]
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "src/app/launch/hand_gesture.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/app/launch/hand_gesture.launch.py", "source:maker-code src/bringup/launch/bringup.launch.py"]
+
+  - id: app-intelligent-kick-node
+    name: "intelligent_kick_node.launch.py"
+    package: "app"
+    purpose: "Starts the phone app's ball kicking mode; with debug:=true also the camera, the walking and arm programs, and a picture window in which you click the color."
+    starts_at_boot: true
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "app-mode-keeps-walking"]
+    includes: ["peripherals/depth_camera.launch.py (if debug is true)", "controller/controller.launch.py (if debug is true)"]
+    arguments: ["debug=false"]
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "src/app/launch/intelligent_kick_node.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/app/launch/intelligent_kick_node.launch.py", "source:maker-code src/bringup/launch/bringup.launch.py"]
+
+  - id: app-lidar-node
+    name: "lidar_node.launch.py"
+    package: "app"
+    purpose: "Starts the phone app's lidar modes (avoid, follow, guard); with debug:=true also the lidar and the walking and arm programs."
+    starts_at_boot: true
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "app-mode-keeps-walking"]
+    includes: ["peripherals/lidar.launch.py (if debug is true)", "controller/controller.launch.py (if debug is true)"]
+    arguments: ["debug=false"]
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "src/app/launch/lidar_node.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/app/launch/lidar_node.launch.py", "source:maker-code src/bringup/launch/bringup.launch.py"]
+
+  - id: app-line-following-node
+    name: "line_following_node.launch.py"
+    package: "app"
+    purpose: "Starts the phone app's line following mode; with debug:=true also the lidar, the camera, the walking and arm programs, and a picture window in which you click the color."
+    starts_at_boot: true
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "app-mode-keeps-walking"]
+    includes: ["peripherals/lidar.launch.py (if debug is true)", "peripherals/depth_camera.launch.py (if debug is true)", "controller/controller.launch.py (if debug is true)"]
+    arguments: ["debug=false"]
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "src/app/launch/line_following_node.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/app/launch/line_following_node.launch.py", "source:maker-code src/bringup/launch/bringup.launch.py"]
+
+  - id: app-object-tracking-node
+    name: "object_tracking_node.launch.py"
+    package: "app"
+    purpose: "Starts the program that walks after an object of a chosen color; with debug:=true also the camera, the walking and arm programs, and a picture window in which you click the color."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "app-mode-keeps-walking"]
+    includes: ["peripherals/depth_camera.launch.py (if debug is true)", "controller/controller.launch.py (if debug is true)"]
+    arguments: ["debug=false"]
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "With debug:=true the robot's own programs, because it then starts the camera driver, control board driver, servo, arm and walking programs a second time."
+    path: "src/app/launch/object_tracking_node.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/app/launch/object_tracking_node.launch.py"]
+    note: "It is not among the programs that run after a normal start."
+
+  - id: app-self-balancing-node
+    name: "self_balancing_node.launch.py"
+    package: "app"
+    purpose: "Starts the phone app's balancing mode; with debug:=true also the walking and arm programs."
+    starts_at_boot: true
+    moves_robot: true
+    hazards: ["launch-file-moves-robot"]
+    includes: ["controller/controller.launch.py (if debug is true)"]
+    arguments: ["debug=false"]
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "src/app/launch/self_balancing_node.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/app/launch/self_balancing_node.launch.py", "source:maker-code src/bringup/launch/bringup.launch.py"]
+    note: "The manual starts it with debug:=true, which also makes it begin to balance without a request."
+
+  - id: app-start-app
+    name: "start_app.launch.py"
+    package: "app"
+    purpose: "Starts all programs behind the phone app: the five modes a client enters, the helper hand_trajectory of the hand sign mode, and the dances."
+    starts_at_boot: true
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "app-mode-keeps-walking"]
+    includes: ["app/lidar_node.launch.py", "app/line_following_node.launch.py", "app/hand_gesture.launch.py", "app/intelligent_kick_node.launch.py", "app/self_balancing_node.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "src/app/launch/start_app.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/app/launch/start_app.launch.py", "source:maker-code src/bringup/launch/bringup.launch.py"]
+
+  - id: bringup-bringup
+    name: "bringup.launch.py"
+    package: "bringup"
+    purpose: "Starts all of the robot's normal programs and moves the robot into its start pose."
+    starts_at_boot: true
+    moves_robot: true
+    hazards: ["launch-file-moves-robot", "app-mode-keeps-walking", "gamepad-moves-robot"]
+    includes: ["controller/controller.launch.py", "peripherals/depth_camera.launch.py", "peripherals/lidar.launch.py", "rosbridge_server/rosbridge_websocket_launch.xml", "app/start_app.launch.py", "peripherals/joystick_control.launch.py", "controller/init_pose.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "src/bringup/launch/bringup.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/bringup/launch/bringup.launch.py", "robot:/home/ubuntu/software/start_node.sh"]
+    note: "The script start_node.sh runs it at power-on. It also opens the bridge for web clients, which it starts as a separate command and not as an include, and the picture server."
+
+  - id: arm-kinematics-arm-kinematics-node
+    name: "arm_kinematics_node.launch.py"
+    package: "arm_kinematics"
+    purpose: "Starts the services that calculate arm positions; they move nothing."
+    starts_at_boot: true
+    moves_robot: false
+    hazards: n/a
+    includes: n/a
+    arguments: n/a
+    environment: n/a
+    config_files: n/a
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "src/driver/arm_kinematics/launch/arm_kinematics_node.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/arm_kinematics/launch/arm_kinematics_node.launch.py", "source:maker-code src/bringup/launch/bringup.launch.py"]
+
+  - id: controller-controller
+    name: "controller.launch.py"
+    package: "controller"
+    purpose: "Starts everything needed to command the legs and the arm: control board driver, robot model, motion sensor filter, position filter, servo, arm and walking programs, and two lines on the display."
+    starts_at_boot: true
+    moves_robot: true
+    hazards: ["velocity-command-never-ends"]
+    includes: ["peripherals/imu_filter.launch.py", "controller/odom_publisher.launch.py", "servo_controller/servo_controller.launch.py", "arm_kinematics/arm_kinematics_node.launch.py", "controller/move_controller.launch.py"]
+    arguments: ["namespace=(empty)", "use_namespace=false", "use_sim_time=false", "enable_odom=true", "map_frame=map", "odom_frame=odom", "base_frame=base_footprint", "imu_frame=imu_link", "frame_prefix=(empty)"]
+    environment: ["need_compile"]
+    config_files: ["controller/config/ekf.yaml"]
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "src/driver/controller/launch/controller.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/launch/controller.launch.py", "source:maker-code src/bringup/launch/bringup.launch.py"]
+    note: "The argument map_frame is accepted and not used."
+
+  - id: controller-init-pose
+    name: "init_pose.launch.py"
+    package: "controller"
+    purpose: "Moves the robot into a stored pose once, named by action_name."
+    starts_at_boot: true
+    moves_robot: true
+    hazards: ["launch-file-moves-robot"]
+    includes: n/a
+    arguments: ["namespace=(empty)", "use_namespace=false", "action_name=(empty)"]
+    environment: ["need_compile"]
+    config_files: ["controller/config/init_pose.yaml"]
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "src/driver/controller/launch/init_pose.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/launch/init_pose.launch.py", "source:maker-code src/bringup/launch/bringup.launch.py"]
+    note: "Without action_name it plays the stored motion 01, which the settings file names. At power-on bringup.launch.py asks for the motion init."
+
+  - id: controller-move-controller
+    name: "move_controller.launch.py"
+    package: "controller"
+    purpose: "Starts the walking program alone."
+    starts_at_boot: true
+    moves_robot: true
+    hazards: ["velocity-command-never-ends"]
+    includes: n/a
+    arguments: ["namespace=(empty)", "use_namespace=false"]
+    environment: n/a
+    config_files: n/a
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "src/driver/controller/launch/move_controller.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/launch/move_controller.launch.py", "source:maker-code src/bringup/launch/bringup.launch.py"]
+
+  - id: controller-odom-publisher
+    name: "odom_publisher.launch.py"
+    package: "controller"
+    purpose: "Starts the control board driver and the robot model."
+    starts_at_boot: true
+    moves_robot: true
+    hazards: n/a
+    includes: ["rospider_description/robot_description.launch.py", "ros_robot_controller/ros_robot_controller.launch.py"]
+    arguments: ["namespace=(empty)", "use_namespace=false", "odom_frame=odom", "base_frame=base_footprint", "imu_frame=imu_link", "frame_prefix=(empty)"]
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "src/driver/controller/launch/odom_publisher.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/launch/odom_publisher.launch.py", "source:maker-code src/bringup/launch/bringup.launch.py"]
+    note: "By its name it would also start the program odom_publisher; that line is commented out, and with it the settings file controller/config/calibrate_params.yaml has no effect."
+
+  - id: controller-rf2o-laser-odometry
+    name: "rf2o_laser_odometry.launch.py"
+    package: "controller"
+    purpose: "Starts the program that works out movement from the lidar scans."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: n/a
+    arguments: n/a
+    environment: n/a
+    config_files: n/a
+    conflicts_with: n/a
+    path: "src/driver/controller/launch/rf2o_laser_odometry.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/controller/launch/rf2o_laser_odometry.launch.py"]
+    note: "Its four settings are read from arguments that are not declared, so --show-args does not list them: scan=/scan, odom=/odom_rf2o, base_frame=base_footprint, odom_frame=odom."
+
+  - id: kinematics-kinematics-node
+    name: "kinematics_node.launch.py"
+    package: "kinematics"
+    purpose: "Meant to start a program search_kinematics_solutions of the package kinematics; that package has no such program, so it cannot start."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: n/a
+    arguments: n/a
+    environment: n/a
+    config_files: n/a
+    conflicts_with: n/a
+    path: "src/driver/kinematics/launch/kinematics_node.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/kinematics/launch/kinematics_node.launch.py", "evidence/2026-12-29-computer-and-container/ros-executables.txt"]
+    note: "A leftover. The working service is started by arm_kinematics_node.launch.py. That it fails is concluded from the list of installed programs; it was not tried."
+
+  - id: ros-robot-controller-ros-robot-controller
+    name: "ros_robot_controller.launch.py"
+    package: "ros_robot_controller"
+    purpose: "Starts the driver of the control board alone."
+    starts_at_boot: true
+    moves_robot: true
+    hazards: ["serial-port-reset-lines"]
+    includes: n/a
+    arguments: ["imu_frame=imu_link"]
+    environment: n/a
+    config_files: n/a
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "src/driver/ros_robot_controller/launch/ros_robot_controller.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/ros_robot_controller/launch/ros_robot_controller.launch.py", "source:maker-code src/bringup/launch/bringup.launch.py"]
+
+  - id: servo-controller-servo-controller
+    name: "servo_controller.launch.py"
+    package: "servo_controller"
+    purpose: "Starts the servo program, which turns joint and servo commands into orders for the control board."
+    starts_at_boot: true
+    moves_robot: true
+    hazards: n/a
+    includes: n/a
+    arguments: ["base_frame=(empty)"]
+    environment: ["need_compile"]
+    config_files: ["servo_controller/config/servo_controller.yaml"]
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "src/driver/servo_controller/launch/servo_controller.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/driver/servo_controller/launch/servo_controller.launch.py", "source:maker-code src/bringup/launch/bringup.launch.py"]
+    note: "It needs the control board driver to have any effect."
+
+  - id: example-body-circle
+    name: "body_circle.launch.py"
+    package: "example"
+    purpose: "Moves the body in growing circles over standing feet, then ends."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["launch-file-moves-robot"]
+    includes: ["controller/controller.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver and servo, arm and walking programs a second time."
+    path: "src/example/example/body_control/body_circle.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/body_circle.launch.py"]
+
+  - id: example-body-ik
+    name: "body_ik.launch.py"
+    package: "example"
+    purpose: "Sends the foot of leg 2 in and out three times, then ends."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["launch-file-moves-robot"]
+    includes: ["controller/controller.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver and servo, arm and walking programs a second time."
+    path: "src/example/example/body_control/body_ik.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/body_ik.launch.py", "robot:/home/ubuntu/ros2_ws/src/example/example/body_control/include/body_ik.py (inside the container)"]
+    note: "On the robot's copy each command to go out is followed at once by the next one to go in; only the last has time to run (read in the code; the public copy waits 2.5 s between them)."
+
+  - id: example-body-wave
+    name: "body_wave.launch.py"
+    package: "example"
+    purpose: "Tilts the body round in a wave, then ends."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["launch-file-moves-robot"]
+    includes: ["controller/controller.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver and servo, arm and walking programs a second time."
+    path: "src/example/example/body_control/body_wave.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/body_wave.launch.py"]
+
+  - id: example-broken-line-walk
+    name: "broken_line_walk.launch.py"
+    package: "example"
+    purpose: "Walks a zigzag line, 45 degrees to the left and to the right of straight ahead in turn, until you stop it."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["zero-steps-means-forever", "launch-file-moves-robot"]
+    includes: ["controller/controller.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver and servo, arm and walking programs a second time."
+    path: "src/example/example/body_control/broken_line_walk.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/broken_line_walk.launch.py"]
+
+  - id: example-diagonally
+    name: "diagonally.launch.py"
+    package: "example"
+    purpose: "Walks for 5 seconds in the direction given in degrees by the argument direction, then stops."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["zero-steps-means-forever", "launch-file-moves-robot"]
+    includes: ["controller/controller.launch.py"]
+    arguments: ["direction"]
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver and servo, arm and walking programs a second time."
+    path: "src/example/example/body_control/diagonally.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/diagonally.launch.py"]
+
+  - id: example-forward-and-rorate
+    name: "forward_and_rorate.launch.py"
+    package: "example"
+    purpose: "Walks ahead for 5 seconds, turns to the left for 5 seconds, then stops."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["zero-steps-means-forever", "launch-file-moves-robot"]
+    includes: ["controller/controller.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver and servo, arm and walking programs a second time."
+    path: "src/example/example/body_control/forward_and_rorate.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/forward_and_rorate.launch.py"]
+    note: "The maker spells the name this way."
+
+  - id: example-height-adjustment
+    name: "height_adjustment.launch.py"
+    package: "example"
+    purpose: "Walks ahead while raising and lowering the body ten times, then takes the standard stance."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["zero-steps-means-forever", "launch-file-moves-robot"]
+    includes: ["controller/controller.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver and servo, arm and walking programs a second time."
+    path: "src/example/example/body_control/height_adjustment.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/height_adjustment.launch.py"]
+
+  - id: example-left-and-right
+    name: "left_and_right.launch.py"
+    package: "example"
+    purpose: "Walks sideways to the left for 5 seconds and to the right for 5 seconds, then stops."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["zero-steps-means-forever", "launch-file-moves-robot"]
+    includes: ["controller/controller.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver and servo, arm and walking programs a second time."
+    path: "src/example/example/body_control/left_and_right.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/left_and_right.launch.py"]
+
+  - id: example-oled
+    name: "oled.launch.py"
+    package: "example"
+    purpose: "Writes two lines of text on the control board's display."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: n/a
+    includes: ["controller/controller.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver and servo, arm and walking programs a second time."
+    path: "src/example/example/body_control/oled.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/oled.launch.py"]
+    note: "The program itself moves nothing; the file also starts the walking and servo programs."
+
+  - id: example-posture-adjustment
+    name: "posture_adjustment.launch.py"
+    package: "example"
+    purpose: "Tilts and shifts the body over standing feet, then takes the standard stance."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["launch-file-moves-robot"]
+    includes: ["controller/controller.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver and servo, arm and walking programs a second time."
+    path: "src/example/example/body_control/posture_adjustment.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/posture_adjustment.launch.py"]
+
+  - id: example-ripple-gait
+    name: "ripple_gait.launch.py"
+    package: "example"
+    purpose: "Walks ahead for 5 seconds with the ripple gait, then stops."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["zero-steps-means-forever", "launch-file-moves-robot"]
+    includes: ["controller/controller.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver and servo, arm and walking programs a second time."
+    path: "src/example/example/body_control/ripple_gait.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/ripple_gait.launch.py"]
+
+  - id: example-speed-control
+    name: "speed_control.launch.py"
+    package: "example"
+    purpose: "Walks ahead for 5 seconds with the step length (mm) and step time (s) given by stride and period, then stops."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["zero-steps-means-forever", "launch-file-moves-robot"]
+    includes: ["controller/controller.launch.py"]
+    arguments: ["stride", "period"]
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver and servo, arm and walking programs a second time."
+    path: "src/example/example/body_control/speed_control.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/speed_control.launch.py"]
+
+  - id: example-square-walk
+    name: "square_walk.launch.py"
+    package: "example"
+    purpose: "Walks ahead, left, back and right for 4 seconds each without turning, then stops."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["zero-steps-means-forever", "launch-file-moves-robot"]
+    includes: ["controller/controller.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver and servo, arm and walking programs a second time."
+    path: "src/example/example/body_control/square_walk.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/square_walk.launch.py"]
+
+  - id: example-tripod-gait
+    name: "tripod_gait.launch.py"
+    package: "example"
+    purpose: "Walks ahead for 5 seconds with the tripod gait, then stops."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["zero-steps-means-forever", "launch-file-moves-robot"]
+    includes: ["controller/controller.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver and servo, arm and walking programs a second time."
+    path: "src/example/example/body_control/tripod_gait.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/body_control/tripod_gait.launch.py"]
+
+  - id: example-color-track-node
+    name: "color_track_node.launch.py"
+    package: "example"
+    purpose: "Moves the arm after an object of a chosen color."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["launch-file-moves-robot"]
+    includes: ["controller/controller.launch.py", "arm_kinematics/arm_kinematics_node.launch.py", "example/color_detect_node.launch.py"]
+    arguments: ["enable_display=true", "start"]
+    environment: ["MACHINE_TYPE", "need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs and camera driver a second time."
+    path: "src/example/example/color_track/color_track_node.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/color_track/color_track_node.launch.py"]
+
+  - id: example-garbage-classification
+    name: "garbage_classification.launch.py"
+    package: "example"
+    purpose: "Recognizes printed waste cards, grips each and puts it down at the place for its kind."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["launch-file-moves-robot"]
+    includes: ["peripherals/depth_camera.launch.py", "controller/controller.launch.py", "controller/init_pose.launch.py"]
+    arguments: ["start=true", "debug=false", "broadcast=false", "enable_display=false", "yolo=yolov8"]
+    environment: ["need_compile"]
+    config_files: ["example/config/garbage_classification_roi.yaml"]
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs and camera driver a second time."
+    path: "src/example/example/garbage_classification/garbage_classification.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/garbage_classification/garbage_classification.launch.py (inside the container)"]
+    note: "The argument yolo chooses the detector: yolo11 takes the YOLO11 model; every other value, also the default yolov8, takes the YOLO26 model."
+
+  - id: example-intelligent-pick
+    name: "intelligent_pick.launch.py"
+    package: "example"
+    purpose: "Walks to a red block and picks it up, then puts it down at one of two places chosen by a printed tag."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot", "gamepad-moves-robot"]
+    includes: ["slam/robot.launch.py"]
+    arguments: ["debug=false", "broadcast=false", "enable_display=true", "place_without_color=false", "place_position=[1.0, 1.0, 0.0, 0.0, 0.0]", "master_name=(value of the variable MASTER)", "robot_name=(value of the variable HOST)"]
+    environment: ["HOST", "MASTER", "need_compile"]
+    config_files: ["example/config/automatic_pick_roi.yaml"]
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs, camera driver, lidar driver and gamepad program a second time."
+    path: "src/example/example/intelligent_transport/intelligent_pick.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/intelligent_transport/intelligent_pick.launch.py"]
+
+  - id: example-intelligent-transport
+    name: "intelligent_transport.launch.py"
+    package: "example"
+    purpose: "Navigates on a stored map, picks up a red block and carries it to one of two fixed places, chosen by the number of a printed tag."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot", "gamepad-moves-robot"]
+    includes: ["example/intelligent_pick.launch.py", "navigation/bringup.launch.py"]
+    arguments: ["map=map_03", "debug=false", "broadcast=false", "place_without_color=false", "place_position=[1.0, 1.0, 0.0, 0.0, 0.0]", "master_name=(value of the variable MASTER)", "robot_name=(value of the variable HOST)"]
+    environment: ["HOST", "MASTER", "need_compile"]
+    config_files: ["slam/maps/<map>.yaml", "navigation/config/nav2_params.yaml", "navigation/rviz/navigation_transport.rviz"]
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs, camera driver, lidar driver and gamepad program a second time."
+    path: "src/example/example/intelligent_transport/intelligent_transport.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/intelligent_transport/intelligent_transport.launch.py"]
+    note: "Navigation starts later than the rest, to give the other programs time."
+
+  - id: example-face-track
+    name: "face_track.launch.py"
+    package: "example"
+    purpose: "Moves the arm so that a face stays in the middle of the picture."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["launch-file-moves-robot"]
+    includes: ["peripherals/depth_camera.launch.py", "controller/controller.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs and camera driver a second time."
+    path: "src/example/example/mediapipe_example/face_track.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/mediapipe_example/face_track.launch.py"]
+
+  - id: example-finger-trajectory
+    name: "finger_trajectory.launch.py"
+    package: "example"
+    purpose: "Shows the path that a raised index finger draws in the camera picture."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: ["peripherals/depth_camera.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the camera driver a second time."
+    path: "src/example/example/mediapipe_example/finger_trajectory.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/mediapipe_example/finger_trajectory.launch.py"]
+
+  - id: example-hand-detect
+    name: "hand_detect.launch.py"
+    package: "example"
+    purpose: "Shows the joints of hands in the camera picture."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: ["peripherals/depth_camera.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the camera driver a second time."
+    path: "src/example/example/mediapipe_example/hand_detect.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/mediapipe_example/hand_detect.launch.py"]
+
+  - id: example-hand-gesture
+    name: "hand_gesture.launch.py"
+    package: "example"
+    purpose: "Plays a stored motion for each recognized hand sign."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["launch-file-moves-robot"]
+    includes: ["peripherals/depth_camera.launch.py", "controller/controller.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs and camera driver a second time."
+    path: "src/example/example/mediapipe_example/hand_gesture.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/mediapipe_example/hand_gesture.launch.py"]
+    note: "Its program has the same node name, /hand_gesture, as the phone app's program that runs after a normal start."
+
+  - id: example-pose-control
+    name: "pose_control.launch.py"
+    package: "example"
+    purpose: "Moves the two front legs after the arms of a person seen by the camera."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["launch-file-moves-robot"]
+    includes: ["peripherals/depth_camera.launch.py", "controller/controller.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs and camera driver a second time."
+    path: "src/example/example/mediapipe_example/pose_control.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/mediapipe_example/pose_control.launch.py"]
+
+  - id: example-automatic-pick
+    name: "automatic_pick.launch.py"
+    package: "example"
+    purpose: "Finds a colored block, walks to it and picks it up; debug:=pick first stores where the block must lie in the picture."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot", "gamepad-moves-robot"]
+    includes: ["slam/robot.launch.py"]
+    arguments: ["debug=false", "broadcast=false", "enable_display=true", "place_without_color=true", "place_position=[1.0, 1.0, 0.0, 0.0, 0.0]", "master_name=(value of the variable MASTER)", "robot_name=(value of the variable HOST)"]
+    environment: ["HOST", "MASTER", "need_compile"]
+    config_files: ["example/config/automatic_pick_roi.yaml"]
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs, camera driver, lidar driver and gamepad program a second time."
+    path: "src/example/example/navigation_transport/automatic_pick.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/navigation_transport/automatic_pick.launch.py"]
+
+  - id: example-navigation-transport
+    name: "navigation_transport.launch.py"
+    package: "example"
+    purpose: "Navigates on a stored map to an object, picks it up, carries it to a second place and puts it down."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot", "gamepad-moves-robot"]
+    includes: ["example/automatic_pick.launch.py", "navigation/bringup.launch.py"]
+    arguments: ["map=map_01", "debug=false", "broadcast=false", "place_without_color=true", "place_position=[0.2, 0.0, 0.0, 0.0, 0.0]", "master_name=(value of the variable MASTER)", "robot_name=(value of the variable HOST)"]
+    environment: ["HOST", "MASTER", "need_compile"]
+    config_files: ["slam/maps/<map>.yaml", "navigation/config/nav2_params.yaml", "navigation/rviz/navigation_transport.rviz"]
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs, camera driver, lidar driver and gamepad program a second time."
+    path: "src/example/example/navigation_transport/navigation_transport.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/navigation_transport/navigation_transport.launch.py (inside the container)"]
+    note: "Navigation starts later than the rest, to give the other programs time."
+
+  - id: example-apriltag-position
+    name: "apriltag_position.launch.py"
+    package: "example"
+    purpose: "Puts the arm in a pose and shows where a printed tag is in the picture."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["launch-file-moves-robot"]
+    includes: ["controller/controller.launch.py", "example/apriltag_recognition.launch.py"]
+    arguments: ["enable_display=false"]
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs and camera driver a second time."
+    path: "src/example/example/opencv_example/apriltag_position.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/opencv_example/apriltag_position.launch.py"]
+
+  - id: example-apriltag-recognition
+    name: "apriltag_recognition.launch.py"
+    package: "example"
+    purpose: "Finds printed tags in the camera picture and publishes their number and place."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: ["peripherals/depth_camera.launch.py"]
+    arguments: ["enable_display"]
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the camera driver a second time."
+    path: "src/example/example/opencv_example/apriltag_recognition.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/opencv_example/apriltag_recognition.launch.py"]
+
+  - id: example-apriltag-track
+    name: "apriltag_track.launch.py"
+    package: "example"
+    purpose: "Walks after the printed tag whose number is given by target_tag."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot"]
+    includes: ["controller/controller.launch.py", "example/apriltag_recognition.launch.py"]
+    arguments: ["enable_display=false", "target_tag"]
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs and camera driver a second time."
+    path: "src/example/example/opencv_example/apriltag_track.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/opencv_example/apriltag_track.launch.py"]
+
+  - id: example-ar
+    name: "ar.launch.py"
+    package: "example"
+    purpose: "Draws a 3-D model on a printed tag in the camera picture; model names it."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: ["peripherals/depth_camera.launch.py"]
+    arguments: ["model"]
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the camera driver a second time."
+    path: "src/example/example/opencv_example/ar.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/opencv_example/ar.launch.py"]
+
+  - id: example-color-detect-node
+    name: "color_detect_node.launch.py"
+    package: "example"
+    purpose: "Finds areas of chosen colors in the camera picture and publishes them."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: ["peripherals/depth_camera.launch.py"]
+    arguments: ["enable_display", "enable_roi_display", "use_depth_cam"]
+    environment: ["need_compile"]
+    config_files: ["example/config/roi.yaml"]
+    conflicts_with: "The robot's own programs: it starts the camera driver a second time."
+    path: "src/example/example/opencv_example/color_detect_node.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/color_detect_node.launch.py (inside the container)"]
+    note: "The public version of the file lacks the argument use_depth_cam."
+
+  - id: example-color-position
+    name: "color_position.launch.py"
+    package: "example"
+    purpose: "Puts the arm in a pose and shows where a block of the given color is in the picture."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["launch-file-moves-robot"]
+    includes: ["example/color_detect_node.launch.py", "controller/controller.launch.py"]
+    arguments: ["color"]
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs and camera driver a second time."
+    path: "src/example/example/opencv_example/color_position.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/opencv_example/color_position.launch.py"]
+
+  - id: example-color-recognition-node
+    name: "color_recognition_node.launch.py"
+    package: "example"
+    purpose: "Moves an arm joint in answer to a red, green or blue object."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["launch-file-moves-robot"]
+    includes: ["example/color_detect_node.launch.py", "controller/controller.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs and camera driver a second time."
+    path: "src/example/example/opencv_example/color_recognition_node.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/opencv_example/color_recognition_node.launch.py"]
+
+  - id: example-kcf
+    name: "kcf.launch.py"
+    package: "example"
+    purpose: "Turns the robot after an object that you box with the mouse in the picture; it does not walk toward it."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot"]
+    includes: ["peripherals/depth_camera.launch.py", "controller/controller.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs and camera driver a second time."
+    path: "src/example/example/opencv_example/kcf.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/opencv_example/kcf.launch.py"]
+
+  - id: example-cross-bridge
+    name: "cross_bridge.launch.py"
+    package: "example"
+    purpose: "Walks along a narrow bridge, steering by the depth picture; begins to walk at once."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot"]
+    includes: ["peripherals/depth_camera.launch.py", "controller/controller.launch.py"]
+    arguments: ["debug=false"]
+    environment: ["need_compile"]
+    config_files: ["example/config/bridge_plane_distance.yaml"]
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs and camera driver a second time."
+    path: "src/example/example/rgbd_example/cross_bridge.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/rgbd_example/cross_bridge.launch.py", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/cross_bridge_node.py the call of save_yaml_data (inside the container)"]
+    note: "debug:=true measures the distance of the floor, but the program on the robot saves it in example/example/config, while this file reads example/config; the new value is lost at the next start."
+
+  - id: example-object-classification
+    name: "object_classification.launch.py"
+    package: "example"
+    purpose: "Sorts boxes, balls and cylinders, or colored objects, with the arm; category is shape or color."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["launch-file-moves-robot"]
+    includes: ["peripherals/depth_camera.launch.py", "controller/controller.launch.py", "arm_kinematics/arm_kinematics_node.launch.py"]
+    arguments: ["start=true", "category=shape", "debug=false"]
+    environment: ["need_compile"]
+    config_files: ["example/config/object_classification_plane_distance.yaml"]
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs and camera driver a second time."
+    path: "src/example/example/rgbd_example/object_classification.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/rgbd_example/object_classification.launch.py"]
+    note: "debug:=true stores the distance of the floor first."
+
+  - id: example-object-volume-measurement
+    name: "object_volume_measurement.launch.py"
+    package: "example"
+    purpose: "Measures the volume of boxes, balls and cylinders in the depth picture."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["launch-file-moves-robot"]
+    includes: ["peripherals/depth_camera.launch.py", "controller/controller.launch.py"]
+    arguments: ["start=true", "category=shape", "debug=false"]
+    environment: ["need_compile"]
+    config_files: ["example/config/object_classification_plane_distance.yaml"]
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs and camera driver a second time."
+    path: "src/example/example/rgbd_example/object_volume_measurement.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/rgbd_example/object_volume_measurement.launch.py"]
+    note: "The program saves the floor distance in object_volume_measurement_plane_distance.yaml, but this file loads the one of object_classification, so the saved value is never read. The argument category is accepted and not used."
+
+  - id: example-prevent-falling
+    name: "prevent_falling.launch.py"
+    package: "example"
+    purpose: "Walks ahead by itself and turns where the depth picture shows that the floor's distance changes; begins to walk at once."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot"]
+    includes: ["peripherals/depth_camera.launch.py", "controller/controller.launch.py"]
+    arguments: ["debug=false"]
+    environment: ["need_compile"]
+    config_files: ["example/config/plane_distance.yaml"]
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs and camera driver a second time."
+    path: "src/example/example/rgbd_example/prevent_falling.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/rgbd_example/prevent_falling.launch.py", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/prevent_falling_node.py the call of save_yaml_data (inside the container)"]
+    note: "debug:=true measures the distance of the floor, but the program on the robot saves it in example/example/config, while this file reads example/config; the new value is lost at the next start."
+
+  - id: example-track-and-grab
+    name: "track_and_grab.launch.py"
+    package: "example"
+    purpose: "Follows an object of the given color with the arm, grips it and puts it aside."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["launch-file-moves-robot"]
+    includes: ["peripherals/depth_camera.launch.py", "controller/controller.launch.py", "arm_kinematics/arm_kinematics_node.launch.py"]
+    arguments: ["start=true", "color=red"]
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs and camera driver a second time."
+    path: "src/example/example/rgbd_example/track_and_grab.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/example/example/rgbd_example/track_and_grab.launch.py"]
+
+  - id: example-yolo-detect-demo
+    name: "yolo_detect_demo.launch.py"
+    package: "example"
+    purpose: "Shows what a trained YOLO model recognizes in the camera picture; for models of your own."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: ["peripherals/depth_camera.launch.py"]
+    arguments: ["conf=0.5", "model_name=yolo26n", "model_size=320"]
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the camera driver a second time."
+    path: "src/example/example/yolo_detect/yolo_detect_demo.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_detect_demo.launch.py (inside the container)", "robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_detect_demo.py MODEL_PATH (inside the container)"]
+    note: "model_name is the name of a .pt file in /home/ubuntu/third_party_ros2/yolo. The public version differs."
+
+  - id: example-yolo-detect
+    name: "yolo_detect.launch.py"
+    package: "example"
+    purpose: "Recognizes objects in the camera picture with one of the supplied models and shows them."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: ["peripherals/depth_camera.launch.py"]
+    arguments: ["camera_topic=/depth_cam/rgb/image_raw", "model_name=yolo26n", "conf=0.8", "model_size=320"]
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the camera driver a second time."
+    path: "src/example/example/yolo_detect/yolo_detect.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_detect.launch.py (inside the container)", "evidence/2026-12-29-computer-and-container/workspace-file-sizes.txt lines with yolo_detect/models"]
+    note: "model_name must contain 11 or 26. yolo26n, best_garbage_26, best_traffic_26, best_garbage_11 and best_traffic_11 exist for model_size 320 and 640, yolov11n only for 640. The detector starts switched off: call /yolo/start to begin. The public version differs."
+
+  - id: large-models-examples-llm-agent-progress
+    name: "llm_agent_progress.launch.py"
+    package: "large_models_examples"
+    purpose: "Starts the speech, language model and voice programs and a program in which the language model chooses among the robot's abilities."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends"]
+    includes: ["large_models/vocal_detect.launch.py", "large_models/agent_process.launch.py", "large_models/tts_node.launch.py"]
+    arguments: ["function=default", "mode=1", "interruption=False", "camera_topic=/depth_cam/rgb/image_raw", "use_depth_cam=False", "transport_debug=none"]
+    environment: n/a
+    config_files: n/a
+    conflicts_with: n/a
+    path: "src/large_models_examples/large_models_examples/function_calling/llm_agent_progress.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/large_models_examples/large_models_examples/function_calling/llm_agent_progress.launch.py", "robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/function_calling/llm_control.py the import lines (inside the container)", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt", "evidence/2026-12-29-computer-and-container/container-python.txt"]
+    note: "It cannot work as delivered: its program llm_control needs message types and a Python module that are not on the robot (read in its code; not tried). The functions smart_factory and road_network name programs that do not exist."
+
+  - id: large-models-examples-llm-control-progress
+    name: "llm_control_progress.launch.py"
+    package: "large_models_examples"
+    purpose: "Starts the robot's parts, or navigation with function:=navigation, and llm_agent_progress.launch.py on top."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot", "gamepad-moves-robot"]
+    includes: ["controller/controller.launch.py", "peripherals/depth_camera.launch.py", "peripherals/lidar.launch.py", "navigation/navigation.launch.py", "large_models_examples/llm_agent_progress.launch.py"]
+    arguments: ["use_depth_cam=True", "camera_topic=(the color picture of the camera)", "map=map_01", "master_name=(value of the variable MASTER)", "robot_name=(value of the variable HOST)", "function=default"]
+    environment: ["HOST", "MASTER"]
+    config_files: ["navigation/rviz/navigation_controller.rviz"]
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs, camera driver and lidar driver a second time, without function:=navigation also line_following, with it the gamepad program."
+    path: "src/large_models_examples/large_models_examples/function_calling/llm_control_progress.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/large_models_examples/large_models_examples/function_calling/llm_control_progress.launch.py", "robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/function_calling/llm_control.py the import lines (inside the container)", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt", "evidence/2026-12-29-computer-and-container/container-python.txt"]
+    note: "It cannot work as delivered, for the reason given at llm_agent_progress.launch.py. With function:=navigation it uses the navigation file; without it, the files of the walking program, the camera and the lidar."
+
+  - id: large-models-examples-llm-color-track
+    name: "llm_color_track.launch.py"
+    package: "large_models_examples"
+    purpose: "Lets you start the tracking of a colored object with a spoken sentence."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot"]
+    includes: ["app/object_tracking_node.launch.py", "large_models/start.launch.py"]
+    arguments: ["mode=1"]
+    environment: n/a
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs and camera driver a second time."
+    path: "src/large_models_examples/large_models_examples/llm_color_track.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/llm_color_track.launch.py (inside the container)"]
+
+  - id: large-models-examples-llm-control-move
+    name: "llm_control_move.launch.py"
+    package: "large_models_examples"
+    purpose: "Lets you command walking with spoken sentences."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: n/a
+    includes: ["controller/controller.launch.py", "large_models/start.launch.py"]
+    arguments: ["mode=1"]
+    environment: n/a
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver and servo, arm and walking programs a second time."
+    path: "src/large_models_examples/large_models_examples/llm_control_move.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/llm_control_move.launch.py (inside the container)"]
+    note: "The program walks a counted number of steps for each part of a sentence."
+
+  - id: large-models-examples-llm-visual-patrol
+    name: "llm_visual_patrol.launch.py"
+    package: "large_models_examples"
+    purpose: "Lets you start line following with a spoken sentence."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot"]
+    includes: ["app/line_following_node.launch.py", "large_models/start.launch.py"]
+    arguments: ["mode=1"]
+    environment: n/a
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs, camera driver and lidar driver a second time."
+    path: "src/large_models_examples/large_models_examples/llm_visual_patrol.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/llm_visual_patrol.launch.py (inside the container)"]
+
+  - id: large-models-examples-automatic-pick
+    name: "automatic_pick.launch.py"
+    package: "large_models_examples"
+    purpose: "Picks up and puts down an object that was boxed in the picture, by a program or with the mouse; debug:=pick or debug:=place sets the program up for that step."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot", "gamepad-moves-robot"]
+    includes: ["slam/robot.launch.py"]
+    arguments: ["debug=false", "enable_display=true", "master_name=(value of the variable MASTER)", "robot_name=(value of the variable HOST)"]
+    environment: ["HOST", "MASTER"]
+    config_files: ["large_models_examples/config/automatic_pick_roi.yaml"]
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs, camera driver, lidar driver and gamepad program a second time."
+    path: "src/large_models_examples/large_models_examples/navigation_transport/automatic_pick.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/large_models_examples/large_models_examples/navigation_transport/automatic_pick.launch.py"]
+
+  - id: large-models-examples-navigation-transport
+    name: "navigation_transport.launch.py"
+    package: "large_models_examples"
+    purpose: "Starts navigation on a stored map together with the picking program, for vllm_navigation_transport.launch.py."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot", "gamepad-moves-robot"]
+    includes: ["large_models_examples/automatic_pick.launch.py", "navigation/bringup.launch.py"]
+    arguments: ["map=map_01", "debug=false", "master_name=(value of the variable MASTER)", "robot_name=(value of the variable HOST)"]
+    environment: ["HOST", "MASTER"]
+    config_files: ["slam/maps/<map>.yaml", "navigation/config/nav2_params.yaml"]
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs, camera driver, lidar driver and gamepad program a second time."
+    path: "src/large_models_examples/large_models_examples/navigation_transport/navigation_transport.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/navigation_transport/navigation_transport.launch.py (inside the container)"]
+
+  - id: large-models-examples-vllm-navigation-transport
+    name: "vllm_navigation_transport.launch.py"
+    package: "large_models_examples"
+    purpose: "Carries an object to a place on the map as a spoken sentence says."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot", "gamepad-moves-robot"]
+    includes: ["large_models_examples/navigation_transport.launch.py", "large_models/start.launch.py"]
+    arguments: ["mode=1", "map=map_01", "master_name=(value of the variable MASTER)", "robot_name=(value of the variable HOST)"]
+    environment: ["HOST", "MASTER"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs, camera driver, lidar driver and gamepad program a second time."
+    path: "src/large_models_examples/large_models_examples/navigation_transport/vllm_navigation_transport.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/large_models_examples/large_models_examples/navigation_transport/vllm_navigation_transport.launch.py"]
+
+  - id: large-models-examples-automatic-transport
+    name: "automatic_transport.launch.py"
+    package: "large_models_examples"
+    purpose: "Written for another robot of the maker (JetRover): picks up and places objects with an arm on servos 1 to 5 and 10."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot", "gamepad-moves-robot", "automatic-transport-moves-legs"]
+    includes: ["slam/robot.launch.py"]
+    arguments: ["debug=false", "enable_display=true", "master_name=(value of the variable MASTER)", "robot_name=(value of the variable HOST)"]
+    environment: ["HOST", "MASTER", "need_compile"]
+    config_files: ["large_models_examples/config/automatic_transport_roi.yaml"]
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs, camera driver, lidar driver and gamepad program a second time."
+    path: "src/large_models_examples/large_models_examples/transport_dietitianl/automatic_transport.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/large_models_examples/large_models_examples/transport_dietitianl/automatic_transport.launch.py", "robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/transport_dietitianl/automatic_transport.py the calls of set_servo_position (inside the container)"]
+    note: "Do not start it on this robot as delivered. On the ROSpider, servos 1 to 18 are the legs, and the program sends arm positions to servos 1 to 5 and 10 as soon as it starts. Read in the robot's copy of the program; the effect was not tried. The public version is adapted to the ROSpider."
+
+  - id: large-models-examples-transport-dietitianl
+    name: "transport_dietitianl.launch.py"
+    package: "large_models_examples"
+    purpose: "Starts navigation together with automatic_transport.launch.py."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot", "gamepad-moves-robot", "automatic-transport-moves-legs"]
+    includes: ["large_models_examples/automatic_transport.launch.py", "navigation/bringup.launch.py"]
+    arguments: ["map=map_01", "debug=false", "master_name=(value of the variable MASTER)", "robot_name=(value of the variable HOST)"]
+    environment: ["HOST", "MASTER", "need_compile"]
+    config_files: ["slam/maps/<map>.yaml", "navigation/config/nav2_params.yaml", "navigation/rviz/transport_dietitianl.rviz"]
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs, camera driver, lidar driver and gamepad program a second time."
+    path: "src/large_models_examples/large_models_examples/transport_dietitianl/transport_dietitianl.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/large_models_examples/large_models_examples/transport_dietitianl/transport_dietitianl.launch.py", "robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/transport_dietitianl/automatic_transport.py the calls of set_servo_position (inside the container)"]
+    note: "Do not start it on this robot as delivered: it starts automatic_transport.launch.py, which sends arm positions to leg servos. It also names a view file, transport_dietitianl.rviz, that is not on the robot."
+
+  - id: large-models-examples-vllm-transport-dietitianl
+    name: "vllm_transport_dietitianl.launch.py"
+    package: "large_models_examples"
+    purpose: "Has an object fetched and placed as a spoken sentence says."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot", "gamepad-moves-robot", "automatic-transport-moves-legs"]
+    includes: ["large_models_examples/transport_dietitianl.launch.py", "large_models/start.launch.py"]
+    arguments: ["mode=1", "map=map_01", "master_name=(value of the variable MASTER)", "robot_name=(value of the variable HOST)"]
+    environment: ["HOST", "MASTER", "need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs, camera driver, lidar driver and gamepad program a second time."
+    path: "src/large_models_examples/large_models_examples/transport_dietitianl/vllm_transport_dietitianl.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/large_models_examples/large_models_examples/transport_dietitianl/vllm_transport_dietitianl.launch.py", "robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/transport_dietitianl/automatic_transport.py the calls of set_servo_position (inside the container)"]
+    note: "Do not start it on this robot as delivered: through transport_dietitianl.launch.py it starts automatic_transport.launch.py, which sends arm positions to leg servos."
+
+  - id: large-models-examples-vllm-navigation
+    name: "vllm_navigation.launch.py"
+    package: "large_models_examples"
+    purpose: "Walks to named places on a stored map as a spoken sentence says, and tells what the camera sees there."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot", "gamepad-moves-robot"]
+    includes: ["navigation/navigation.launch.py", "large_models/start.launch.py"]
+    arguments: ["mode=1", "map=map_01", "master_name=(value of the variable MASTER)", "robot_name=(value of the variable HOST)"]
+    environment: ["HOST", "MASTER"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs, camera driver, lidar driver and gamepad program a second time."
+    path: "src/large_models_examples/large_models_examples/vllm_navigation.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/vllm_navigation.launch.py (inside the container)"]
+
+  - id: large-models-examples-vllm-track
+    name: "vllm_track.launch.py"
+    package: "large_models_examples"
+    purpose: "Finds the object you describe in the picture, then walks after it."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot", "gamepad-moves-robot"]
+    includes: ["slam/robot.launch.py", "large_models/start.launch.py"]
+    arguments: ["mode=1"]
+    environment: ["HOST", "MASTER"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs, camera driver, lidar driver and gamepad program a second time."
+    path: "src/large_models_examples/large_models_examples/vllm_track.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/large_models_examples/large_models_examples/vllm_track.launch.py"]
+
+  - id: large-models-examples-vllm-with-camera
+    name: "vllm_with_camera.launch.py"
+    package: "large_models_examples"
+    purpose: "Answers spoken questions about what the camera sees."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["launch-file-moves-robot"]
+    includes: ["controller/controller.launch.py", "peripherals/depth_camera.launch.py", "large_models/start.launch.py"]
+    arguments: ["mode=1", "camera_topic=depth_cam/rgb/image_raw"]
+    environment: n/a
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs and camera driver a second time."
+    path: "src/large_models_examples/large_models_examples/vllm_with_camera.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/large_models_examples/large_models_examples/vllm_with_camera.launch.py"]
+
+  - id: large-models-agent-process
+    name: "agent_process.launch.py"
+    package: "large_models"
+    purpose: "Starts the program that sends text and pictures to a language model."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: n/a
+    arguments: ["camera_topic=/depth_cam/rgb/image_raw"]
+    environment: n/a
+    config_files: n/a
+    conflicts_with: n/a
+    path: "src/large_models/large_models/launch/agent_process.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models/large_models/launch/agent_process.launch.py (inside the container)"]
+
+  - id: large-models-start
+    name: "start.launch.py"
+    package: "large_models"
+    purpose: "Starts the three speech and language programs together."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: ["large_models/vocal_detect.launch.py", "large_models/agent_process.launch.py", "large_models/tts_node.launch.py"]
+    arguments: ["mode=1", "camera_topic=/depth_cam/rgb/image_raw"]
+    environment: n/a
+    config_files: n/a
+    conflicts_with: n/a
+    path: "src/large_models/large_models/launch/start.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models/large_models/launch/start.launch.py (inside the container)"]
+
+  - id: large-models-tts-node
+    name: "tts_node.launch.py"
+    package: "large_models"
+    purpose: "Starts the program that speaks text."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: n/a
+    arguments: n/a
+    environment: n/a
+    config_files: n/a
+    conflicts_with: n/a
+    path: "src/large_models/large_models/launch/tts_node.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models/large_models/launch/tts_node.launch.py (inside the container)"]
+
+  - id: large-models-vocal-detect
+    name: "vocal_detect.launch.py"
+    package: "large_models"
+    purpose: "Starts the program that listens for the wake word and turns speech into text."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: n/a
+    arguments: ["mode=1", "enable_wakeup=true", "awake_method=(value of the variable MIC_TYPE)", "chinese_awake_words=xiao3 huan4 xiao3 huan4", "enable_setting=false"]
+    environment: ["MIC_TYPE"]
+    config_files: n/a
+    conflicts_with: n/a
+    path: "src/large_models/large_models/launch/vocal_detect.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models/large_models/launch/vocal_detect.launch.py (inside the container)"]
+
+  - id: navigation-bringup
+    name: "bringup.launch.py"
+    package: "navigation"
+    purpose: "Starts the navigation programs (Nav2) on a map file, inside one process."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends"]
+    includes: ["navigation/localization.launch.py (unless rtabmap is true)", "navigation/navigation_base.launch.py"]
+    arguments: ["rtabmap=false", "namespace=(empty)", "use_namespace=false", "map=(the file navigation/maps/map_01.yaml)", "use_sim_time=false", "autostart=true", "params_file=(the file navigation/config/nav2_params.yaml)", "log_level=info", "use_teb=true"]
+    environment: ["need_compile"]
+    config_files: ["navigation/config/nav2_params.yaml", "navigation/maps/map_01.yaml"]
+    conflicts_with: n/a
+    path: "src/navigation/launch/include/bringup.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/navigation/launch/include/bringup.launch.py"]
+    note: "The default map file, navigation/maps/map_01.yaml, is not on the robot; the files that include this one name a map in slam/maps. Started alone the file needs use_namespace:=false, because it reads this argument before its default is set."
+
+  - id: navigation-localization
+    name: "localization.launch.py"
+    package: "navigation"
+    purpose: "Loads the map and starts the program that finds the robot's place on it (AMCL)."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: n/a
+    arguments: ["namespace=(empty)", "map (required)", "use_sim_time=false", "params_file=(the file navigation/config/nav2_params.yaml)", "autostart=true", "container_name=nav2_container", "use_namespace=false"]
+    environment: n/a
+    config_files: ["navigation/config/nav2_params.yaml"]
+    conflicts_with: n/a
+    path: "src/navigation/launch/include/localization.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/navigation/launch/include/localization.launch.py"]
+    note: "Started alone the file needs map, params_file and use_namespace, because it reads the last two before their defaults are set."
+
+  - id: navigation-navigation-base
+    name: "navigation_base.launch.py"
+    package: "navigation"
+    purpose: "Starts Nav2's planning, path following and recovery programs; use_teb chooses between two path followers."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends"]
+    includes: n/a
+    arguments: ["namespace=(empty)", "use_sim_time=false", "params_file=(the file navigation/config/nav2_params.yaml)", "autostart=true", "container_name=nav2_container", "use_namespace=false", "use_teb=true"]
+    environment: ["need_compile"]
+    config_files: ["navigation/config/nav2_controller_dwb.yaml", "navigation/config/nav2_controller_teb.yaml", "navigation/config/nav2_params.yaml"]
+    conflicts_with: n/a
+    path: "src/navigation/launch/include/navigation_base.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/navigation/launch/include/navigation_base.launch.py", "source:maker-code src/navigation/launch/include/navigation_base.launch.py the remapping of cmd_vel"]
+    note: "The programs that send velocities, /controller_server and /behavior_server, send them on /controller/cmd_vel instead of cmd_vel, straight to the walking program. Started alone the file needs use_namespace:=false, because it reads this argument before its default is set."
+
+  - id: navigation-rtabmap
+    name: "rtabmap.launch.py"
+    package: "navigation"
+    purpose: "Starts RTAB-Map for finding the place in a stored 3-D map."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: n/a
+    arguments: ["use_sim_time=false", "qos=2"]
+    environment: n/a
+    config_files: n/a
+    conflicts_with: n/a
+    path: "src/navigation/launch/include/rtabmap.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/navigation/launch/include/rtabmap.launch.py"]
+    note: "qos is the delivery setting of pictures and scans: 2 means best effort. All settings are in data/api/mapping-and-navigation-settings.yaml."
+
+  - id: navigation-navigation
+    name: "navigation.launch.py"
+    package: "navigation"
+    purpose: "Starts the robot's parts and navigation on a stored 2-D map; you give the goal in a view or from a program."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot", "gamepad-moves-robot"]
+    includes: ["slam/robot.launch.py", "navigation/bringup.launch.py"]
+    arguments: ["sim=false", "map=map_01", "master_name=(value of the variable MASTER)", "robot_name=(value of the variable HOST)", "use_teb=true"]
+    environment: ["HOST", "MASTER", "need_compile"]
+    config_files: ["slam/maps/<map>.yaml", "navigation/config/nav2_params.yaml"]
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs, camera driver, lidar driver and gamepad program a second time."
+    path: "src/navigation/launch/navigation.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/navigation/launch/navigation.launch.py"]
+    note: "The argument map is the name of a file in slam/maps, without its ending. Nav2 starts 10 s after the rest."
+
+  - id: navigation-rtabmap-navigation
+    name: "rtabmap_navigation.launch.py"
+    package: "navigation"
+    purpose: "Starts the robot's parts and navigation on a stored 3-D map."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot", "gamepad-moves-robot"]
+    includes: ["slam/robot.launch.py", "navigation/bringup.launch.py", "navigation/rtabmap.launch.py"]
+    arguments: ["sim=false", "map=(empty)", "master_name=(value of the variable MASTER)", "robot_name=(value of the variable HOST)"]
+    environment: ["HOST", "MASTER", "need_compile"]
+    config_files: ["slam/maps/<map>.yaml", "navigation/config/nav2_params.yaml"]
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs, camera driver, lidar driver and gamepad program a second time."
+    path: "src/navigation/launch/rtabmap_navigation.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/navigation/launch/rtabmap_navigation.launch.py"]
+    note: "The argument map is handed on and never read, because the program that would load a map file is left out here."
+
+  - id: navigation-rtabmapviz
+    name: "rtabmapviz.launch.py"
+    package: "navigation"
+    purpose: "Meant to show an RTAB-Map run in RTAB-Map's own window; it names a program that is not installed, so it cannot start."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: n/a
+    arguments: n/a
+    environment: n/a
+    config_files: n/a
+    conflicts_with: n/a
+    path: "src/navigation/launch/rtabmapviz.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/navigation/launch/rtabmapviz.launch.py", "evidence/2026-12-29-computer-and-container/ros-executables.txt"]
+    note: "The installed program is rtabmap_viz of the package rtabmap_viz. Concluded from the list of installed programs; not tried."
+
+  - id: navigation-rviz-navigation
+    name: "rviz_navigation.launch.py"
+    package: "navigation"
+    purpose: "Opens a view (RViz) in which you set the robot's place and goals for navigation."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: n/a
+    includes: n/a
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: ["navigation/rviz/navigation.rviz"]
+    conflicts_with: n/a
+    path: "src/navigation/launch/rviz_navigation.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/navigation/launch/rviz_navigation.launch.py"]
+    note: "A goal set in it makes the robot walk if navigation runs."
+
+  - id: navigation-rviz-rtabmap-navigation
+    name: "rviz_rtabmap_navigation.launch.py"
+    package: "navigation"
+    purpose: "Opens a view (RViz) for navigation on a 3-D map."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: n/a
+    includes: n/a
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: ["navigation/rviz/rtabmap.rviz"]
+    conflicts_with: n/a
+    path: "src/navigation/launch/rviz_rtabmap_navigation.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/navigation/launch/rviz_rtabmap_navigation.launch.py"]
+    note: "A goal set in it makes the robot walk if navigation runs."
+
+  - id: peripherals-depth-camera
+    name: "depth_camera.launch.py"
+    package: "peripherals"
+    purpose: "Starts the camera that the variable DEPTH_CAMERA_TYPE names: aurora for the depth camera, usb_cam for a plain USB camera."
+    starts_at_boot: true
+    moves_robot: false
+    hazards: n/a
+    includes: ["peripherals/aurora930_launch.py (if the camera type is aurora)", "peripherals/usb_cam.launch.py (if the camera type is any other word)"]
+    arguments: ["depth_camera_name=depth_cam", "tf_prefix=(empty)", "app=false"]
+    environment: ["DEPTH_CAMERA_TYPE", "need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "src/peripherals/launch/depth_camera.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/launch/depth_camera.launch.py (inside the container)", "source:maker-code src/bringup/launch/bringup.launch.py"]
+    note: "The argument app is accepted and not used."
+
+  - id: peripherals-imu-filter
+    name: "imu_filter.launch.py"
+    package: "peripherals"
+    purpose: "Starts the correction and the filter of the motion sensor's readings."
+    starts_at_boot: true
+    moves_robot: false
+    hazards: n/a
+    includes: n/a
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: ["peripherals/config/imu_calib.yaml"]
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "src/peripherals/launch/imu_filter.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/peripherals/launch/imu_filter.launch.py", "source:maker-code src/bringup/launch/bringup.launch.py"]
+    note: "It needs the control board driver, which delivers the readings."
+
+  - id: peripherals-imu-view
+    name: "imu_view.launch.py"
+    package: "peripherals"
+    purpose: "Shows the orientation that the motion sensor reports, in a view (RViz)."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: n/a
+    includes: ["ros_robot_controller/ros_robot_controller.launch.py", "rospider_description/robot_description.launch.py", "peripherals/imu_filter.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: ["peripherals/rviz/imu_view.rviz"]
+    conflicts_with: "The robot's own programs: it starts the control board driver a second time."
+    path: "src/peripherals/launch/imu_view.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/peripherals/launch/imu_view.launch.py"]
+    note: "It moves nothing, but starts the control board driver, through which servos can be commanded."
+
+  - id: peripherals-aurora930
+    name: "aurora930_launch.py"
+    package: "peripherals"
+    purpose: "Starts the driver of the depth camera and the two fixed frames of the camera."
+    starts_at_boot: true
+    moves_robot: false
+    hazards: ["camera-firmware-parameter"]
+    includes: n/a
+    arguments: n/a
+    environment: n/a
+    config_files: n/a
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "src/peripherals/launch/include/aurora930_launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/launch/include/aurora930_launch.py (inside the container)", "source:maker-code src/bringup/launch/bringup.launch.py"]
+    note: "Its settings are read from arguments that are not declared, so --show-args does not list them. The public code has the file under the name aurora930.launch.py, with infrared pictures switched on."
+
+  - id: peripherals-cspc
+    name: "cspc.launch.py"
+    package: "peripherals"
+    purpose: "Would start a driver for another lidar; that driver, sclidar_ros2, is not on the robot."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: n/a
+    arguments: ["serial_port=/dev/ttyTHS1", "serial_baudrate=230400", "frame_id=lidar_frame", "version=4"]
+    environment: n/a
+    config_files: n/a
+    conflicts_with: "The lidar driver, because both would open the same serial port."
+    path: "src/peripherals/launch/include/cspc.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/launch/include/cspc.launch.py (inside the container)"]
+    note: "No other launch file includes it."
+
+  - id: peripherals-ld19
+    name: "ld19.launch.py"
+    package: "peripherals"
+    purpose: "Starts the driver of the lidar."
+    starts_at_boot: true
+    moves_robot: false
+    hazards: n/a
+    includes: n/a
+    arguments: ["lidar_frame=lidar_frame", "scan_raw=scan_raw"]
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "src/peripherals/launch/include/ld19.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/peripherals/launch/include/ld19.launch.py", "source:maker-code src/bringup/launch/bringup.launch.py"]
+    note: "The argument lidar_frame is accepted and not used; the frame is always lidar_frame."
+
+  - id: peripherals-usb-cam
+    name: "usb_cam.launch.py"
+    package: "peripherals"
+    purpose: "Starts the driver of a plain USB camera, under the topic names of the depth camera's color picture."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: n/a
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: ["peripherals/config/usb_cam_param.yaml"]
+    conflicts_with: n/a
+    path: "src/peripherals/launch/include/usb_cam.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/launch/include/usb_cam.launch.py (inside the container)"]
+
+  - id: peripherals-joystick-control
+    name: "joystick_control.launch.py"
+    package: "peripherals"
+    purpose: "Starts gamepad control."
+    starts_at_boot: true
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "gamepad-moves-robot"]
+    includes: n/a
+    arguments: ["init=true", "slam=false", "rtabmap=true", "remap_cmd_vel=controller/cmd_vel"]
+    environment: n/a
+    config_files: n/a
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "src/peripherals/launch/joystick_control.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/peripherals/launch/joystick_control.launch.py", "source:maker-code src/bringup/launch/bringup.launch.py"]
+    note: "It reads max_linear and max_angular, which robot.launch.py passes to it, but hands them to nothing: they do not limit the speed."
+
+  - id: peripherals-lidar
+    name: "lidar.launch.py"
+    package: "peripherals"
+    purpose: "Starts the lidar and the filter that turns its raw scan into /scan."
+    starts_at_boot: true
+    moves_robot: false
+    hazards: n/a
+    includes: ["peripherals/ld19.launch.py"]
+    arguments: ["lidar_frame=lidar_frame", "scan_raw=scan_raw", "scan_topic=scan"]
+    environment: ["need_compile"]
+    config_files: ["peripherals/config/lidar_filters_config.yaml"]
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "src/peripherals/launch/lidar.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/launch/lidar.launch.py (inside the container)", "source:maker-code src/bringup/launch/bringup.launch.py"]
+
+  - id: peripherals-lidar-view
+    name: "lidar_view.launch.py"
+    package: "peripherals"
+    purpose: "Shows the lidar's scan in a view (RViz)."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: ["rospider_description/robot_description.launch.py", "peripherals/lidar.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: ["peripherals/rviz/lidar_view.rviz"]
+    conflicts_with: "The robot's own programs: it starts the lidar driver a second time."
+    path: "src/peripherals/launch/lidar_view.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/peripherals/launch/lidar_view.launch.py"]
+
+  - id: peripherals-teleop-key-control
+    name: "teleop_key_control.launch.py"
+    package: "peripherals"
+    purpose: "Starts keyboard control: w and s ahead and back, a and d turn left and right."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot"]
+    includes: n/a
+    arguments: n/a
+    environment: n/a
+    config_files: n/a
+    conflicts_with: "Any other program that commands walking."
+    path: "src/peripherals/launch/teleop_key_control.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/peripherals/launch/teleop_key_control.launch.py"]
+    note: "It needs the walking program to be running. When it starts, it makes the robot take the stance DEFAULT_POSE_M."
+
+  - id: rospider-description-display
+    name: "display.launch.py"
+    package: "rospider_description"
+    purpose: "Shows the robot model in a view (RViz) with a slider for each joint."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: n/a
+    arguments: ["frame_prefix=(empty)", "use_sim_time=true", "namespace=(empty)", "use_namespace=false"]
+    environment: ["need_compile"]
+    config_files: ["rospider_description/rviz/view.rviz"]
+    conflicts_with: n/a
+    path: "src/simulations/rospider_description/launch/display.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/simulations/rospider_description/launch/display.launch.py"]
+    note: "It moves only the drawing. While the robot's programs run it adds a second source of joint positions to /joint_states."
+
+  - id: rospider-description-robot-description
+    name: "robot_description.launch.py"
+    package: "rospider_description"
+    purpose: "Starts the programs that publish the robot model and its frames; with use_gui and use_rviz also sliders and a view."
+    starts_at_boot: true
+    moves_robot: false
+    hazards: n/a
+    includes: ["rospider_description/rviz.launch.py (if use_rviz is true)"]
+    arguments: ["use_gui=true", "use_rviz=true", "frame_prefix=(empty)", "use_sim_time=true", "namespace=(empty)", "use_namespace=false"]
+    environment: ["need_compile"]
+    config_files: ["rospider_description/rviz/view.rviz"]
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "src/simulations/rospider_description/launch/robot_description.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/simulations/rospider_description/launch/robot_description.launch.py", "source:maker-code src/bringup/launch/bringup.launch.py", "source:maker-code src/driver/servo_controller/servo_controller/controller_manager.py the subscription to joint_controller"]
+    note: "With use_gui on, the sliders publish on /joint_controller; by the code such a message ends the servo program (see known problems). The robot's own start switches both off; started by hand without arguments, both are on."
+
+  - id: rospider-description-rviz
+    name: "rviz.launch.py"
+    package: "rospider_description"
+    purpose: "Opens a view (RViz) with a given settings file."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: n/a
+    arguments: ["namespace=(empty)", "use_namespace=false", "rviz_config=(the file rospider_description/rviz/view.rviz)"]
+    environment: ["need_compile"]
+    config_files: ["rospider_description/rviz/view.rviz"]
+    conflicts_with: n/a
+    path: "src/simulations/rospider_description/launch/rviz.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/simulations/rospider_description/launch/rviz.launch.py"]
+
+  - id: slam-robot
+    name: "robot.launch.py"
+    package: "slam"
+    purpose: "Starts the robot's parts for mapping and navigation: walking, camera, lidar, gamepad, movement from lidar scans, and a pose."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot", "gamepad-moves-robot"]
+    includes: ["controller/controller.launch.py", "peripherals/depth_camera.launch.py", "peripherals/lidar.launch.py (unless use_depth_camera is true)", "peripherals/joystick_control.launch.py (if use_joy is true)", "controller/init_pose.launch.py", "controller/rf2o_laser_odometry.launch.py"]
+    arguments: ["sim=true", "master_name=/", "robot_name=/", "depth_camera_name=depth_cam", "use_joy=true", "use_depth_camera=false", "action_name=slam", "rtabmap_name=false"]
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs, camera driver, lidar driver and gamepad program a second time."
+    path: "src/slam/launch/include/robot.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/slam/launch/include/robot.launch.py"]
+    note: "Its default for sim is true. The mapping and navigation files and vllm_track.launch.py pass false; the files for picking and carrying pass nothing, so true holds there, without effect in the original. With use_depth_camera true the lidar is left out, and nothing then publishes /scan. The camera starts at once, the other parts 2 s later."
+
+  - id: slam-rtabmap
+    name: "rtabmap.launch.py"
+    package: "slam"
+    purpose: "Starts RTAB-Map for making a new 3-D map; an older map of the same name is deleted at the start."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: n/a
+    arguments: ["use_sim_time=false", "qos=2"]
+    environment: n/a
+    config_files: n/a
+    conflicts_with: n/a
+    path: "src/slam/launch/include/rtabmap.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/slam/launch/include/rtabmap.launch.py (inside the container)"]
+    note: "qos is the delivery setting of pictures and scans: 2 means best effort. All settings are in data/api/mapping-and-navigation-settings.yaml."
+
+  - id: slam-slam-base
+    name: "slam_base.launch.py"
+    package: "slam"
+    purpose: "Starts slam_toolbox, which makes a 2-D map from the lidar scans."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: n/a
+    arguments: ["enable_save=true", "use_sim_time=false", "map_frame=map", "odom_frame=odom", "base_frame=base_footprint", "scan_topic=scan"]
+    environment: ["need_compile"]
+    config_files: ["slam/config/slam.yaml"]
+    conflicts_with: n/a
+    path: "src/slam/launch/include/slam_base.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/slam/launch/include/slam_base.launch.py"]
+
+  - id: slam-rtabmap-slam
+    name: "rtabmap_slam.launch.py"
+    package: "slam"
+    purpose: "Makes a 3-D map with the depth camera and the lidar while you walk the robot about."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot", "gamepad-moves-robot"]
+    includes: ["slam/robot.launch.py", "slam/rtabmap.launch.py"]
+    arguments: ["sim=false", "master_name=(value of the variable MASTER)", "robot_name=(value of the variable HOST)", "rtabmap_name=true"]
+    environment: ["HOST", "MASTER", "need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs, camera driver, lidar driver and gamepad program a second time."
+    path: "src/slam/launch/rtabmap_slam.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/slam/launch/rtabmap_slam.launch.py"]
+    note: "RTAB-Map starts 10 s after the rest."
+
+  - id: slam-rviz-rtabmap
+    name: "rviz_rtabmap.launch.py"
+    package: "slam"
+    purpose: "Opens a view (RViz) for watching a 3-D map being made."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: n/a
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: ["slam/rviz/rtabmap.rviz"]
+    conflicts_with: n/a
+    path: "src/slam/launch/rviz_rtabmap.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/slam/launch/rviz_rtabmap.launch.py"]
+
+  - id: slam-rviz-slam
+    name: "rviz_slam.launch.py"
+    package: "slam"
+    purpose: "Opens a view (RViz) for watching a 2-D map being made."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: n/a
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: ["slam/rviz/slam.rviz"]
+    conflicts_with: n/a
+    path: "src/slam/launch/rviz_slam.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/slam/launch/rviz_slam.launch.py"]
+
+  - id: slam-slam
+    name: "slam.launch.py"
+    package: "slam"
+    purpose: "Makes a 2-D map with the lidar while you walk the robot about."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot", "gamepad-moves-robot"]
+    includes: ["slam/robot.launch.py", "slam/slam_base.launch.py"]
+    arguments: ["enable_save=true", "slam_method=slam_toolbox", "sim=false", "master_name=(value of the variable MASTER)", "robot_name=(value of the variable HOST)"]
+    environment: ["HOST", "MASTER", "need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs, camera driver, lidar driver and gamepad program a second time."
+    path: "src/slam/launch/slam.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/slam/launch/slam.launch.py"]
+    note: "slam_toolbox starts 5 s after the rest. It is the only value of slam_method that works. With another value the file ends with an error before anything starts. enable_save changes nothing: the new name that it prepares for a service is never handed to slam_toolbox."
+
+  - id: xf-mic-asr-offline-mic-init
+    name: "mic_init.launch.py"
+    package: "xf_mic_asr_offline"
+    purpose: "Starts the voice unit that the variable MIC_TYPE names: three programs for the six-microphone array, or one for the WonderEcho Pro."
+    starts_at_boot: false
+    moves_robot: false
+    hazards: n/a
+    includes: n/a
+    arguments: ["appid", "enable_setting", "confidence", "seconds_per_order", "chinese_awake_words=xiao3 huan4 xiao3 huan4", "english_awake_words=hello hi wonder", "language=(value of the variable ASR_LANGUAGE)"]
+    environment: ["ASR_LANGUAGE", "MIC_TYPE"]
+    config_files: n/a
+    conflicts_with: n/a
+    path: "src/xf_mic_asr_offline/launch/mic_init.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/xf_mic_asr_offline/launch/mic_init.launch.py"]
+    note: "The argument appid is for your own application number from the speech company iFLYTEK."
+
+  - id: xf-mic-asr-offline-startup-test
+    name: "startup_test.launch.py"
+    package: "xf_mic_asr_offline"
+    purpose: "Starts the voice unit and the program that walks on spoken commands, on top of the robot's normal programs."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends"]
+    includes: ["xf_mic_asr_offline/mic_init.launch.py"]
+    arguments: n/a
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: n/a
+    path: "src/xf_mic_asr_offline/launch/startup_test.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/xf_mic_asr_offline/launch/startup_test.launch.py"]
+    note: "At power-on, startup_check.py starts it if a voice module is connected."
+
+  - id: xf-mic-asr-offline-voice-control-move
+    name: "voice_control_move.launch.py"
+    package: "xf_mic_asr_offline"
+    purpose: "Lets you command walking with a few fixed spoken phrases, without the internet."
+    starts_at_boot: false
+    moves_robot: true
+    hazards: ["velocity-command-never-ends", "launch-file-moves-robot"]
+    includes: ["controller/controller.launch.py", "xf_mic_asr_offline/mic_init.launch.py", "controller/init_pose.launch.py"]
+    arguments: ["move"]
+    environment: ["need_compile"]
+    config_files: n/a
+    conflicts_with: "The robot's own programs: it starts the control board driver, servo, arm and walking programs a second time."
+    path: "src/xf_mic_asr_offline/launch/voice_control_move.launch.py"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/launch/voice_control_move.launch.py (inside the container)"]
+    note: "The public copy of the file starts the lidar too."
+
+  - id: rosbridge-server-rosbridge-websocket
+    name: "rosbridge_websocket_launch.xml"
+    package: "rosbridge_server"
+    purpose: "Starts the bridge that lets web pages and programs without ROS 2, among them the phone app, use topics and services."
+    starts_at_boot: true
+    moves_robot: true
+    hazards: ["velocity-command-never-ends"]
+    includes: n/a
+    arguments: ["port", "url_path", "retry_startup_delay", "fragment_timeout", "delay_between_messages", "max_message_size", "unregister_timeout", "use_compression", "call_services_in_new_thread", "default_call_service_timeout", "send_action_goals_in_new_thread", "params_timeout", "bson_only_mode"]
+    environment: n/a
+    config_files: n/a
+    conflicts_with: "The robot's own programs: what it starts already runs after a normal start."
+    path: "not in the maker's workspace; installed under /opt/ros/humble/share/rosbridge_server"
+    origin: "off-the-shelf"
+    known_by: "inferred"
+    reason: "The arguments given are those that set how messages are passed on, with the port. They are read in the public source of version 2.0.1, the version installed on the robot; the installed file itself was not read."
+    evidence: ["source:robotwebtools-rosbridge-source section \"rosbridge_server/launch/rosbridge_websocket_launch.xml\"", "evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-rosbridge-server", "source:maker-code src/bringup/launch/bringup.launch.py"]
+    note: "It moves nothing by itself; the robot moves when a program that uses the bridge sends a motion command. bringup.launch.py starts it as a separate command. `ros2 launch rosbridge_server rosbridge_websocket_launch.xml --show-args` lists every argument."

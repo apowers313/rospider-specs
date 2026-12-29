@@ -1,0 +1,502 @@
+about: One record per headline figure of the whole robot (sensors have their own file, sensor-specifications.yaml), with the maker's stated value and the value measured on the examined robot side by side.
+fields:
+  item: {type: string, required: true, meaning: "What the figure describes, in plain words."}
+  group: {type: string, required: true, values: [size, mass, motion, battery, power-threshold, computer, environment], meaning: "The section of the specifications the figure belongs to; power-threshold is a voltage, current or temperature at which something happens or must be done."}
+  nominal: {type: string, label: Maker states, meaning: "The value the maker states, without the unit; give it its own known_by and evidence. 'none stated' if the maker gives no figure."}
+  nominal_for: {type: string, label: Stated for, meaning: "The kit and computer that the maker's figure was given for, or 'all'."}
+  measured: {type: string, meaning: "The value found on the examined robot, without the unit; a range is written low to high."}
+  unit: {type: string, required: true, meaning: "The unit of both values, as its symbol, or 'none' for a count or a name."}
+  conditions: {type: string, required: true, meaning: "The state in which the value holds: pose, load, floor, battery, number of tries; 'any' if it does not depend on one."}
+  instrument: {type: string, meaning: "What the measured value was taken with, for example a scale, a caliper or a command."}
+records:
+  - id: size-body-length
+    item: "Length of the body, front to rear"
+    group: size
+    nominal: "223"
+    nominal_for: all
+    measured: {unknown: teardown-measure}
+    unit: mm
+    conditions: "Without legs, arm and camera."
+    known_by: maker-document
+    evidence: ["source:maker-dimension-drawing"]
+
+  - id: size-leg-length
+    item: "Length of one leg, from the hip axis to the tip of the foot"
+    group: size
+    nominal: "246"
+    nominal_for: all
+    measured: {unknown: teardown-measure}
+    unit: mm
+    conditions: The leg straight out.
+    known_by: maker-document
+    evidence: ["source:maker-dimension-drawing"]
+
+  - id: size-span-middle-legs
+    item: Width over the two middle legs
+    group: size
+    nominal: "639"
+    nominal_for: all
+    measured: {unknown: teardown-measure}
+    unit: mm
+    conditions: Both legs straight out to the sides.
+    known_by: maker-document
+    evidence: ["source:maker-dimension-drawing"]
+
+  - id: size-front-to-rear-legs-out
+    item: Front to rear over the corner legs
+    group: size
+    nominal: "545"
+    nominal_for: all
+    measured: {unknown: teardown-measure}
+    unit: mm
+    conditions: "All legs straight out, the corner legs at an angle that the drawing does not print."
+    known_by: maker-document
+    evidence: ["source:maker-dimension-drawing"]
+
+  - id: size-front-to-rear-standing
+    item: "Front to rear over the legs, seen from the side"
+    group: size
+    nominal: "398"
+    nominal_for: all
+    measured: {unknown: teardown-measure}
+    unit: mm
+    conditions: The lower legs upright.
+    known_by: maker-document
+    evidence: ["source:maker-dimension-drawing"]
+
+  - id: size-standing-from-model
+    item: Outside size in the standing pose (front to rear x width x height)
+    group: size
+    nominal: {value: "386 x 442 x 340", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/joint_states"], reason: "Worked out from the drawings of all parts in the maker's robot model, placed at the joint angles that the robot commanded in its standing pose."}
+    nominal_for: all
+    measured: {unknown: teardown-measure}
+    unit: mm
+    conditions: "The pose that the maker's programs command after start-up, arm folded; angles as commanded, not as reached."
+    note: In the same calculation the underside of the body is 76 mm above the floor.
+    known_by: unknown
+    find_by: teardown-measure
+
+  - id: size-height-arm-up
+    item: Height with the arm straight up
+    group: size
+    nominal: "525"
+    nominal_for: all
+    measured: {unknown: teardown-measure}
+    unit: mm
+    conditions: Standing with the lower legs upright.
+    known_by: maker-document
+    evidence: ["source:maker-dimension-drawing"]
+
+  - id: size-arm-length
+    item: "Length of the arm, from its first tilt joint to the fingertips"
+    group: size
+    nominal: "315"
+    nominal_for: all
+    measured: {unknown: teardown-measure}
+    unit: mm
+    conditions: The arm straight.
+    known_by: maker-document
+    evidence: ["source:maker-dimension-drawing"]
+
+  - id: size-gripper-opening
+    item: Opening of the gripper
+    group: size
+    nominal: "55"
+    nominal_for: all
+    measured: {unknown: teardown-measure}
+    unit: mm
+    conditions: The gripper open.
+    known_by: maker-document
+    evidence: ["source:maker-dimension-drawing"]
+
+  - id: size-gripper-width
+    item: Width of the gripper
+    group: size
+    nominal: "96"
+    nominal_for: all
+    measured: {unknown: teardown-measure}
+    unit: mm
+    conditions: The gripper open.
+    known_by: maker-document
+    evidence: ["source:maker-dimension-drawing"]
+
+  - id: size-package
+    item: Size of the package
+    group: size
+    nominal: "387 x 356 x 210"
+    nominal_for: all
+    measured: n/a
+    unit: mm
+    conditions: As shipped.
+    known_by: maker-document
+    evidence: ["source:maker-product-page section \"Specifications\""]
+
+  - id: mass-robot
+    item: Mass of the robot
+    group: mass
+    nominal: "3.2"
+    nominal_for: "Ultimate kit; the computer is not named"
+    measured: {unknown: teardown-measure}
+    unit: kg
+    conditions: Which parts are included is not stated.
+    note: "The Ultimate kit has the six-microphone array, which the examined Advanced kit has not. The masses in the maker's robot model are not weights and add up to about half of this."
+    known_by: maker-document
+    evidence: ["source:maker-product-page section \"Specifications\""]
+
+  - id: motion-joints
+    item: Joints moved by a servo
+    group: motion
+    nominal: {value: "24: 18 in the legs, 6 in the arm with its gripper", known_by: maker-document, evidence: ["source:maker-product-page section \"Specifications\"", "source:maker-manual-chapter-1 section 1.8.2.7"]}
+    nominal_for: all
+    measured: "24"
+    unit: none
+    conditions: any
+    instrument: a request to every servo ID through the control board
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json, 24 servos answered"]
+
+  - id: motion-distance-per-step
+    item: Distance walked in one gait step at a stride setting of 40
+    group: motion
+    nominal: none stated
+    nominal_for: n/a
+    measured: "56 to 57"
+    unit: mm
+    conditions: "Gait 2, stride 40, step height 15, time 1.0; six walks of 49 steps while the computer was also recording its sensors."
+    instrument: "the robot's lidar, by matching its scans one to the next"
+    note: "By the maker's walking code such a step is commanded to be 60 mm, 1.5 times the setting; the robot reached about 94 percent of that. To be measured again with a tape."
+    known_by: measured
+    evidence: ["pending: recordings of 2026-12-28, walk-1, walk-2 and walk-3, topic /scan_raw"]
+
+  - id: motion-time-per-step
+    item: Time taken by one gait step at a time setting of 1.0
+    group: motion
+    nominal: none stated
+    nominal_for: n/a
+    measured: "1.17 to 1.20"
+    unit: s
+    conditions: "Gait 2, stride 40, step height 15, time 1.0; six walks of 49 steps while the computer was also recording its sensors."
+    instrument: "time from the first to the last change of the commanded leg angles, divided by the steps"
+    known_by: measured
+    evidence: ["pending: recordings of 2026-12-28, walk-1, walk-2 and walk-3, topic /controller_manager/joint_states"]
+
+  - id: motion-speed-walk
+    item: Walking speed at a stride setting of 40 and a time setting of 1.0
+    group: motion
+    nominal: none stated
+    nominal_for: n/a
+    measured: {value: "47 to 48", known_by: inferred, evidence: ["pending: recordings of 2026-12-28, walk-1, walk-2 and walk-3"], reason: "The measured distance per step divided by the measured time per step."}
+    unit: mm/s
+    conditions: "Gait 2, stride 40, step height 15, time 1.0; six walks of 49 steps while the computer was also recording its sensors."
+    note: The maker gives no figure for the speed or the top speed of the robot.
+    known_by: measured
+    evidence: ["pending: recordings of 2026-12-28, walk-1, walk-2 and walk-3"]
+
+  - id: motion-turn-per-step
+    item: Angle turned in one step at a rotation setting of 0.2
+    group: motion
+    nominal: none stated
+    nominal_for: n/a
+    measured: "18 to 20"
+    unit: degrees
+    conditions: "Turning on the spot, to the left; four single steps and three runs of 8 steps."
+    instrument: "the robot's IMU"
+    note: "The setting is in radians by the maker's code, and 0.2 rad is 11.5 degrees. The maker's leg library commands about 20.6 degrees for it (worked out as if no foot slipped), so the robot turned almost as far as commanded. A positive setting turned it to the left."
+    known_by: measured
+    evidence: ["pending: recordings of 2026-12-28, probe-1, walk-1, walk-2 and walk-3, events.jsonl"]
+
+  - id: motion-heading-change-when-walking-straight
+    item: Change of heading picked up while walking 49 steps straight ahead
+    group: motion
+    nominal: none stated
+    nominal_for: n/a
+    measured: from 0.9 to the left to 13.5 to the right
+    unit: degrees
+    conditions: "Gait 2, stride 40, step height 15, time 1.0; six walks of 49 steps while the computer was also recording its sensors."
+    instrument: "the robot's IMU"
+    note: "Matching the lidar scans of the same six walks gave 6 to 14 degrees to the right every time, so part of the spread belongs to the IMU."
+    known_by: measured
+    evidence: ["pending: recordings of 2026-12-28, walk-1, walk-2 and walk-3, events.jsonl"]
+
+  - id: motion-stride-range
+    item: Range of the stride setting
+    group: motion
+    nominal: "0 to 65"
+    nominal_for: all
+    measured: n/a
+    unit: mm
+    conditions: "Walking with the maker's example programs."
+    note: The maker warns that beyond this the robot may catch or trip. Its programs do not check the range.
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-2 section 2.1.4"]
+
+  - id: motion-step-height-range
+    item: Range of the step height setting
+    group: motion
+    nominal: "0 to 50"
+    nominal_for: all
+    measured: n/a
+    unit: mm
+    conditions: "Walking with the maker's example programs."
+    note: The maker warns that beyond this the robot may catch or trip. Its programs do not check the range.
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-2 section 2.1.4"]
+
+  - id: motion-body-shift-range
+    item: "Range for shifting the body forward, backward and sideways"
+    group: motion
+    nominal: "-50 to 50"
+    nominal_for: all
+    measured: n/a
+    unit: mm
+    conditions: From the normal standing pose.
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-2 page 81"]
+
+  - id: motion-body-height-range
+    item: Range for raising and lowering the body
+    group: motion
+    nominal: "-30 to 90"
+    nominal_for: all
+    measured: n/a
+    unit: mm
+    conditions: From the normal standing pose.
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-2 pages 81 and 82"]
+
+  - id: motion-body-tilt-range
+    item: Range for tilting the body about each axis
+    group: motion
+    nominal: "-20 to 20"
+    nominal_for: all
+    measured: n/a
+    unit: degrees
+    conditions: From the normal standing pose.
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-2 pages 81 and 85"]
+
+  - id: battery-voltage
+    item: Nominal voltage of the battery pack
+    group: battery
+    nominal: "11.1"
+    nominal_for: all
+    measured: n/a
+    unit: V
+    conditions: any
+    known_by: maker-document
+    evidence: ["source:maker-product-page section \"Specifications\""]
+
+  - id: battery-voltage-full
+    item: Voltage of the full battery pack
+    group: battery
+    nominal: "12.6"
+    nominal_for: the Ultimate kit without computer
+    measured: {unknown: robot-on, note: "read right after a full charge, with the charger unplugged"}
+    unit: V
+    conditions: Fully charged.
+    known_by: maker-document
+    evidence: ["source:maker-forum-topic-348"]
+
+  - id: battery-capacity
+    item: Capacity of the battery pack
+    group: battery
+    nominal: "6000"
+    nominal_for: all
+    measured: {unknown: robot-on}
+    unit: mAh
+    conditions: any
+    conflict: "The label of the pack in the maker's wiring video of March 2026 (2:38 to 2:44) says 3500 mAh and 5C. 5C of 3500 mAh is 17.5 A."
+    known_by: maker-document
+    evidence: ["source:maker-product-page section \"Specifications\""]
+
+  - id: battery-discharge-current
+    item: Largest discharge current of the battery pack
+    group: battery
+    nominal: "10"
+    nominal_for: the Ultimate kit without computer
+    measured: n/a
+    unit: A
+    conditions: any
+    note: "The same answer, and the product page, also give a discharge rate of 3C, which for 6000 mAh is 18 A. The two do not agree; plan with the lower one."
+    known_by: maker-document
+    evidence: ["source:maker-forum-topic-348"]
+
+  - id: battery-charge-current
+    item: "Charging current of the battery pack, rated and largest"
+    group: battery
+    nominal: "1000 rated, 2500 largest"
+    nominal_for: the Ultimate kit without computer
+    measured: n/a
+    unit: mA
+    conditions: any
+    known_by: maker-document
+    evidence: ["source:maker-forum-topic-348"]
+
+  - id: battery-run-time
+    item: Run time on one charge
+    group: battery
+    nominal: "60"
+    nominal_for: all
+    measured: {unknown: robot-on}
+    unit: min
+    conditions: The maker does not say what the robot does meanwhile.
+    known_by: maker-document
+    evidence: ["source:maker-product-page section \"Specifications\""]
+
+  - id: battery-voltage-walking
+    item: Battery voltage during the recorded walks
+    group: battery
+    nominal: none stated
+    nominal_for: n/a
+    measured: "10.8 to 11.8"
+    unit: V
+    conditions: "Three recordings of about 2.5 minutes each on 2026-12-28 within 35 minutes; standing and walking."
+    instrument: "the control board's own voltage measurement"
+    note: While walking the reading was about 0.1 V lower than a few seconds later at rest.
+    known_by: measured
+    evidence: ["pending: recordings of 2026-12-28, walk-1, walk-2 and walk-3, events.jsonl, battery_mv"]
+
+  - id: charger-output
+    item: Output of the charger
+    group: battery
+    nominal: "12.6 V, 2 A"
+    nominal_for: all
+    measured: n/a
+    unit: none
+    conditions: any
+    note: Its round plug is 5.5 mm outside and 2.5 mm inside.
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: charging-time
+    item: Time to charge the battery
+    group: battery
+    nominal: about 2 to 3
+    nominal_for: all
+    measured: {unknown: robot-on}
+    unit: h
+    conditions: "From 10 V to about 12.3 V, robot switched off."
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.3.1"]
+
+  - id: computer-processor
+    item: Processor cores and highest clock rate of the computer
+    group: computer
+    nominal: none stated
+    nominal_for: n/a
+    measured: "4 cores (Cortex-A57), 1479 MHz"
+    unit: none
+    conditions: "Power mode MAXN, the default."
+    instrument: the commands lscpu and nvpmodel -q
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/cpu.txt", "evidence/2026-12-29-computer-and-container/power-mode.txt"]
+
+  - id: computer-memory
+    item: Working memory of the computer
+    group: computer
+    nominal: {value: "4", known_by: maker-document, evidence: ["source:maker-product-page the choice of computer"]}
+    nominal_for: Jetson Nano
+    measured: "3.87"
+    unit: GiB
+    conditions: any
+    instrument: the command free -m
+    note: "The system can use 3963 MiB of it; the rest is set aside for the hardware (inferred)."
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/memory.txt"]
+
+  - id: computer-memory-card
+    item: Memory card of the computer
+    group: computer
+    nominal: {value: "64", known_by: maker-document, evidence: ["source:maker-product-page section \"Specifications\""]}
+    nominal_for: Jetson Nano and Raspberry Pi 5
+    measured: "62.5"
+    unit: GB
+    conditions: any
+    instrument: the command lsblk
+    note: The system shows 58.2 GiB.
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt row mmcblk1"]
+
+  - id: computer-built-in-memory
+    item: Built-in storage of the computer module
+    group: computer
+    nominal: none stated
+    nominal_for: n/a
+    measured: "15.8"
+    unit: GB
+    conditions: any
+    instrument: the command lsblk
+    note: "The system shows 14.7 GiB. The start-up code is on it; the running system is on the memory card."
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt row mmcblk0"]
+
+  - id: environment-temperature
+    item: Temperature in which the robot may be used
+    group: environment
+    nominal: none stated
+    nominal_for: n/a
+    measured: n/a
+    unit: degrees Celsius
+    conditions: any
+    note: "No figure for the whole robot was found in the maker's documents. Single parts have limits: those of the lidar and the depth camera are among their specifications."
+    known_by: maker-document
+    evidence: ["source:maker-product-page section \"Specifications\"", "source:maker-manual-chapter-1 sections 1.1 to 1.9"]
+
+  - id: environment-battery-storage
+    item: Conditions for storing the battery
+    group: environment
+    nominal: "fully charged, all cables disconnected, cool and dry, away from strong static electricity and magnetic fields"
+    nominal_for: all
+    measured: n/a
+    unit: none
+    conditions: Long storage.
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.3.1.1"]
+
+  - id: threshold-stop-and-charge
+    item: Battery voltage at which to stop and charge
+    group: power-threshold
+    nominal: "10"
+    nominal_for: all
+    measured: n/a
+    unit: V
+    conditions: "Below this, or when the buzzer beeps again and again."
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.3.1.1"]
+
+  - id: threshold-low-battery-alarm
+    item: Battery voltage at which the buzzer gives its low-battery alarm
+    group: power-threshold
+    nominal: {value: "9.6", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800F16E"]}
+    nominal_for: all
+    measured: {unknown: robot-on, note: "the voltage reported when the first alarm sounds"}
+    unit: V
+    conditions: "Below 9.6 V and above 4.9 V for about 10 s without a break; then five beeps, again about every 10 s."
+    note: "The alarm only sounds; nothing is switched off. It comes later than the 10 V at which the maker's manual says to stop. Read from the published firmware file; the alarm was not heard on the examined robot. The examined board probably runs another version than the published file (inferred)."
+    known_by: maker-firmware
+    evidence: ["source:maker-control-board-firmware address 0x0800F16E"]
+
+  - id: threshold-control-board-supply
+    item: Supply voltage of the control board
+    group: power-threshold
+    nominal: "9 to 12"
+    nominal_for: all
+    measured: n/a
+    unit: V
+    conditions: any
+    note: "A full battery and the charger are at 12.6 V, above the range in this sentence of the manual, so the upper figure is not exact."
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.6.1"]
+
+  - id: threshold-servo-supply
+    item: Supply voltage outside which the servos switch their motors off
+    group: power-threshold
+    nominal: n/a
+    nominal_for: n/a
+    measured: "4.5 to 14.0"
+    unit: V
+    conditions: The limits stored in all 24 servos.
+    instrument: a request to every servo through the control board
+    note: "That a servo switches its motor off outside its limits is the maker's statement in its servo bus protocol; it was not tried. The lower limit is far below what a pack of this voltage may be drained to, so the servos do not protect the battery."
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json, voltage_limit_mv", "source:maker-servo-bus-protocol page 7"]

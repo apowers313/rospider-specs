@@ -1,0 +1,15 @@
+about: One record per group of identical screws or other fasteners taken out in one step of the teardown, with the cables unplugged in that step.
+fields:
+  step: {type: integer, required: true, meaning: "Order of removal, 1 for the first thing taken off. Groups removed in the same step share the number; refitting runs from the highest number down."}
+  plan_layer: {type: integer, meaning: "Number of the layer of the teardown plan in which the step was done."}
+  part_removed: {type: string, required: true, meaning: "The part that comes off when these fasteners are out."}
+  kind: {type: string, required: true, values: [screw, nut, washer, standoff, clip, cable-tie, adhesive], label: Fastener, meaning: "What sort of fastener it is; n/a for a step that only unplugs cables, as are the other fields that describe a fastener."}
+  quantity: {type: integer, label: How many, meaning: "How many identical fasteners are in the group."}
+  thread: {type: string, meaning: "Thread as measured, for example the letter M and the diameter in millimeters, or 'self-tapping' and the diameter."}
+  length_mm: {type: number, label: Length (mm), meaning: "Length in millimeters without the head; for a countersunk screw, with the head."}
+  head: {type: string, meaning: "Shape of the head: pan, button, countersunk, socket cap, or as described."}
+  driver: {type: string, meaning: "Tool that fits it, type and size."}
+  material: {type: string, label: Color or material, meaning: "Color or material as seen; enough to tell it from similar screws."}
+  cables_unplugged: {type: list, label: Cables unplugged, meaning: "Numbers of the cables unplugged in this step, as written on their tags and in the field callout of data/hardware/connections.yaml; an empty list if none were."}
+  refit_note: {type: string, label: When refitting, meaning: "What to watch when putting it back: order, direction, tightness, threadlocker found on the thread, a cable that is easily pinched."}
+records: []

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" width="900" height="640" font-family="sans-serif" font-size="14" fill="#111">
+<title>From the faces of the foot saddle to its flat blank</title>
+<desc>Top left: the foot saddle cut open, with the drawn side and the other side of its three faces. Top right: one of its bends enlarged, with inside radius, thickness and the arc that gives the length of metal in the bend. Below: the same strip laid flat, 48.1 mm long. The hole in the middle of the saddle is left out. Sizes measured from the shapes in the maker's robot model (Hiwonder/ROSpider, MIT License).</desc>
+<rect width="900" height="640" fill="#fff"/>
+<text x="30" y="28" font-size="16" font-weight="bold">Foot saddle, cut open (right = x, up = z, mm)</text>
+<path d="M120 80 H240 A24 24 0 0 1 264 104 V398 A24 24 0 0 1 240 422 H120 V404 H240 A6 6 0 0 0 246 398 V104 A6 6 0 0 0 240 98 H120 Z" fill="#dde3ea" stroke="#222" stroke-width="1.2"/>
+<g stroke="#0b57b0" stroke-width="4"><path d="M120 80 H240"/><path d="M246 104 V398"/><path d="M120 422 H240"/></g>
+<text x="120" y="68" fill="#0b57b0">face 3, drawn side: z 15.44</text>
+<text x="120" y="118">other side: z 13.94</text>
+<text x="236" y="236" text-anchor="end" fill="#0b57b0">face 1, drawn side:</text>
+<text x="236" y="254" text-anchor="end" fill="#0b57b0">x 113.69</text>
+<text x="274" y="236">other side:</text>
+<text x="274" y="254">x 115.19</text>
+<text x="120" y="394">other side: z -11.56</text>
+<text x="120" y="444" fill="#0b57b0">face 2, drawn side: z -13.06</text>
+<text x="430" y="28" font-size="16" font-weight="bold">One bend, enlarged</text>
+<path d="M450 100 H560 A160 160 0 0 1 720 260 V400 H600 V260 A40 40 0 0 0 560 220 H450 Z" fill="#dde3ea" stroke="#222" stroke-width="1.2"/>
+<path d="M560 100 A160 160 0 0 1 720 260 H600 A40 40 0 0 0 560 220 Z" fill="#f3d9a8" stroke="#222" stroke-width="1.2"/>
+<path d="M560 172 A88 88 0 0 1 648 260" fill="none" stroke="#b03030" stroke-width="3" stroke-dasharray="7 4"/>
+<g stroke="#555" stroke-width="1" stroke-dasharray="4 3"><path d="M560 260 V220"/><path d="M560 260 H600"/></g>
+<circle cx="560" cy="260" r="3"/>
+<path d="M560 260 L588.3 231.7" stroke="#222" stroke-width="1.5"/>
+<text x="550" y="284" text-anchor="end">inside radius r = 0.5</text>
+<text x="550" y="302" text-anchor="end">angle w = 90 deg</text>
+<path d="M623 198 L706 90" stroke="#b03030" stroke-width="1"/>
+<text x="700" y="64" fill="#b03030">metal in the bend:</text>
+<text x="700" y="82" fill="#b03030">arc, L = 1.73</text>
+<path d="M600 360 H720 M600 354 V366 M720 354 V366" stroke="#222" stroke-width="1.2"/>
+<text x="660" y="350" text-anchor="middle">t = 1.5</text>
+<text x="30" y="492" font-size="16" font-weight="bold">The same strip laid flat, seen on its edge</text>
+<g stroke="#222" stroke-width="1.2"><path d="M110 536 h140 v21 h-140 Z" fill="#dde3ea"/><path d="M250 536 h24.2 v21 h-24.2 Z" fill="#f3d9a8"/><path d="M274.2 536 h344.4 v21 h-344.4 Z" fill="#dde3ea"/><path d="M618.6 536 h24.2 v21 h-24.2 Z" fill="#f3d9a8"/><path d="M642.8 536 h140 v21 h-140 Z" fill="#dde3ea"/></g>
+<g text-anchor="middle"><text x="180" y="526">face 3: 10.0</text><text x="446" y="526">face 1: 24.6</text><text x="713" y="526">face 2: 10.0</text>
+<text x="262" y="576">bend 1.73</text><text x="631" y="576">bend 1.73</text>
+<text x="446" y="612" font-weight="bold">flat blank: 48.1</text></g>
+<path d="M110 592 H782.8 M110 585 V599 M782.8 585 V599" fill="none" stroke="#222" stroke-width="1.2"/>
+</svg>

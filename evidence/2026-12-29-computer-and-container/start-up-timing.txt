@@ -1,0 +1,69 @@
+# Start-up time of the computer's own system
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: systemd-analyze 2>&1; echo; systemd-analyze blame --no-pager 2>&1 | head -40; echo; systemd-analyze critical-chain --no-pager 2>&1
+# Cleaned as CONTRIBUTING.md says.
+
+Startup finished in 3.427s (kernel) + 35.747s (userspace) = 39.175s
+graphical.target reached after 35.637s in userspace
+
+         27.710s plymouth-quit-wait.service
+          6.813s networkd-dispatcher.service
+          6.158s dev-mmcblk1p1.device
+          5.378s nv-l4t-usb-device-mode.service
+          5.372s docker.service
+          5.346s nv.service
+          4.215s ModemManager.service
+          3.883s udisks2.service
+          3.720s containerd.service
+          3.319s NetworkManager.service
+          3.023s avahi-daemon.service
+          2.837s accounts-daemon.service
+          2.814s speech-dispatcher.service
+          1.829s systemd-logind.service
+          1.823s alsa-restore.service
+          1.648s wpa_supplicant.service
+          1.425s apt-daily-upgrade.service
+          1.416s apt-daily.service
+          1.379s rsyslog.service
+          1.236s pppd-dns.service
+          1.214s grub-common.service
+          1.058s systemd-udevd.service
+          1.038s swapfile.swap
+          1.013s ssh.service
+           990ms polkit.service
+           851ms networking.service
+           846ms fwupd.service
+           760ms nvpmodel.service
+           647ms snapd.service
+           573ms bluetooth.service
+           536ms keyboard-setup.service
+           525ms systemd-tmpfiles-setup.service
+           509ms systemd-rfkill.service
+           502ms snapd.seeded.service
+           483ms ubuntu-fan.service
+           478ms gdm.service
+           472ms nvfb.service
+           416ms hddtemp.service
+           403ms systemd-udev-trigger.service
+           388ms nvphs.service
+
+The time after the unit is active or started is printed after the "@" character.
+The time the unit takes to start is printed after the "+" character.
+
+graphical.target @35.637s
+└─multi-user.target @35.634s
+  └─getty.target @35.633s
+    └─serial-getty@ttyGS0.service @35.633s
+      └─systemd-user-sessions.service @7.552s +292ms
+        └─network.target @7.390s
+          └─NetworkManager.service @4.055s +3.319s
+            └─dbus.service @2.862s
+              └─basic.target @2.850s
+                └─sockets.target @2.850s
+                  └─snapd.socket @2.846s +3ms
+                    └─sysinit.target @2.806s
+                      └─sys-fs-fuse-connections.mount @24.228s +12ms
+                        └─systemd-modules-load.service @1.324s +251ms
+                          └─systemd-journald.socket @1.209s
+                            └─system.slice @1.209s
+                              └─-.slice @1.198s

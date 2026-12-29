@@ -1,0 +1,14 @@
+about: One record per photograph published in images/, saying what it shows and what was covered up in it.
+plain_list: true
+fields:
+  file: {type: string, required: true, meaning: "Path of the published file, starting with images/."}
+  shows: {type: string, required: true, meaning: "What can be seen, in a sentence; also used as the picture's alt text. Never a serial number, a network name or an address; write 'serial label, covered' instead."}
+  page: {type: string, required: true, ref: page, meaning: "The page of this spec that the photograph belongs to."}
+  view: {type: string, required: true, values: [top, bottom, front, back, left, right, installed], meaning: "The side seen; 'installed' for a part in its place in the robot."}
+  plan_item: {type: string, label: Plan item, meaning: "Number of the item in the teardown plan, layer and item joined by a dot, in quotes; n/a if it was not taken for the plan."}
+  designators: {type: list, label: Board names visible, meaning: "Names printed on the board beside parts that can be read in this photograph; n/a if it shows no board."}
+  orientation: {type: string, meaning: "Which edge of the part is at the top of the picture and, for the second side of a board, about which edge the board was turned over; for a connector, from which side it is seen."}
+  scale_visible: {type: boolean, label: Ruler in frame, required: true, meaning: "Whether a ruler or caliper can be read in the photograph."}
+  covered_up: {type: list, label: Covered up, required: true, meaning: "Kinds of things hidden under solid boxes, for example 'serial number'; never the hidden value. An empty list means the picture was checked and nothing needed covering."}
+  taken_on: {type: string, label: Taken on, meaning: "Day it was taken, year-month-day in quotes; no time of day."}
+records: []

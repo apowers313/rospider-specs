@@ -1,0 +1,1967 @@
+about: One record per group of equal holes or openings in a part of data/hardware/frame-parts.yaml, as the maker's robot model draws it. Letters and faces are those of the drawing in images/frame-and-legs/. Worked out from the shapes in that model with a program; no part of a real robot has been measured.
+fields:
+  drawing: {type: string, required: true, ref: "data/hardware/frame-parts.yaml#id", meaning: "Id of the part."}
+  letter: {type: string, required: true, meaning: "Letter of the group in the drawing; several when the same hole is in several faces."}
+  face: {type: string, required: true, meaning: "Number of the face in the drawing."}
+  hole: {type: string, required: true, label: "Hole (mm)", meaning: "Shape and size. For a round hole its diameter."}
+  count: {type: integer, required: true, label: How many, meaning: "Number of holes of the group in one face."}
+  places: {type: string, required: true, label: "Middle, right and up (mm)", meaning: "Middle of each hole in the two coordinates of the drawing's panel, first the one that points right, then the one that points up. '+/-' stands for two holes. For an opening that is not round it is the middle of the smallest rectangle that holds it, turned if need be: neither its center of area nor the middle of its extent along the axes. Cut such an opening from the drawing."}
+  meets: {type: string, required: true, label: Lines up with, meaning: "The parts whose holes lie on the same line and next to it in the assembled model; n/a for an opening that takes no fastener."}
+records:
+  - id: bottom-plate-a
+    drawing: bottom-plate
+    letter: "A"
+    face: "1"
+    hole: "round, 2.6"
+    count: 4
+    places: "-92.57, +/-37.71; 114.73, +/-37.71"
+    meets: "front panel, rear panel"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: bottom-plate-b
+    drawing: bottom-plate
+    letter: "B"
+    face: "1"
+    hole: "round, 2.0"
+    count: 12
+    places: "-83.69, +/-37.69; -69.19, +/-52.18; 0.83, +/-65.24; 21.33, +/-65.24; 91.34, +/-52.18; 105.84, +/-37.69"
+    meets: "HX-35H housing"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: bottom-plate-c
+    drawing: bottom-plate
+    letter: "C"
+    face: "1"
+    hole: "round, 2.2"
+    count: 12
+    places: "-66.22, +/-20.57; -52.08, +/-34.71; 1.08, +/-40.78; 21.08, +/-40.78; 74.23, +/-34.71; 88.37, +/-20.57"
+    meets: "HX-35H housing"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: bottom-plate-d
+    drawing: bottom-plate
+    letter: "D"
+    face: "1"
+    hole: "round, 3.2"
+    count: 6
+    places: "-52.41, +/-45.69; -9.45, 0; -6.06, +/-52.69; 77.89, 0"
+    meets: "battery cover, rear side panel"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: bottom-plate-e
+    drawing: bottom-plate
+    letter: "E"
+    face: "1"
+    hole: "opening, 63.1 x 76.3"
+    count: 1
+    places: "34.22, 0"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: bottom-plate-f
+    drawing: bottom-plate
+    letter: "F"
+    face: "1"
+    hole: "round, 3.0"
+    count: 4
+    places: "28.21, +/-42.86; 65.79, +/-35.86"
+    meets: "front side panel"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: deck-a
+    drawing: deck
+    letter: "A"
+    face: "1"
+    hole: "round, 2.0"
+    count: 16
+    places: "-83.69, +/-37.69; -69.19, +/-52.18; 0.83, +/-65.24; 21.33, +/-65.24; 87.41, +/-14.1; 91.34, +/-52.18; 105.84, +/-37.69; 115.61, +/-14.1"
+    meets: "HX-35H housing, lidar housing"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: deck-b
+    drawing: deck
+    letter: "B"
+    face: "1"
+    hole: "round, 2.3"
+    count: 8
+    places: "-38.8, +/-44.3; -14.29, +/-44.3; 40.97, +/-27.96; 115.28, +/-27.96"
+    meets: "arm tower side, left, arm tower side, right, box under the deck"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: deck-c
+    drawing: deck
+    letter: "C"
+    face: "1"
+    hole: "round, 2.6"
+    count: 4
+    places: "-92.57, +/-37.71; 114.73, +/-37.71"
+    meets: "front panel, rear panel"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: deck-d
+    drawing: deck
+    letter: "D"
+    face: "1"
+    hole: "round, 2.2"
+    count: 12
+    places: "-66.22, +/-20.57; -52.08, +/-34.71; 1.08, +/-40.78; 21.08, +/-40.78; 74.23, +/-34.71; 88.37, +/-20.57"
+    meets: "HX-35H housing"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: deck-e
+    drawing: deck
+    letter: "E"
+    face: "1"
+    hole: "round, 4.3"
+    count: 4
+    places: "30.26, +/-4.99; 79.76, +/-4.99"
+    meets: "four posts, 19.6 high (0.3 less than the drawn gap), that carry the ears of servo 19"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: deck-f
+    drawing: deck
+    letter: "F"
+    face: "1"
+    hole: "opening, 7.0 x 14.0"
+    count: 1
+    places: "73.63, 19.97"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: deck-g
+    drawing: deck
+    letter: "G"
+    face: "1"
+    hole: "opening, 7.0 x 14.0"
+    count: 1
+    places: "73.63, -19.97"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: deck-h
+    drawing: deck
+    letter: "H"
+    face: "1"
+    hole: "opening, 33.2 x 41.9"
+    count: 1
+    places: "55.01, 0"
+    meets: "opening for servo 19"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: deck-i
+    drawing: deck
+    letter: "I"
+    face: "1"
+    hole: "round, 3.0"
+    count: 4
+    places: "28.21, +/-42.86; 65.79, +/-35.86"
+    meets: "front side panel"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: deck-j
+    drawing: deck
+    letter: "J"
+    face: "1"
+    hole: "opening, 10.0 x 16.0"
+    count: 1
+    places: "11.08, 28.43"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: deck-k
+    drawing: deck
+    letter: "K"
+    face: "1"
+    hole: "opening, 16.0 x 34.8"
+    count: 1
+    places: "11.08, 0"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: deck-l
+    drawing: deck
+    letter: "L"
+    face: "1"
+    hole: "opening, 10.0 x 16.0"
+    count: 1
+    places: "11.08, -28.42"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: deck-m
+    drawing: deck
+    letter: "M"
+    face: "1"
+    hole: "round, 2.7"
+    count: 8
+    places: "-86.37, +/-33.62; -86.37, +/-24.37; -0.37, +/-33.62; -0.37, +/-24.37"
+    meets: "standoffs of the black plate, on the rows y -24.37 and 33.62; the rows -33.62 and 24.37 stay empty (inferred, see the text)"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: deck-n
+    drawing: deck
+    letter: "N"
+    face: "1"
+    hole: "round, 3.2"
+    count: 6
+    places: "-93.57, +/-30.27; -52.41, +/-45.69; -6.06, +/-52.69"
+    meets: "back wall, rear side panel"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: deck-o
+    drawing: deck
+    letter: "O"
+    face: "1"
+    hole: "slot, 1.9 wide, 62.0 long, upright in the drawing"
+    count: 8
+    places: "-42.3, 0; -37.8, 0; -33.3, 0; -28.8, 0; -24.3, 0; -19.8, 0; -15.3, 0; -10.8, 0"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: deck-p
+    drawing: deck
+    letter: "P"
+    face: "1"
+    hole: "opening, 7.0 x 13.6"
+    count: 1
+    places: "-51.6, 19.84"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: deck-q
+    drawing: deck
+    letter: "Q"
+    face: "1"
+    hole: "opening, 7.0 x 13.6"
+    count: 1
+    places: "-51.6, -19.84"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: battery-cover-a
+    drawing: battery-cover
+    letter: "A"
+    face: "1"
+    hole: "round, 3.2"
+    count: 2
+    places: "-9.45, 0; 77.89, 0"
+    meets: "bottom plate"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: battery-cover-b
+    drawing: battery-cover
+    letter: "B"
+    face: "1"
+    hole: "opening, 10.0 x 32.3"
+    count: 2
+    places: "0.06, 0; 68.38, 0"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: battery-cover-c
+    drawing: battery-cover
+    letter: "C"
+    face: "1"
+    hole: "slot, 4.2 wide, 20.2 long, upright in the drawing"
+    count: 4
+    places: "18.22, +/-15.99; 50.22, +/-15.99"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: front-panel-a
+    drawing: front-panel
+    letter: "A"
+    face: "1"
+    hole: "opening, 11.5 x 34.5"
+    count: 1
+    places: "0, 21.04"
+    meets: "window of the display"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: front-panel-b
+    drawing: front-panel
+    letter: "B"
+    face: "1"
+    hole: "round, 4.1"
+    count: 2
+    places: "-8, 11.59; 8, 11.59"
+    meets: "display module, display spacer, display window, nut of the display"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: front-panel-c
+    drawing: front-panel
+    letter: "C"
+    face: "2"
+    hole: "round, 3.2"
+    count: 1
+    places: "114.73, 37.72"
+    meets: "deck"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: front-panel-d
+    drawing: front-panel
+    letter: "D"
+    face: "3"
+    hole: "round, 3.2"
+    count: 1
+    places: "114.73, -37.71"
+    meets: "bottom plate"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: front-panel-e
+    drawing: front-panel
+    letter: "E"
+    face: "4"
+    hole: "round, 3.2"
+    count: 1
+    places: "114.73, 37.72"
+    meets: "bottom plate"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: front-panel-f
+    drawing: front-panel
+    letter: "F"
+    face: "5"
+    hole: "round, 3.2"
+    count: 1
+    places: "114.73, -37.71"
+    meets: "deck"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: rear-panel-a
+    drawing: rear-panel
+    letter: "A"
+    face: "1"
+    hole: "round, 4.0"
+    count: 6
+    places: "-16, 9.52; -16, 17.52; -16, 25.52; 16, 9.52; 16, 17.52; 16, 25.52"
+    meets: "nothing in the robot model"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: rear-panel-b
+    drawing: rear-panel
+    letter: "B"
+    face: "1"
+    hole: "slot, 4.0 wide, 16.0 long, upright in the drawing"
+    count: 1
+    places: "0, 17.52"
+    meets: "nothing in the robot model"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: rear-panel-c
+    drawing: rear-panel
+    letter: "C"
+    face: "2"
+    hole: "round, 2.6"
+    count: 1
+    places: "-92.57, -37.71"
+    meets: "deck"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: rear-panel-d
+    drawing: rear-panel
+    letter: "D"
+    face: "3"
+    hole: "round, 2.6"
+    count: 1
+    places: "-92.57, 37.72"
+    meets: "bottom plate"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: rear-panel-e
+    drawing: rear-panel
+    letter: "E"
+    face: "4"
+    hole: "round, 2.6"
+    count: 1
+    places: "-92.57, 37.72"
+    meets: "deck"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: rear-panel-f
+    drawing: rear-panel
+    letter: "F"
+    face: "5"
+    hole: "round, 2.6"
+    count: 1
+    places: "-92.57, -37.71"
+    meets: "bottom plate"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: side-panel-rear-left-a
+    drawing: side-panel-rear-left
+    letter: "A"
+    face: "3"
+    hole: "round, 3.2"
+    count: 1
+    places: "-6.06, 52.7"
+    meets: "deck"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: side-panel-rear-left-b
+    drawing: side-panel-rear-left
+    letter: "B"
+    face: "4"
+    hole: "round, 3.2"
+    count: 1
+    places: "-6.06, 52.7"
+    meets: "bottom plate"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: side-panel-rear-left-c
+    drawing: side-panel-rear-left
+    letter: "C"
+    face: "5"
+    hole: "round, 3.2"
+    count: 1
+    places: "-52.41, 45.7"
+    meets: "bottom plate"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: side-panel-rear-left-d
+    drawing: side-panel-rear-left
+    letter: "D"
+    face: "6"
+    hole: "round, 3.2"
+    count: 1
+    places: "-52.41, 45.7"
+    meets: "deck"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: side-panel-front-left-a
+    drawing: side-panel-front-left
+    letter: "A"
+    face: "3"
+    hole: "round, 3.2"
+    count: 1
+    places: "28.21, 42.86"
+    meets: "deck"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: side-panel-front-left-b
+    drawing: side-panel-front-left
+    letter: "B"
+    face: "4"
+    hole: "round, 3.2"
+    count: 1
+    places: "65.79, 35.86"
+    meets: "bottom plate"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: side-panel-front-left-c
+    drawing: side-panel-front-left
+    letter: "C"
+    face: "5"
+    hole: "round, 3.2"
+    count: 1
+    places: "28.21, 42.86"
+    meets: "bottom plate"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: side-panel-front-left-d
+    drawing: side-panel-front-left
+    letter: "D"
+    face: "6"
+    hole: "round, 3.2"
+    count: 1
+    places: "65.79, 35.86"
+    meets: "deck"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: arm-tower-side-right-a
+    drawing: arm-tower-side-right
+    letter: "A"
+    face: "1"
+    hole: "opening, 3.5 x 14.9"
+    count: 1
+    places: "101.88, 48.38"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: arm-tower-side-right-b
+    drawing: arm-tower-side-right
+    letter: "B"
+    face: "1"
+    hole: "opening, 5.6 x 12.4"
+    count: 1
+    places: "84.45, 51.11"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: arm-tower-side-right-c
+    drawing: arm-tower-side-right
+    letter: "C"
+    face: "1"
+    hole: "opening, 9.6 x 15.5"
+    count: 1
+    places: "72.45, 58.68"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: arm-tower-side-right-d
+    drawing: arm-tower-side-right
+    letter: "D"
+    face: "3"
+    hole: "round, 3.2"
+    count: 2
+    places: "32.93, -25.22; 118.27, -25.22"
+    meets: "arm tower top"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: arm-tower-side-right-e
+    drawing: arm-tower-side-right
+    letter: "E"
+    face: "4"
+    hole: "round, 3.0"
+    count: 1
+    places: "40.97, -27.96"
+    meets: "deck"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: arm-tower-side-right-f
+    drawing: arm-tower-side-right
+    letter: "F"
+    face: "5"
+    hole: "round, 3.0"
+    count: 1
+    places: "115.28, -27.96"
+    meets: "deck"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: arm-tower-side-left-a
+    drawing: arm-tower-side-left
+    letter: "A"
+    face: "1"
+    hole: "opening, 3.5 x 14.9"
+    count: 1
+    places: "101.88, 48.38"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: arm-tower-side-left-b
+    drawing: arm-tower-side-left
+    letter: "B"
+    face: "1"
+    hole: "opening, 5.6 x 12.4"
+    count: 1
+    places: "84.45, 51.11"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: arm-tower-side-left-c
+    drawing: arm-tower-side-left
+    letter: "C"
+    face: "1"
+    hole: "opening, 9.6 x 15.5"
+    count: 1
+    places: "72.45, 58.68"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: arm-tower-side-left-d
+    drawing: arm-tower-side-left
+    letter: "D"
+    face: "3"
+    hole: "round, 3.2"
+    count: 2
+    places: "32.93, 25.23; 118.27, 25.23"
+    meets: "arm tower top"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: arm-tower-side-left-e
+    drawing: arm-tower-side-left
+    letter: "E"
+    face: "4"
+    hole: "round, 3.0"
+    count: 1
+    places: "40.97, 27.96"
+    meets: "deck"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: arm-tower-side-left-f
+    drawing: arm-tower-side-left
+    letter: "F"
+    face: "5"
+    hole: "round, 3.0"
+    count: 1
+    places: "115.28, 27.96"
+    meets: "deck"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: arm-tower-top-a
+    drawing: arm-tower-top
+    letter: "A"
+    face: "1"
+    hole: "round, 3.2"
+    count: 8
+    places: "32.93, +/-24.22; 41.05, +/-16.77; 88.97, +/-16.77; 118.27, +/-25.22"
+    meets: "arm tower side, left, arm tower side, right (the pair at 32.93 misses their holes by 1.0, see the text), clamp ring of the turntable bearing"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: arm-tower-top-b
+    drawing: arm-tower-top
+    letter: "B"
+    face: "1"
+    hole: "triangle, 3.2 x 3.4, a mark that shows a direction"
+    count: 1
+    places: "117.17, 0.27"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: arm-tower-top-c
+    drawing: arm-tower-top
+    letter: "C"
+    face: "1"
+    hole: "slot, 1.9 wide, 16.4 long, across in the drawing"
+    count: 1
+    places: "104.76, -0.06"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: arm-tower-top-d
+    drawing: arm-tower-top
+    letter: "D"
+    face: "1"
+    hole: "round, 50.6, with two small notches"
+    count: 1
+    places: "65.52, 0.05"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: arm-tower-top-e
+    drawing: arm-tower-top
+    letter: "E"
+    face: "2"
+    hole: "opening, 10.3 x 43.9"
+    count: 1
+    places: "0, 71.66"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: arm-tower-top-f
+    drawing: arm-tower-top
+    letter: "F"
+    face: "3"
+    hole: "round, 3.2"
+    count: 2
+    places: "18.62, +/-25.5"
+    meets: "top plate as the robot model draws it"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: back-wall-a
+    drawing: back-wall
+    letter: "A"
+    face: "1"
+    hole: "slot, 4.1 wide, 20.1 long, across in the drawing"
+    count: 2
+    places: "-15.95, 57.53; 15.95, 57.53"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: back-wall-b
+    drawing: back-wall
+    letter: "B"
+    face: "1"
+    hole: "slot, 4.1 wide, 20.0 long, across in the drawing"
+    count: 4
+    places: "-15.95, 49.53; -15.95, 65.53; 15.95, 49.53; 15.95, 65.53"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: back-wall-c
+    drawing: back-wall
+    letter: "C"
+    face: "3"
+    hole: "round, 3.2"
+    count: 2
+    places: "-93.57, +/-30.27"
+    meets: "deck"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: back-wall-d
+    drawing: back-wall
+    letter: "D"
+    face: "4"
+    hole: "round, 3.2"
+    count: 1
+    places: "-89.44, -39.04"
+    meets: "top plate as the robot model draws it"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: back-wall-e
+    drawing: back-wall
+    letter: "E"
+    face: "5"
+    hole: "round, 3.2"
+    count: 1
+    places: "-89.44, 39.04"
+    meets: "top plate as the robot model draws it"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: top-plate-a
+    drawing: top-plate
+    letter: "A"
+    face: "1"
+    hole: "round, 3.2"
+    count: 4
+    places: "-89.44, +/-39.04; 18.62, +/-25.5"
+    meets: "arm tower top, back wall"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: top-plate-b
+    drawing: top-plate
+    letter: "B"
+    face: "1"
+    hole: "round, 3.4"
+    count: 4
+    places: "-89.69, +/-24; 10.29, +/-24.06"
+    meets: "six-microphone array"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: top-plate-c
+    drawing: top-plate
+    letter: "C"
+    face: "1"
+    hole: "round, 2.3"
+    count: 8
+    places: "-81.94, +/-23.08; -81.94, +/-7.08; -1.94, +/-23.08; -1.94, +/-7.08"
+    meets: "nothing in the robot model"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: top-plate-d
+    drawing: top-plate
+    letter: "D"
+    face: "1"
+    hole: "slot, 9.1 wide, 46.3 long, upright in the drawing"
+    count: 2
+    places: "-69.17, 0; -9.51, 0"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: bearing-ring-a
+    drawing: bearing-ring
+    letter: "A"
+    face: "1"
+    hole: "round, 52.0"
+    count: 1
+    places: "65.01, 0"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: bearing-ring-b
+    drawing: bearing-ring
+    letter: "B"
+    face: "1"
+    hole: "round, 3.2"
+    count: 4
+    places: "41.05, +/-16.77; 88.97, +/-16.77"
+    meets: "arm tower top"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: turntable-disc-lower-a
+    drawing: turntable-disc-lower
+    letter: "A"
+    face: "1"
+    hole: "round, 3.2"
+    count: 8
+    places: "47.27, +/-8.19; 60.06, +/-4.95; 69.96, +/-4.95; 82.74, +/-8.19"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: turntable-disc-lower-b
+    drawing: turntable-disc-lower
+    letter: "B"
+    face: "1"
+    hole: "opening, 9.8 x 22.5"
+    count: 2
+    places: "65.01, +/-16.18"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: turntable-disc-lower-c
+    drawing: turntable-disc-lower
+    letter: "C"
+    face: "1"
+    hole: "round, 2.3"
+    count: 4
+    places: "58.01, 0; 65.01, +/-7; 72.01, 0"
+    meets: "horn"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: turntable-disc-lower-d
+    drawing: turntable-disc-lower
+    letter: "D"
+    face: "1"
+    hole: "round, 9.0"
+    count: 1
+    places: "65.01, 0"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: display-window-a
+    drawing: display-window
+    letter: "A"
+    face: "1"
+    hole: "round, 4.1"
+    count: 2
+    places: "-8, 11.59; 8, 11.59"
+    meets: "display module, display spacer, front panel, nut of the display"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: hip-bracket-a
+    drawing: hip-bracket
+    letter: "A"
+    face: "1"
+    hole: "round, 12.0"
+    count: 1
+    places: "0, 1.2"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/coxa_LF.STL"]
+
+  - id: hip-bracket-b-d
+    drawing: hip-bracket
+    letter: "B, D"
+    face: "2, 3"
+    hole: "round, 2.2; countersunk to 3.2 on the outside"
+    count: 4
+    places: "38.15, 1.16; 45.04, -5.75; 45.06, 8.05; 51.95, 1.14"
+    meets: "horn"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/coxa_LF.STL"]
+
+  - id: hip-bracket-c-e
+    drawing: hip-bracket
+    letter: "C, E"
+    face: "2, 3"
+    hole: "round, 7.9"
+    count: 1
+    places: "45.05, 1.15"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/coxa_LF.STL"]
+
+  - id: hip-bracket-f-h
+    drawing: hip-bracket
+    letter: "F, H"
+    face: "4, 5"
+    hole: "round, 2.2; countersunk to 3.2 on the outside"
+    count: 4
+    places: "-6.9, 0; 0, +/-6.9; 6.9, 0"
+    meets: "horn"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/coxa_LF.STL"]
+
+  - id: hip-bracket-g-i
+    drawing: hip-bracket
+    letter: "G, I"
+    face: "4, 5"
+    hole: "round, 7.9"
+    count: 1
+    places: "0, 0"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/coxa_LF.STL"]
+
+  - id: upper-leg-frame-a
+    drawing: upper-leg-frame
+    letter: "A"
+    face: "1"
+    hole: "round, 2.6"
+    count: 4
+    places: "-8.99, 10.7; -8.97, -9.3; 9.01, 10.72; 9.03, -9.28"
+    meets: "upper leg servo saddle"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]
+
+  - id: upper-leg-frame-b
+    drawing: upper-leg-frame
+    letter: "B"
+    face: "2"
+    hole: "round, 1.8; countersunk to 3.2 on the outside"
+    count: 4
+    places: "64.33, 29.2; 71.19, 36.32; 71.45, 22.34; 78.32, 29.46"
+    meets: "horn"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]
+
+  - id: upper-leg-frame-c
+    drawing: upper-leg-frame
+    letter: "C"
+    face: "2"
+    hole: "round, 7.7"
+    count: 1
+    places: "71.32, 29.33"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]
+
+  - id: upper-leg-frame-d-i
+    drawing: upper-leg-frame
+    letter: "D, I"
+    face: "2, 3"
+    hole: "opening, 10.2 x 16.5"
+    count: 1
+    places: "60.7, 14.28"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]
+
+  - id: upper-leg-frame-e
+    drawing: upper-leg-frame
+    letter: "E"
+    face: "2"
+    hole: "round, 3.2"
+    count: 2
+    places: "47.49, -7.29; 62.17, 3.21"
+    meets: "rivet, upper leg cover"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]
+
+  - id: upper-leg-frame-f-k
+    drawing: upper-leg-frame
+    letter: "F, K"
+    face: "2, 3"
+    hole: "opening, 12.4 x 21.0"
+    count: 1
+    places: "51.53, 0.6"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]
+
+  - id: upper-leg-frame-g
+    drawing: upper-leg-frame
+    letter: "G"
+    face: "3"
+    hole: "round, 1.8; countersunk to 3.2 on the outside"
+    count: 4
+    places: "64.33, 29.2; 71.2, 36.32; 71.45, 22.34; 78.32, 29.46"
+    meets: "horn"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]
+
+  - id: upper-leg-frame-h
+    drawing: upper-leg-frame
+    letter: "H"
+    face: "3"
+    hole: "round, 7.7"
+    count: 1
+    places: "71.33, 29.33"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]
+
+  - id: upper-leg-frame-j
+    drawing: upper-leg-frame
+    letter: "J"
+    face: "3"
+    hole: "round, 3.2"
+    count: 2
+    places: "47.5, -7.29; 62.17, 3.21"
+    meets: "rivet, upper leg cover"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]
+
+  - id: upper-leg-cover-a
+    drawing: upper-leg-cover
+    letter: "A"
+    face: "1"
+    hole: "opening, 7.6 x 17.0"
+    count: 2
+    places: "31.44, 8.43; 31.46, -6.92"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]
+
+  - id: upper-leg-cover-b-d
+    drawing: upper-leg-cover
+    letter: "B, D"
+    face: "3, 5"
+    hole: "round, 3.2"
+    count: 1
+    places: "62.16, 3.21"
+    meets: "rivet, upper leg frame"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]
+
+  - id: upper-leg-cover-c-e
+    drawing: upper-leg-cover
+    letter: "C, E"
+    face: "4, 6"
+    hole: "round, 3.2"
+    count: 1
+    places: "47.49, -7.29"
+    meets: "rivet, upper leg frame"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]
+
+  - id: upper-leg-saddle-a
+    drawing: upper-leg-saddle
+    letter: "A"
+    face: "1"
+    hole: "round, 3.2"
+    count: 4
+    places: "-8.99, 10.68; -8.97, -9.32; 9.01, 10.7; 9.03, -9.3"
+    meets: "upper leg frame"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]
+
+  - id: upper-leg-saddle-b
+    drawing: upper-leg-saddle
+    letter: "B"
+    face: "2"
+    hole: "round, 2.2"
+    count: 1
+    places: "32.75, -10.05"
+    meets: "HX-35H housing"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]
+
+  - id: upper-leg-saddle-c-e
+    drawing: upper-leg-saddle
+    letter: "C, E"
+    face: "3, 5"
+    hole: "round, 2.2"
+    count: 1
+    places: "32.76, 10.09"
+    meets: "HX-35H housing"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]
+
+  - id: upper-leg-saddle-d
+    drawing: upper-leg-saddle
+    letter: "D"
+    face: "4"
+    hole: "round, 2.2"
+    count: 1
+    places: "32.76, -10.05"
+    meets: "HX-35H housing"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]
+
+  - id: shin-a
+    drawing: shin
+    letter: "A"
+    face: "1"
+    hole: "slot, 3.3 wide, 33.4 long, across in the drawing"
+    count: 1
+    places: "86.92, 0.97"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL"]
+
+  - id: shin-b
+    drawing: shin
+    letter: "B"
+    face: "1"
+    hole: "opening, 8.6 x 13.2"
+    count: 2
+    places: "48.2, 0.97; 58.99, 0.97"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL"]
+
+  - id: shin-c
+    drawing: shin
+    letter: "C"
+    face: "1"
+    hole: "round, 2.5"
+    count: 1
+    places: "33.42, 0.97"
+    meets: "knee servo bracket"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL"]
+
+  - id: shin-d-i
+    drawing: shin
+    letter: "D, I"
+    face: "2, 3"
+    hole: "round, 3.2"
+    count: 2
+    places: "105.69, -9.8; 110.69, -9.76"
+    meets: "foot saddle"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL"]
+
+  - id: shin-e-j
+    drawing: shin
+    letter: "E, J"
+    face: "2, 3"
+    hole: "opening, 6.0 x 14.6"
+    count: 1
+    places: "91.12, -8.81"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL"]
+
+  - id: shin-f-k
+    drawing: shin
+    letter: "F, K"
+    face: "2, 3"
+    hole: "opening, 6.8 x 11.3"
+    count: 1
+    places: "78.36, -8.17"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL"]
+
+  - id: shin-g-l
+    drawing: shin
+    letter: "G, L"
+    face: "2, 3"
+    hole: "opening, 5.4 x 13.2"
+    count: 1
+    places: "52.9, -4.03"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL"]
+
+  - id: shin-h-m
+    drawing: shin
+    letter: "H, M"
+    face: "2, 3"
+    hole: "round, 2.5"
+    count: 2
+    places: "46.03, -8.11; 46.03, 5.03"
+    meets: "knee servo bracket"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL"]
+
+  - id: knee-bracket-a-e
+    drawing: knee-bracket
+    letter: "A, E"
+    face: "1, 2"
+    hole: "round, 3.2"
+    count: 2
+    places: "46.04, -8.1; 46.04, 5.03"
+    meets: "shin"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL"]
+
+  - id: knee-bracket-b-f
+    drawing: knee-bracket
+    letter: "B, F"
+    face: "1, 2"
+    hole: "slot, 4.0 wide, 14.7 long, upright in the drawing"
+    count: 1
+    places: "39.44, -2.11"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL"]
+
+  - id: knee-bracket-c-g
+    drawing: knee-bracket
+    letter: "C, G"
+    face: "1, 2"
+    hole: "round, 2.4"
+    count: 2
+    places: "32.75, +/-10.25"
+    meets: "HX-35H housing"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL"]
+
+  - id: knee-bracket-d-h
+    drawing: knee-bracket
+    letter: "D, H"
+    face: "1, 2"
+    hole: "round, 2.2"
+    count: 2
+    places: "8.3, +/-10.25"
+    meets: "HX-35H housing"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL"]
+
+  - id: knee-bracket-i
+    drawing: knee-bracket
+    letter: "I"
+    face: "3"
+    hole: "round, 3.2"
+    count: 1
+    places: "33.42, 0.97"
+    meets: "shin"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL"]
+
+  - id: knee-bracket-j
+    drawing: knee-bracket
+    letter: "J"
+    face: "3"
+    hole: "slot, 2.7 wide, 13.0 long, upright in the drawing"
+    count: 2
+    places: "18.81, 0.98; 24.3, 0.98"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL"]
+
+  - id: foot-saddle-a
+    drawing: foot-saddle
+    letter: "A"
+    face: "1"
+    hole: "round, 3.6"
+    count: 1
+    places: "-9.73, 1.19"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL"]
+
+  - id: foot-saddle-b-c
+    drawing: foot-saddle
+    letter: "B, C"
+    face: "2, 3"
+    hole: "round, 2.6"
+    count: 2
+    places: "105.69, -9.73; 110.69, -9.73"
+    meets: "shin"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL"]
+
+  - id: turntable-disc-upper-a
+    drawing: turntable-disc-upper
+    letter: "A"
+    face: "1"
+    hole: "round, 3.0"
+    count: 4
+    places: "-18.53, 0; 0, +/-18.53; 18.53, 0"
+    meets: "shoulder foot"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link1.STL"]
+
+  - id: turntable-disc-upper-b
+    drawing: turntable-disc-upper
+    letter: "B"
+    face: "1"
+    hole: "round, 3.2"
+    count: 8
+    places: "-17.73, +/-8.19; -4.95, +/-4.95; 4.95, +/-4.95; 17.73, +/-8.19"
+    meets: "shoulder foot"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link1.STL"]
+
+  - id: turntable-disc-upper-c
+    drawing: turntable-disc-upper
+    letter: "C"
+    face: "1"
+    hole: "round, 2.3"
+    count: 4
+    places: "-7, 0; 0, +/-7; 7, 0"
+    meets: "shoulder foot"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link1.STL"]
+
+  - id: turntable-disc-upper-d
+    drawing: turntable-disc-upper
+    letter: "D"
+    face: "1"
+    hole: "round, 9.0"
+    count: 1
+    places: "0, 0"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link1.STL"]
+
+  - id: shoulder-foot-a
+    drawing: shoulder-foot
+    letter: "A"
+    face: "1"
+    hole: "round, 3.0"
+    count: 4
+    places: "-18.53, 0; 0, +/-18.53; 18.53, 0"
+    meets: "upper turntable disc"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link1.STL"]
+
+  - id: shoulder-foot-b
+    drawing: shoulder-foot
+    letter: "B"
+    face: "1"
+    hole: "round, 2.3"
+    count: 4
+    places: "-7, 0; 0, +/-7; 7, 0"
+    meets: "upper turntable disc"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link1.STL"]
+
+  - id: shoulder-foot-c
+    drawing: shoulder-foot
+    letter: "C"
+    face: "1"
+    hole: "round, 3.2"
+    count: 4
+    places: "-4.95, +/-4.95; 4.95, +/-4.95"
+    meets: "upper turntable disc"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link1.STL"]
+
+  - id: shoulder-foot-d
+    drawing: shoulder-foot
+    letter: "D"
+    face: "1"
+    hole: "round, 9.0"
+    count: 1
+    places: "0, 0"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link1.STL"]
+
+  - id: shoulder-foot-e-g
+    drawing: shoulder-foot
+    letter: "E, G"
+    face: "2, 4"
+    hole: "round, 2.3"
+    count: 1
+    places: "-10.28, 10.28"
+    meets: "HX-35H housing"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link1.STL"]
+
+  - id: shoulder-foot-f-h
+    drawing: shoulder-foot
+    letter: "F, H"
+    face: "3, 5"
+    hole: "round, 2.3"
+    count: 1
+    places: "10.28, 10.28"
+    meets: "HX-35H housing"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link1.STL"]
+
+  - id: shoulder-sleeve-a-b
+    drawing: shoulder-sleeve
+    letter: "A, B"
+    face: "1, 2"
+    hole: "slot, 1.6 wide, 17.7 long, upright in the drawing"
+    count: 1
+    places: "0, 20.98"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link1.STL"]
+
+  - id: shoulder-sleeve-c
+    drawing: shoulder-sleeve
+    letter: "C"
+    face: "3"
+    hole: "round, 22.1"
+    count: 1
+    places: "0, 0"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link1.STL"]
+
+  - id: shoulder-sleeve-d-e
+    drawing: shoulder-sleeve
+    letter: "D, E"
+    face: "4, 5"
+    hole: "round, 2.0"
+    count: 1
+    places: "10.22, 34.73"
+    meets: "HX-35H housing"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link1.STL"]
+
+  - id: shoulder-sleeve-f-g
+    drawing: shoulder-sleeve
+    letter: "F, G"
+    face: "6, 7"
+    hole: "round, 2.0"
+    count: 1
+    places: "-10.22, 34.73"
+    meets: "HX-35H housing"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link1.STL"]
+
+  - id: elbow-yoke-43-a
+    drawing: elbow-yoke-43
+    letter: "A"
+    face: "1"
+    hole: "round, 2.2"
+    count: 4
+    places: "-7, -0.45; 0, -7.45; 0, 6.55; 7, -0.45"
+    meets: "arm box"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL"]
+
+  - id: elbow-yoke-43-b
+    drawing: elbow-yoke-43
+    letter: "B"
+    face: "1"
+    hole: "round, 3.2"
+    count: 4
+    places: "-4.95, -5.4; -4.95, 4.5; 4.95, -5.4; 4.95, 4.5"
+    meets: "arm box"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL"]
+
+  - id: elbow-yoke-43-c
+    drawing: elbow-yoke-43
+    letter: "C"
+    face: "1"
+    hole: "round, 9.0"
+    count: 1
+    places: "0, -0.45"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL"]
+
+  - id: elbow-yoke-43-d-f
+    drawing: elbow-yoke-43
+    letter: "D, F"
+    face: "2, 3"
+    hole: "round, 2.2"
+    count: 3
+    places: "-7, 0; 0, 7; 7, 0"
+    meets: "horn"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL"]
+
+  - id: elbow-yoke-43-e-g
+    drawing: elbow-yoke-43
+    letter: "E, G"
+    face: "2, 3"
+    hole: "round, 3.2"
+    count: 2
+    places: "-4.95, 4.95; 4.95, 4.95"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL"]
+
+  - id: arm-box-a-e
+    drawing: arm-box
+    letter: "A, E"
+    face: "1, 2"
+    hole: "round, 2.3"
+    count: 4
+    places: "-11.5, 60; -11.5, 73.26; 11.5, 60; 11.5, 73.26"
+    meets: "HX-12H housing"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL"]
+
+  - id: arm-box-b-f
+    drawing: arm-box
+    letter: "B, F"
+    face: "1, 2"
+    hole: "opening, 20.4 x 29.9"
+    count: 1
+    places: "0, 71.5"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL"]
+
+  - id: arm-box-c-g
+    drawing: arm-box
+    letter: "C, G"
+    face: "1, 2"
+    hole: "round, 3.2"
+    count: 4
+    places: "-8.18, 33.06; -8.18, 48.93; 8.18, 33.06; 8.18, 48.93"
+    meets: "arm box cover"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL"]
+
+  - id: arm-box-d-h
+    drawing: arm-box
+    letter: "D, H"
+    face: "1, 2"
+    hole: "opening, 9.1 x 13.3"
+    count: 1
+    places: "0, 43.37"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL"]
+
+  - id: arm-box-i
+    drawing: arm-box
+    letter: "I"
+    face: "3"
+    hole: "round, 2.2"
+    count: 4
+    places: "-7, -0.45; 0, -7.45; 0, 6.55; 7, -0.45"
+    meets: "lower arm yoke, 43 mm wide"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL"]
+
+  - id: arm-box-j
+    drawing: arm-box
+    letter: "J"
+    face: "3"
+    hole: "round, 3.2"
+    count: 4
+    places: "-4.95, -5.4; -4.95, 4.5; 4.95, -5.4; 4.95, 4.5"
+    meets: "lower arm yoke, 43 mm wide"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL"]
+
+  - id: arm-box-k
+    drawing: arm-box
+    letter: "K"
+    face: "3"
+    hole: "round, 9.0"
+    count: 1
+    places: "0, -0.45"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL"]
+
+  - id: arm-box-cover-a
+    drawing: arm-box-cover
+    letter: "A"
+    face: "1"
+    hole: "triangle, 2.9 x 3.1, a mark that shows a direction"
+    count: 1
+    places: "-0.24, 36.63"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL"]
+
+  - id: arm-box-cover-b
+    drawing: arm-box-cover
+    letter: "B"
+    face: "1"
+    hole: "slot, 1.6 wide, 39.0 long, upright in the drawing"
+    count: 1
+    places: "-0.45, 64.37"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL"]
+
+  - id: arm-box-cover-c-d
+    drawing: arm-box-cover
+    letter: "C, D"
+    face: "2, 3"
+    hole: "round, 3.2"
+    count: 2
+    places: "-8.18, 33.06; -8.18, 48.93"
+    meets: "arm box"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL"]
+
+  - id: elbow-yoke-41-a
+    drawing: elbow-yoke-41
+    letter: "A"
+    face: "1"
+    hole: "triangle, 2.6 x 2.6, a mark that shows a direction"
+    count: 2
+    places: "-11.6, 0.65; 11.6, 0.65"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link3.STL"]
+
+  - id: elbow-yoke-41-b
+    drawing: elbow-yoke-41
+    letter: "B"
+    face: "1"
+    hole: "round, 2.2"
+    count: 4
+    places: "-7, 0.65; 0, -6.35; 0, 7.65; 7, 0.65"
+    meets: "arm box"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link3.STL"]
+
+  - id: elbow-yoke-41-c
+    drawing: elbow-yoke-41
+    letter: "C"
+    face: "1"
+    hole: "round, 3.2"
+    count: 4
+    places: "-4.95, -4.3; -4.95, 5.6; 4.95, -4.3; 4.95, 5.6"
+    meets: "arm box"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link3.STL"]
+
+  - id: elbow-yoke-41-d
+    drawing: elbow-yoke-41
+    letter: "D"
+    face: "1"
+    hole: "round, 9.0"
+    count: 1
+    places: "0, 0.65"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link3.STL"]
+
+  - id: elbow-yoke-41-e-g
+    drawing: elbow-yoke-41
+    letter: "E, G"
+    face: "2, 3"
+    hole: "round, 2.2"
+    count: 3
+    places: "-7, 0; 0, 7; 7, 0"
+    meets: "horn"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link3.STL"]
+
+  - id: elbow-yoke-41-f
+    drawing: elbow-yoke-41
+    letter: "F"
+    face: "2"
+    hole: "round, 3.2"
+    count: 2
+    places: "-4.95, 4.95; 4.95, 4.95"
+    meets: "horn"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link3.STL"]
+
+  - id: elbow-yoke-41-h
+    drawing: elbow-yoke-41
+    letter: "H"
+    face: "3"
+    hole: "round, 3.2"
+    count: 2
+    places: "-4.95, 4.95; 4.95, 4.95"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link3.STL"]
+
+  - id: wrist-yoke-a-d
+    drawing: wrist-yoke
+    letter: "A, D"
+    face: "1, 2"
+    hole: "round, 2.2"
+    count: 3
+    places: "-7, 0; 0, 7; 7, 0"
+    meets: "horn"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link4.STL"]
+
+  - id: wrist-yoke-b
+    drawing: wrist-yoke
+    letter: "B"
+    face: "1"
+    hole: "round, 3.2"
+    count: 2
+    places: "-4.95, 4.95; 4.95, 4.95"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link4.STL"]
+
+  - id: wrist-yoke-c-f
+    drawing: wrist-yoke
+    letter: "C, F"
+    face: "1, 2"
+    hole: "opening, 7.0 x 10.0"
+    count: 1
+    places: "0, 16.41"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link4.STL"]
+
+  - id: wrist-yoke-e
+    drawing: wrist-yoke
+    letter: "E"
+    face: "2"
+    hole: "round, 3.2"
+    count: 2
+    places: "-4.95, 4.95; 4.95, 4.95"
+    meets: "horn"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link4.STL"]
+
+  - id: wrist-yoke-g
+    drawing: wrist-yoke
+    letter: "G"
+    face: "3"
+    hole: "opening, keyhole, 22.1 x 34.5"
+    count: 1
+    places: "6.24, 0.65"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link4.STL"]
+
+  - id: wrist-yoke-h
+    drawing: wrist-yoke
+    letter: "H"
+    face: "3"
+    hole: "round, 2.2"
+    count: 4
+    places: "6.77, -10.85; 6.77, 12.15; 20.02, -10.85; 20.02, 12.15"
+    meets: "HX-12H housing"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link4.STL"]
+
+  - id: wrist-yoke-i
+    drawing: wrist-yoke
+    letter: "I"
+    face: "3"
+    hole: "slot, 3.2 wide, 3.7 long, upright in the drawing"
+    count: 2
+    places: "-18.97, -7.68; -18.97, 8.99"
+    meets: "camera bracket"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link4.STL"]
+
+  - id: camera-bracket-a
+    drawing: camera-bracket
+    letter: "A"
+    face: "1"
+    hole: "round, 3.0"
+    count: 4
+    places: "-22.5, 0; -8.36, 21.53; 7.81, 21.53; 22.5, 0"
+    meets: "camera, wrist yoke"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/camera_connect_link.STL"]
+
+  - id: camera-bracket-b
+    drawing: camera-bracket
+    letter: "B"
+    face: "1"
+    hole: "slot, 11.8 wide, 18.3 long, across in the drawing"
+    count: 1
+    places: "-0.27, 12.61"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/camera_connect_link.STL"]
+
+  - id: camera-bracket-c
+    drawing: camera-bracket
+    letter: "C"
+    face: "1"
+    hole: "slot, 5.8 wide, 18.2 long, across in the drawing"
+    count: 1
+    places: "-0.27, -1.19"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/camera_connect_link.STL"]
+
+  - id: wrist-bracket-a
+    drawing: wrist-bracket
+    letter: "A"
+    face: "1"
+    hole: "round, 3.2, through a boss 8.0 across and 2.0 high"
+    count: 2
+    places: "-5, 10.16; 5, 10.16"
+    meets: "gripper plate, gripper servo bracket"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/gripper_link.STL"]
+
+  - id: wrist-bracket-b
+    drawing: wrist-bracket
+    letter: "B"
+    face: "2"
+    hole: "round, 1.6"
+    count: 3
+    places: "0, +/-7; 7, 0"
+    meets: "horn"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/gripper_link.STL"]
+
+  - id: gripper-plate-a
+    drawing: gripper-plate
+    letter: "A"
+    face: "1"
+    hole: "round, 22.0"
+    count: 1
+    places: "14.01, 33.72"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/gripper_link.STL"]
+
+  - id: gripper-plate-b
+    drawing: gripper-plate
+    letter: "B"
+    face: "1"
+    hole: "round, 3.2"
+    count: 7
+    places: "-13.99, 33.71; -13.11, 10.16; -5, 52.69; -4.99, 10.16; 5.01, 10.16; 5.01, 52.69; 13.13, 10.15"
+    meets: "gripper servo bracket, parallel link, right gear link, driven by the left one, spacer ring 6.0 x 2.0, wrist bracket"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/gripper_link.STL"]
+
+  - id: gripper-servo-bracket-a
+    drawing: gripper-servo-bracket
+    letter: "A"
+    face: "2"
+    hole: "opening, 20.0 x 29.5"
+    count: 1
+    places: "5.51, 33.71"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/gripper_link.STL"]
+
+  - id: gripper-servo-bracket-b
+    drawing: gripper-servo-bracket
+    letter: "B"
+    face: "2"
+    hole: "round, 1.6"
+    count: 4
+    places: "-5.99, 22.21; -5.99, 45.22; 7.27, 22.21; 7.27, 45.21"
+    meets: "HX-12H housing"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/gripper_link.STL"]
+
+  - id: gripper-servo-bracket-c
+    drawing: gripper-servo-bracket
+    letter: "C"
+    face: "3"
+    hole: "round, 3.2"
+    count: 4
+    places: "-13.11, 10.16; -4.99, 10.16; 5.01, 10.16; 13.13, 10.16"
+    meets: "gripper plate, wrist bracket"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/gripper_link.STL"]
+
+  - id: gear-link-left-a
+    drawing: gear-link-left
+    letter: "A"
+    face: "1"
+    hole: "round, 8.0"
+    count: 1
+    places: "0, 0"
+    meets: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/gripper/l_link.STL"]
+
+  - id: gear-link-left-b
+    drawing: gear-link-left
+    letter: "B"
+    face: "1"
+    hole: "round, 3.2"
+    count: 1
+    places: "0, 30"
+    meets: "finger plate"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/gripper/l_link.STL"]
+
+  - id: gear-link-left-c
+    drawing: gear-link-left
+    letter: "C"
+    face: "1"
+    hole: "round, 2.2"
+    count: 2
+    places: "0, +/-7"
+    meets: "horn"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/gripper/l_link.STL"]
+
+  - id: gear-link-right-a
+    drawing: gear-link-right
+    letter: "A"
+    face: "1"
+    hole: "round, 3.2"
+    count: 2
+    places: "0, 0; 0, 30"
+    meets: "finger plate, gripper plate"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/gripper/r_link.STL"]
+
+  - id: parallel-link-a
+    drawing: parallel-link
+    letter: "A"
+    face: "1"
+    hole: "round, 3.0"
+    count: 2
+    places: "-0.16, 30; 0, 0"
+    meets: "finger plate, gripper plate, spacer ring 6.0 x 2.0"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/gripper/l_in_link.STL"]
+
+  - id: finger-plate-a
+    drawing: finger-plate
+    letter: "A"
+    face: "1"
+    hole: "round, 3.2"
+    count: 2
+    places: "0, 0; 9, -18.98"
+    meets: "left gear link, driven by servo 24, parallel link, the other finger plate"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/gripper/l_out_link.STL"]
+
+  - id: finger-plate-b
+    drawing: finger-plate
+    letter: "B"
+    face: "1"
+    hole: "round, 2.0"
+    count: 2
+    places: "1.32, 8.18; 1.32, 12.72"
+    meets: "finger tip, the other finger plate"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/gripper/l_out_link.STL"]
+
+  - id: finger-tip-a-b
+    drawing: finger-tip
+    letter: "A, B"
+    face: "1, 2"
+    hole: "round, 2.0"
+    count: 2
+    places: "1.32, 8.18; 1.32, 12.72"
+    meets: "finger plate"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/gripper/l_out_link.STL"]

@@ -1,0 +1,91 @@
+about: One record per model of serial bus servo used on the robot, with the figures that the servo's manufacturer states. Which servo is which model is in data/hardware/servos.yaml, size and mass in data/hardware/part-dimensions.yaml, sockets in data/hardware/connectors.yaml.
+index: model
+fields:
+  model: {type: string, required: true, meaning: "The model's name as printed on its label."}
+  stated_at_mv: {type: integer, label: Stated at (mV), meaning: "The supply voltage for which torque, speed and current are stated. If a figure is stated for several voltages, make one record for each."}
+  stall_torque_nm: {type: number, label: Stall torque (N m), meaning: "The torque at which the servo stops turning. If the document uses another unit, convert it and give the original figure in the note."}
+  rated_torque_nm: {type: number, label: Rated torque (N m), meaning: "The torque it can hold or turn against for long, if one is stated; converted in the same way."}
+  no_load_speed_rad_s: {type: number, label: No-load speed (rad/s), meaning: "How fast it turns without load; converted in the same way."}
+  no_load_current_ma: {type: integer, label: No-load current (mA), meaning: "The current it draws while it turns without load, as stated."}
+  stall_current_ma: {type: integer, label: Stall current (mA), meaning: "The current it draws when held still against its command. From a document only; never measured on the robot, because blocking a joint can ruin the servo."}
+  voltage_low_mv: {type: integer, label: Lowest supply (mV), meaning: "Lowest supply voltage it is made for; the limits stored in each servo are in data/hardware/servos.yaml."}
+  voltage_high_mv: {type: integer, label: Highest supply (mV), meaning: "Highest supply voltage it is made for."}
+  travel_deg: {type: number, label: Travel (degrees), meaning: "The angle it can turn through under position control, from the lowest count to the highest."}
+  counts_full_travel: {type: integer, label: Counts over the travel, meaning: "How many position counts that angle is divided into."}
+  position_sensor: {type: string, label: Position sensor, meaning: "How it senses its own position, as stated."}
+  shaft_teeth: {type: integer, label: Teeth of the driven shaft, meaning: "Number of teeth on the driven shaft. A horn can be put on in steps of 360 degrees divided by this number."}
+  shaft_diameter_mm: {type: number, label: Shaft over the teeth (mm), meaning: "Outer diameter of the driven shaft over its teeth."}
+  shaft_screw: {type: string, label: Screw in the driven shaft, meaning: "The machine screw that holds the horn on the driven shaft."}
+  sockets: {type: string, meaning: "How many bus sockets the servo has and where; all of one servo are joined inside, so any of them may take the incoming cable."}
+  delivered_with: {type: string, label: Comes with, meaning: "What the shop package holds beside the servo."}
+  references: {type: list, label: Documents, ref: "data/references.yaml#id", meaning: "The data sheets, manuals and other documents about it, by their ids in data/references.yaml. They say where to read more; what a value rests on goes in evidence."}
+records:
+  - id: hx-35h
+    model: HX-35H
+    stated_at_mv: 11100
+    stall_torque_nm: 3.43
+    rated_torque_nm: {unknown: ask-maker, note: "no document states it; the manual (page 6) advises a load of one fifth to one third of the stall torque, which is 0.69 to 1.14 N m"}
+    no_load_speed_rad_s: 5.8
+    no_load_current_ma: 300
+    stall_current_ma: 3000
+    voltage_low_mv: 9000
+    voltage_high_mv: 12600
+    travel_deg: 240
+    counts_full_travel: 1000
+    position_sensor: potentiometer
+    shaft_teeth: {value: 25, known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]}
+    shaft_diameter_mm: {value: 6.0, known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]}
+    shaft_screw: {value: "M3 x 6", known_by: maker-document, evidence: ["source:maker-hx-35h-product-page"]}
+    sockets: {value: "two side by side on the back, the side of the support shaft", known_by: maker-document, evidence: ["source:maker-hx-35h-user-manual page 3", "source:maker-hx-35h-product-page"]}
+    delivered_with: {value: "a driven and a support horn of metal with four holes each, a 200 mm cable, one M3 x 6 machine screw, one M3 x 5 x 7 washer-head self-tapping screw, ten M2 x 6 flat-head screws whose thread is coated with thread lock", known_by: maker-document, evidence: ["source:maker-hx-35h-product-page"]}
+    references: [maker-hx-35h-user-manual, maker-servo-bus-protocol, maker-hx-35h-product-page, maker-hx-35h-3d-model, maker-servo-folder]
+    note: "Stated as 35 kgf cm at stall and 0.18 s for 60 degrees; converted here. The manual prints the speed under the label rotation range. The maker's product page gives 100 mA without load and a supply of 9 to 12 V instead. Used for the 18 leg joints and the first tilt joint of the arm (inferred)."
+    known_by: maker-document
+    evidence: ["source:maker-hx-35h-user-manual pages 2, 4 and 5"]
+
+  - id: hts-20h
+    model: HTS-20H
+    stated_at_mv: 11100
+    stall_torque_nm: 1.96
+    rated_torque_nm: {unknown: ask-maker, note: "no document states it; the manual (pages 6 and 7) advises a load of one fifth to one third of the stall torque, which is 0.39 to 0.65 N m"}
+    no_load_speed_rad_s: 5.8
+    no_load_current_ma: 100
+    stall_current_ma: 3000
+    voltage_low_mv: 9000
+    voltage_high_mv: 12600
+    travel_deg: 240
+    counts_full_travel: 1000
+    position_sensor: potentiometer
+    shaft_teeth: {value: 25, known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
+    shaft_diameter_mm: {value: 6.0, known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
+    shaft_screw: {unknown: teardown-measure, note: "the bore in the maker's 3-D model fits M3; the page of the servo shows its metal horn with five small pan-head screws and names no size"}
+    sockets: {value: "three, one on each of three sides of the housing", known_by: maker-document, evidence: ["source:maker-hts-20h-user-manual page 4"]}
+    delivered_with: {value: "plastic arms and a plastic horn, a cable, a bag of screws; the metal horn is sold separately, as \"Metal Servo Horn\", article 21100041", known_by: maker-document, evidence: ["source:maker-hts-20h-product-page"]}
+    references: [maker-hts-20h-user-manual, maker-servo-bus-protocol, maker-hts-20h-product-page, maker-hts-20h-3d-model, maker-servo-folder]
+    note: "Stated as 20 kgf cm at stall and 0.18 s for 60 degrees; converted here. The manual gives the lowest supply as 9.6 V in its table (page 5) and as 9 V in its text (page 6); the lower one is entered. Used for the turning joint of the arm (inferred)."
+    known_by: maker-document
+    evidence: ["source:maker-hts-20h-user-manual pages 2, 5 and 6"]
+
+  - id: hx-12h
+    model: HX-12H
+    stated_at_mv: 11100
+    stall_torque_nm: 1.18
+    rated_torque_nm: {unknown: ask-maker, note: "no document states it, and this manual gives no advice on the load"}
+    no_load_speed_rad_s: 5.2
+    no_load_current_ma: 300
+    stall_current_ma: 1300
+    voltage_low_mv: 9000
+    voltage_high_mv: 12600
+    travel_deg: 240
+    counts_full_travel: 1000
+    position_sensor: potentiometer
+    shaft_teeth: {value: 25, known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL"]}
+    shaft_diameter_mm: {value: 5.9, known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL"]}
+    shaft_screw: {value: "M3, thread 5.5 mm deep", known_by: maker-document, evidence: ["source:maker-hx-12h-user-manual page 6"]}
+    sockets: {value: "two side by side on the back, the side of the support shaft", known_by: maker-document, evidence: ["source:maker-hx-12h-user-manual page 2"]}
+    delivered_with: {value: "a driven horn of metal with four holes, a support horn of plastic with eight holes, a ball bearing 3 x 8 x 4 mm for the support shaft, a 200 mm cable, screws", known_by: maker-document, evidence: ["source:maker-hx-12h-product-page"]}
+    references: [maker-hx-12h-user-manual, maker-servo-bus-protocol, maker-hx-12h-product-page, maker-hx-12h-3d-model, maker-servo-folder]
+    note: "Stated as 12 kgf cm at stall and 0.2 s for 60 degrees; converted here. Used for the last four joints of the arm, servos 21 to 24 (inferred). Before you order a spare, ask the seller which supply voltage it is made for."
+    conflict: "The table on the maker's product page describes this servo with a supply of 6 to 8.4 V and 6 kgf cm at 7.4 V. The four servos of this kind on the examined robot reported a supply of 11.0 to 11.3 V while they worked, so the manual's figures are the ones that fit the robot."
+    known_by: maker-document
+    evidence: ["source:maker-hx-12h-user-manual pages 3, 4 and 5"]

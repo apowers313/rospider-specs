@@ -1,0 +1,24 @@
+about: One record per security point published under SECURITY.md, with what the owner can do; also the only home of end-of-support dates and of data sent to outside companies.
+open_ended: true
+require: [origin]
+fields:
+  title: {type: string, required: true, meaning: "A few plain words naming it, without steps for misuse."}
+  kind: {type: string, required: true, values: [weakness, end-of-support, data-sent-out], meaning: "weakness: something others could misuse. end-of-support: software whose publisher stops or has stopped fixing it. data-sent-out: software that sends data to an outside company."}
+  component: {type: string, required: true, meaning: "The part, program or system concerned."}
+  weakness_type: {type: string, meaning: "The entry in the public CWE list of weakness types that fits; n/a for other kinds."}
+  reachable_from:
+    type: list
+    label: Reachable from
+    values: [robot-only, hotspot, home-network, usb]
+    meaning: "From where it can be reached, in the words of data/software/ports.yaml, written as a list in this order; n/a for other kinds. Never a network name or an address."
+  effect: {type: string, required: true, meaning: "What it means for the robot and its owner, without steps for misuse."}
+  owner_action: {type: string, required: true, label: What you can do, meaning: "What the owner can do about it today."}
+  stops_working: {type: string, label: What stops working then, meaning: "What no longer works after that action, or 'nothing known'."}
+  support_ends: {type: string, label: Support ends, meaning: "Date on which the publisher's free fixes end, and any paid extension; n/a for other kinds."}
+  tested_on: {type: string, required: true, meaning: "Software version and date on which it was checked."}
+  maker_status: {type: string, required: true, must_be_known: true, values: [not-told, told, replied, fixed, no-fix-planned, not-the-makers], label: Maker's answer, meaning: "Where it stands with the maker; 'not-the-makers' means it concerns somebody else's product. 'not-told' cannot stand beside a disclosure of published-with-maker or published-after-wait."}
+  maker_told_on: {type: string, required: true, label: Maker told on, meaning: "Date on which the maker was told; n/a only if disclosure is not-security or already-public."}
+  disclosure: {type: string, must_be_known: true, required: true, values: [not-security, already-public, published-with-maker, published-after-wait], meaning: "The ground on which it is published. not-security: nothing others could misuse. already-public: published before by the maker or by others; link says where. published-with-maker: the maker agreed. published-after-wait: the maker was told and had time to act."}
+  published_on: {type: string, required: true, meaning: "The day it was first published here."}
+  link: {type: string, meaning: "The public report, advisory or notice, or 'none'."}
+records: []

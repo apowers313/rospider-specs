@@ -1,0 +1,352 @@
+about: One record per sensor on the robot or sold with one of its kits, including the sensors inside other parts, with where it is mounted. What it delivers is in data/hardware/sensor-streams.yaml. Buttons and switches are in data/hardware/controls-and-lights.yaml.
+index: name
+require: [origin]
+fields:
+  name: {type: string, required: true, label: Sensor, meaning: "What the sensor is, in plain words."}
+  measures: {type: string, required: true, meaning: "The physical quantity or event it senses."}
+  fitted: {type: string, required: true, values: [fitted, in-kit-not-connected, other-kit], label: On the examined robot, meaning: "fitted: connected when the robot was examined. in-kit-not-connected: came with the examined robot but was not connected. other-kit: sold only with another kit."}
+  component: {type: string, required: true, ref: "data/components.yaml#id", label: Part, meaning: "The id of the record of the part that is the sensor or holds it. Maker and model are there and are not repeated here."}
+  chip: {type: string, ref: "data/hardware/chips.yaml#id", meaning: "The id of the chip's record, for a sensor that is one chip on a board; n/a for the others."}
+  location: {type: string, meaning: "Where it sits, in words: the board or limb that holds it, and which side."}
+  frame: {type: string, meaning: "The coordinate frame whose place is given here, by its name in the maker's robot model; for a sensor with several frames, the one that the others are fixed to."}
+  parent_frame: {type: string, meaning: "The frame that its position and rotation are given in: the body frame, or the link that carries it if it moves."}
+  position_mm: {type: string, label: "Position x, y, z (mm)", meaning: "Where the sensor's frame sits in the parent frame, in millimeters, as set in the maker's robot model."}
+  rotation_deg: {type: string, label: "Rotation roll, pitch, yaw (degrees)", meaning: "How the sensor's frame is turned relative to the parent frame, as set in the maker's robot model: about fixed x, then y, then z, in degrees."}
+  position_measured_mm: {type: string, label: "Position measured x, y, z (mm)", meaning: "The same position measured on the examined robot, in millimeters. Written with its own known_by and evidence."}
+  page: {type: string, required: true, ref: page, meaning: "The page of this spec that shows the record, for example hardware/imu.md; hardware/sensors.md for a sensor without a page of its own."}
+  references: {type: list, label: Documents, ref: "data/references.yaml#id", meaning: "The data sheets, manuals and other documents about it, by their ids in data/references.yaml. They say where to read more; what a value rests on goes in evidence."}
+records:
+  - id: lidar
+    name: Lidar
+    measures: Distance to the nearest surface, and strength of the returned light, all around the robot in one plane.
+    fitted: fitted
+    component: lidar
+    chip: n/a
+    location: {value: 'At the front of the body, below the base of the arm.', known_by: maker-code, evidence: ['source:maker-code src/simulations/rospider_description/urdf/lidar.urdf.xacro joint lidar_link_joint', 'source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro joint joint1']}
+    frame: {value: lidar_frame, known_by: maker-code, evidence: ['source:maker-code src/simulations/rospider_description/urdf/lidar.urdf.xacro']}
+    parent_frame: {value: base_link, known_by: maker-code, evidence: ['source:maker-code src/simulations/rospider_description/urdf/lidar.urdf.xacro']}
+    position_mm: {value: '101.6, 0.2, 35.2', known_by: maker-code, evidence: ['source:maker-code src/simulations/rospider_description/urdf/lidar.urdf.xacro joint lidar_link_joint', 'evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, joint lidar_link_joint']}
+    rotation_deg: {value: '0, -0.06, 0.04', known_by: maker-code, evidence: ['source:maker-code src/simulations/rospider_description/urdf/lidar.urdf.xacro joint lidar_link_joint', 'evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, joint lidar_link_joint']}
+    position_measured_mm: {unknown: teardown-measure}
+    page: hardware/lidar.md
+    references: [ldrobot-ld19-development-manual, ldrobot-ld19-data-sheet, ldrobot-stl-19p-data-sheet, ldrobot-ldlidar-ros2-source, maker-manual-chapter-3]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: [evidence/2026-12-29-computer-and-container/hardware-inventory.txt /dev/lidar, evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan_raw, 'source:maker-manual-chapter-1 section 1.8.2.4, page 98', 'source:maker-code src/peripherals/launch/include/ld19.launch.py product_name', 'source:maker-product-page section "Specifications"']
+    note: "It reaches the computer over a serial line, opened as /dev/lidar. By the LD19 data sheet it only sends; it takes no commands. Which model it is has not been read off its label. For LD19: the maker's manual, and the product name LDLiDAR_LD19 in the launch file that starts its driver. For STL-19P: the maker's product page, and the measured 5000 readings a second, the figure in LDROBOT's data sheet for that model, where the LD19 gives 4500."
+
+  - id: depth-camera
+    name: Depth camera
+    measures: Color, infrared light, and distance for each point of the picture. An infrared camera sees a pattern of dots that the camera projects, and the camera works out the distances itself.
+    fitted: fitted
+    component: depth-camera
+    chip: n/a
+    location: {value: 'On the arm, on the link that joint 4 moves (link4), so it moves with the arm.', known_by: maker-code, evidence: ['source:maker-code src/simulations/rospider_description/urdf/depth_camera.urdf.xacro']}
+    frame: {value: depth_cam_link, known_by: maker-code, evidence: ['source:maker-code src/simulations/rospider_description/urdf/depth_camera.urdf.xacro']}
+    parent_frame: {value: link4, known_by: maker-code, evidence: ['source:maker-code src/simulations/rospider_description/urdf/depth_camera.urdf.xacro']}
+    position_mm: {value: '-41.7, 0, 59.3', known_by: maker-code, evidence: ['source:maker-code src/simulations/rospider_description/urdf/depth_camera.urdf.xacro joints camera_connect_joint and depth_cam_joint', 'evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, joint depth_cam_joint'], note: 'worked out from two fixed joints, one after the other'}
+    rotation_deg: {value: '0, -90, 0', known_by: maker-code, evidence: ['source:maker-code src/simulations/rospider_description/urdf/depth_camera.urdf.xacro joints camera_connect_joint and depth_cam_joint', 'evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, joint depth_cam_joint'], note: 'worked out from two fixed joints, one after the other'}
+    position_measured_mm: {unknown: teardown-measure}
+    page: hardware/depth-camera.md
+    references: [deptrum-aurora-930-data-sheet, maker-aurora-930-introduction, maker-depth-camera-introduction, maker-aurora-930-ros-guide, deptrum-aurora-930-ros2-driver-source, deptrum-aurora-900-sdk-guide]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: [evidence/2026-12-29-computer-and-container/usb-devices.txt product Aurora 930, "pending: reading of 2026-12-28, camera-restarted.log, the lines \"device name\" and \"firmware version\"", evidence/2026-12-29-computer-and-container/ros-graph.json topic /tf_static, "source:deptrum-aurora-930-ros2-driver-source src/camera_parameters.cc function PublishDepthToRgbTf", "source:maker-code src/peripherals/launch/include/aurora930.launch.py static_transform_publisher", "pending: reading of 2026-12-29, camera-frames.txt, depth_camera_link to rgb_camera_link"]
+    note: On 2026-12-28 the camera gave its name as Aurora 930 and its firmware version as 2.0.8. The pictures name two other frames, depth_camera_link for distance and points and rgb_camera_link for color. The maker's launch file puts both at the same point as depth_cam_link and turns them so that z points along the view, x to the right and y down. The camera driver also publishes the place of rgb_camera_link, about 10 mm from depth_camera_link, from the calibration of the camera. So this frame is published twice with different places; a program that asked on 2026-12-29 got no distance between the two.
+
+  - id: imu
+    name: IMU (inertial sensor)
+    measures: Acceleration and turning rate, each along three axes.
+    fitted: fitted
+    component: control-board
+    chip: control-board-imu
+    location: {value: 'On the control board, inside the body.', known_by: maker-schematic, evidence: ['source:maker-schematic sheet 2, U3']}
+    frame: {value: imu_link, known_by: maker-code, evidence: ['source:maker-code src/simulations/rospider_description/urdf/imu.urdf.xacro']}
+    parent_frame: {value: base_link, known_by: maker-code, evidence: ['source:maker-code src/simulations/rospider_description/urdf/imu.urdf.xacro']}
+    position_mm: {value: '4.8, 11.2, -5.7', known_by: maker-code, evidence: ['source:maker-code src/simulations/rospider_description/urdf/imu.urdf.xacro joint imu_joint', 'evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, joint imu_joint']}
+    rotation_deg: {value: '0, 0, -90', known_by: maker-code, evidence: ['source:maker-code src/simulations/rospider_description/urdf/imu.urdf.xacro joint imu_joint', 'evidence/2026-12-29-computer-and-container/ros-parameters.txt node /robot_state_publisher, joint imu_joint']}
+    position_measured_mm: {unknown: teardown-measure}
+    page: hardware/imu.md
+    references: [qst-qmi8658a-data-sheet, maker-manual-chapter-2, maker-control-board-firmware, lewisxhe-sensorlib-source, cosmo0511-rospider-measurements]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest", 'source:maker-manual-chapter-2 page 64', 'source:maker-manual-chapter-1 section 1.2.2.4, page 32', 'source:cosmo0511-rospider-measurements line 146']
+    note: "The sensor's x axis points to the robot's right side, its y axis to the front and its z axis up, so its axes are not those of the body. The maker's robot model, the drawing in its manual and the arrows printed on the board agree, and a student team found the same by tilting its own ROSpider. It has not been tried on the examined robot."
+
+  - id: battery-voltage
+    name: Battery voltage measurement
+    measures: Supply voltage of the control board behind its power switch, which is the battery voltage while the robot runs on the battery.
+    fitted: fitted
+    component: control-board
+    chip: n/a
+    location: "On the control board: two resistors, R27 and R26, divide the voltage and feed pin PB0 of the microcontroller."
+    frame: n/a
+    parent_frame: n/a
+    position_mm: n/a
+    rotation_deg: n/a
+    position_measured_mm: n/a
+    page: hardware/sensors.md
+    references: [maker-schematic, maker-control-board-firmware]
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ['source:maker-schematic sheet 2, R26 and R27, and sheet 1, net VBAT_DAC', 'source:maker-control-board-firmware address 0x0800F028', evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery]
+    note: With the computer on a wall supply and the control board fed only through the USB data cable, the reading was 3.41 V on 2026-12-29. That is not the battery's voltage.
+
+  - id: servo-position
+    name: Servo position (one in each of the 24 servos)
+    measures: Position of the servo's output shaft, by a potentiometer inside the servo.
+    fitted: fitted
+    component: bus-servos
+    chip: n/a
+    location: Inside each servo.
+    frame: n/a
+    parent_frame: n/a
+    position_mm: n/a
+    rotation_deg: n/a
+    position_measured_mm: n/a
+    page: hardware/sensors.md
+    references: [maker-servo-bus-protocol, maker-hx-35h-user-manual, maker-hts-20h-user-manual, maker-hx-12h-user-manual]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, position", 'source:maker-hx-35h-user-manual section 1.2']
+
+  - id: servo-temperature
+    name: Servo temperature (one in each of the 24 servos)
+    measures: Temperature inside the servo.
+    fitted: fitted
+    component: bus-servos
+    chip: n/a
+    location: Inside each servo.
+    frame: n/a
+    parent_frame: n/a
+    position_mm: n/a
+    rotation_deg: n/a
+    position_measured_mm: n/a
+    page: hardware/sensors.md
+    references: [maker-servo-bus-protocol, maker-hx-35h-user-manual, maker-hts-20h-user-manual, maker-hx-12h-user-manual]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, temperature_c"]
+
+  - id: servo-voltage
+    name: Servo voltage (one in each of the 24 servos)
+    measures: Supply voltage at the servo.
+    fitted: fitted
+    component: bus-servos
+    chip: n/a
+    location: Inside each servo.
+    frame: n/a
+    parent_frame: n/a
+    position_mm: n/a
+    rotation_deg: n/a
+    position_measured_mm: n/a
+    page: hardware/sensors.md
+    references: [maker-servo-bus-protocol, maker-hx-35h-user-manual, maker-hts-20h-user-manual, maker-hx-12h-user-manual]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, voltage_mv"]
+
+  - id: gamepad
+    name: Wireless gamepad with its receiver
+    measures: Buttons and sticks of the hand controller.
+    fitted: {value: fitted, known_by: inferred, evidence: ['source:maker-control-board-firmware address 0x0800A944', evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/joy, "pending: reading of 2026-12-28, control-board.json, packets_per_second, wireless_controller"], reason: "By its firmware file the control board sends a gamepad report only when a gamepad receiver in its USB socket has delivered one, and on both days reports arrived all the time. The receiver itself has not been looked at."}
+    component: gamepad
+    chip: n/a
+    location: The receiver plugs into the USB socket of the control board marked USB-OTG, not into the computer.
+    frame: n/a
+    parent_frame: n/a
+    position_mm: n/a
+    rotation_deg: n/a
+    position_measured_mm: n/a
+    page: hardware/sensors.md
+    references: [maker-manual-chapter-1, maker-control-board-firmware]
+    origin: unknown
+    known_by: maker-document
+    evidence: ['source:maker-manual-chapter-1 section 1.2.1', 'source:maker-manual-chapter-1 section 1.2.2.4, page 32', 'source:maker-manual-chapter-1 section 1.3.5.1, page 56', 'source:maker-control-board-firmware address 0x0800AED6']
+    note: "The reports show that a receiver is connected, not that a gamepad is switched on: without a gamepad all values are zero. By the firmware file the board accepts only receivers with the USB numbers 2563:0526 and 2563:0575. By the manual the gamepad goes to sleep if it is not connected within 30 seconds or not used for 5 minutes; START wakes it."
+
+  - id: computer-ao-therm
+    name: Computer temperature, AO-therm
+    measures: Temperature of the part of the processor that is always on.
+    fitted: fitted
+    component: computer-module
+    chip: computer-module-processor
+    location: Inside the processor of the computer module.
+    frame: n/a
+    parent_frame: n/a
+    position_mm: n/a
+    rotation_deg: n/a
+    position_measured_mm: n/a
+    page: hardware/sensors.md
+    references: [nvidia-jetson-nano-power-guide]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ['evidence/2026-12-29-computer-and-container/hardware-inventory.txt section "temperature, power and other kernel sensors", AO-therm', 'source:nvidia-jetson-nano-power-guide section "Thermal Specifications"']
+
+  - id: computer-cpu-therm
+    name: Computer temperature, CPU-therm
+    measures: Temperature of the processor cores.
+    fitted: fitted
+    component: computer-module
+    chip: computer-module-processor
+    location: Inside the processor of the computer module.
+    frame: n/a
+    parent_frame: n/a
+    position_mm: n/a
+    rotation_deg: n/a
+    position_measured_mm: n/a
+    page: hardware/sensors.md
+    references: [nvidia-jetson-nano-power-guide]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ['evidence/2026-12-29-computer-and-container/hardware-inventory.txt section "temperature, power and other kernel sensors", CPU-therm', 'source:nvidia-jetson-nano-power-guide section "Thermal Specifications"']
+    note: The system also lists thermal-fan-est. That is not a sensor but an average of CPU-therm and GPU-therm from which the fan is controlled.
+
+  - id: computer-gpu-therm
+    name: Computer temperature, GPU-therm
+    measures: Temperature of the graphics unit.
+    fitted: fitted
+    component: computer-module
+    chip: computer-module-processor
+    location: Inside the processor of the computer module.
+    frame: n/a
+    parent_frame: n/a
+    position_mm: n/a
+    rotation_deg: n/a
+    position_measured_mm: n/a
+    page: hardware/sensors.md
+    references: [nvidia-jetson-nano-power-guide]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ['evidence/2026-12-29-computer-and-container/hardware-inventory.txt section "temperature, power and other kernel sensors", GPU-therm', 'source:nvidia-jetson-nano-power-guide section "Thermal Specifications"']
+
+  - id: computer-pll-therm
+    name: Computer temperature, PLL-therm
+    measures: Temperature of the clock circuits of the processor.
+    fitted: fitted
+    component: computer-module
+    chip: computer-module-processor
+    location: Inside the processor of the computer module.
+    frame: n/a
+    parent_frame: n/a
+    position_mm: n/a
+    rotation_deg: n/a
+    position_measured_mm: n/a
+    page: hardware/sensors.md
+    references: [nvidia-jetson-nano-power-guide]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ['evidence/2026-12-29-computer-and-container/hardware-inventory.txt section "temperature, power and other kernel sensors", PLL-therm', 'source:nvidia-jetson-nano-power-guide section "Thermal Specifications"']
+
+  - id: computer-pmic-die
+    name: Computer temperature, PMIC-Die
+    measures: Temperature of the chip that makes the module's supply voltages.
+    fitted: fitted
+    component: computer-module
+    chip: computer-module-power-management
+    location: Inside the power supply chip of the computer module.
+    frame: n/a
+    parent_frame: n/a
+    position_mm: n/a
+    rotation_deg: n/a
+    position_measured_mm: n/a
+    page: hardware/sensors.md
+    references: [nvidia-jetson-nano-power-guide, linux-max77620-binding]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ['evidence/2026-12-29-computer-and-container/hardware-inventory.txt section "temperature, power and other kernel sensors", PMIC-Die', "pending: reading of 2026-12-28, jetson-sensors.csv of all six runs"]
+    note: It read exactly 50.0 degrees Celsius in every reading taken on 2026-12-28 and 2026-12-29, whatever the other temperatures were. Do not use it as a measurement.
+
+  - id: computer-power-monitor
+    name: Computer power monitor
+    measures: "Voltage and current of three supplies of the computer module: its whole input, the graphics unit and the processor cores."
+    fitted: fitted
+    component: computer-module
+    chip: computer-module-power-monitor
+    location: On the computer module.
+    frame: n/a
+    parent_frame: n/a
+    position_mm: n/a
+    rotation_deg: n/a
+    position_measured_mm: n/a
+    page: hardware/sensors.md
+    references: [ti-ina3221-data-sheet, nvidia-jetson-nano-power-guide]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: [evidence/2026-12-29-computer-and-container/hardware-inventory.txt 6-0040 name=ina3221x, 'source:nvidia-jetson-nano-power-guide section "Power Monitor Information"']
+
+  - id: computer-fan-speed
+    name: Computer fan speed
+    measures: Turning speed of the computer's fan.
+    fitted: {unknown: teardown-photo, note: whether the fan has a wire that reports its speed}
+    component: computer-fan
+    chip: n/a
+    location: A signal of the fan, counted by the computer.
+    frame: n/a
+    parent_frame: n/a
+    position_mm: n/a
+    rotation_deg: n/a
+    position_measured_mm: n/a
+    page: hardware/sensors.md
+    references: [nvidia-jetson-nano-power-guide]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ['evidence/2026-12-29-computer-and-container/hardware-inventory.txt section "temperature, power and other kernel sensors", rpm_measured']
+    note: The system offers the reading but it was 0 every time, also while the fan was driven at 80 on 2026-12-29. Do not use it to tell whether the fan turns.
+
+  - id: wonderecho-pro-microphone
+    name: Microphone of the WonderEcho Pro voice box
+    measures: Sound, and by itself the wake word and fixed spoken commands.
+    fitted: {value: in-kit-not-connected, known_by: measured, evidence: [evidence/2026-12-29-computer-and-container/usb-devices.txt no sound device, 'source:maker-manual-chapter-1 section 1.1.2']}
+    component: wonderecho-pro
+    chip: n/a
+    location: In the voice box, which is screwed to the four inner holes of the top metal sheet and has a loudspeaker as well.
+    frame: n/a
+    parent_frame: n/a
+    position_mm: n/a
+    rotation_deg: n/a
+    position_measured_mm: n/a
+    page: hardware/sound.md
+    references: [maker-wonderecho-pro-introduction, maker-wonderecho-pro-overview, chipintelli-ci1302-data-sheet, maker-manual-chapter-9]
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ['source:maker-manual-chapter-1 section 1.2.1', 'source:maker-manual-chapter-1 section 1.8.2.6']
+    note: Packed with the Advanced kit, which is the examined robot's kit. The computer's own sound devices are HDMI output and unused internal links; the computer has no microphone or loudspeaker.
+
+  - id: six-microphone-array
+    name: Six-microphone array
+    measures: Sound from all directions, and the direction from which the wake word was spoken.
+    fitted: other-kit
+    component: six-microphone-array
+    chip: n/a
+    location: "Screwed to the four outer holes of the top metal sheet with four screws. The maker's robot model draws it there, with the middle of the ring 38.4 mm behind the origin of base_link and the ring board 110 mm above it."
+    frame: n/a
+    parent_frame: n/a
+    position_mm: n/a
+    rotation_deg: n/a
+    position_measured_mm: n/a
+    page: hardware/sound.md
+    references: [maker-ring-microphone-lesson, maker-ring-microphone-package, maker-jetrover-voice-course, maker-manual-chapter-9]
+    origin: unknown
+    known_by: maker-document
+    evidence: ['source:maker-manual-chapter-1 section 1.1.2', 'source:maker-manual-chapter-1 section 1.2.1', 'source:maker-manual-chapter-1 section 1.8.2.5, page 99', 'source:maker-ring-microphone-lesson pages 5 to 17']
+    note: "Packed with the Ultimate kit. It is made of two boards, a ring with six microphones and a processing board named R818 with software of iFLYTEK. The bare boards connect with two USB cables, one for sound and one for commands. In the robot's housing the manual shows only one cable, from a USB-C socket underneath to the lower right USB socket of the computer, so a hub probably sits inside (inferred). The maker does not name the manufacturer of the boards."
+
+  - id: usb-camera
+    name: Color camera without depth (USB)
+    measures: Color pictures.
+    fitted: other-kit
+    component: usb-camera
+    chip: n/a
+    location: {value: 'On the arm, in place of the depth camera.', known_by: maker-document, evidence: ['source:maker-manual-chapter-1 section 1.1.1']}
+    frame: n/a
+    parent_frame: n/a
+    position_mm: n/a
+    rotation_deg: n/a
+    position_measured_mm: n/a
+    page: hardware/sensors.md
+    references: [maker-manual-chapter-4, maker-usb-camera-introduction, ros-usb-cam-source]
+    origin: unknown
+    known_by: maker-document
+    evidence: ['source:maker-manual-chapter-1 section 1.1.1', 'source:maker-manual-chapter-1 section 1.1.2']
+    note: The Starter kit has it instead of the depth camera. The examined robot has the depth camera, and its computer lists no other camera.

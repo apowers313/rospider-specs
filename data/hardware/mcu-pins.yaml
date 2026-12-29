@@ -1,0 +1,348 @@
+about: "One record per pin of the control board's microcontroller that the board uses."
+fields:
+  port_pin: {type: string, required: true, label: Port and pin, meaning: "The pin's name as the chip's manufacturer writes it: port letter and number."}
+  package_pin: {type: integer, label: Chip pin number, meaning: "Number of the pin on the chip's package, counted as in its data sheet, for finding it with a meter."}
+  circuit: {type: string, required: true, values: [servo-bus, computer-link, imu, i2c, usb, battery-sense, buttons-and-lights, buzzer, debug, clock, start-up, other], meaning: "The part of the board the pin serves."}
+  signal: {type: string, required: true, meaning: "The name of the signal in the maker's schematic."}
+  peripheral: {type: string, label: Peripheral function, meaning: "The unit inside the microcontroller that drives the pin, named as in data/hardware/peripherals.yaml, and the role of the pin in it; or 'plain input' or 'plain output'."}
+  direction: {type: string, values: [in, out, both], meaning: "As seen from the microcontroller."}
+  active_level: {type: string, values: [high, low], meaning: "The level at which a control signal, button or light is on; n/a for any other signal."}
+  connected_to: {type: string, required: true, meaning: "The chip and pin, connector and pin, or part at the other end, by the names used in data/hardware/chips.yaml and data/hardware/connectors.yaml."}
+records:
+  - id: mcu-pc6
+    port_pin: PC6
+    package_pin: 63
+    circuit: servo-bus
+    signal: TX
+    peripheral: {value: "USART6, transmit", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080067F0"]}
+    direction: out
+    active_level: n/a
+    connected_to: U2 pin 2
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 63", "source:maker-schematic sheet 2, U2"]
+
+  - id: mcu-pc7
+    port_pin: PC7
+    package_pin: 64
+    circuit: servo-bus
+    signal: RX
+    peripheral: {value: "USART6, receive", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080067F0"]}
+    direction: in
+    active_level: n/a
+    connected_to: U2 pin 6
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 64", "source:maker-schematic sheet 2, U2"]
+
+  - id: mcu-pe7
+    port_pin: PE7
+    package_pin: 38
+    circuit: servo-bus
+    signal: TX_CON
+    peripheral: {value: plain output, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08008880"]}
+    direction: out
+    active_level: {value: high, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0801400C"]}
+    connected_to: U2 pin 1
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 38", "source:maker-schematic sheet 2, U2"]
+    note: "High: the board drives the servo bus. By the firmware file PE7 and PE8 are both low while nothing is sent or awaited."
+
+  - id: mcu-pe8
+    port_pin: PE8
+    package_pin: 39
+    circuit: servo-bus
+    signal: RX_CON
+    peripheral: {value: plain output, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08008880"]}
+    direction: out
+    active_level: {value: high, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800A268"]}
+    connected_to: U2 pin 4
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 39", "source:maker-schematic sheet 2, U2"]
+    note: "High: the board listens to the servo bus."
+
+  - id: mcu-pa9
+    port_pin: PA9
+    package_pin: 68
+    circuit: computer-link
+    signal: PA9
+    peripheral: {value: "USART1, transmit", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080066CE"]}
+    direction: out
+    active_level: n/a
+    connected_to: U12 pin 20 (its receive input)
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 68", "source:maker-schematic sheet 1, U12"]
+
+  - id: mcu-pa10
+    port_pin: PA10
+    package_pin: 69
+    circuit: computer-link
+    signal: PA10
+    peripheral: {value: "USART1, receive", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080066CE"]}
+    direction: in
+    active_level: n/a
+    connected_to: U12 pin 21 (its transmit output)
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 69", "source:maker-schematic sheet 1, U12"]
+
+  - id: mcu-pb10
+    port_pin: PB10
+    package_pin: 47
+    circuit: imu
+    signal: SCL
+    peripheral: {value: "plain output, switched by the program as an I2C clock", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800889A"]}
+    direction: out
+    active_level: n/a
+    connected_to: U3 pin 13 and P02 pin 4
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 47", "source:maker-schematic sheet 2, U3 and P02"]
+    note: Pulled up to 3V3 with 1 kohm (R11). Also the clock of the display.
+
+  - id: mcu-pb11
+    port_pin: PB11
+    package_pin: 48
+    circuit: imu
+    signal: SDA
+    peripheral: {value: "plain input and output, switched by the program as I2C data", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800889A"]}
+    direction: both
+    active_level: n/a
+    connected_to: U3 pin 14 and P02 pin 3
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 48", "source:maker-schematic sheet 2, U3 and P02"]
+    note: Pulled up to 3V3 with 1 kohm (R7). Also the data line of the display.
+
+  - id: mcu-pb12
+    port_pin: PB12
+    package_pin: 51
+    circuit: imu
+    signal: INT2
+    peripheral: {value: "EXTI line 12, rising edge", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080088AE"]}
+    direction: in
+    active_level: {value: high, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080088B4"]}
+    connected_to: U3 pin 9
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 51", "source:maker-schematic sheet 2, U3"]
+    note: The motion sensor signals each new reading here.
+
+  - id: mcu-pb6
+    port_pin: PB6
+    package_pin: 92
+    circuit: i2c
+    signal: SCL1
+    peripheral: {value: not set up, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080086F0"]}
+    direction: both
+    active_level: n/a
+    connected_to: P01 pin 4
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 92", "source:maker-schematic sheet 2, P01"]
+    note: Pulled up to 3V3 with 1 kohm (R1). Free for a firmware of your own.
+
+  - id: mcu-pb7
+    port_pin: PB7
+    package_pin: 93
+    circuit: i2c
+    signal: SDA1
+    peripheral: {value: not set up, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080086F0"]}
+    direction: both
+    active_level: n/a
+    connected_to: P01 pin 3
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 93", "source:maker-schematic sheet 2, P01"]
+    note: Pulled up to 3V3 with 1 kohm (R13). Free for a firmware of your own.
+
+  - id: mcu-pb14
+    port_pin: PB14
+    package_pin: 53
+    circuit: usb
+    signal: D-
+    peripheral: {value: "USB OTG HS, data minus", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08004054"]}
+    direction: both
+    active_level: n/a
+    connected_to: USB-1 pin 2
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 53", "source:maker-schematic sheet 2, USB-1"]
+
+  - id: mcu-pb15
+    port_pin: PB15
+    package_pin: 54
+    circuit: usb
+    signal: D+
+    peripheral: {value: "USB OTG HS, data plus", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08004054"]}
+    direction: both
+    active_level: n/a
+    connected_to: USB-1 pin 3
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 54", "source:maker-schematic sheet 2, USB-1"]
+
+  - id: mcu-pb0
+    port_pin: PB0
+    package_pin: 35
+    circuit: battery-sense
+    signal: VBAT_DAC
+    peripheral: {value: "ADC1, channel 8", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080083DE"]}
+    direction: in
+    active_level: n/a
+    connected_to: VIN through the divider R27 (100 kohm) and R26 (10 kohm)
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 35", "source:maker-schematic sheet 2, R26 and R27"]
+    note: The pin sees one eleventh of the supply voltage behind the power switch.
+
+  - id: mcu-pa8
+    port_pin: PA8
+    package_pin: 67
+    circuit: buzzer
+    signal: BUZZ
+    peripheral: {value: "plain output, switched by the interrupt of TIM12", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08009220"]}
+    direction: out
+    active_level: high
+    connected_to: Q3 through R32
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 67", "source:maker-schematic sheet 2, Q3 and BUZ1"]
+
+  - id: mcu-pd9
+    port_pin: PD9
+    package_pin: 56
+    circuit: buttons-and-lights
+    signal: LED1
+    peripheral: {value: plain output, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08008884"]}
+    direction: out
+    active_level: low
+    connected_to: light LED1
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 56", "source:maker-schematic sheet 1, LED1"]
+
+  - id: mcu-pd10
+    port_pin: PD10
+    package_pin: 57
+    circuit: buttons-and-lights
+    signal: LED2
+    peripheral: {value: not set up, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08008884"]}
+    direction: out
+    active_level: low
+    connected_to: light LED2
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 57", "source:maker-schematic sheet 1, LED2"]
+    note: Free for a firmware of your own.
+
+  - id: mcu-pd11
+    port_pin: PD11
+    package_pin: 58
+    circuit: buttons-and-lights
+    signal: LED3
+    peripheral: {value: not set up, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08008884"]}
+    direction: out
+    active_level: low
+    connected_to: light LED3
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 58", "source:maker-schematic sheet 1, LED3"]
+    note: Free for a firmware of your own.
+
+  - id: mcu-pe1
+    port_pin: PE1
+    package_pin: 98
+    circuit: buttons-and-lights
+    signal: K1
+    peripheral: {value: plain input, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800F42E"]}
+    direction: in
+    active_level: low
+    connected_to: button K1
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 98", "source:maker-schematic sheet 1, K1"]
+    note: Pulled up to 3V3 with 10 kohm (R20). The firmware file switches no pull-up of the chip on.
+
+  - id: mcu-pe0
+    port_pin: PE0
+    package_pin: 97
+    circuit: buttons-and-lights
+    signal: K2
+    peripheral: {value: plain input, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800F444"]}
+    direction: in
+    active_level: low
+    connected_to: button K2
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 97", "source:maker-schematic sheet 1, K2"]
+    note: Pulled up to 3V3 with 10 kohm (R19). The firmware file switches no pull-up of the chip on.
+
+  - id: mcu-pa13
+    port_pin: PA13
+    package_pin: 72
+    circuit: debug
+    signal: SWDIO
+    peripheral: debug port of the chip
+    direction: both
+    active_level: n/a
+    connected_to: J1 pin 3
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 72", "source:maker-schematic sheet 1, J1"]
+
+  - id: mcu-pa14
+    port_pin: PA14
+    package_pin: 76
+    circuit: debug
+    signal: SWDCLK
+    peripheral: debug port of the chip
+    direction: in
+    active_level: n/a
+    connected_to: J1 pin 4
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 76", "source:maker-schematic sheet 1, J1"]
+
+  - id: mcu-ph0
+    port_pin: PH0
+    package_pin: 12
+    circuit: clock
+    signal: OSCIN
+    peripheral: clock input
+    direction: in
+    active_level: n/a
+    connected_to: crystal Y1
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 12", "source:maker-schematic sheet 1, Y1"]
+
+  - id: mcu-ph1
+    port_pin: PH1
+    package_pin: 13
+    circuit: clock
+    signal: OSCOUT
+    peripheral: clock output
+    direction: out
+    active_level: n/a
+    connected_to: crystal Y1
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 13", "source:maker-schematic sheet 1, Y1"]
+
+  - id: mcu-nrst
+    port_pin: NRST
+    package_pin: 14
+    circuit: start-up
+    signal: NRST
+    peripheral: reset pin
+    direction: both
+    active_level: low
+    connected_to: button RST, and Q5 through D5
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 14", "source:maker-schematic sheet 1, RST, Q5 and D5"]
+    note: Pulled up to 3V3 with 10 kohm (R9). The chip can also pull it low itself.
+
+  - id: mcu-boot0
+    port_pin: BOOT0
+    package_pin: 94
+    circuit: start-up
+    signal: BOOT0
+    peripheral: start mode pin
+    direction: in
+    active_level: high
+    connected_to: button BOOT, and Q4 through R2
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 94", "source:maker-schematic sheet 1, BOOT, Q4 and R6"]
+    note: "Pulled to ground with 10 kohm (R6). High at a restart: the chip starts its manufacturer's program loader."
+
+  - id: mcu-pb2
+    port_pin: PB2
+    package_pin: 37
+    circuit: start-up
+    signal: BOOT1
+    peripheral: start mode pin
+    direction: in
+    active_level: n/a
+    connected_to: ground through R5 (10 kohm)
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 pin 37", "source:maker-schematic sheet 1, R5"]

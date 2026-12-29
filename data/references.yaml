@@ -1,0 +1,4095 @@
+about: One record per document or code base outside this repository that a fact here rests on or that is worth reading about a part.
+plain_list: true
+open_ended: true
+fields:
+  title: {type: string, required: true, meaning: "The document's own title, or a plain description if it has none."}
+  short: {type: string, meaning: "A short name for table cells and lists, such as 'QMI8658A data sheet'. Without it the title is used."}
+  kind: {type: string, required: true, values: [data-sheet, reference-manual, design-guide, application-note, standard, software-documentation, maker-publication, product-page, source-code, firmware, community], meaning: "What sort of document it is. maker-publication: what Hiwonder publishes other than code, firmware and product pages. firmware: a compiled program for a board or device."}
+  publisher: {type: string, required: true, meaning: "Who publishes it."}
+  url: {type: string, required: true, meaning: "Where it was read: the publisher's own address, not a copy on another site."}
+  version: {type: string, required: true, meaning: "The revision, commit or date that identifies the edition that was read."}
+  document_number: {type: string, meaning: "The publisher's own number for it, which finds it again when the link is dead."}
+  archive: {type: string, meaning: "Address of a dated copy of the same edition in a public web archive."}
+  date_read: {type: string, required: true, meaning: "The day somebody opened the link and saw this edition, such as 2026-12-28. Never a guess."}
+  terms: {type: string, meaning: "The license or terms found on it, quoted, or 'none found'. Required when something is copied or quoted from it."}
+  how_used: {type: string, values: [copied, short-quote, restated, redrawn, link-only], meaning: "What this repository does with it. See NOTICE.md."}
+  covers: {type: string, meaning: "What it is used for here."}
+records:
+  - id: maker-code
+    title: Hiwonder/ROSpider on GitHub, branch Jetson_Nano_ROS2
+    short: Hiwonder's code
+    kind: source-code
+    publisher: Hiwonder
+    url: https://github.com/Hiwonder/ROSpider
+    version: commit 0df62456a4b9d780077ccf8d1a7fb6b177e92e7b of 2026-12-14
+    date_read: "2026-12-28"
+    terms: "MIT License, Copyright (c) 2026 Hiwonder (LICENSE file at the root). Most packages' own manifests declare no license yet; three state Apache-2.0. Compiled third-party files in it may carry other terms."
+    how_used: copied
+    covers: The maker's ROS 2 workspace. An interface definition may be printed unchanged on a page, marked as the maker's; the message and service definitions are copied unchanged into upstream/. Other code is cited by file and function.
+
+  - id: maker-manual
+    title: ROSpider documentation, Jetson Nano version
+    short: Hiwonder's manual
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/ROSpider/en/jetson-nano-version/
+    version: as published in December 2026
+    date_read: "2026-12-28"
+    terms: none found
+    how_used: restated
+    covers: The maker's manual in eleven chapters and an appendix. Facts are restated in this spec's own words and cited by section.
+
+  - id: maker-schematic
+    title: ROSpider control board schematic, revision V1.0, dated 2025-07-07, two sheets
+    short: Hiwonder's schematic
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/ROSpider/en/jetson-nano-version/docs/Appendix.html
+    version: V1.0 of 2025-07-07
+    date_read: "2026-12-28"
+    terms: none found
+    how_used: redrawn
+    covers: Chips, nets and connectors of the control board. Connections are restated as tables and drawn anew; the file itself is only linked (through the manual's appendix). In the maker's download folder it is SCH_Ros pider Controller V1.0.pdf under 4. Hardware Materials (409056 bytes).
+
+  - id: maker-product-page
+    title: ROSpider product page
+    short: Hiwonder's product page
+    kind: product-page
+    publisher: Hiwonder
+    url: https://www.hiwonder.com/products/rospider
+    version: as published in December 2026
+    date_read: "2026-12-28"
+    terms: none found
+    how_used: restated
+    covers: Nominal specifications and the kits on sale.
+
+  - id: maker-forum
+    title: Hiwonder forum
+    kind: community
+    publisher: Hiwonder
+    url: https://forum.hiwonder.com
+    version: topics as read on the date given
+    date_read: "2026-12-28"
+    terms: none found
+    how_used: restated
+    covers: Replies by the maker's staff, cited by topic number.
+
+  # ---- Hiwonder's manual, downloads and code
+
+  - id: maker-manual-chapter-1
+    title: "1. ROSpider User Manual"
+    short: Hiwonder's manual, chapter 1
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/ROSpider/en/jetson-nano-version/docs/1_ROSpider_User_Manual.html
+    version: undated, last changed 2026-12-02
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "The robot itself: assembly and wiring, first use and charging, development set-up, quick mapping, software layout, the hardware (section 1.8) and writing the system image. The PDF in the maker's download folder (109 pages, created 2026-08-26) has the same text; a page number in a citation means that PDF, a section number holds for both."
+
+  - id: maker-manual-chapter-2
+    title: "2. Motion Control Course"
+    short: Hiwonder's manual, chapter 2
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/ROSpider/en/jetson-nano-version/docs/2_Motion_Control_Course.html
+    version: undated, last changed 2026-12-02
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Gaits, movement and speed, the OLED display, the PC software and action editing, IMU calibration, leg coordinates, inverse kinematics, posture and self-balancing. The PDF in the maker's download folder (97 pages, created 2026-04-01) has the same text; a page number in a citation means that PDF, a section number holds for both.
+
+  - id: maker-manual-chapter-3
+    title: "3. LiDAR Course"
+    short: Hiwonder's manual, chapter 3
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/ROSpider/en/jetson-nano-version/docs/3_LiDAR_Course.html
+    version: undated, last changed 2026-12-02
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: How the lidar measures, and the obstacle avoidance, following and guarding programs. The text does not name the lidar's model. The PDF in the maker's download folder (10 pages, created 2026-04-01) has the same text; a page number in a citation means that PDF, a section number holds for both.
+
+  - id: maker-manual-chapter-4
+    title: "4. Camera Basic Course"
+    short: Hiwonder's manual, chapter 4
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/ROSpider/en/jetson-nano-version/docs/4_Camera_Basic_Lesson.html
+    version: undated, last changed 2026-12-02
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: The depth camera and the USB camera. The page holds little more than links to the camera's own documentation and to the USB camera's folder; there is no PDF of it.
+
+  - id: maker-manual-chapter-5
+    title: "5. Mapping and Navigation Course"
+    short: Hiwonder's manual, chapter 5
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/ROSpider/en/jetson-nano-version/docs/5_Mapping_and_Navigation_Course.html
+    version: undated, last changed 2026-12-02
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Mapping and navigation. The PDF in the maker's download folder (44 pages, created 2026-04-01) has the same text; a page number in a citation means that PDF, a section number holds for both.
+
+  - id: maker-manual-chapter-6
+    title: "6. ROS+OpenCV Course"
+    short: Hiwonder's manual, chapter 6
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/ROSpider/en/jetson-nano-version/docs/6_ROS+OpenCV_Course.html
+    version: undated, last changed 2026-12-02
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "The camera examples: color thresholds, recognition and tracking, AprilTag markers, augmented reality and line following. The PDF in the maker's download folder (54 pages, created 2026-04-01) has the same text; a page number in a citation means that PDF, a section number holds for both."
+
+  - id: maker-manual-chapter-7
+    title: "7. ROS + Machine Learning Course"
+    short: Hiwonder's manual, chapter 7
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/ROSpider/en/jetson-nano-version/docs/7_ROS+Machine_Learning_Course.html
+    version: undated, last changed 2026-12-02
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: The machine-learning and MediaPipe examples. The PDF in the maker's download folder (60 pages, created 2026-04-01) has the same text; a page number in a citation means that PDF, a section number holds for both.
+
+  - id: maker-manual-chapter-8
+    title: "8 Robotic Arm Vision Applications"
+    short: Hiwonder's manual, chapter 8
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/ROSpider/en/jetson-nano-version/docs/8_Robotic_Arm_Vision_Applications.html
+    version: undated, last changed 2026-12-02
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: The arm programs that use the camera. Section 8.1 is about correcting servo offsets. The PDF in the maker's download folder (53 pages, created 2026-04-01) has the same text; a page number in a citation means that PDF, a section number holds for both.
+
+  - id: maker-manual-chapter-9
+    title: "9. Voice Control Course"
+    short: Hiwonder's manual, chapter 9
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/ROSpider/en/jetson-nano-version/docs/9_Voice_Control_Course.html
+    version: undated, last changed 2026-12-02
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Setting up the voice devices, wake words, the six-microphone array and moving by voice. The PDF in the maker's download folder (16 pages, created 2026-05-13) has the same text but for one passage at the end of section 9.1; a page number in a citation means that PDF, a section number holds for both.
+
+  - id: maker-manual-chapter-10
+    title: "10. Movelt & Gazebo Simulation"
+    short: Hiwonder's manual, chapter 10
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/ROSpider/en/jetson-nano-version/docs/10_Movelt_&_Gazebo_Simulation.html
+    version: undated, last changed 2026-12-02
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: The virtual machine, the robot model, MoveIt 2 and Gazebo. The page's own title spells MoveIt with an l. The PDF in the maker's download folder (73 pages, created 2026-04-01) has the same text; a page number in a citation means that PDF, a section number holds for both.
+
+  - id: maker-manual-chapter-11
+    title: "11. Large AI Model Courses"
+    short: Hiwonder's manual, chapter 11
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/ROSpider/en/jetson-nano-version/docs/11_Large_AI_Model_Course.html
+    version: undated, last changed 2026-12-02
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: The programs that use large language and vision models. The PDF in the maker's download folder (118 pages, created 2026-04-01) has the same text; a page number in a citation means that PDF, a section number holds for both.
+
+  - id: maker-manual-source
+    title: Hiwonder-docs/ROSpider
+    short: Source of Hiwonder's manual
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://github.com/Hiwonder-docs/ROSpider
+    version: branch Jetson_Nano at b10339d, 2026-07-13
+    date_read: "2026-12-29"
+    terms: none found (no license file detected by GitHub)
+    how_used: link-only
+    covers: The text of the manual's chapters as files with a history. Use it to cite one fixed edition of a page; the pages online may be newer.
+
+  - id: maker-download-folder
+    title: Jetson Nano Version (Google Drive folder, linked as 'ROSpider Resources')
+    short: Hiwonder's download folder
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/16146f_RCAapVrkL4OKF5-CwgUN1dSrgG?usp=sharing
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found on the folder
+    how_used: restated
+    covers: "The public folder that the manual's appendix links to: the manual as PDFs, the simulation package, voice module and microphone files, the phone and PC programs, the control board's firmware file and its schematic. The files used here have entries of their own. The system image is not in it; the maker sends that on request. No CAD file of the robot is in it."
+
+  - id: maker-hardware-materials-folder
+    title: "4. Hardware Materials (Google Drive folder)"
+    short: Hiwonder's hardware materials
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1SHBySUxUyhu8klCVsFCp_3jWskAuYuTP?usp=sharing
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: The part of the download folder that manual section 1.8 points to. It holds the control board's schematic and files on the microphone array.
+
+  - id: maker-code-issue-1
+    title: Asymmetric RM leg geometry in rospider_description
+    short: Issue 1 on Hiwonder's code
+    kind: community
+    publisher: Hiwonder's GitHub page, an owner's report
+    url: https://github.com/Hiwonder/ROSpider/issues/1
+    version: opened 2026-08-06, still open and unanswered
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: An owner's report that the right middle foot of the official robot model sits higher than the others and that joint limits are not mirrored. A separate student team reports the same foot fault (rospider-2nd-model-audit).
+
+  - id: maker-code-pull-request-2
+    title: "ros_robot_controller: fix recv thread self-restart crash at boot"
+    short: Pull request 2 on Hiwonder's code
+    kind: community
+    publisher: Hiwonder's GitHub page, an owner's change
+    url: https://github.com/Hiwonder/ROSpider/pull/2
+    version: opened 2026-08-19, still open and unanswered
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: "An owner's account and repair of a fault in the control board driver: a read timeout early in start-up ends reception for good. Seen on a robot with an Orin Nano."
+
+  - id: maker-code-pull-request-3
+    title: "ros_robot_controller: fix get_state crash on voltage/torque_state query"
+    short: Pull request 3 on Hiwonder's code
+    kind: community
+    publisher: Hiwonder's GitHub page, an owner's change
+    url: https://github.com/Hiwonder/ROSpider/pull/3
+    version: opened 2026-08-19, still open and unanswered
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: An owner's account and repair of a fault that stops the control board driver when servo voltage or torque state is asked for. A second team reports the same cause.
+
+  - id: maker-control-board-firmware
+    title: ROSpiderControllerM4.hex, the control board's program
+    short: Hiwonder's firmware file
+    kind: firmware
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1x2RcuUkIEQYc_9_RidU_1wyH5PczCoSn#ROSpiderControllerM4.hex
+    version: no version stated; 295853 bytes, sha256 d5cac1d133d90ec6110f015cfd20cb748b33c4870a4348913efe112984a1e923
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "The program that the maker publishes for the ROSpider's control board: which commands it answers, pins, IMU settings, display, buttons, buzzer, battery alarm. In the download folder under 2. Softwares, 4. Firmware Download Tool. Cited by address in the chip's memory. The examined board probably holds another version (inferred)."
+
+  - id: maker-control-board-installation-guide
+    title: ROSpider Controller Installation Guide
+    short: Hiwonder's computer installation guide
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1HM3E9xxl7PZJHqrnvMKtVOu6GwA3-yYU#ROSpider%20Controller%20Installation%20Guide.pdf
+    version: created 2026-05-14, 5 pages, sha256 d74924f079988f55cf2f671d10c6c373b36cf817c999d4e530ced7d94d030f35
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Pictures of the cables between the control board and each computer (page 3 for the Jetson Nano), and of the order in which the computer and its boards are mounted. Not part of the web manual.
+
+  - id: maker-assembly-videos
+    title: ROSpider ROS2 Tutorials (YouTube playlist)
+    short: Hiwonder's assembly videos
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://www.youtube.com/playlist?list=PLFbzd0m6AcmKRgvwlMZkxmDms8BGc_XYk
+    version: 3 videos, published 2026-03-13
+    date_read: "2026-12-29"
+    terms: not read (YouTube's terms)
+    how_used: restated
+    covers: "Video 1 mounts the arm (1:27), video 2 the depth camera (1:58), video 3 joins the cables and the battery (3:46). The best source for the routes of the cables, the plugs and the battery pack. Watched without sound; seen were video 1 except 0:48 to 0:53, video 2 up to 1:28, and video 3 except short gaps. The robot in them has a Jetson Orin computer and the six-microphone array."
+
+  - id: maker-system-image-notice
+    title: Important Notice (system image and source code)
+    short: Hiwonder's notice on the system image
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1QUbFZpGfYVjWeUPN7r8Nz1EgTxNAuO9s#Important%20Notice.pdf
+    version: created 2025-09-25, 1 page, sha256 22af186f099b19f7ab8a271eb92676aea0d8602983713060404728a8f9c8ca89
+    date_read: "2026-12-29"
+    terms: "It states terms for the system image and source code given to customers: personal use only, no public sharing or redistribution"
+    how_used: restated
+    covers: The maker's conditions for the system image and source code that customers receive.
+
+  - id: maker-android-app
+    title: WonderNex-V1.1.3.apk, the phone program for Android
+    short: Hiwonder's phone program (Android)
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1SzHDghipgb-eiQit991knCaPnlXYtHrh#WonderNex-V1.1.3.apk
+    version: 1.1.3 (version code 6), 15306337 bytes, sha256 01b66e8bb6448bc65c6e9910289f1b1a45e85bcbf4ec498a7e53b1d3c798cce2
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "The phone program that controls the ROSpider and other Hiwonder robots: the topics and services it uses. Its code was read, the program was not run."
+
+  - id: maker-iphone-app
+    title: WonderNex (App Store entry)
+    short: Hiwonder's phone program (iPhone)
+    kind: product-page
+    publisher: Shenzhen Hiwonder Technology Co.,Ltd
+    url: https://apps.apple.com/us/app/wondernex/id6474991135
+    version: 1.1.2, 2026-04-17
+    date_read: "2026-12-29"
+    terms: not read (Apple's App Store terms)
+    how_used: link-only
+    covers: That the phone program exists for the iPhone, and its version. Only the store's entry was read, not the program.
+
+  - id: maker-pc-program
+    title: RoSpider Terminal Setup 1.0.0.exe, the PC program
+    short: Hiwonder's PC program
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1bSe7b36dKtH4FgoWORtREqIzb5oGVoOl#RoSpider%20Terminal%20Setup%201.0.0.exe
+    version: 1.0.0, 59145879 bytes, sha256 96ecddec9c4822ae84744008e1472d45ef5269fd038010a1f44dd86bfdd9cf3c
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "The Windows program that drives walking and body posture over the network: the topics and messages it sends. Its code was read, the program was not run."
+
+  - id: maker-simulation-package
+    title: "simulations.zip: robot model, MoveIt set-up and Gazebo package"
+    short: Hiwonder's simulation package
+    kind: source-code
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/14vpqxGBRmrJOEMnqXS1iwp8ipDndMqwE#simulations.zip
+    version: newest file of 2025-11-27, 35447346 bytes, sha256 b32878669e1edc6911f76f608499ab9e3132cf65fa6542eeda179fa9fdc344a8
+    date_read: "2026-12-29"
+    terms: No license file. robot_moveit_config's manifest says BSD; the other two say TODO
+    how_used: restated
+    covers: The packages rospider_description, robot_moveit_config and robot_gazebo for the simulation of manual chapter 10. The public code repository lacks robot_gazebo.
+
+  - id: maker-simulation-settings-file
+    title: ".typerc, the settings file for the simulation computer"
+    short: Hiwonder's published .typerc
+    kind: source-code
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/14vpqxGBRmrJOEMnqXS1iwp8ipDndMqwE#.typerc
+    version: V1.1.0 of 2025-11-25 by its own text, 1272 bytes, sha256 4e065a2d8a1592eb3fb9cb936419debacc12a26ea895196e3c69c04fa76f763e
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: The published edition of the file in which the robot's kit, sensors, language and ROS 2 domain are set. The examined robot has a later one with other values.
+
+  - id: maker-ring-microphone-lesson
+    title: Voice Control Basic Lesson (Ring Microphone Array)
+    short: Hiwonder's six-microphone lesson
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1Ib3wfkAgFY-vOEgbZ7Meo_GLffUSkEJT#Voice%20Control%20Basic%20Lesson%20%28Ring%20Microphone%20Array%29.pdf
+    version: V1.0, created 2025-06-07, 61 pages, sha256 1877cc479b12b2e7629a04aea7f159fdd6d478b1812020743521921b88bc4dcd
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "The six-microphone ring and its processing board of the Ultimate kit: connectors, supply, serial settings, wake word and offline recognition."
+
+  - id: maker-ring-microphone-package
+    title: xf_mic.zip, software for the six-microphone array
+    short: Hiwonder's six-microphone package
+    kind: source-code
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1Ib3wfkAgFY-vOEgbZ7Meo_GLffUSkEJT#xf_mic.zip
+    version: undated, 28658149 bytes, sha256 60538e10ef4d6b9ff7109b2cbc2ae53f5859159648730344272b7b3a6cabbc17
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: The array's software for a Linux PC, with compiled libraries of iFLYTEK. It is not the package that runs on the robot.
+
+  - id: wch-ch341ser-linux-source
+    title: CH341SER_LINUX.ZIP, Linux driver for the CH341 serial chip
+    short: CH341 Linux driver
+    kind: source-code
+    publisher: WCH; offered by Hiwonder
+    url: https://drive.google.com/drive/folders/1Ib3wfkAgFY-vOEgbZ7Meo_GLffUSkEJT#CH341SER_LINUX.ZIP
+    version: V1.7 of 2023-07, 12754 bytes, sha256 6c4323322cecf862bed187e99c6c89124cfb4544eba1c89d1ffd9e7370f7889c
+    date_read: "2026-12-29"
+    terms: GPL, by its own text
+    how_used: link-only
+    covers: Which USB serial chips this driver serves. The chip on the control board is not among them, and the robot does not need it.
+
+  - id: maker-wonderecho-pro-introduction
+    title: 01 Introduction to WonderEcho Pro
+    short: WonderEcho Pro introduction
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1S47vnylPc1XAn9dw2Fh0oJ-lW4AABC5e#01%20Introduction%20to%20WonderEcho%20Pro.pdf
+    version: created 2025-06-24, 4 pages, sha256 74bb4b0c37cbd7c3002eecca681c2d2a1a4f7a2f8bea7277d337c51307331db5
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "The voice box of the Advanced kit: chip, supply, loudspeaker power, recording and playback test."
+
+  - id: maker-wonderecho-pro-flashing-guide
+    title: 02 Firmware Flashing (WonderEcho Pro)
+    short: "WonderEcho Pro: writing its firmware"
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1S47vnylPc1XAn9dw2Fh0oJ-lW4AABC5e#02%20Firmware%20Flashing.pdf
+    version: created 2025-11-21, 5 pages, sha256 b87f4c7fcc85c4fa52857968c7572679bb334b1ed6833949c9264754e6888c32
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Writing the voice box's firmware from a Windows computer, its serial settings, and the bytes it sends for the wake word.
+
+  - id: maker-wonderecho-pro-firmware-guide
+    title: 03 Firmware Creation (WonderEcho Pro)
+    short: "WonderEcho Pro: making its firmware"
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1S47vnylPc1XAn9dw2Fh0oJ-lW4AABC5e#03%20Firmware%20Creation.pdf
+    version: created 2025-11-21, 6 pages, sha256 71b9db6e4886d7a0610c6da8b1400e7ebb17e75201671fbff1b56255765a9bc5
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Making firmware with other wake words and command words on the chip maker's web site, and the pin settings to choose there.
+
+  - id: maker-wonderecho-pro-command-words
+    title: Command Word Broadcast Protocol English Template.xlsx
+    short: WonderEcho Pro command words
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1uPCn1fHNMGI6yQcPxhgbKaGdD7EqH3RN#Command%20Word%20Broadcast%20Protocol%20English%20Template.xlsx
+    version: undated, 19417 bytes, sha256 0969801f37cf87b0e437797125f74ccc5044eee8e9ad6292e8a8e0ac2e149fd5
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: The words that the published English firmware of the voice box knows, and the bytes it sends for each.
+
+  - id: maker-wonderecho-pro-firmware
+    title: English firmware (wake word hello hiwonder).bin
+    short: WonderEcho Pro firmware file
+    kind: firmware
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1uPCn1fHNMGI6yQcPxhgbKaGdD7EqH3RN#English%20firmware%20%28wake%20word%20hello%20hiwonder%29.bin
+    version: undated, 1505191 bytes, sha256 4c611a915ec136bf7e0358ed053562d9c3818b951e9f89383eaf71135f03637c
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: The English firmware for the voice box. Only the readable texts in it were looked at; its words are not the ones that the robot's voice program expects.
+
+  - id: maker-wonderecho-pro-factory-firmware-folder
+    title: Appendix (Google Drive folder linked from manual chapter 11 as 'Source Code')
+    short: WonderEcho Pro factory firmware folder
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1Na86By9er9Jj1_1YXz3sxAwePrIgSUcN
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Tools, two factory firmware files (English and Chinese) for the voice box, and their two word lists as spreadsheets. The word lists and the readable texts of the firmware files were read. In both, the numbers mean other words than the robot's voice program expects. In spite of the link's name there is no source code in it.
+
+  - id: maker-camera-course-folder
+    title: 4. Monocular and Depth Camera Foundation Course (Google Drive folder)
+    short: Hiwonder's camera course folder
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/170wPjYTfC_3B_QpXjIbL8LHh10Hh2qCQ
+    version: undated; its PDFs are of 2025
+    date_read: "2026-12-29"
+    terms: none found on the folder; driver files in it say all rights reserved
+    how_used: link-only
+    covers: Courses for the depth camera and the USB camera, driver source for ROS 1 and ROS 2, and the camera maker's viewer programs. It holds what the two broken shortcuts in folder 4 of the Jetson Nano download folder should lead to.
+
+  - id: maker-depth-camera-introduction
+    title: 1 Introduction to Deptrum Depth Camera
+    short: Hiwonder's depth camera introduction
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1bd7zg2JFq-uzFDHSLXaKPBB5euOoWMF-#1%20Introduction%20to%20Deptrum%20Depth%20Camera.pdf
+    version: created 2025-07-25, 3 pages, sha256 42ba7ef0883bc8c229d8b39a2e52fcc44a48d62ff9785ef840e726de5c8f07e9
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: The Aurora 930's parts and specification table in the camera course, with its working range.
+
+  - id: maker-usb-camera-introduction
+    title: 1. Monocular Camera Introduction
+    short: Hiwonder's USB camera introduction
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/11e-FhxtnCvKmplEkv_zn7u1UKFz-VsZ3#1.%20Monocular%20Camera%20Introduction.pdf
+    version: created 2025-09-04, 4 pages, sha256 3c0dbc078502b829be7bbf55ff96d032025dff815a3e4dca5161ccca03fe7b3a
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: The USB camera of the Starter kit, for three lens angles. The examined robot has the depth camera instead.
+
+  - id: maker-orin-manual
+    title: ROSpider documentation, Jetson Orin Nano version
+    short: Hiwonder's manual for the Orin robot
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/ROSpider/en/jetson-orin-nano-version/
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: "The manual's edition for the robot with a Jetson Orin Nano. For comparison only: the examined robot has a Jetson Nano."
+
+  - id: maker-orin-download-folder
+    title: Jetson Orin Nano/NX Version (Google Drive folder)
+    short: Hiwonder's download folder for the Orin robot
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1QyAc-yD6L8jeZ0Vc2YKaD2uVBy3EqQrz
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found on the folder
+    how_used: link-only
+    covers: The same collection for the robot with an Orin computer. It holds the same control board firmware file and schematic, and the complete camera course.
+
+  - id: maker-dimension-drawing
+    title: ROSpider dimension drawing (picture on the product page)
+    short: Hiwonder's dimension drawing
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://cdn.shopify.com/s/files/1/0084/2799/5187/files/23_9e091d6f-2760-4c2a-b608-6fb70c047dba.jpg?v=1769676007
+    version: undated, sha256 dab163099c3a812606604677166f4f550c8125cf5de7448194c1acd852c463bd
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "Outside measures of the robot: body, legs, span, height with the arm up, arm length, and the gripper's opening and width."
+
+  # ---- Hiwonder's servos
+
+  - id: maker-servo-bus-protocol
+    title: Hiwonder Bus Servo Communication Protocol
+    short: Servo bus protocol
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/file/d/1wR6NWLr1TcPvh_012u4zjvfGjVVfKp0N/view
+    version: created 2024-09-21, 14 pages, sha256 c6ed885f2c41fe1430feadfe3ad5120adea9c610cc2278fc05b0aebfdabefdb2
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "The protocol of the serial servo bus: packet layout, checksum, IDs and every read and write command. This copy is from the HX-35H's folder; the text does not name the servo models. The HTS-20H's folder holds the same file. The copies in the HX-12H's folder and in the control board family's lesson 8 (created 2022-04-25) have the same text but lack one note of this copy, which says that a new command interrupts a movement that has not ended."
+
+  - id: maker-hx-35h-user-manual
+    title: HX-35H Bus Servo User Manual
+    short: HX-35H manual
+    kind: data-sheet
+    publisher: Hiwonder
+    url: https://drive.google.com/file/d/1NM7Qvqyyc-qNU054FJVZveecqaI4n8qw/view
+    version: V1.0, 29 pages
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: "Specification table, pins, precautions and load advice for the HX-35H servo. Its pictures show the horn at counts 0, 500 and 1000 and the settings of an example servo; chapter 5 sets ID, limits and offset with the debugging board."
+
+  - id: maker-hts-20h-user-manual
+    title: HTS-20H Bus Servo User Manual
+    short: HTS-20H manual
+    kind: data-sheet
+    publisher: Hiwonder
+    url: https://drive.google.com/file/d/1UNgWBTKp3utgtp-Rukco7lT60LEUapnY/view
+    version: V1.0, 30 pages
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Specification table, pins, precautions and load advice for the HTS-20H servo.
+
+  - id: maker-hx-12h-user-manual
+    title: HX-12H Bus Servo User Manual
+    short: HX-12H manual
+    kind: data-sheet
+    publisher: Hiwonder
+    url: https://drive.google.com/file/d/1r_L8-aj1H0S94IMv0RAg3v7i0OkexT0r/view
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Specification table, pins and Arduino examples for the HX-12H servo.
+
+  - id: maker-hx-35h-product-page
+    title: Hiwonder HX-35H Serial Bus High Voltage Servo
+    short: HX-35H product page
+    kind: product-page
+    publisher: Hiwonder
+    url: https://www.hiwonder.com/products/hx-35h
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: A second specification table. Voltage, no-load current and size differ from the user manual, which is the better source. Its pictures include a dimension drawing and one of the horns and screws.
+
+  - id: maker-hts-20h-product-page
+    title: Hiwonder HTS-20H Serial Bus High Voltage Servo
+    short: HTS-20H product page
+    kind: product-page
+    publisher: Hiwonder
+    url: https://www.hiwonder.com/products/hts-20h
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: A second specification table. The weight differs from the user manual, which is the better source.
+
+  - id: maker-hx-12h-product-page
+    title: Hiwonder HX-12H Serial Bus High Voltage Servo
+    short: HX-12H product page
+    kind: product-page
+    publisher: Hiwonder
+    url: https://www.hiwonder.com/products/hx-12h
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: A second specification table. Its voltage and torque contradict the page's own title and the user manual, which is the better source.
+
+  - id: maker-servo-folder
+    title: Hiwonder Serial Bus Servo (Google Drive folder)
+    short: Hiwonder's servo folder
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1yaZ8iRYgWncdHPopioo7OYuHoGhrMxCi?usp=sharing
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: One folder per servo model with its manual, the protocol, the debugging board's manual and schematic, examples for several computers, and 3-D models of servos and brackets.
+
+  - id: maker-hx-35h-3d-model
+    title: HX-35H.stp, 3-D model of the HX-35H
+    short: HX-35H 3-D model
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1_tpJxnGVpeM9kDzE4QAY48hutJIl4CJP#HX-35H.stp
+    version: 7350909 bytes, sha256 75247d0c58bb891642abfab696f87857bc05465656da9aeb095a9b437e969894
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Shape and measures of the HX-35H with its metal horns. The same folder holds three brackets for it.
+
+  - id: maker-hts-20h-3d-model
+    title: HTS-20H.stp, 3-D model of the HTS-20H
+    short: HTS-20H 3-D model
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1Jg3rr1bHqlsrXCy77NkF_iNH-kvabgvT#HTS-20H.stp
+    version: 8491531 bytes, sha256 e75fcaaf7c6a484d70732f41d8d034890612e17bf0c2a8f0d64cf6303c641324
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Shape and measures of the HTS-20H's body with its mounting ears and three sockets.
+
+  - id: maker-hx-12h-3d-model
+    title: 0_DS-LH8A_stp.stp, 3-D model of the HX-12H
+    short: HX-12H 3-D model
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/18tfe3FYh8atPqspz2GA8Oftxx52cNQA0#0_DS-LH8A_stp.stp
+    version: 2022-01-10, 2402102 bytes, sha256 79003e23c18b3ef5e0044dd3cd77dd6d9de0c069d4bd8a638c04e327ba3b0f12
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Shape and measures of the HX-12H with its horns, motor and gears. The file bears another type name but lies in the HX-12H's folder.
+
+  - id: maker-servo-debug-board-manual
+    title: Servo Debugging Board User Manual
+    short: Servo debugging board manual
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1aN-HyCQpXY6WlqDwE30ecHcXu8R1BxdS#Servo%20Debugging%20Board%20User%20Manual.pdf
+    version: V1.0, created 2024-09-21, 22 pages, sha256 c04dd46b3b4ec4a36c0e38fa347160708497aaf9bdba0f43e2d0459d6aed3309
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "The BusLinker V2 board and the Windows program Bus Servo Terminal, with which one servo at a time is read and set: ID, limits, alarms, light, offset."
+
+  - id: maker-servo-debug-board-schematic
+    title: Schematic Diagram for Debugging Board
+    short: Servo debugging board schematic
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1QYqTrM3dYajJ5f5t7PsK_riE_VOobWUt#Schematic%20Diagram%20for%20Debugging%20Board.JPG
+    version: undated, sha256 ed9737bc208d1c7ce1d50f008dc433948c0c2685a6e37cb94dce72ceb71c3f2e
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: The circuit of the BusLinker board, with the pin order of its servo sockets.
+
+  - id: maker-servo-driving-circuit-guide
+    title: Servo Secondary Development-Driving Circuit Instruction
+    short: Servo driving circuit guide
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1nYdyOBrV4LQEjBDFGiHTb9yw-bD2LAx6#Servo%20Secondary%20Development-Driving%20Cuircuit%20Instruction%20.pdf
+    version: V1.0, created 2024-09-21, 8 pages, sha256 e74874ce49c84ddf0af494e044ddc54ae682060eee48668d653cf14498a8acec
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: How to build a circuit that drives the servo bus, and the supply current to allow for each servo. From the HX-35H's folder.
+
+  - id: maker-servo-wire-specification
+    title: Wire Specification
+    short: Servo cable types
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1D73JTO6mecfFVXBRFmzTqvqdP-nhZKh3#Wire%20Specification.pdf
+    version: created 2024-09-21, 3 pages, sha256 b1e2c8d1fe2e381ada76cf1974177ad14e3a50a7ed9dc6a43a9cb0115c2ef34f
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: The names of the servo cables and their connectors. From the HX-35H's folder.
+
+  - id: maker-servo-id-setting-guide
+    title: Servo ID Setting Method (BusLinker Debugging Board)
+    short: Servo ID setting guide
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1QCxap8D4mqGYGRTbqA97uHhhzbMHkmtm#Servo%20ID%20Setting%20Method.pdf
+    version: created 2024-06-25, 11 pages, sha256 357d5489985713ab0fc988f96cdc7de56bff86a1ad1b92f88512caaaf54eede9
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Giving a servo its ID with the BusLinker board. Its example is another servo with a lower supply voltage than the ROSpider's.
+
+  - id: maker-buslinker-v3-documentation
+    title: BusLinker Documentation (Hiwonder-docs/BusLinker-vite)
+    short: BusLinker V3 manual
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://github.com/Hiwonder-docs/BusLinker-vite
+    version: commit e9e9066, 2026-12-02
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: The newer debugging board V3.0 with the program ServoStudio, for servos with a magnetic encoder. Not shown to work with the ROSpider's servos.
+
+  - id: maker-servo-sdk-source
+    title: Hiwonder/hiwonder-servo-sdk
+    short: Hiwonder's servo SDK
+    kind: source-code
+    publisher: Hiwonder
+    url: https://github.com/Hiwonder/hiwonder-servo-sdk
+    version: branch main, commit 07ca3dd, 2026-12-14
+    date_read: "2026-12-29"
+    terms: MIT
+    how_used: restated
+    covers: "Protocol and libraries for the HX-30HM servo only. Listed as a warning: that servo speaks another protocol, so this does not fit the ROSpider's servos."
+
+  - id: jst-ph-connector-data-sheet
+    title: PH Connector, 2.0 mm pitch
+    short: JST PH data sheet
+    kind: data-sheet
+    publisher: J.S.T. Mfg. Co., Ltd.
+    url: https://www.jst-mfg.com/product/pdf/eng/ePH.pdf
+    version: created 2026-01-27, 5 pages, sha256 447624f4f2f7d37c58c1eaa7ee314ad757fe7aff48f6186491ef6f69fbc00b96
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Current and voltage rating and measures of the PH series, the 2.0 mm connector type that the maker names for some bus servo cables.
+
+  - id: jst-zh-connector-data-sheet
+    title: ZH Connector, 1.5 mm pitch
+    short: JST ZH data sheet
+    kind: data-sheet
+    publisher: J.S.T. Mfg. Co., Ltd.
+    url: https://www.jst-mfg.com/product/pdf/eng/eZH.pdf
+    version: created 2024-03-11, 6 pages, sha256 ea6ee36db6758fc569e4ae416e89c9db92896482ac3c3a6fb713d66cb513b2c5
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Current rating, wire range, order numbers and heights of the ZH series, the 1.5 mm connector type of the lidar.
+
+  - id: jst-xh-connector-data-sheet
+    title: XH Connector, 2.5 mm pitch
+    short: JST XH data sheet
+    kind: data-sheet
+    publisher: J.S.T. Mfg. Co., Ltd.
+    url: https://www.jst-mfg.com/product/pdf/eng/eXH.pdf
+    version: created 2025-07-30, 9 pages, sha256 9426b136902f11900825077535e5c65032b7fbc31ffb59c5e9e1f463bb20fb90
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Current rating, wire range, order numbers and heights of the XH series, the 2.5 mm connector type that the display's socket and the white sockets of the expansion board look like.
+
+  - id: jst-sm-connector-data-sheet
+    title: SM Connector, 2.5 mm pitch, wire to wire
+    short: JST SM data sheet
+    kind: data-sheet
+    publisher: J.S.T. Mfg. Co., Ltd.
+    url: https://www.jst-mfg.com/product/pdf/eng/eSM.pdf
+    version: created 2020-03-04, 5 pages, sha256 05bb0ede946ab6255692e007706c9ac87eece07e2ade4f6dd687723b4a7a3301
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Current rating and wire range of the SM series, which the plug of the battery in the maker's video resembles.
+
+  - id: molex-5264-product-specification
+    title: "Product Specification: 2.5 Pitch Low Profile Connector"
+    short: Molex 5264 specification
+    kind: data-sheet
+    publisher: Molex
+    url: https://www.farnell.com/datasheets/2649112.pdf
+    version: revision G of 2015-10-20, 17 pages
+    document_number: PS-5264-001
+    date_read: "2026-12-29"
+    terms: "Marked proprietary to Molex, not to be used without written permission: link only, copy nothing"
+    how_used: restated
+    covers: Current rating by wire size and handling limits of the 5264 series, a 2.5 mm connector type. A distributor's copy (Farnell).
+
+  # ---- Hiwonder's documents for parts and for sister products
+
+  - id: maker-aurora-930-introduction
+    title: "1. Introduction to Depth Camera (Aurora930 Pro Documentation)"
+    short: Hiwonder's page on the depth camera
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/Aurora930-Pro/en/latest/docs/1.Introduction_to_Depth_Camera.html
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: The parts and specification table of the Aurora930 Pro as Hiwonder sells it. Size, range and frame rate differ from the manufacturer's document.
+
+  - id: maker-aurora-930-ros-guide
+    title: "2. Configuration and Usage in ROS (Aurora930 Pro Documentation)"
+    short: Hiwonder's guide to the camera driver
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/Aurora930-Pro/en/latest/docs/2.Configuration_and_Usage_in_ROS.html
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Building, installing and starting the depth camera's driver package in ROS 1 and ROS 2. The driver's source is entered as deptrum-aurora-930-ros2-driver-source.
+
+  - id: maker-wonderecho-pro-overview
+    title: "10. Voice Control Course (ROSOrin Pro documentation)"
+    short: WonderEcho Pro overview
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/rosorin-pro/en/latest/docs/10_Voice_Control_Course.html
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Section 10.1 gives features, specification, sound tests and firmware writing of the WonderEcho Pro voice module. Written for the ROSOrin Pro, another Hiwonder robot with the same module.
+
+  - id: maker-jetrover-voice-course
+    title: "9. Voice Control Course (JetRover documentation)"
+    short: JetRover voice chapter
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/JetRover/en/jetson-orin-nano/docs/9.Voice_Control_Course.html
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Ports and use of the six-microphone ring and its R818 board. Written for the JetRover, a sister robot; that the ROSpider's array is the same is not confirmed.
+
+  - id: maker-rrc-hardware-course
+    title: "1. Controller Hardware Course (ROS-Robot-Control-Board Documentation)"
+    short: "Sister board: hardware course"
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/ROS-Robot-Control-Board/en/latest/docs/1_Controller_Hardware_Course.html
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: The circuits of Hiwonder's general-purpose ROS Robot Control Board (RRC), a sister of the robot's control board. It has motor drivers, which the ROSpider's board lacks, and versions 1.0 and 1.1 have another IMU and crystal, so check everything against the ROSpider's schematic.
+
+  - id: maker-rrc-development-course
+    title: "2. STM32 Development Fundamentals (ROS-Robot-Control-Board Documentation)"
+    short: "Sister board: development course"
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/ROS-Robot-Control-Board/en/latest/docs/2_STM32_Development_Fundamentals.html
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Tools, compiling, loading and debugging firmware on the sister board (RRC). Not checked on the ROSpider's board.
+
+  - id: maker-rrc-program-analysis
+    title: "3. RosRobot Controller Program Analysis (ROS-Robot-Control-Board Documentation)"
+    short: "Sister board: firmware and protocol"
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/ROS-Robot-Control-Board/en/latest/docs/3_RosRobot_Controller_Program_Analysis.html
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: "The sister board's (RRC) firmware explained: section 3.14 is the serial protocol to the computer, 3.8.3 the servo bus, 3.5 the IMU. The ROSpider's driver uses the same frame layout; not every command was compared."
+
+  - id: maker-rrc-tutorial-folder
+    title: ROS Robot Control Board STM32 (Google Drive folder)
+    short: "Sister board: download folder"
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1XBL2pdDXOVoiNNGgitFoBGrAt86nP8Ex
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found on the folder
+    how_used: link-only
+    covers: "Everything the maker publishes for the general-purpose control board (RRC), in one half for board versions 1.0 and 1.1 and one for version 1.2: courses, schematic, source projects, firmware files, ROS packages. The ROSpider's download folder links to it for the control board, which is a different board."
+
+  - id: maker-rrc-schematic
+    title: Ros Robot ControllerV1.1.pdf, schematic of the general-purpose control board
+    short: "Sister board: schematic"
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1TqwfYaTUUbAR0qwMXtI8T3rz0LooR8t5#Ros%20Robot%20ControllerV1.1.pdf
+    version: V1.1, created 2023-10-16, 3 sheets, sha256 71c3148f7b61a05f400221c78e2a106d406f1aac8eb9e59508dd23e72c8764f2
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "The circuits of the sister board (RRC) version 1.1. The folder for version 1.2 holds the same file; no drawing of version 1.2 was found. It is not the ROSpider's board: see maker-schematic for that."
+
+  - id: maker-rrc-v1-1-hardware-introduction
+    title: 1. ROS Robot Controller Hardware Introduction (board versions 1.0 and 1.1)
+    short: "Sister board v1.1: hardware introduction"
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1TqwfYaTUUbAR0qwMXtI8T3rz0LooR8t5#1.%20ROS%20Robot%20Controller%20Hardware%20Introduction.pdf
+    version: created 2024-05-22, 4 pages, sha256 2355c1ebaabb932decc8b3c1f70b00afab8772db447ccb697acd531200f7ca96
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Parts, sockets and limits of the sister board (RRC), versions 1.0 and 1.1.
+
+  - id: maker-rrc-v1-1-schematic-explanation
+    title: 2. ROS Robot Controller Schematic Explanation (board versions 1.0 and 1.1)
+    short: "Sister board v1.1: circuits explained"
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1TqwfYaTUUbAR0qwMXtI8T3rz0LooR8t5#2.%20ROS%20Robot%20Controller%20Schematic%20Explanation.pdf
+    version: created 2024-05-23, 22 pages, sha256 91cb61ebec7a1f8f79169527af306cf32dba604971264116a733a66a482ca915
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: The circuits of the sister board (RRC), versions 1.0 and 1.1, in words.
+
+  - id: maker-rrc-v1-2-hardware-introduction
+    title: 1. ROS Robot Controller Hardware Introduction (board version 1.2)
+    short: "Sister board v1.2: hardware introduction"
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1veQpjctcZdG6AKbEzQzA222D5pS6ygZm#1.%20ROS%20Robot%20Controller%20Hardware%20Introduction.pdf
+    version: created 2026-10-21, 4 pages, sha256 3c5f4b592ea25913602e432791b590f708db4d026ded2d4d83946077fb2ca4f1
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Parts, sockets and limits of the sister board (RRC), version 1.2.
+
+  - id: maker-rrc-v1-2-schematic-explanation
+    title: 2. ROS Robot Controller Schematic Explanation (board version 1.2)
+    short: "Sister board v1.2: circuits explained"
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1veQpjctcZdG6AKbEzQzA222D5pS6ygZm#2.%20ROS%20Robot%20Controller%20Schematic%20Explanation.pdf
+    version: created 2026-10-21, 22 pages, sha256 5fb5ffa80645cf270560f6059ba286e2f42102b663004a6cc6e5d74f47794cf2
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: The circuits of the sister board (RRC), version 1.2, in words. It names the 16 MHz crystal and the QMI8658, which the ROSpider's board also has.
+
+  - id: maker-rrc-host-protocol
+    title: Lesson 14 RRC Communication Protocol with the Host Computer Analysis
+    short: "Sister board: serial protocol"
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1TDHDD44xoh3kAHzFgRqx1OTWTaxcHP0t#Lesson%2014%20RRC%20Communication%20Protocol%20with%20the%20Host%20Computer%20Analysis.pdf
+    version: created 2024-08-15, 34 pages, sha256 a3cbab54bcdd397a0227ca34621b0d9deef6a4e46fc864c9b72354e964699728
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "Packets between a computer and the sister board (RRC): frame, checksum, functions 1 to 9 with sub-commands and sample frames. It does not describe functions 0 (battery) and 10 (display). The copy for board version 1.2 has the same text."
+
+  - id: maker-rrc-program-loading-lesson
+    title: Lesson 3 Project Compilation and Download
+    short: "Sister board: loading a program"
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1UEWBc_WsQfAEktpN9uxKva2REhd_cugR#Lesson%203%20Project%20Compilation%20and%20Download.pdf
+    version: created 2024-08-15, 8 pages
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Building a program and writing it to the sister board (RRC) over USB from a Windows computer. Not tried on the ROSpider's board.
+
+  - id: maker-rrc-v1-1-lesson-sources
+    title: "3. RosRobot Controller Program Analysis (board versions 1.0 and 1.1): lessons and source projects"
+    short: "Sister board v1.1: lessons and source"
+    kind: source-code
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1TDHDD44xoh3kAHzFgRqx1OTWTaxcHP0t
+    version: undated; lessons of 2024
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "One folder for each lesson, with its text and its firmware project in C: lights, buzzer, buttons, supply voltage, IMU, servos, gamepad, display screen. Cite the lesson and the source file."
+
+  - id: maker-rrc-v1-1-servo-source
+    title: RosRobotControllerM4_serial_servo_read.zip (lesson 8, board versions 1.0 and 1.1)
+    short: "Sister board v1.1: servo source project"
+    kind: source-code
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1NNj1YK20OBNgSl2enp-57IqNQyy8qWRx#RosRobotControllerM4_serial_servo_read.zip
+    version: 21255231 bytes, sha256 a9c0b04ef224321dbae6763d8f2c29c22d95b22e701bec298228fe5529a8c2ce
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "The most complete source for board version 1.1 that was read: servo bus, protocol, supply voltage, buzzer, buttons, lights."
+
+  - id: maker-rrc-v1-2-lesson-sources
+    title: "3. RosRobot Controller Program Analysis (board version 1.2): lessons and source projects"
+    short: "Sister board v1.2: lessons and source"
+    kind: source-code
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/18fUX7Z_yzEXgcqC1sU9rbgQgTdsgZqLz
+    version: undated; lessons of 2024 and 2025
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: The same lessons for board version 1.2. Of 29 texts compared, 27 are word for word those for version 1.1.
+
+  - id: maker-rrc-v1-2-firmware-source
+    title: RosRobotControllerM4-armclang.rar (lesson 16, board version 1.2)
+    short: "Sister board v1.2: firmware source"
+    kind: source-code
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1aiteOKENV2LRGudNa0ktd-nDvCHS4nhR#RosRobotControllerM4-armclang.rar
+    version: 31975157 bytes, sha256 21b51bbea734a791bd10816dbf7c0a9dd7d4fb284a050fd420529bb7db87a55a
+    date_read: "2026-12-29"
+    terms: none found; third-party libraries in it have their own terms
+    how_used: restated
+    covers: "The maker's own published source nearest to the ROSpider's firmware file: servo bus, protocol, voltage report, buttons, QMI8658. It has no display task, and its servo bus switching is opposite to the ROSpider's board, so never load it there."
+
+  - id: maker-rrc-qmi8658-lesson
+    title: Lesson 5 RRC QMI8658 Accelerometer and Gyroscope Source Code Analysis (board version 1.2 only)
+    short: "Sister board v1.2: IMU lesson"
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1KHyzFXYtwhziyLUGY2UJh47ooNYSlke-#Lesson%205%20RRC%20QMI8658%20Accelerometer%20and%20Gyroscope%20Source%20Code%20Analysis.pdf
+    version: created 2025-07-12, 8 pages, sha256 a870782db1e5f747c487766a538458bf5d52a124db9f5d9fa48b122ecc1da053
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Wiring and driver of the QMI8658 IMU on the sister board (RRC) version 1.2, and what must change to move an older project to that board.
+
+  - id: maker-rrc-qmi8658-source
+    title: rosrobotcontrollerm4_IMU.rar (lesson 5, board version 1.2)
+    short: "Sister board v1.2: IMU source project"
+    kind: source-code
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/10YHbPCggtZNZQUWcW0gMFTe9HW6KREEw#rosrobotcontrollerm4_IMU.rar
+    version: 94373991 bytes, sha256 1017ce2f24c367336b7f5e6aac861841f2b30eb7a3e4f99d4e960aa971d18652
+    date_read: "2026-12-29"
+    terms: none found; third-party libraries in it have their own terms
+    how_used: restated
+    covers: The source project of that lesson. Its IMU driver and settings differ from those in the ROSpider's firmware file.
+
+  - id: maker-rrc-v1-1-routines
+    title: Routines (appendix, board versions 1.0 and 1.1)
+    short: "Sister board v1.1: switching and factory routines"
+    kind: source-code
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1EVSvyAyYXwWV6nFqIH4uZ19OWZksGE2J
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Firmware projects of the sister board (RRC) for several wheeled and tracked vehicles, such as the 5-in-1 switching routine.
+
+  - id: maker-rrc-v1-2-routines
+    title: Routine (appendix, board version 1.2)
+    short: "Sister board v1.2: switching routines"
+    kind: source-code
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1LexpSeSm3ClNTJDXfTlP-Klvjfrts4CS
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: The same kind of projects for board version 1.2 (5-in-1, 7-in-1, differential drive).
+
+  - id: maker-rrc-v1-2-factory-firmware
+    title: RosRobotControllerM4.hex (Factory Firmware, board version 1.2)
+    short: "Sister board v1.2: factory firmware"
+    kind: firmware
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1Tv_p8UivuweyRRbqFKGUDKg1OQ-9QI7N#RosRobotControllerM4.hex
+    version: 231098 bytes, sha256 c1b9983050d2d192809850d1e548bcfae2adf544eed1f90e9df87198c38394c2
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "A relative of the ROSpider's firmware file, with the same display task and alarm tone. For comparison only: never load it on a ROSpider."
+
+  - id: maker-rrc-ros2-package
+    title: ros_robot_controller-ros2.zip
+    short: "Sister board: ROS 2 package"
+    kind: source-code
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1hi9rp6s8iOGknzTpQk7J9Co5rTV0DjQN#ros_robot_controller-ros2.zip
+    version: 21081 bytes, sha256 2ed22354fd2e9e36bfad5c57f054daae4746e054ea8b2358f27f3e871c4b002b
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "The computer's side for the sister board (RRC): the Python driver and its ROS 2 node. The ROSpider has its own edition of both in the maker's code."
+
+  - id: maker-rrc-3d-model
+    title: STM32.stp, 3-D model of the general-purpose control board
+    short: "Sister board: 3-D model"
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1g5qMTyI8g89oh4g0G07QECDzxdjJ-Bx-#STM32.stp
+    version: 2023-10-31, 38124811 bytes, sha256 f0fb03e40fc7753a547c8bc701607915e4e2e74bf74c7569feca3fd48f80d244
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Outline, hole places and part heights of the sister board (RRC). It is not the ROSpider's board, for which no 3-D model was found.
+
+  - id: maker-rrc-lite-schematic
+    title: Ros Robot Controller Lite, schematic (RRCLite Schematic.pdf)
+    short: "Lite board: schematic"
+    kind: maker-publication
+    publisher: Hiwonder; copy published by OPEN-SOURCE-UPIITA
+    url: https://github.com/OPEN-SOURCE-UPIITA/C-ROS-Automodel_Car/blob/main/documentacion/RRCLite%20Schematic.pdf
+    version: V1.0 of 2024-06-06, 2 sheets, sha256 09be561154d7a9aee930a20cee57fcb6f0705c17c2aa0cdf8d713112dc80fdad; repository commit 9fca11e
+    date_read: "2026-12-29"
+    terms: No terms of the maker found. A third party published it in its own repository; link only
+    how_used: restated
+    covers: The circuits of the maker's Lite control board, which the ROSpider's board resembles most closely. Check every circuit against the ROSpider's own schematic.
+
+  - id: maker-rrc-lite-schematic-explanation
+    title: RRCLite Schematic Explanation
+    short: "Lite board: circuits explained"
+    kind: maker-publication
+    publisher: Hiwonder; copy published by OPEN-SOURCE-UPIITA
+    url: https://github.com/OPEN-SOURCE-UPIITA/C-ROS-Automodel_Car/blob/main/documentacion/RRCLite%20Schematic%20Explanation.pdf
+    version: 16 pages, sha256 107db92816d70ee512afe3f2d1d17b6da681ea4d1946312a2eabc88c49fb4d11; repository commit 9fca11e
+    date_read: "2026-12-29"
+    terms: No terms of the maker found. A third party published it in its own repository; link only
+    how_used: restated
+    covers: "The Lite board's circuits in words: lights, crystal, boot pins, IMU, serial chip, supplies."
+
+  - id: maker-rrc-lite-hardware-introduction
+    title: RRCLite hardware introduction (title translated from Chinese)
+    short: "Lite board: hardware introduction"
+    kind: maker-publication
+    publisher: Hiwonder; copy published by GitHub user ZamesNg
+    url: https://github.com/ZamesNg/Mentor_Pi_ROS2/blob/main/docs/hardware/%E7%AC%AC1%E8%8A%82%20RRCLite%E7%A1%AC%E4%BB%B6%E4%BB%8B%E7%BB%8D_V1.1.pdf
+    version: V1.1, created 2024-09-10, 2 pages, in Chinese, sha256 2d37ecf76acb11a01db30ced64c32b5d2a70494ca6dd5465439b759da0b8da41; repository commit 44ab1fe
+    date_read: "2026-12-29"
+    terms: No terms of the maker found. A third party published it in its own repository; link only
+    how_used: restated
+    covers: Sockets, buttons, lights and input voltage of the Lite board.
+
+  - id: maker-aurora-930-documentation-source
+    title: Hiwonder-docs/Aurora930-Pro
+    short: Source of Hiwonder's camera pages
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://github.com/Hiwonder-docs/Aurora930-Pro
+    version: branch main, commit 94acc85, 2025-10-25
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: The text of Hiwonder's pages on the depth camera as files, with the appendix that links to the driver and viewer downloads.
+
+  - id: maker-oled-module-manual
+    title: 1. OLED Display Module Manual
+    short: Hiwonder's display module manual
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://wiki.hiwonder.com/projects/OLED-Display-Module/en/latest/docs/1_OLED_Display_Module_Manual.html
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Size, pins, driver chip and care of the 0.91 inch display module that the maker sells separately. Whether the robot's display is this module is not known.
+
+  - id: maker-oled-module-schematic
+    title: OLED sensor schematic.pdf
+    short: Hiwonder's display module schematic
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://drive.google.com/drive/folders/1f4Pgdm6XijGD6d7hDXVE1p-5W8wsKSsq#OLED%20sensor%20schematic.pdf
+    version: 2023-11-07, 1 sheet, sha256 614260d59d84eddc9a035fc0e9d56412b7efcdfdd53af4c65f3832b0da7a47e9
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Pins, supply and pull-up resistors of that separate module.
+
+  - id: maker-jetson-orin-nano-hardware-course
+    title: 5. Hardware Control Course (Jetson Orin Nano manual)
+    short: Hiwonder's expansion board course
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://github.com/Hiwonder-docs/Jetson-Orin-Nano/blob/Offical-Version/source/docs/5_Hardware_Control_Course.md
+    version: commit 6854b1d, 2025-11-12
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Photographs of the expansion board JetsonAdapter V1.0 on which its printed pin names can be read, and sample programs for its buttons and light. Written for another Hiwonder product with the same board.
+
+  - id: maker-jetacker-getting-ready
+    title: 1. Getting Ready (JetAcker manual, Jetson Nano version)
+    short: "JetAcker manual: expansion board"
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://github.com/Hiwonder-docs/JetAcker-vite/blob/main/content/jetacker-jetson-nano/docs/1.getting_ready.md
+    version: commit b162883, 2026-12-02
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: List and numbered drawing of the expansion board's sockets. Written for the JetAcker, a wheeled Hiwonder robot.
+
+  - id: maker-jethexa-manual-source
+    title: Hiwonder-docs/JetHexa-vite, JetHexa User Manual
+    short: JetHexa manual
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://github.com/Hiwonder-docs/JetHexa-vite
+    version: commit 8e65edc, 2026-12-02
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: The manual of the maker's older six-legged robot, which shows the same expansion board.
+
+  - id: maker-jetson-nano-basic-lesson
+    title: 1. Jetson Nano Basic Lesson (Jetson Nano Development Board manual)
+    short: Hiwonder's Jetson Nano lesson
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://github.com/Hiwonder-docs/Jetson-Nano-Development-Board/blob/main/source/docs/1_Jetson_Nano_Basic_Lesson.md
+    version: commit 9f3490e, 2025-09-30
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "Photograph of NVIDIA's second carrier board (B01) with its sockets and headers. For comparison: the examined robot's carrier board is another one."
+
+  - id: maker-jethexa-source
+    title: Hiwonder/JetHexa
+    short: JetHexa code
+    kind: source-code
+    publisher: Hiwonder
+    url: https://github.com/Hiwonder/JetHexa
+    version: branch jetson_nano, commit a5f6dea, 2026-12-14
+    date_read: "2026-12-29"
+    terms: MIT
+    how_used: restated
+    covers: "ROS 1 code of the maker's older six-legged robot, from which the ROSpider's leg code comes: gait code, servo numbering, robot model and stored motions. Its display and servo bus are wired to the computer, not to a control board."
+
+  - id: maker-spiderpi-pro-source
+    title: Hiwonder/SpiderPi-Pro
+    short: SpiderPi Pro code
+    kind: source-code
+    publisher: Hiwonder
+    url: https://github.com/Hiwonder/SpiderPi-Pro
+    version: branch main, commit 06c632e, 2026-12-14
+    date_read: "2026-12-29"
+    terms: MIT
+    how_used: restated
+    covers: Code of a six-legged robot with an arm on the same control board family but with another servo numbering. The stored motion wave_and_grip comes from it.
+
+  - id: maker-rosorin-pro-source
+    title: Hiwonder/ROSOrin-Pro, branch orin-nano
+    short: ROSOrin Pro code
+    kind: source-code
+    publisher: Hiwonder
+    url: https://github.com/Hiwonder/ROSOrin-Pro/tree/orin-nano
+    version: branch orin-nano, commit c155130, 2026-12-14
+    date_read: "2026-12-29"
+    terms: MIT
+    how_used: restated
+    covers: The newest copy of the control board's Python driver, with commands for another board and other servos that the ROSpider's driver does not have.
+
+  - id: maker-mentorpi-source
+    title: Hiwonder/MentorPi-ROS, branch MentorPi-M1
+    short: MentorPi code
+    kind: source-code
+    publisher: Hiwonder
+    url: https://github.com/Hiwonder/MentorPi-ROS/tree/MentorPi-M1
+    version: branch MentorPi-M1, commit ce87d36, 2026-12-14
+    date_read: "2026-12-29"
+    terms: MIT
+    how_used: restated
+    covers: An older public build of the compiled speech library that the ROSpider's language-model programs import (folder large_models/large_models/speech_pkg).
+
+  - id: maker-rosorin-source
+    title: Hiwonder/ROSOrin, branch ROS1
+    short: ROSOrin code
+    kind: source-code
+    publisher: Hiwonder
+    url: https://github.com/Hiwonder/ROSOrin/tree/ROS1
+    version: branch ROS1, commit 5d350ec, 2026-12-14
+    date_read: "2026-12-29"
+    terms: MIT
+    how_used: restated
+    covers: Holds the nearest public copy of ascamera_listener, a driver for another camera that lies unused in the robot's container.
+
+  - id: maker-jetrover-code-ros1
+    title: Hiwonder/JetRover, branch Jetson_nano_ros1
+    short: JetRover code, ROS 1
+    kind: source-code
+    publisher: Hiwonder
+    url: https://github.com/Hiwonder/JetRover/tree/Jetson_nano_ros1
+    version: branch Jetson_nano_ros1, commit 77b9b05, 2026-12-14
+    date_read: "2026-12-29"
+    terms: license file at the root
+    how_used: restated
+    covers: Holds a .display.sh with the name and size of the script on this robot.
+
+  - id: maker-jetrover-code-ros2
+    title: Hiwonder/JetRover, branch Jetson_nano_ros2
+    short: JetRover code, ROS 2
+    kind: source-code
+    publisher: Hiwonder
+    url: https://github.com/Hiwonder/JetRover/tree/Jetson_nano_ros2
+    version: branch Jetson_nano_ros2, commit d9f6516, 2026-12-14
+    date_read: "2026-12-29"
+    terms: license file at the root
+    how_used: restated
+    covers: Holds an .update.sh with the name and size of the script in this robot's workspace.
+
+  - id: maker-rospug-source
+    title: Hiwonder/ROSpug
+    short: ROSPug code
+    kind: source-code
+    publisher: Hiwonder
+    url: https://github.com/Hiwonder/ROSpug
+    version: branch Jetson_nano_ros1, commit a56b9a8, 2026-12-14
+    date_read: "2026-12-29"
+    terms: MIT
+    how_used: restated
+    covers: The board driver of the maker's four-legged robot, in which command function 11 means walking. An example of why another robot's driver must not be used on the ROSpider.
+
+  - id: maker-jetacker-source
+    title: Hiwonder/JetAcker, branch Jetson_Orin_Nano
+    short: JetAcker code
+    kind: source-code
+    publisher: Hiwonder
+    url: https://github.com/Hiwonder/JetAcker/tree/Jetson_Orin_Nano
+    version: branch Jetson_Orin_Nano, commit f76c632, 2026-12-14
+    date_read: "2026-12-29"
+    terms: MIT
+    how_used: restated
+    covers: Names the firmware project RosRobotControllerMini, which the maker has not published, and holds the same copy of the board driver as the robot's computer outside the container.
+
+  - id: maker-rosorin-pro-firmware
+    title: RosRobotControllerM4-20260414.hex (Hiwonder/ROSOrin-Pro, branch jetson-nano)
+    short: ROSOrin Pro firmware file
+    kind: firmware
+    publisher: Hiwonder
+    url: https://github.com/Hiwonder/ROSOrin-Pro/blob/jetson-nano/STM32/RosRobotControllerM4-20260414.hex
+    version: commit d81f181; 184408 bytes, sha256 b5c26b3ac5e973b0dfaf3a40ba7582bb7ee18b0a6cf227910ce092109f9fc55f
+    date_read: "2026-12-29"
+    terms: MIT (license file of the repository)
+    how_used: restated
+    covers: "Firmware of the control board family for a wheeled robot. For comparison only: never load it on a ROSpider."
+
+  # ---- Hiwonder's forum, single topics
+
+  - id: maker-forum-topic-244
+    title: ROSpider + Jetson Orin Nano - cable & connector guide (things the written manual leaves out)
+    short: "Forum topic 244: cables"
+    kind: community
+    publisher: Hiwonder forum, an owner's post
+    url: https://forum.hiwonder.com/t/rospider-jetson-orin-nano-cable-connector-guide-things-the-written-manual-leaves-out/244
+    version: "2026-08-13"
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: An owner's guide to what each USB-C port of the control board does, the power path and the lidar socket. Written for the Orin Nano version; one owner's account, no reply by the maker.
+
+  - id: maker-forum-topic-348
+    title: "ROSpider (Jetson Orin NX): recommended bench power supply for development"
+    short: "Forum topic 348: battery ratings"
+    kind: community
+    publisher: Hiwonder forum, staff answer
+    url: https://forum.hiwonder.com/t/rospider-jetson-orin-nx-recommended-bench-power-supply-for-development/348
+    version: "2026-11-16"
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: The maker's staff state the ratings of the battery pack. Their two discharge figures do not agree with each other. The advice on a bench supply is for the Orin NX only.
+
+  - id: maker-forum-topic-542
+    title: ROSpider ROS2 (Ultimate kit) - request for source code / x86_64 builds of precompiled modules
+    short: "Forum topic 542: closed libraries"
+    kind: community
+    publisher: Hiwonder forum, staff answer
+    url: https://forum.hiwonder.com/t/rospider-ros2-ultimate-kit-request-for-source-code-x86-64-builds-of-precompiled-modules/542
+    version: staff answer of 2026-12-02
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: The compiled leg and arm motion libraries and their functions. The maker's staff decline to release source or builds for other processors.
+
+  # ---- Computer hardware
+
+  - id: nvidia-jetson-nano-module-data-sheet
+    title: "NVIDIA Jetson Nano System-on-Module: Maxwell GPU + ARM Cortex-A57 + 4GB LPDDR4 + 16GB eMMC (Data Sheet)"
+    short: Jetson Nano module data sheet
+    kind: data-sheet
+    publisher: NVIDIA
+    url: https://openzeka.com/en/wp-content/uploads/2022/08/JetsonNano_DataSheet_DS09366001v1.1-1.pdf
+    version: v1.1, May 2022
+    document_number: DA-09366-001
+    date_read: "2026-12-29"
+    terms: "\"Copyright 2014 - 2022 NVIDIA Corporation. All rights reserved\""
+    how_used: link-only
+    covers: The module's processor, memory, storage, power input, connector pins, network and size. A reseller's copy (OpenZeka), because NVIDIA's own link needs a login; a v1.2 is said to exist.
+
+  - id: nvidia-jetson-document-list
+    title: Related Documentation
+    short: NVIDIA's list of Jetson documents
+    kind: software-documentation
+    publisher: NVIDIA
+    url: https://docs.nvidia.com/jetson/archives/l4t-archived/l4t-3276/Tegra%20Linux%20Driver%20Package%20Development%20Guide/downloads.html
+    version: R32.7.6
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Number, revision and date of NVIDIA's hardware documents, among them those that need a login.
+
+  - id: nvidia-jetson-nano-document-links
+    title: Jetson Nano Hardware Design Documentation
+    short: NVIDIA's links to Jetson Nano documents
+    kind: community
+    publisher: NVIDIA (developer forum, NVIDIA staff post)
+    url: https://forums.developer.nvidia.com/t/jetson-nano-hardware-design-documentation/76329
+    version: "2019-06-13"
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: A post by NVIDIA's staff with the links to the module's data sheet, design guides, 3-D models, pin tables and reference schematics. Most of the links need a login.
+
+  - id: nvidia-jetson-nano-developer-kit-user-guide
+    title: Jetson Nano Developer Kit User Guide
+    short: Jetson Nano developer kit user guide
+    kind: reference-manual
+    publisher: NVIDIA
+    url: https://developer.download.nvidia.com/embedded/L4T/r32-3-1_Release_v1.0/Jetson_Nano_Developer_Kit_User_Guide.pdf
+    version: "2019-12-17"
+    document_number: DA_09402_003
+    date_read: "2026-12-29"
+    terms: "\"All rights reserved\"; provided \"AS IS\""
+    how_used: link-only
+    covers: "Connectors, power options, header signals and recovery pins of NVIDIA's own kit. For comparison: the robot's carrier board has not been identified and may not be NVIDIA's."
+
+  - id: nvidia-developer-kit-identification-post
+    title: Guidance to tell if you are using a NV developer kit
+    short: How to recognize NVIDIA's carrier board
+    kind: community
+    publisher: NVIDIA (developer forum, pinned post by NVIDIA staff)
+    url: https://forums.developer.nvidia.com/t/guidance-to-tell-if-you-are-using-a-nv-developer-kit/316012
+    version: "2024-12-07"
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: "How NVIDIA's staff tell their own carrier board from another maker's: the marks underneath and where the card slot sits."
+
+  - id: nvidia-jetson-nano-board-ids-thread
+    title: How to determine which Nano?
+    short: Forum thread on Jetson board identities
+    kind: community
+    publisher: NVIDIA developer forum
+    url: https://forums.developer.nvidia.com/t/how-to-determine-which-nano/122822
+    version: "2020"
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: An example of the identity entries that a complete NVIDIA kit shows, to compare with the robot's.
+
+  - id: nvidia-jetson-nano-eeprom-thread
+    title: Need clarification about EEPROM on Jetson Nano
+    short: Forum thread on Jetson identity memories
+    kind: community
+    publisher: NVIDIA developer forum
+    url: https://forums.developer.nvidia.com/t/need-clarification-about-eeprom-on-jetson-nano/163780
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: At which bus addresses the module and NVIDIA's carrier board keep their identity.
+
+  - id: nvidia-jetson-product-lifecycle
+    title: Jetson Product Lifecycle
+    short: Jetson product lifecycle
+    kind: product-page
+    publisher: NVIDIA
+    url: https://developer.nvidia.com/embedded/lifecycle
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: How long NVIDIA offers each module, and which kits have ended.
+
+  - id: nvidia-tegra-x1-white-paper
+    title: "NVIDIA Tegra X1: NVIDIA's New Mobile Superchip (Whitepaper)"
+    short: Tegra X1 white paper
+    kind: reference-manual
+    publisher: NVIDIA
+    url: https://images.nvidia.com/content/pdf/tegra/Tegra-X1-whitepaper-v1.0.pdf
+    version: V1.0, 2015
+    date_read: "2026-12-29"
+    terms: "\"All rights reserved\"; provided \"AS IS\""
+    how_used: link-only
+    covers: An overview of the processor family. The Jetson Nano has a reduced version of it, so the module's data sheet comes first.
+
+  - id: ti-ina3221-data-sheet
+    title: INA3221 26V, Triple Channel, 13-Bit, I2C Output Current and Voltage Monitor With Alerts
+    short: INA3221 data sheet
+    kind: data-sheet
+    publisher: Texas Instruments
+    url: https://www.ti.com/lit/ds/symlink/ina3221.pdf
+    version: revision C, September 2026
+    document_number: SBOS576C
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Registers, accuracy and wiring of the power monitor on the computer module.
+
+  - id: linux-max77620-binding
+    title: MAX77620 Power management IC from Maxim Semiconductor (device tree binding)
+    short: MAX77620 kernel description
+    kind: software-documentation
+    publisher: Linux kernel project
+    url: https://www.kernel.org/doc/Documentation/devicetree/bindings/mfd/max77620.txt
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: "How the Linux kernel describes the module's power management chip: address, interrupts and power sequence. The chip's data sheet was not found."
+
+  - id: linux-kernel-gpio-sysfs
+    title: GPIO Sysfs Interface for Userspace
+    short: kernel notes on pins in sysfs
+    kind: software-documentation
+    publisher: Linux kernel project
+    url: https://www.kernel.org/doc/Documentation/gpio/sysfs.txt
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: What the kernel does when a program makes a pin an output through its file direction, and at which level the pin then starts.
+
+  - id: linux-rts5411-binding
+    title: Realtek RTS5411 USB 3.0 hub controller (device tree binding)
+    short: RTS5411 kernel description
+    kind: software-documentation
+    publisher: Linux kernel project
+    url: https://www.kernel.org/doc/Documentation/devicetree/bindings/usb/realtek%2Crts5411.yaml
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Which USB numbers belong to the RTS5411 hub family.
+
+  - id: pci-id-database
+    title: The PCI ID Repository (pci.ids)
+    short: PCI ID database
+    kind: community
+    publisher: PCI ID Project
+    url: https://pci-ids.ucw.cz/v2.2/pci.ids
+    version: "2026-12-27"
+    date_read: "2026-12-29"
+    terms: "\"version 2 or higher\" of the GPL \"or the 3-clause BSD License\""
+    how_used: link-only
+    covers: Names for PCI vendor and device numbers; used to name the Wi-Fi and network chips from the numbers they report.
+
+  - id: nvidia-jetson-nano-ethernet-chip-thread
+    title: Ethernet Phy for Jetson Nano
+    short: Forum thread on the Jetson Nano's network chip
+    kind: community
+    publisher: NVIDIA developer forum
+    url: https://forums.developer.nvidia.com/t/ethernet-phy-for-jetson-nano/121832
+    version: May 2020
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: A user's reading of NVIDIA's design documents that names the module's network chip as RTL8119I-CG. The chip on this robot is not confirmed.
+
+  - id: jetsonhacks-jetson-nano-header-pinout
+    title: NVIDIA Jetson Nano J41 Header Pinout
+    short: Jetson Nano header pinout
+    kind: community
+    publisher: JetsonHacks
+    url: https://jetsonhacks.com/nvidia-jetson-nano-j41-header-pinout/
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: The pins of the 40-pin header on NVIDIA's own board, from an independent site. Check against the robot before wiring.
+
+  - id: nvidia-jetson-gpio-source
+    title: Jetson.GPIO - Linux for Tegra
+    short: Jetson.GPIO
+    kind: source-code
+    publisher: NVIDIA
+    url: https://github.com/NVIDIA/jetson-gpio
+    version: tag v2.0.17, the version on the robot's computer, and master at d46fefb
+    date_read: "2026-12-29"
+    terms: MIT
+    how_used: link-only
+    covers: Python library for the pins of the 40-pin header; the maker's button and light programs import it. Its table of the Jetson Nano's pins gives the same pin numbers in both editions.
+
+  - id: oe4t-linux-tegra-source
+    title: "OE4T/linux-tegra-4.9: NVIDIA's kernel and device tree sources for L4T R32.7.6"
+    short: NVIDIA's kernel source for the Nano
+    kind: source-code
+    publisher: OE4T community, from NVIDIA's sources
+    url: https://github.com/OE4T/linux-tegra-4.9/tree/6944a5ce1dae5947ff24ada6b6592d9e3062d38c/nvidia/platform/t210/porg/kernel-dts
+    version: branch oe4t-patches-l4t-r32.7.6, commit 6944a5c, 2025-11-05
+    date_read: "2026-12-29"
+    terms: GPL-2.0 in the headers of the files read
+    how_used: restated
+    covers: What NVIDIA's own set-up for a Jetson Nano says about the fan, the header's pins, camera sockets, card slots and keys. Not read back from the robot.
+
+  - id: rbonghi-jetson-stats-source
+    title: rbonghi/jetson_stats, tag 4.2.7
+    short: jetson_stats
+    kind: source-code
+    publisher: Raffaello Bonghi
+    url: https://github.com/rbonghi/jetson_stats/tree/4.2.7
+    version: tag 4.2.7, the version on the robot's computer
+    date_read: "2026-12-29"
+    terms: AGPL-3.0
+    how_used: restated
+    covers: The monitor program jtop and its service, and when that service sets the fan.
+
+  - id: nvidia-jetson-nano-fan-thread
+    title: Jetson nano devtree for fan temp control (forum topic)
+    short: "NVIDIA forum: fan control"
+    kind: community
+    publisher: NVIDIA developer forum
+    url: https://forums.developer.nvidia.com/t/jeston-nano-devtree-for-fan-temp-control/144363
+    version: July 2020
+    date_read: "2026-12-29"
+    terms: forum terms, not read
+    how_used: restated
+    covers: NVIDIA staff name the file that holds the fan's steps.
+
+  - id: nvidia-jetson-header-drive-strength-thread
+    title: Regarding Jetson nano GPIO drive strength & level translator (forum topic)
+    short: "NVIDIA forum: header pin current"
+    kind: community
+    publisher: NVIDIA developer forum
+    url: https://forums.developer.nvidia.com/t/regarding-jetson-nano-gpio-drive-strength-level-translator/157701
+    version: topic 157701
+    date_read: "2026-12-29"
+    terms: forum terms, not read
+    how_used: restated
+    covers: How little current a signal pin of the 40-pin header can supply on NVIDIA's own carrier board.
+
+  - id: nvidia-jetson-uart-level-thread
+    title: Is UART1_RXD (Pin 10) 5V-tolerant? (forum topic)
+    short: "NVIDIA forum: serial pin voltage"
+    kind: community
+    publisher: NVIDIA developer forum
+    url: https://forums.developer.nvidia.com/t/is-uart1-rxd-pin-10-5v-tolerant/187796
+    version: August 2021
+    date_read: "2026-12-29"
+    terms: forum terms, not read
+    how_used: restated
+    covers: The voltage of the header's serial pins on NVIDIA's Xavier NX carrier board, and the advice against 5 V. Another computer than the robot's.
+
+  - id: waveshare-jetson-nano-dev-kit-documentation
+    title: JETSON-NANO-DEV-KIT (Waveshare Wiki)
+    short: Waveshare's Jetson Nano kit
+    kind: software-documentation
+    publisher: Waveshare
+    url: https://www.waveshare.com/wiki/JETSON-NANO-DEV-KIT
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: An example of another company's carrier board that takes the Jetson Nano module with built-in storage. Not shown to be the robot's board.
+
+  # ---- Control board chips
+
+  - id: st-stm32f407-data-sheet
+    title: STM32F405xx STM32F407xx - Arm Cortex-M4 32b MCU+FPU data sheet
+    short: STM32F407 data sheet
+    kind: data-sheet
+    publisher: STMicroelectronics
+    url: https://www.st.com/resource/en/datasheet/stm32f407vg.pdf
+    version: Rev 12, March 2026
+    date_read: "2026-12-29"
+    terms: none found on the pages read
+    how_used: link-only
+    covers: Pins, packages, memory sizes and electrical limits of the microcontroller.
+
+  - id: st-stm32f407-reference-manual
+    title: RM0090 Reference manual - STM32F405/415, STM32F407/417, STM32F427/437 and STM32F429/439 advanced Arm-based 32-bit MCUs
+    short: STM32F407 reference manual
+    kind: reference-manual
+    publisher: STMicroelectronics
+    url: https://www.st.com/resource/en/reference_manual/dm00031020-stm32f405-415-stm32f407-417-stm32f427-437-and-stm32f429-439-advanced-arm-based-32-bit-mcus-stmicroelectronics.pdf
+    version: Rev 23, November 2026
+    document_number: RM0090
+    date_read: "2026-12-29"
+    terms: none found on the pages read
+    how_used: link-only
+    covers: Registers and behavior of every unit in the microcontroller, memory map and boot settings.
+
+  - id: st-cortex-m4-programming-manual
+    title: PM0214 Programming manual - STM32 Cortex-M4 MCUs and MPUs programming manual
+    short: Cortex-M4 programming manual
+    kind: reference-manual
+    publisher: STMicroelectronics
+    url: https://www.st.com/resource/en/programming_manual/pm0214-stm32-cortexm4-mcus-and-mpus-programming-manual-stmicroelectronics.pdf
+    version: Rev 10, March 2020
+    document_number: PM0214
+    date_read: "2026-12-29"
+    terms: none found on the pages read
+    how_used: link-only
+    covers: "The microcontroller's processor core: instructions, exceptions and floating point."
+
+  - id: st-stm32f407-errata
+    title: ES0182 - STM32F405/407xx and STM32F415/417xx device errata
+    short: STM32F407 errata
+    kind: data-sheet
+    publisher: STMicroelectronics
+    url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
+    version: Rev 19, July 2026
+    document_number: ES0182
+    date_read: "2026-12-29"
+    terms: none found on the pages read
+    how_used: link-only
+    covers: Known faults of the microcontroller by chip revision, with ways around them.
+
+  - id: st-stm32-boot-mode-application-note
+    title: AN2606 - Introduction to system memory boot mode on STM32 MCUs
+    short: STM32 boot mode note (AN2606)
+    kind: application-note
+    publisher: STMicroelectronics
+    url: https://www.st.com/resource/en/application_note/cd00167594-stm32-microcontroller-system-memory-boot-mode-stmicroelectronics.pdf
+    version: Rev 71, November 2026
+    document_number: AN2606
+    date_read: "2026-12-29"
+    terms: none found on the pages read
+    how_used: link-only
+    covers: How the microcontroller's built-in loader is started and on which pins it listens.
+
+  - id: st-stm32-usart-bootloader-application-note
+    title: AN3155 - How to use the USART protocol in the bootloader on STM32 MCUs
+    short: STM32 serial loader note (AN3155)
+    kind: application-note
+    publisher: STMicroelectronics
+    url: https://www.st.com/resource/en/application_note/cd00264342-usart-protocol-used-in-the-stm32-bootloader-stmicroelectronics.pdf
+    version: Rev 22, September 2026
+    document_number: AN3155
+    date_read: "2026-12-29"
+    terms: none found on the pages read
+    how_used: link-only
+    covers: The serial commands of the built-in loader for reading, erasing and writing the firmware memory.
+
+  - id: wch-ch9102-data-sheet
+    title: USB to High Speed Serial Port Chip CH9102 Datasheet
+    short: CH9102 data sheet
+    kind: data-sheet
+    publisher: Nanjing Qinheng Microelectronics (WCH)
+    url: https://akizukidenshi.com/goodsaffix/ch9102.pdf
+    version: "1C, in English"
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Pins, supply options and limits of the USB serial chip, the F version included. A reseller's copy (Akizuki Denshi), because the manufacturer's download did not open.
+
+  - id: qst-qmi8658a-data-sheet
+    title: "QMI8658A Datasheet: Low Noise, Wide Bandwidth 6D Inertial Measurement Unit with Motion Co-Processor"
+    short: QMI8658A data sheet
+    kind: data-sheet
+    publisher: QST Corporation
+    url: https://www.qstcorp.com/upload/pdf/202512/13-52-25%20QMI8658A%20Datasheet%20Rev%20D.pdf
+    version: Rev D
+    document_number: "13-52-25"
+    date_read: "2026-12-29"
+    terms: Each page forbids distribution or reproduction "without prior written permission of QST"; link to it, do not copy it
+    how_used: link-only
+    covers: Ranges, noise, registers, output rates and addressing of the IMU. The schematic says only QMI8658, so the A version is not confirmed.
+
+  - id: ti-cd74hc126-data-sheet
+    title: CDx4HC126 Quadruple Buffers with 3-State Outputs
+    short: CD74HC126 data sheet
+    kind: data-sheet
+    publisher: Texas Instruments
+    url: https://www.ti.com/lit/ds/symlink/cd74hc126.pdf
+    version: revision D, June 2021
+    document_number: SCHS144D
+    date_read: "2026-12-29"
+    terms: none found on the pages read
+    how_used: link-only
+    covers: Function, timing and supply range of the servo bus buffer. The schematic names a 74HC126D without its manufacturer; this is Texas Instruments' version.
+
+  - id: silergy-sy8370-data-sheet
+    title: "Application Note: SY8370 - High Efficiency Fast Response, 11A, 28V Input Synchronous Step Down Regulator"
+    short: SY8370 data sheet
+    kind: data-sheet
+    publisher: Silergy
+    url: https://atta.szlcsc.com/upload/public/pdf/source/20220608/B389CA32428F9CEBE4B8F771CB04F503.pdf
+    version: Rev 0.9C, 2020
+    document_number: AN_SY8370
+    date_read: "2026-12-29"
+    terms: "Each page is marked confidential and prepared for customer use only: link only, copy nothing"
+    how_used: link-only
+    covers: The regulator for the computer's 5 V supply. For its values use the manufacturer's public page (silergy-sy8370-product-page). A distributor's copy (LCSC).
+
+  - id: silergy-sy8370-product-page
+    title: SY21249TMC (SY8370TMC)
+    short: SY8370 product page
+    kind: product-page
+    publisher: Silergy
+    url: https://www.silergy.com/productsview/SY21249TMC
+    version: as shown on 2026-12-29
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "The manufacturer's public page for the regulator of the computer's 5 V supply, listed under a newer number with the old one in brackets: 11 A output, 4 to 24 V input, 0.6 to 5.5 V output, duty cycle up to 80 percent, package QFN3x4-13, and which protections switch it off for good. The schematic writes SY8370-CU; the page does not name that ending."
+
+  - id: richtek-rt8289-data-sheet
+    title: RT8289 - 5A, 32V, 500kHz Step-Down Converter
+    short: RT8289 data sheet
+    kind: data-sheet
+    publisher: Richtek
+    url: https://datasheet.lcsc.com/datasheet/pdf/c3455a27dfb24f219663e32814420378.pdf
+    version: revision 02
+    document_number: DS8289-02
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Pins, limits and component choice of the regulator for the board's own 5 V supply. A distributor's copy (LCSC), because the manufacturer's file did not open.
+
+  - id: richtek-rt9013-data-sheet
+    title: RT9013 - 500mA, Low Dropout, Low Noise Ultra-Fast Without Bypass Capacitor CMOS LDO Regulator
+    short: RT9013 data sheet
+    kind: data-sheet
+    publisher: Richtek
+    url: https://datasheet.lcsc.com/datasheet/pdf/3e4c0e97f96a4457b99f132edf047652.pdf
+    version: revision 10, April 2011
+    document_number: DS9013-10
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Pins, limits and ordering codes of the 3.3 V regulator. A distributor's copy (LCSC), because the manufacturer's file did not open.
+
+  - id: injoinic-ip2723t-data-sheet
+    title: IP2723T - multi-protocol fast charge IC for USB-C ports (in Chinese)
+    short: IP2723T data sheet
+    kind: data-sheet
+    publisher: Injoinic
+    url: https://atta.szlcsc.com/upload/public/pdf/source/20210701/C2838875_666915D3270A55C14E1355E28560FD2D.pdf
+    version: V1.0, 2020, in Chinese
+    date_read: "2026-12-29"
+    terms: none found beyond a copyright line
+    how_used: link-only
+    covers: Charging protocols, pins and circuit of the controller for the USB-C power output. A distributor's copy (LCSC), because the manufacturer's page did not open.
+
+  - id: tech-public-tpprtr5v0u2x-data-sheet
+    title: TPPRTR5V0U2X - Low Capacitance TVS Diode Array
+    short: TPPRTR5V0U2X data sheet
+    kind: data-sheet
+    publisher: TECH PUBLIC
+    url: https://datasheet.lcsc.com/datasheet/pdf/27ac79c1e80769f3413a08a3d61a3be6.pdf
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Limits of the part that protects the USB data lines. A distributor's copy (LCSC); the manufacturer's site was not tried.
+
+  - id: onsemi-bat54s-data-sheet
+    title: BAT54SL - Dual Series Schottky Barrier Diodes
+    short: BAT54S data sheet
+    kind: data-sheet
+    publisher: onsemi
+    url: https://www.onsemi.com/download/data-sheet/pdf/bat54slt1-d.pdf
+    version: Rev 18
+    document_number: BAT54SLT1/D
+    date_read: "2026-12-29"
+    terms: none found on the pages read
+    how_used: link-only
+    covers: Ratings and pins of the diode pair on the servo bus line. A generic part; this is one manufacturer's version.
+
+  - id: mcc-bzt52b3v3js-data-sheet
+    title: BZT52B3V0JS THRU BZT52B75JS
+    short: BZT52B3V3JS data sheet
+    kind: data-sheet
+    publisher: Micro Commercial Components (MCC)
+    url: https://datasheet.lcsc.com/datasheet/pdf/8004cd9b9d8e2ee9283ba07adaa53920.pdf
+    version: Rev 3-5, 2020-12-01
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Ratings of the 3.3 V Zener diode on the servo bus line. A distributor's copy (LCSC), because the manufacturer's site did not open.
+
+  - id: vishay-1n5819-data-sheet
+    title: "1N5817, 1N5818, 1N5819 - Schottky Barrier Plastic Rectifier"
+    short: "1N5819 data sheet"
+    kind: data-sheet
+    publisher: Vishay
+    url: https://www.vishay.com/docs/88525/1n5817.pdf
+    version: "2020-07-01"
+    document_number: "88525"
+    date_read: "2026-12-29"
+    terms: none found on the pages read
+    how_used: link-only
+    covers: Ratings of the 1N5819 diode type. A generic part; this is one manufacturer's version, with wire leads.
+
+  - id: vishay-1n4148-data-sheet
+    title: "1N4148 - Small Signal Fast Switching Diodes"
+    short: "1N4148 data sheet"
+    kind: data-sheet
+    publisher: Vishay
+    url: https://www.vishay.com/docs/81857/1n4148.pdf
+    version: Rev 1.6, 2024-11-07
+    document_number: "81857"
+    date_read: "2026-12-29"
+    terms: none found on the pages read
+    how_used: link-only
+    covers: Ratings of the 1N4148 diode type. A generic part; this is one manufacturer's version, with wire leads.
+
+  - id: bhfuse-bsmd0603-data-sheet
+    title: BSMD0603 Series Surface Mount PTC Device
+    short: BSMD0603 data sheet
+    kind: data-sheet
+    publisher: BHFUSE
+    url: https://datasheet.lcsc.com/datasheet/pdf/ca67730244617a3b515eb1bfee0f8944.pdf
+    version: "2022"
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Hold and trip currents of the self-resetting fuse in the 3.3 V supply. A distributor's copy (LCSC); the manufacturer's site was not tried.
+
+  - id: huaneng-mlt-8530-data-sheet
+    title: Specification, model MLT-8530
+    short: MLT-8530 data sheet
+    kind: data-sheet
+    publisher: Jiangsu Huaneng Electronics
+    url: https://datasheet.lcsc.com/datasheet/pdf/429a3f1176f34fa8b02d5f08c113d47d.pdf
+    version: "2017-05-22"
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Ratings, drive signal and size of the buzzer. A distributor's copy (LCSC); the manufacturer's site was not tried.
+
+  - id: vishay-smbj3v3-data-sheet
+    title: SMBJ3V3 Surface-Mount TRANSZORB Transient Voltage Suppressors
+    short: SMBJ3V3 data sheet
+    kind: data-sheet
+    publisher: Vishay General Semiconductor
+    url: https://www.vishay.com/docs/88940/smbj3v3.pdf
+    version: 2023-04-14, 5 pages
+    document_number: "88940"
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: The nearest type found to the surge protector D8 (SMBJ3.3A) on the control board's 3.3 V supply.
+
+  - id: nce-ncep3040q-data-sheet
+    title: "NCEP3040Q: NCE N-Channel Super Trench Power MOSFET"
+    short: NCEP3040Q data sheet
+    kind: data-sheet
+    publisher: Wuxi NCE Power Co., Ltd
+    url: https://www.ncepower.com/upload/cn/propdf/NCEP3040Q.pdf
+    version: V2.1, 6 pages
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Limits of the transistor that the schematic names for place U8 in the control board's 5 V output. The schematic marks it as not fitted, and the maker's photograph shows the place empty.
+
+  - id: kinghelm-kh-sk22f12-data-sheet
+    title: KH-SK22F12-G5-8 slide switch, dimension drawing
+    short: KH-SK22F12 drawing
+    kind: data-sheet
+    publisher: Kinghelm
+    url: https://www.kinghelm.net/upload/file/20231220/KH-SK22F12-G5-8.jpg
+    version: issue A, 2019-08-21
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Size, contacts and materials of a switch with the type name printed at the power switch S1. It states no current or voltage, and the maker of the fitted switch is not known.
+
+  - id: ck-slide-switches-data-sheet
+    title: Slide Switches (C&K catalog)
+    short: C&K slide switch catalog
+    kind: data-sheet
+    publisher: C&K Components
+    url: https://www.farnell.com/datasheets/1851186.pdf
+    version: created 2014-07-30, 127 pages
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "Pages 60 to 89 of the file: ratings of the SK series of slide switches, whose naming the switch S1 follows. The switch SK-22F12 itself is not listed. A distributor's copy (Farnell)."
+
+  - id: littelfuse-mini-blade-fuse-data-sheet
+    title: MINI Blade Fuse Rated 32V, series 297
+    short: Littelfuse mini blade fuse sheet
+    kind: data-sheet
+    publisher: Littelfuse
+    url: https://cdn-reichelt.de/documents/datenblatt/C400/297-SERIES_ENG_TDS.pdf
+    version: 2008, 2 pages, sha256 aa29e8ad40acfc205c0a85407628b312e910cdfebe49b062f020a12af563033d
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "Opening times of a common in-line fuse at several times its rating, for the fuse that this spec adds to the battery lead. It is not a part of the original. A distributor's copy (Reichelt)."
+
+  - id: lewisxhe-sensorlib-source
+    title: lewisxhe/SensorLib, tag v0.2.1
+    short: SensorLib
+    kind: source-code
+    publisher: GitHub user lewisxhe
+    url: https://github.com/lewisxhe/SensorLib/tree/v0.2.1
+    version: tag v0.2.1, 2024-09-19
+    date_read: "2026-12-29"
+    terms: MIT
+    how_used: restated
+    covers: A public sensor library whose QMI8658 driver and example settings match those in the ROSpider's firmware file.
+
+  - id: lewisxhe-sensorlib-issue-2
+    title: "Question: QMI8658 example gets 1/2 of true acceleration value when gyro is disabled"
+    short: SensorLib issue 2
+    kind: community
+    publisher: GitHub page of lewisxhe/SensorLib, a user's report
+    url: https://github.com/lewisxhe/SensorLib/issues/2
+    version: closed 2024-09-23
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: What the QMI8658's self-test bits do when a program leaves them on.
+
+  - id: olikraus-u8g2-source
+    title: "olikraus/u8g2: library for monochrome displays, version 2"
+    short: U8g2
+    kind: source-code
+    publisher: GitHub user olikraus
+    url: https://github.com/olikraus/u8g2
+    version: branch master; the edition inside the firmware is not known
+    date_read: "2026-12-29"
+    terms: BSD 2-clause for the library; each font has its own terms
+    how_used: restated
+    covers: The display library and the font that the control board's firmware file uses.
+
+  - id: wch-ch343ser-linux-source
+    title: WCHSoftGroup/ch343ser_linux
+    short: CH343 Linux driver
+    kind: source-code
+    publisher: WCH
+    url: https://github.com/WCHSoftGroup/ch343ser_linux
+    version: V2.2 of 2026-04, commit b5515b9
+    date_read: "2026-12-29"
+    terms: none found on the repository
+    how_used: restated
+    covers: The chip maker's own Linux driver for the control board's USB serial chip. The robot does not need it, and it would change the port's name.
+
+  # ---- Lidar, camera and sound devices
+
+  - id: ldrobot-ld19-development-manual
+    title: LD19 Development Manual
+    short: LD19 development manual
+    kind: reference-manual
+    publisher: Shenzhen LDROBOT Co., Ltd.
+    url: https://elecrow.com/download/product/SLD06360F/LD19_Development%20Manual_V2.3.pdf
+    version: V2.3, 2022-03-15
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Connector, serial settings, packet layout with checksum and a worked example, and coordinates of the lidar. That the lidar is an LD19 is not confirmed on its label. A reseller's copy (Elecrow); none was found at the manufacturer.
+
+  - id: ldrobot-ld19-data-sheet
+    title: LD19 Datasheet (in Chinese)
+    short: LD19 data sheet
+    kind: data-sheet
+    publisher: Shenzhen LDROBOT Co., Ltd.
+    url: https://ws.dfrobot.com.cn/Fi2C_5ICX6v1yCkN1mJls6WYbLvt
+    version: V2.5, 2022-04-21, in Chinese
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Electrical, optical and ranging figures, connector, motor speed control and size of the lidar. That the lidar is an LD19 is not confirmed on its label. A reseller's copy (DFRobot); none was found at the manufacturer.
+
+  - id: ldrobot-stl-19p-data-sheet
+    title: LiDAR Sensor STL-19P Datasheet
+    short: STL-19P data sheet
+    kind: data-sheet
+    publisher: Shenzhen LDROBOT Co., Ltd.
+    url: https://files.waveshare.com/wiki/D500-LiDAR-Kit/LDROBOT_STL-19P_Datasheet_EN_v1.0%281%29.pdf
+    version: V1.0, 2023-09-28
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "Ranging, electrical and optical figures, size, connector, serial settings and axes of the STL-19P, the lidar that Hiwonder's product page names: 5000 readings a second, 0.72 degrees apart at 10 turns a second, 0.03 to 12 m on a white target, 290 mA working current. Which lidar the robot has is not confirmed on its label. A reseller's copy (Waveshare); none was found at the manufacturer."
+
+  - id: ldrobot-ld06-data-sheet
+    title: LD06 data sheet, "Super Mini DTOF Principle Lidar"
+    short: LD06 data sheet
+    kind: data-sheet
+    publisher: Shenzhen LDROBOT Co., Ltd.
+    url: https://www.inno-maker.com/wp-content/uploads/2020/11/LDROBOT_LD06_Datasheet.pdf
+    version: not stated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "Size and mounting holes of the LD06, a lidar without ears whose housing has the shape and the hole pattern that the robot model draws. A reseller's copy (Inno-Maker); none was found at the manufacturer."
+
+  - id: ldrobot-ldlidar-ros2-source
+    title: "ldlidar_stl_ros2: LDROBOT DTOF LiDAR ROS2 Package"
+    short: LDROBOT lidar driver
+    kind: source-code
+    publisher: Shenzhen LDROBOT Co., Ltd. (GitHub account ldrobotSensorTeam)
+    url: https://github.com/ldrobotSensorTeam/ldlidar_stl_ros2
+    version: master at bf668a8, 2023-05-08
+    date_read: "2026-12-29"
+    terms: MIT
+    how_used: link-only
+    covers: The manufacturer's ROS 2 driver, whose package and node names the maker's launch file uses. The robot's copy is this commit; only the port name in one unused launch file was changed.
+
+  - id: deptrum-aurora-930-data-sheet
+    title: Deptrum Aurora 930 Product Specification
+    short: Aurora 930 specification
+    kind: data-sheet
+    publisher: Deptrum
+    url: https://www.deptrum.com/uploads/website/2026/10/d5ca0db15257d5bbcfced93d8b3a7d96.pdf
+    version: V1.0, 2026-09-30
+    date_read: "2026-12-29"
+    terms: none found on pages 1 to 8 of 11
+    how_used: link-only
+    covers: Picture formats and rates, accuracy, working distance, power, connector pins and size of the depth camera, from its manufacturer.
+
+  - id: chipintelli-ci1302-data-sheet
+    title: CI1302 Datasheet (in Chinese)
+    short: CI1302 data sheet
+    kind: data-sheet
+    publisher: Chipintelli
+    url: https://atta.szlcsc.com/upload/public/pdf/source/20250312/A2B8D7B94FED1AA041D797E19C07503C.pdf
+    version: in Chinese, revision not noted
+    date_read: "2026-12-29"
+    terms: none found on the first page
+    how_used: link-only
+    covers: The speech chip that Hiwonder names for its WonderEcho Pro voice module. A distributor's copy (LCSC); the manufacturer's site was not tried.
+
+  - id: iflytek-msc-api-documentation
+    title: MSC for Windows&Linux API (in Chinese)
+    short: iFLYTEK speech library manual
+    kind: software-documentation
+    publisher: iFLYTEK Open Platform
+    url: https://www.xfyun.cn/doc/mscapi/Windows&Linux/wlapi.html
+    version: undated, in Chinese
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: The functions of the closed speech library that the maker's program for the six-microphone array uses.
+
+  - id: deptrum-aurora-930-ros2-driver-source
+    title: deptrum-ros-driver-aurora930-aarch64-0.2.1001-source.tar.gz
+    short: Aurora 930 driver source
+    kind: source-code
+    publisher: Deptrum; offered by Hiwonder
+    url: https://drive.google.com/drive/folders/1rrcmmeSR_RMuhvtFnmy8zZQXzp5e3sA0#deptrum-ros-driver-aurora930-aarch64-0.2.1001-source.tar.gz
+    version: 0.2.1001 with SDK 1.1.19, 18631604 bytes, sha256 0baa8ca2a595347aaa8041f871c8e85b6a74f2e78065b74e65e081825e2faaba
+    date_read: "2026-12-29"
+    terms: All rights reserved, by its files; package.xml's license is TODO
+    how_used: restated
+    covers: Source of the depth camera's ROS 2 driver, with the headers and samples of the camera's closed library. The driver's own source is the same as in the robot's version 0.2.11, whose library is newer.
+
+  - id: deptrum-aurora-930-driver-x86-64
+    title: deptrum-ros-driver-aurora930-x86_64-0.2.10-source.tar.gz
+    short: Aurora 930 driver for PCs
+    kind: source-code
+    publisher: Deptrum; offered by Hiwonder
+    url: https://drive.google.com/drive/folders/1rrcmmeSR_RMuhvtFnmy8zZQXzp5e3sA0#deptrum-ros-driver-aurora930-x86_64-0.2.10-source.tar.gz
+    version: 0.2.10 with SDK 1.1.19 for x86-64, 23927873 bytes, sha256 5fabf3d169065abace2198e5b4ff7e8bf016277f57802f0350e3254ed7b74a35
+    date_read: "2026-12-29"
+    terms: All rights reserved, by its files; package.xml's license is TODO
+    how_used: restated
+    covers: The same driver with the camera's closed library built for 64-bit PCs. Its header files are those of the ARM archive; the driver's source differs from the robot's in two places of one file, ros2_device.cc.
+
+  - id: deptrum-aurora-930-driver-humble-archive
+    title: deptrum-ros-driver-humble-aarch64.tar.gz
+    short: Aurora 930 driver, course archive
+    kind: source-code
+    publisher: Deptrum; offered by Hiwonder
+    url: https://drive.google.com/drive/folders/1mhUWDUOq_S3zCmhW6nsEqc25IbUZ8_BV#deptrum-ros-driver-humble-aarch64.tar.gz
+    version: 0.2.1001 with SDK 1.1.19 for 64-bit ARM, 18630711 bytes, sha256 a90634837f9303f52ec27e809f5d288a1b7957ad4c38e93ddb67cc9f08175c94
+    date_read: "2026-12-29"
+    terms: All rights reserved, by its files; package.xml's license is TODO
+    how_used: restated
+    covers: A second archive of version 0.2.1001, from Hiwonder's course on the camera. Two files differ from the first archive. package.xml already has the package name that the robot's launch files ask for, and one launch file of the driver has other first values.
+
+  - id: deptrum-aurora-900-sdk-guide
+    title: Aurora 900 SDK Developer guide
+    short: Aurora 900 SDK guide
+    kind: software-documentation
+    publisher: Deptrum; offered by Hiwonder
+    url: https://drive.google.com/drive/folders/1rrcmmeSR_RMuhvtFnmy8zZQXzp5e3sA0#deptrum-ros-driver-aurora930-aarch64-0.2.1001-source.tar.gz%3A%20Aurora900%20Series%20SDK%20User%20Guide.pdf
+    version: V1.7, 2025, 41 pages
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Functions, value ranges and units of the depth camera's library. A file inside the driver archive, in ext, docs; the robot holds the same file.
+
+  # ---- Operating systems, Docker and remote desktop
+
+  - id: canonical-ubuntu-release-cycle
+    title: Ubuntu release cycle
+    short: Ubuntu release cycle
+    kind: product-page
+    publisher: Canonical
+    url: https://ubuntu.com/about/release-cycle
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Support dates of each Ubuntu release, 18.04 (computer) and 22.04 (container) among them.
+
+  - id: canonical-ubuntu-18-04-release-notes
+    title: Ubuntu 18.04 LTS release notes
+    short: Ubuntu 18.04 release notes
+    kind: software-documentation
+    publisher: Canonical
+    url: https://documentation.ubuntu.com/release-notes/18.04/
+    version: "18.04 to 18.04.6"
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Changes and known issues of the computer's operating system.
+
+  - id: canonical-ubuntu-22-04-release-notes
+    title: Ubuntu 22.04 LTS release notes
+    short: Ubuntu 22.04 release notes
+    kind: software-documentation
+    publisher: Canonical
+    url: https://documentation.ubuntu.com/release-notes/22.04/
+    version: "22.04 to 22.04.5"
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Changes and known issues of the system inside the container.
+
+  - id: nvidia-jetpack-461-card-image
+    title: "Jetson Nano Developer Kit SD Card Image, JetPack 4.6.1"
+    short: NVIDIA's card image for the Nano
+    kind: software-documentation
+    publisher: NVIDIA
+    url: https://developer.nvidia.com/jetson-nano-sd-card-image
+    version: "JetPack 4.6.1, L4T R32.7.1, 2022-02-22; jetson-nano-jp461-sd-card-image.zip, 6561246401 bytes, sha256 735fea3df2509436ce43e480f2e70d633f0adfe84007ed9ce7f43910e3814168"
+    date_read: "2026-12-29"
+    terms: "NVIDIA's software license agreement for Jetson; the image was opened and compared, nothing was copied"
+    how_used: restated
+    covers: The stock system from which the memory card of the examined robot was made; its partition table, its package database and its settings files were compared with the robot's.
+
+  - id: nvidia-jetson-linux-r3275-package
+    title: "Jetson Linux R32.7.5: driver package and sample root file system"
+    short: Jetson Linux R32.7.5 page
+    kind: software-documentation
+    publisher: NVIDIA
+    url: https://developer.nvidia.com/embedded/linux-tegra-r3275
+    version: "R32.7.5, package version 32.7.5-20240611161210; Jetson-210_Linux_R32.7.5_aarch64.tbz2, sha256 e9e532f90d3168d2af0fbe3ce56e37c2f079845c6e1b7ebffbf497008bc5a6e6; Tegra_Linux_Sample-Root-Filesystem_R32.7.5_aarch64.tbz2, sha256 c0c25188be529b8e12ce33cda573451d8f63d580810f1e7dfe5406c1b088ca41"
+    date_read: "2026-12-29"
+    terms: "NVIDIA's software license agreement for Jetson; the files were opened and compared, nothing was copied"
+    how_used: restated
+    covers: The release whose kernel runs on the examined robot; its board settings, partition layouts, kernel file and device tree were read.
+
+  - id: nvidia-l4t-r3276-packages
+    title: "Jetson Linux R32.7.6: Debian packages for the T210 family"
+    short: NVIDIA's packages of R32.7.6
+    kind: software-documentation
+    publisher: NVIDIA
+    url: https://repo.download.nvidia.com/jetson/t210
+    version: "archive r32.7, package version 32.7.6-20241104234540"
+    date_read: "2026-12-29"
+    terms: "NVIDIA's software license agreement for Jetson; the packages were opened and their installation scripts read, nothing was copied"
+    how_used: restated
+    covers: What the packages nvidia-l4t-bootloader, -xusb-firmware, -initrd, -init, -kernel and -oem-config do when they are installed, which computer modules their start-up code is for, and which services they enable.
+
+  - id: nvidia-forum-nano-card-slot
+    title: MicroSD card not detected on Jetson Nano production module
+    short: Forum thread on the Nano's card slot
+    kind: community
+    publisher: NVIDIA developer forum
+    url: https://forums.developer.nvidia.com/t/microsd-card-not-detected-on-jetson-nano-production-module/80776
+    version: thread of 2019-08-28
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: NVIDIA's staff say which node of the device tree is the card slot of a carrier board for the module with built-in memory, and how to switch it on.
+
+  - id: nvidia-jetson-linux-release-page
+    title: Jetson Linux R32.7.6
+    short: Jetson Linux R32.7.6 page
+    kind: product-page
+    publisher: NVIDIA
+    url: https://developer.nvidia.com/embedded/linux-tegra-r3276
+    version: R32.7.6
+    date_read: "2026-12-29"
+    terms: Page links a "Software License Agreement"; none found for the page itself
+    how_used: link-only
+    covers: Downloads, kernel source and documents of NVIDIA's system release on the computer; says that it is the last release of its line.
+
+  - id: nvidia-jetson-linux-release-notes
+    title: "NVIDIA Jetson Linux Driver Package: 32.7.6 Release Notes"
+    short: Jetson Linux R32.7.6 release notes
+    kind: software-documentation
+    publisher: NVIDIA
+    url: https://docs.nvidia.com/jetson/archives/l4t-archived/l4t-3276/pdf/Jetson_Linux_Release_Notes_R32.7.6_GA.pdf
+    version: R32.7.6, 2024-11-21
+    document_number: RN_05071-R32
+    date_read: "2026-12-29"
+    terms: "\"Subject to Change\""
+    how_used: link-only
+    covers: Supported modules, kernel version, fixed and known issues of the release.
+
+  - id: nvidia-jetson-linux-developer-guide
+    title: NVIDIA Jetson Linux Developer Guide (32.7.6)
+    short: Jetson Linux developer guide
+    kind: software-documentation
+    publisher: NVIDIA
+    url: https://docs.nvidia.com/jetson/archives/l4t-archived/l4t-3276/index.html
+    version: R32.7.6
+    document_number: PR-06076-R32
+    date_read: "2026-12-29"
+    terms: "\"All rights reserved. Subject to change\""
+    how_used: link-only
+    covers: Boot, kernel, power, writing the storage and hardware set-up for the release. Four of its topics have entries of their own.
+
+  - id: nvidia-jetson-nano-bring-up-guide
+    title: Jetson Nano Adaptation and Bring-Up
+    short: Jetson Nano bring-up guide
+    kind: software-documentation
+    publisher: NVIDIA
+    url: https://docs.nvidia.com/jetson/archives/l4t-archived/l4t-3276/Tegra%20Linux%20Driver%20Package%20Development%20Guide/adaptation_and_bringup_nano.html
+    version: R32.7.6
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Part numbers of module and carrier board, and how the software is fitted to a carrier that is not NVIDIA's.
+
+  - id: nvidia-jetson-nano-power-guide
+    title: Power Management for Jetson Nano and Jetson TX1 Devices
+    short: Jetson Nano power guide
+    kind: software-documentation
+    publisher: NVIDIA
+    url: https://docs.nvidia.com/jetson/archives/l4t-archived/l4t-3276/Tegra%20Linux%20Driver%20Package%20Development%20Guide/power_management_nano.html
+    version: R32.7.6
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Power modes, clocks, fan, temperature limits and the reading of the power monitor.
+
+  - id: nvidia-jetson-eeprom-layout
+    title: Jetson Module EEPROM Layout
+    short: Jetson identity memory layout
+    kind: software-documentation
+    publisher: NVIDIA
+    url: https://docs.nvidia.com/jetson/archives/l4t-archived/l4t-3276/Tegra%20Linux%20Driver%20Package%20Development%20Guide/jetson_eeprom_layout.html
+    version: R32.7.6
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: What the module's identity memory holds and how the part number is built.
+
+  - id: nvidia-jetson-expansion-header-guide
+    title: Configuring Jetson Expansion Header
+    short: Jetson header set-up guide
+    kind: software-documentation
+    publisher: NVIDIA
+    url: https://docs.nvidia.com/jetson/archives/l4t-archived/l4t-3276/Tegra%20Linux%20Driver%20Package%20Development%20Guide/hw_setup_jetson_io.html
+    version: R32.7.6
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: The tool that assigns functions to the pins of the 40-pin header.
+
+  - id: nvidia-jetpack-release-page
+    title: JetPack SDK 4.6.6
+    short: JetPack 4.6.6 page
+    kind: product-page
+    publisher: NVIDIA
+    url: https://developer.nvidia.com/jetpack-sdk-466
+    version: "4.6.6"
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: The JetPack release that Jetson Linux R32.7.6 belongs to, and what it contains.
+
+  - id: docker-engine-release-notes
+    title: Docker Engine 20.10 release notes
+    short: Docker Engine 20.10 release notes
+    kind: software-documentation
+    publisher: Docker
+    url: https://docs.docker.com/engine/release-notes/20.10/
+    version: "20.10 series"
+    date_read: "2026-12-29"
+    terms: "Documentation source repository docker/docs: Apache-2.0"
+    how_used: link-only
+    covers: Changes in the Docker series installed on the computer.
+
+  - id: docker-daemon-documentation
+    title: dockerd
+    short: Docker daemon manual
+    kind: software-documentation
+    publisher: Docker
+    url: https://docs.docker.com/reference/cli/dockerd/
+    version: current edition, newer than 20.10
+    date_read: "2026-12-29"
+    terms: "Documentation source repository docker/docs: Apache-2.0"
+    how_used: link-only
+    covers: Options of the Docker service and its settings file. Some may not exist in the robot's older version.
+
+  - id: docker-image-import-documentation
+    title: docker image import
+    short: docker image import
+    kind: software-documentation
+    publisher: Docker
+    url: https://docs.docker.com/reference/cli/docker/image/import/
+    version: current edition, newer than 20.10
+    date_read: "2026-12-29"
+    terms: "Documentation source repository docker/docs: Apache-2.0"
+    how_used: link-only
+    covers: The command that makes an image from a file archive, for comparison with the history of the maker's image.
+
+  - id: docker-hub-ros-image
+    title: ros - Official Image
+    short: Official ROS image
+    kind: product-page
+    publisher: Open Source Robotics Foundation, on Docker Hub
+    url: https://hub.docker.com/_/ros
+    version: humble, updated 2026-12-27
+    date_read: "2026-12-29"
+    terms: "\"it is the image user's responsibility to ensure that any use of this image complies with any relevant licenses\""
+    how_used: link-only
+    covers: "The official image named ros:humble, for comparison: the robot's image has the same name but is the maker's own build."
+
+  - id: osrf-ros-humble-dockerfile
+    title: Dockerfile for ros:humble-ros-base (Ubuntu Jammy)
+    short: Recipe of the official ROS image
+    kind: source-code
+    publisher: Open Source Robotics Foundation
+    url: https://github.com/osrf/docker_images/blob/20e3ba685bb353a3c00be9ba01c1b7a6823c9472/ros/humble/ubuntu/jammy/ros-base/Dockerfile
+    version: commit 20e3ba6
+    date_read: "2026-12-29"
+    terms: "Repository license: Apache-2.0"
+    how_used: link-only
+    covers: What the official ros:humble image is built from, for comparison with the maker's.
+
+  - id: nvidia-container-toolkit-documentation
+    title: "NVIDIA Container Toolkit documentation: Overview"
+    short: NVIDIA Container Toolkit manual
+    kind: software-documentation
+    publisher: NVIDIA
+    url: https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/index.html
+    version: latest edition, newer than 1.7.0
+    date_read: "2026-12-29"
+    terms: not noted; the manual has a license section
+    how_used: link-only
+    covers: How containers get access to the graphics processor.
+
+  - id: nvidia-container-toolkit-source
+    title: Release v1.7.0, NVIDIA/nvidia-container-toolkit
+    short: NVIDIA Container Toolkit 1.7.0
+    kind: source-code
+    publisher: NVIDIA
+    url: https://github.com/NVIDIA/nvidia-container-toolkit/releases/tag/v1.7.0
+    version: v1.7.0, commit f10f533
+    date_read: "2026-12-29"
+    terms: none found on the page
+    how_used: link-only
+    covers: The release that supports Jetson boards, with the versions of its companion packages.
+
+  - id: nvidia-container-mount-plugins-documentation
+    title: Mount Plugins Specification
+    short: Jetson container mounts
+    kind: software-documentation
+    publisher: NVIDIA
+    url: https://github.com/NVIDIA/libnvidia-container/blob/jetson/design/mount_plugins.md
+    version: jetson branch, format V1
+    date_read: "2026-12-29"
+    terms: "Repository license: Apache-2.0; the document calls itself alpha"
+    how_used: link-only
+    covers: How lists on the computer decide which libraries and devices NVIDIA's runtime adds to a container.
+
+  - id: nomachine-product-lifecycle
+    title: Supported branch versions and product lifecycle
+    short: NoMachine support dates
+    kind: software-documentation
+    publisher: NoMachine
+    url: https://kb.nomachine.com/AR06P00985
+    version: "2026-11-24"
+    document_number: AR06P00985
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Support dates of each version of the remote desktop program.
+
+  - id: osrf-ros-humble-dockerfile-2024
+    title: Recipes of the official ros:humble images at commit 27cc0b6 (folder ros/humble/ubuntu/jammy)
+    short: Recipe of the official ROS image, 2024
+    kind: source-code
+    publisher: Open Source Robotics Foundation
+    url: https://github.com/osrf/docker_images/tree/27cc0b68263bbbb10bb58dd814efc0a6b0a01ec7/ros/humble/ubuntu/jammy
+    version: commit 27cc0b6, 2023-12-19
+    date_read: "2026-12-29"
+    terms: "Repository license: Apache-2.0"
+    how_used: restated
+    covers: The recipe in force in February 2024, when the image under the robot's container was built.
+
+  - id: docker-container-run-documentation
+    title: docker container run
+    short: docker run
+    kind: software-documentation
+    publisher: Docker
+    url: https://docs.docker.com/reference/cli/docker/container/run/
+    version: current edition, newer than 20.10
+    date_read: "2026-12-29"
+    terms: "Documentation source repository docker/docs: Apache-2.0"
+    how_used: restated
+    covers: The options with which a container is made, among them those of the robot's container.
+
+  - id: docker-bind-mounts-documentation
+    title: Bind mounts
+    short: Docker shared folders
+    kind: software-documentation
+    publisher: Docker
+    url: https://docs.docker.com/engine/storage/bind-mounts/
+    version: current edition, newer than 20.10
+    date_read: "2026-12-29"
+    terms: "Documentation source repository docker/docs: Apache-2.0"
+    how_used: restated
+    covers: What happens when a folder to be shared does not exist, with the options volume and mount.
+
+  - id: moby-docker-engine-source
+    title: moby/moby, tag v20.10.21
+    short: Docker Engine source
+    kind: source-code
+    publisher: Moby project
+    url: https://github.com/moby/moby/tree/v20.10.21
+    version: tag v20.10.21, the version on the robot
+    date_read: "2026-12-29"
+    terms: Apache-2.0
+    how_used: restated
+    covers: What Docker does with a shared /dev folder, with a privileged container and with a missing folder.
+
+  - id: docker-hub-ubuntu-jammy-20240212
+    title: "Docker Hub record of the image ubuntu:jammy-20240212"
+    short: Ubuntu image of 2024-02-12
+    kind: product-page
+    publisher: Canonical, on Docker Hub
+    url: https://hub.docker.com/v2/repositories/library/ubuntu/tags/jammy-20240212
+    version: tag jammy-20240212, pushed 2024-02-13
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: The dated Ubuntu image to start a rebuild of the container from, with its digest for arm64.
+
+  - id: canonical-ubuntu-snapshot-service
+    title: Ubuntu Snapshot Service
+    short: Ubuntu snapshots
+    kind: software-documentation
+    publisher: Canonical
+    url: https://snapshot.ubuntu.com/
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Ubuntu's package archive as it was on any day since 2023-03-01; the way to old package versions of the container.
+
+  - id: ros-snapshot-repository-documentation
+    title: SnapshotRepository
+    short: ROS snapshots
+    kind: software-documentation
+    publisher: ROS project
+    url: http://wiki.ros.org/SnapshotRepository
+    version: last edited 2021-04-07
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: How to install ROS packages from a dated copy of the ROS archive, and how long the copies are promised to stay.
+
+  - id: ros-snapshots-humble-archive
+    title: Dated copies of the ROS 2 Humble package archive
+    short: ROS 2 Humble snapshots
+    kind: product-page
+    publisher: Open Source Robotics Foundation
+    url: http://snapshots.ros.org/humble/
+    version: list as of 2026-12-29, 2022-05-23 to 2026-11-23
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: The dated copies from which the container's ROS packages can still be installed; compared with the robot's list.
+
+  - id: nodesource-setup-22-script
+    title: NodeSource set-up script for Node.js 22.x
+    short: NodeSource set-up script
+    kind: source-code
+    publisher: NodeSource
+    url: https://deb.nodesource.com/setup_22.x
+    version: as served on 2026-12-29
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Where the key of the Node.js archive comes from, and the two apt preference files that the container holds.
+
+  # ---- ROS 2 and the messaging under it
+
+  - id: ros2-humble-documentation
+    title: ros2_documentation (humble branch)
+    short: ROS 2 Humble documentation
+    kind: software-documentation
+    publisher: Open Robotics / ROS 2 project
+    url: https://github.com/ros2/ros2_documentation/tree/humble
+    version: branch humble
+    date_read: "2026-12-29"
+    terms: CC-BY-4.0 (GitHub license field)
+    how_used: link-only
+    covers: Concepts, tutorials and installation of ROS 2 Humble. This is the source text on GitHub; the finished pages are at docs.ros.org.
+
+  - id: ros-rep-2000-standard
+    title: "REP 2000: ROS 2 Releases and Target Platforms"
+    short: REP 2000, ROS 2 releases
+    kind: standard
+    publisher: ROS project
+    url: https://github.com/ros-infrastructure/rep/blob/master/rep-2000.rst
+    version: commit bd7ddd3, 2025-07-03
+    document_number: REP 2000
+    date_read: "2026-12-29"
+    terms: "\"This document has been placed in the public domain.\""
+    how_used: link-only
+    covers: Support dates and supported systems of each ROS 2 release.
+
+  - id: ros2-fast-dds-tutorial
+    title: FastDDS-Configuration.rst (Tutorials, Advanced)
+    short: ROS 2 Fast DDS tutorial
+    kind: software-documentation
+    publisher: Open Robotics / ROS 2 project
+    url: https://github.com/ros2/ros2_documentation/blob/humble/source/Tutorials/Advanced/FastDDS-Configuration.rst
+    version: branch humble
+    date_read: "2026-12-29"
+    terms: CC-BY-4.0 (repository license)
+    how_used: link-only
+    covers: How to change the message transport under ROS 2 Humble with settings files and variables.
+
+  - id: eprosima-fast-dds-documentation
+    title: Fast DDS 2.6.13 documentation
+    short: Fast DDS manual
+    kind: software-documentation
+    publisher: eProsima
+    url: https://fast-dds.docs.eprosima.com/en/2.6.x/
+    version: "2.6 series"
+    date_read: "2026-12-29"
+    terms: Apache-2.0 (documentation source repository)
+    how_used: link-only
+    covers: "The message transport library, in the series that belongs to ROS 2 Humble: transports, discovery, settings and variables."
+
+  - id: eprosima-fast-dds-shared-memory-documentation
+    title: "6.4. Shared Memory Transport - Fast DDS 2.6.8 documentation"
+    short: Fast DDS shared memory
+    kind: software-documentation
+    publisher: eProsima
+    url: https://fast-dds.docs.eprosima.com/en/v2.6.8/fastdds/transport/shared_memory/shared_memory.html
+    version: "2.6.8"
+    date_read: "2026-12-29"
+    terms: Apache-2.0 (documentation source repository)
+    how_used: link-only
+    covers: How programs on one computer exchange messages through shared memory; matters when another container is to take part.
+
+  - id: ros2-rmw-fastrtps-source
+    title: ros2/rmw_fastrtps (humble branch)
+    short: rmw_fastrtps
+    kind: source-code
+    publisher: ROS 2 project
+    url: https://github.com/ros2/rmw_fastrtps/tree/humble
+    version: branch humble
+    date_read: "2026-12-29"
+    terms: Apache-2.0
+    how_used: link-only
+    covers: The layer between ROS 2 and Fast DDS; its README says which settings a file may override.
+
+  - id: ros2-control-humble-documentation
+    title: Welcome to the ros2_control documentation - Humble
+    short: ros2_control manual
+    kind: software-documentation
+    publisher: ros2_control maintainers
+    url: https://control.ros.org/humble/index.html
+    version: Humble, December 2026
+    date_read: "2026-12-29"
+    terms: Apache-2.0 (ros2_control repository)
+    how_used: link-only
+    covers: The controller manager and standard controllers that the maker's MoveIt settings refer to.
+
+  - id: ros2-launch-source
+    title: ros2/launch, tag 1.0.6
+    short: launch
+    kind: source-code
+    publisher: ROS 2 project
+    url: https://github.com/ros2/launch/tree/1.0.6
+    version: tag 1.0.6, the version in the container
+    date_read: "2026-12-29"
+    terms: Apache-2.0
+    how_used: restated
+    covers: Where the start program puts its log files, what the output setting of a node means, and which texts a condition takes as true or false.
+
+  - id: ros2-launch-ros-source
+    title: ros2/launch_ros (humble branch)
+    short: launch_ros
+    kind: source-code
+    publisher: ROS 2 project
+    url: https://github.com/ros2/launch_ros/tree/humble
+    version: branch humble
+    date_read: "2026-12-29"
+    terms: Apache-2.0
+    how_used: restated
+    covers: How launch files join name spaces, and how they load programs into a shared process.
+
+  - id: qt-qtbase-source
+    title: qt/qtbase, tag v5.15.3-lts-lgpl
+    short: Qt 5.15.3
+    kind: source-code
+    publisher: The Qt Company
+    url: https://github.com/qt/qtbase/tree/v5.15.3-lts-lgpl
+    version: tag v5.15.3-lts-lgpl
+    date_read: "2026-12-29"
+    terms: LGPL-3.0, GPL-2.0, GPL-3.0 or a commercial license, by the heads of the files
+    how_used: restated
+    covers: "The library under the windows of the maker's desktop tools: how it writes settings files, what a number field lets a person type, and which table row is current after one was removed."
+
+  - id: ros2-rcl-source
+    title: ros2/rcl (humble branch)
+    short: rcl
+    kind: source-code
+    publisher: ROS 2 project
+    url: https://github.com/ros2/rcl/tree/humble
+    version: branch humble
+    date_read: "2026-12-29"
+    terms: Apache-2.0
+    how_used: restated
+    covers: How ROS 2 reads a settings file, and that it refuses a list of mixed types; the delivery settings of /rosout.
+
+  - id: ros2-rmw-source
+    title: ros2/rmw, tag 6.1.2
+    short: rmw
+    kind: source-code
+    publisher: ROS 2 project
+    url: https://github.com/ros2/rmw/tree/6.1.2
+    version: tag 6.1.2, the version in the container
+    date_read: "2026-12-29"
+    terms: Apache-2.0
+    how_used: restated
+    covers: The delivery settings that ROS 2 uses by itself for services, parameters and parameter events.
+
+  - id: ros2-rclpy-source
+    title: ros2/rclpy, tag 3.3.13
+    short: rclpy
+    kind: source-code
+    publisher: ROS 2 project
+    url: https://github.com/ros2/rclpy/tree/3.3.13
+    version: tag 3.3.13, the version in the container
+    date_read: "2026-12-29"
+    terms: Apache-2.0
+    how_used: restated
+    covers: The Python library under the maker's nodes; what an error in a service's program does to the node.
+
+  - id: ros2-rosidl-source
+    title: ros2/rosidl, tag 3.1.5
+    short: rosidl
+    kind: source-code
+    publisher: ROS 2 project
+    url: https://github.com/ros2/rosidl/tree/3.1.5
+    version: tag 3.1.5, the version in the container
+    date_read: "2026-12-29"
+    terms: Apache-2.0
+    how_used: restated
+    covers: The tools that read message and service definitions; what they put into a definition without fields.
+
+  - id: ros2-rosidl-python-source
+    title: ros2/rosidl_python, tag 0.14.4
+    short: rosidl_python
+    kind: source-code
+    publisher: ROS 2 project
+    url: https://github.com/ros2/rosidl_python/tree/0.14.4
+    version: tag 0.14.4, the version in the container
+    date_read: "2026-12-29"
+    terms: Apache-2.0
+    how_used: restated
+    covers: The generator of the Python message classes; which values a message field accepts and what a wrong one does.
+
+  - id: ros2-geometry2-source
+    title: ros2/geometry2, tag 0.25.6 (tf2)
+    short: tf2
+    kind: source-code
+    publisher: ROS 2 project
+    url: https://github.com/ros2/geometry2/tree/0.25.6
+    version: tag 0.25.6, the version in the container
+    date_read: "2026-12-29"
+    terms: BSD-3-Clause
+    how_used: restated
+    covers: The library for coordinate frames; which parent counts when a fixed frame is published twice.
+
+  # ---- ROS packages the robot's software uses
+
+  - id: ros-joint-state-publisher-source
+    title: ros/joint_state_publisher, tag 2.4.0
+    short: joint_state_publisher
+    kind: source-code
+    publisher: ROS project
+    url: https://github.com/ros/joint_state_publisher/tree/2.4.0
+    version: tag 2.4.0, commit bbcac1e, 2023-08-04
+    date_read: "2026-12-29"
+    terms: BSD, by package.xml
+    how_used: restated
+    covers: "The program that joins joint positions into the topic /joint_states: its parameters and their defaults."
+
+  - id: ros-robot-state-publisher-source
+    title: ros/robot_state_publisher, tag 3.0.3
+    short: robot_state_publisher
+    kind: source-code
+    publisher: ROS project
+    url: https://github.com/ros/robot_state_publisher/tree/3.0.3
+    version: tag 3.0.3, commit 8b5af4f, 2024-01-24
+    date_read: "2026-12-29"
+    terms: BSD, by package.xml
+    how_used: restated
+    covers: "The program that turns the robot model and the joint positions into coordinate frames: its parameters and their defaults."
+
+  - id: ros-filters-source
+    title: ros/filters, tag 2.1.0
+    short: filters
+    kind: source-code
+    publisher: ROS project
+    url: https://github.com/ros/filters/tree/2.1.0
+    version: tag 2.1.0, commit bbb45fd, 2021-07-14
+    date_read: "2026-12-29"
+    terms: BSD, by package.xml
+    how_used: restated
+    covers: The library that loads a chain of filters from parameters; the lidar's scan filter is set up through it.
+
+  - id: ros-diagnostic-updater-source
+    title: ros/diagnostics, tag 4.0.6, folder diagnostic_updater
+    short: diagnostic_updater
+    kind: source-code
+    publisher: ROS project
+    url: https://github.com/ros/diagnostics/tree/4.0.6/diagnostic_updater
+    version: tag 4.0.6, commit 08dc9bc, 2025-05-26
+    date_read: "2026-12-29"
+    terms: BSD-3-Clause, by package.xml
+    how_used: restated
+    covers: The library with which a node reports on /diagnostics, and its parameter for the time between two reports.
+
+  - id: robotwebtools-rosbridge-source
+    title: RobotWebTools/rosbridge_suite, tag 2.0.1
+    short: rosbridge_suite
+    kind: source-code
+    publisher: Robot Web Tools
+    url: https://github.com/RobotWebTools/rosbridge_suite
+    version: tag 2.0.1, commit 8949787, 2025-05-19
+    date_read: "2026-12-29"
+    terms: BSD-3-Clause
+    how_used: link-only
+    covers: The server that offers topics and services to other programs as JSON over a WebSocket. The robot has this version.
+
+  - id: robotwebtools-rosbridge-protocol
+    title: ROSBRIDGE_PROTOCOL.md
+    short: rosbridge protocol
+    kind: software-documentation
+    publisher: Robot Web Tools
+    url: https://github.com/RobotWebTools/rosbridge_suite/blob/humble/ROSBRIDGE_PROTOCOL.md
+    version: branch humble
+    date_read: "2026-12-29"
+    terms: BSD-3-Clause (repository license)
+    how_used: link-only
+    covers: The JSON messages that a program sends to the rosbridge server.
+
+  - id: robotwebtools-web-video-server-source
+    title: RobotWebTools/web_video_server
+    short: web_video_server
+    kind: source-code
+    publisher: Robot Web Tools
+    url: https://github.com/RobotWebTools/web_video_server/tree/c23b9078b614abdde9270ddd5d9f13c1fc4ad172
+    version: commit c23b907, 2022-09-22 (1.0.0)
+    date_read: "2026-12-29"
+    terms: BSD-3-Clause
+    how_used: link-only
+    covers: The server that shows image topics in a browser, and the parameters of its addresses. The robot's copy is this commit, unchanged; newer versions differ.
+
+  - id: cra-robot-localization-source
+    title: cra-ros-pkg/robot_localization (humble-devel branch)
+    short: robot_localization
+    kind: source-code
+    publisher: Charles River Analytics
+    url: https://github.com/cra-ros-pkg/robot_localization/tree/humble-devel
+    version: branch humble-devel
+    date_read: "2026-12-29"
+    terms: "LICENSE file: BSD; package.xml of 3.5.3: Apache License 2.0"
+    how_used: link-only
+    covers: The filter that joins walking odometry and IMU readings; the maker's settings file follows its example.
+
+  - id: slam-toolbox-source
+    title: SteveMacenski/slam_toolbox, tag 2.6.8
+    short: slam_toolbox
+    kind: source-code
+    publisher: the slam_toolbox project
+    url: https://github.com/SteveMacenski/slam_toolbox/tree/2.6.8
+    version: tag 2.6.8, the version in the container
+    date_read: "2026-12-29"
+    terms: LGPL-2.1
+    how_used: link-only
+    covers: Mapping with the lidar; the maker's settings file follows its example. Also which settings its solver reads.
+
+  - id: nav2-source
+    title: ros-navigation/navigation2, tag 1.1.14
+    short: Nav2
+    kind: source-code
+    publisher: Nav2 project
+    url: https://github.com/ros-navigation/navigation2/tree/1.1.14
+    version: tag 1.1.14, the version in the container
+    date_read: "2026-12-29"
+    terms: Mixed; LICENSE lists LGPL-2.1-or-later and Apache-2.0 among others (nav2_amcl is LGPL)
+    how_used: link-only
+    covers: The navigation packages; the maker's launch and settings files are edited copies of theirs. Also the default values of settings that those files leave out.
+
+  - id: nav2-documentation
+    title: NAV2 - Nav2 Docs
+    short: Nav2 manual
+    kind: software-documentation
+    publisher: Nav2 project
+    url: https://docs.nav2.org/rolling/index.html
+    version: rolling edition
+    date_read: "2026-12-29"
+    terms: Apache-2.0 (documentation source repository)
+    how_used: link-only
+    covers: Concepts, set-up and settings of Nav2. No Humble edition was found, so settings may differ from the robot's.
+
+  - id: introlab-rtabmap-ros-source
+    title: introlab/rtabmap_ros (humble-devel branch)
+    short: rtabmap_ros
+    kind: source-code
+    publisher: IntRoLab, Universite de Sherbrooke
+    url: https://github.com/introlab/rtabmap_ros/tree/humble-devel
+    version: branch humble-devel
+    date_read: "2026-12-29"
+    terms: BSD-3-Clause
+    how_used: link-only
+    covers: Mapping with color, depth and lidar together; which settings the installed program still knows. Its tag 0.22.1-humble was read as well.
+
+  - id: moveit2-documentation
+    title: "MoveIt 2 Documentation - MoveIt Documentation: Humble"
+    short: MoveIt 2 manual
+    kind: software-documentation
+    publisher: MoveIt project / PickNik Robotics
+    url: https://moveit.picknik.ai/humble/index.html
+    version: Humble
+    date_read: "2026-12-29"
+    terms: BSD-3-Clause (moveit2 and moveit2_tutorials repositories)
+    how_used: link-only
+    covers: "Planning of arm movements: concepts, tutorials and settings files."
+
+  - id: moveit2-source
+    title: moveit/moveit2 (humble branch)
+    short: MoveIt 2
+    kind: source-code
+    publisher: MoveIt project
+    url: https://github.com/moveit/moveit2/tree/humble
+    version: branch humble
+    date_read: "2026-12-29"
+    terms: BSD-3-Clause
+    how_used: link-only
+    covers: Source of the arm planner and of the assistant that generated the maker's MoveIt settings.
+
+  - id: moveit-task-constructor-source
+    title: moveit/moveit_task_constructor (humble branch)
+    short: MoveIt Task Constructor
+    kind: source-code
+    publisher: MoveIt project
+    url: https://github.com/moveit/moveit_task_constructor/tree/humble
+    version: branch humble, 0.1.3
+    date_read: "2026-12-29"
+    terms: BSD-3-Clause
+    how_used: link-only
+    covers: Arm movements in several stages; built on the robot, but no launch file of the maker's starts it. All files of the robot's copy are the project's own; no single commit equals it, commit 0857351 of 2024-04-14 is the nearest.
+
+  - id: traclabs-trac-ik-source
+    title: traclabs/trac_ik
+    short: TRAC-IK
+    kind: source-code
+    publisher: TRACLabs
+    url: https://github.com/traclabs/trac_ik
+    version: branch rolling, 2.2.0
+    date_read: "2026-12-29"
+    terms: BSD-3-Clause
+    how_used: link-only
+    covers: The inverse kinematics solver that the maker's MoveIt settings name. That it is installed on the robot is not confirmed.
+
+  - id: tu-dortmund-teb-local-planner-source
+    title: rst-tu-dortmund/teb_local_planner (humble-devel branch)
+    short: teb_local_planner
+    kind: source-code
+    publisher: TU Dortmund
+    url: https://github.com/rst-tu-dortmund/teb_local_planner/tree/humble-devel
+    version: branch humble-devel, 0.9.1
+    date_read: "2026-12-29"
+    terms: BSD-3-Clause
+    how_used: link-only
+    covers: The path follower that one of the maker's navigation settings files selects. The robot's copy equals commit 630a22e of 2022-09-12.
+
+  - id: tu-dortmund-costmap-converter-source
+    title: rst-tu-dortmund/costmap_converter (humble branch)
+    short: costmap_converter
+    kind: source-code
+    publisher: TU Dortmund
+    url: https://github.com/rst-tu-dortmund/costmap_converter/tree/humble
+    version: branch humble, 0.1.2
+    date_read: "2026-12-29"
+    terms: BSD (package.xml; GitHub shows no license file)
+    how_used: link-only
+    covers: Turns the obstacle map into shapes for teb_local_planner. The robot's copy equals commit 9565858 of 2020-06-22.
+
+  - id: mapir-rf2o-laser-odometry-source
+    title: MAPIRlab/rf2o_laser_odometry (ros2 branch)
+    short: rf2o_laser_odometry
+    kind: source-code
+    publisher: MAPIR Lab, University of Malaga
+    url: https://github.com/MAPIRlab/rf2o_laser_odometry/tree/ros2
+    version: branch ros2, commit b38c68e, 2023-04-28 (0.1.0)
+    date_read: "2026-12-29"
+    terms: GPL-3.0
+    how_used: link-only
+    covers: Works out movement from one lidar scan to the next. The robot's copy is this commit with changes in one source file.
+
+  - id: ccny-imu-tools-source
+    title: CCNYRoboticsLab/imu_tools (humble branch)
+    short: imu_tools
+    kind: source-code
+    publisher: CCNY Robotics Lab
+    url: https://github.com/CCNYRoboticsLab/imu_tools/tree/humble
+    version: branch humble
+    date_read: "2026-12-29"
+    terms: "README: imu_filter_madgwick \"currently licensed as GPL\"; the other two packages BSD"
+    how_used: link-only
+    covers: Holds imu_filter_madgwick, the filter that works out orientation from the IMU's readings.
+
+  - id: ros-laser-filters-source
+    title: ros-perception/laser_filters (ros2 branch)
+    short: laser_filters
+    kind: source-code
+    publisher: ROS Perception
+    url: https://github.com/ros-perception/laser_filters/tree/ros2
+    version: branch ros2
+    date_read: "2026-12-29"
+    terms: BSD-3-Clause
+    how_used: link-only
+    covers: The filters that the maker applies to lidar scans.
+
+  - id: ros-usb-cam-source
+    title: ros-drivers/usb_cam, tag 0.8.1
+    short: usb_cam
+    kind: source-code
+    publisher: ROS Drivers
+    url: https://github.com/ros-drivers/usb_cam/tree/0.8.1
+    version: tag 0.8.1
+    date_read: "2026-12-29"
+    terms: BSD (package.xml)
+    how_used: link-only
+    covers: The driver for an ordinary USB camera, an alternative to the depth camera.
+
+  - id: ros-image-pipeline-source
+    title: ros-perception/image_pipeline, folder camera_calibration (humble branch)
+    short: camera_calibration
+    kind: source-code
+    publisher: ROS Perception
+    url: https://github.com/ros-perception/image_pipeline/tree/humble/camera_calibration
+    version: branch humble, version 3.0.9
+    date_read: "2026-12-29"
+    terms: BSD (package.xml)
+    how_used: restated
+    covers: The program that measures a camera's lens with a printed chessboard.
+
+  - id: ros-vision-opencv-source
+    title: ros-perception/vision_opencv (humble branch)
+    short: vision_opencv
+    kind: source-code
+    publisher: ROS Perception
+    url: https://github.com/ros-perception/vision_opencv/tree/humble
+    version: branch humble
+    date_read: "2026-12-29"
+    terms: Apache License 2.0 and BSD (package.xml)
+    how_used: link-only
+    covers: Holds cv_bridge, which converts between ROS pictures and OpenCV.
+
+  - id: fkie-async-web-server-cpp-source
+    title: fkie/async_web_server_cpp
+    short: async_web_server_cpp
+    kind: source-code
+    publisher: Fraunhofer FKIE
+    url: https://github.com/fkie/async_web_server_cpp/tree/a12cd9cec5e1906a6ba8142de73694c860c94ee7
+    version: commit a12cd9c, 2021-09-10
+    date_read: "2026-12-29"
+    terms: BSD (LICENSE file)
+    how_used: restated
+    covers: The library under the robot's video server; the robot's copy is this commit, unchanged.
+
+  - id: dpkoch-imu-calib-source
+    title: dpkoch/imu_calib
+    short: imu_calib (ROS 1 original)
+    kind: source-code
+    publisher: GitHub user dpkoch
+    url: https://github.com/dpkoch/imu_calib/tree/master
+    version: master, commit 59f5d17, 2016-06-16
+    date_read: "2026-12-29"
+    terms: BSD-3-Clause
+    how_used: restated
+    covers: The ROS 1 original from which the robot's node for correcting the motion sensor was rewritten.
+
+  - id: christianrauch-apriltag-ros-source
+    title: christianrauch/apriltag_ros
+    short: apriltag_ros
+    kind: source-code
+    publisher: GitHub user christianrauch
+    url: https://github.com/christianrauch/apriltag_ros/tree/e109dea361900bdb2fd36d7ce49088eecce04196
+    version: tag 3.1.2, commit e109dea, 2023-04-02
+    date_read: "2026-12-29"
+    terms: MIT
+    how_used: restated
+    covers: Marker detection. The robot's copy is this commit but for one settings file; no launch file of the maker's starts it.
+
+  - id: christianrauch-apriltag-msgs-source
+    title: christianrauch/apriltag_msgs
+    short: apriltag_msgs
+    kind: source-code
+    publisher: GitHub user christianrauch
+    url: https://github.com/christianrauch/apriltag_msgs/tree/84bd66c0120f340365437929d564ef390513387d
+    version: 2.0.1, commit 84bd66c, 2022-12-28
+    date_read: "2026-12-29"
+    terms: MIT, by package.xml
+    how_used: restated
+    covers: Message types of apriltag_ros; the robot's copy is unchanged.
+
+  - id: moveit2-tutorials-source
+    title: moveit/moveit2_tutorials
+    short: MoveIt 2 tutorials
+    kind: source-code
+    publisher: MoveIt project
+    url: https://github.com/moveit/moveit2_tutorials/tree/20be39797b17e460fda48975a0a8ee25f8ad87ac
+    version: commit 20be397, 2024-02-21
+    date_read: "2026-12-29"
+    terms: BSD-3-Clause
+    how_used: restated
+    covers: Example packages that lie unused in the container, unchanged.
+
+  - id: slamtec-sllidar-ros2-source
+    title: Slamtec/sllidar_ros2
+    short: Slamtec lidar driver
+    kind: source-code
+    publisher: Slamtec
+    url: https://github.com/Slamtec/sllidar_ros2/tree/32cf77558433f746f77b34d30fecdb0dc4d0ccfd
+    version: 1.0.1, commit 32cf775, 2023-10-31
+    date_read: "2026-12-29"
+    terms: BSD-2-Clause
+    how_used: restated
+    covers: A driver for another company's lidars that lies unused in the container, unchanged. Not the driver of the robot's lidar.
+
+  - id: ydlidar-ros2-driver-source
+    title: YDLIDAR/ydlidar_ros2_driver
+    short: YDLIDAR driver
+    kind: source-code
+    publisher: YDLIDAR
+    url: https://github.com/YDLIDAR/ydlidar_ros2_driver/tree/91e86db0d0197ffa6bd28f817b2b09756beff0a6
+    version: 1.0.1, commit 91e86db, 2024-01-15
+    date_read: "2026-12-29"
+    terms: MIT, by package.xml
+    how_used: restated
+    covers: A driver for another company's lidars that lies unused in the container, unchanged.
+
+  - id: ydlidar-sdk-source
+    title: YDLIDAR/YDLidar-SDK
+    short: YDLIDAR library
+    kind: source-code
+    publisher: YDLIDAR
+    url: https://github.com/YDLIDAR/YDLidar-SDK/tree/b73fe49eafde0b5e8e09c2c747db2d9e5f79c4f8
+    version: commit b73fe49, 2024-02-27
+    date_read: "2026-12-29"
+    terms: MIT, by LICENSE.txt
+    how_used: restated
+    covers: The library of that unused driver.
+
+  # ---- Other software and code the maker uses
+
+  - id: pyserial-documentation
+    title: pySerial 3.5 documentation
+    short: pySerial manual
+    kind: software-documentation
+    publisher: pySerial
+    url: https://pyserial.readthedocs.io/en/latest/
+    version: "3.5"
+    date_read: "2026-12-29"
+    terms: none read
+    how_used: link-only
+    covers: The Python serial port library under the control board's driver.
+
+  - id: pyserial-source
+    title: pyserial/pyserial, tag v3.5
+    short: pySerial source
+    kind: source-code
+    publisher: pySerial
+    url: https://github.com/pyserial/pyserial/tree/v3.5
+    version: tag v3.5, the version in the container
+    date_read: "2026-12-29"
+    terms: BSD-3-Clause
+    how_used: restated
+    covers: What the port object does with RTS and DTR when it opens a port, and what a read does when the device is gone.
+
+  - id: linux-tty-source
+    title: Linux 4.9, the files for serial ports (drivers/tty and the USB modem class driver)
+    short: Linux 4.9 serial port source
+    kind: source-code
+    publisher: Linux kernel project
+    url: https://github.com/torvalds/linux/tree/v4.9/drivers/tty
+    version: tag v4.9; the robot's kernel is NVIDIA's 4.9, whose copy of these files was not compared
+    date_read: "2026-12-29"
+    terms: GPL-2.0
+    how_used: restated
+    covers: That Linux switches RTS and DTR on when a serial port is opened.
+
+  - id: rosdep-python-list
+    title: ros/rosdistro, the rosdep list of Python packages
+    short: rosdep list
+    kind: source-code
+    publisher: ROS project
+    url: https://github.com/ros/rosdistro/blob/master/rosdep/python.yaml
+    version: branch master as of 2026-12-29
+    date_read: "2026-12-29"
+    terms: none read
+    how_used: restated
+    covers: The names under which a package.xml asks for Python packages.
+
+  - id: opencv-source
+    title: opencv/opencv, tag 4.9.0
+    short: OpenCV
+    kind: source-code
+    publisher: OpenCV
+    url: https://github.com/opencv/opencv/tree/4.9.0
+    version: tag 4.9.0
+    date_read: "2026-12-29"
+    terms: Apache-2.0
+    how_used: link-only
+    covers: The computer vision library of the camera programs.
+
+  - id: google-mediapipe-source
+    title: google-ai-edge/mediapipe, tag v0.10.9
+    short: MediaPipe
+    kind: source-code
+    publisher: Google
+    url: https://github.com/google-ai-edge/mediapipe/tree/v0.10.9
+    version: tag v0.10.9
+    date_read: "2026-12-29"
+    terms: Apache-2.0
+    how_used: link-only
+    covers: Detection of hands, faces and bodies, used by the maker's examples.
+
+  - id: ultralytics-source
+    title: ultralytics/ultralytics, tag v8.4.10
+    short: Ultralytics 8.4.10
+    kind: source-code
+    publisher: Ultralytics
+    url: https://github.com/ultralytics/ultralytics/tree/v8.4.10
+    version: tag v8.4.10, the version in the container
+    date_read: "2026-12-29"
+    terms: AGPL-3.0
+    how_used: restated
+    covers: "How the angle and the sides of a turned box are given (ultralytics/nn/modules/head.py, ultralytics/models/yolo/obb/predict.py, ultralytics/utils/ops.py)."
+
+  - id: ros2-message-filters-source
+    title: ros2/message_filters, branch humble
+    short: message_filters
+    kind: source-code
+    publisher: ROS 2 project
+    url: https://github.com/ros2/message_filters/tree/humble
+    version: branch humble
+    date_read: "2026-12-29"
+    terms: BSD (package file)
+    how_used: restated
+    covers: "The library that joins pictures by time stamp; the default queue of its subscriptions (src/message_filters/__init__.py)."
+
+  - id: ultralytics-documentation
+    title: YOLO Object Detection and Segmentation, Ultralytics
+    short: Ultralytics YOLO manual
+    kind: software-documentation
+    publisher: Ultralytics
+    url: https://docs.ultralytics.com/
+    version: undated
+    date_read: "2026-12-29"
+    terms: AGPL-3.0 (software repository)
+    how_used: link-only
+    covers: Object detection as used by the maker's examples, and the making of TensorRT files.
+
+  - id: casia-fastsam-source
+    title: CASIA-LMC-Lab/FastSAM
+    short: FastSAM
+    kind: source-code
+    publisher: CASIA
+    url: https://github.com/CASIA-LMC-Lab/FastSAM
+    version: branch main
+    date_read: "2026-12-29"
+    terms: AGPL-3.0 (GitHub license field today)
+    how_used: link-only
+    covers: The segmentation model whose file name appears in the maker's large-model examples. That the file is unchanged is not confirmed.
+
+  - id: onnxruntime-documentation
+    title: ONNX Runtime
+    short: ONNX Runtime manual
+    kind: software-documentation
+    publisher: Microsoft
+    url: https://onnxruntime.ai/docs/
+    version: undated
+    date_read: "2026-12-29"
+    terms: MIT (source repository)
+    how_used: link-only
+    covers: The library that runs the hand detection models.
+
+  - id: pytorch-documentation
+    title: PyTorch 2.2 documentation
+    short: PyTorch 2.2 manual
+    kind: software-documentation
+    publisher: PyTorch Foundation
+    url: https://docs.pytorch.org/docs/2.2/
+    version: "2.2"
+    date_read: "2026-12-29"
+    terms: none read
+    how_used: link-only
+    covers: The neural-network library under the detection and tracking programs.
+
+  - id: nvidia-tensorrt-documentation
+    title: NVIDIA TensorRT Documentation
+    short: TensorRT manual
+    kind: software-documentation
+    publisher: NVIDIA
+    url: https://docs.nvidia.com/deeplearning/tensorrt/latest/index.html
+    version: latest edition
+    date_read: "2026-12-29"
+    terms: none read
+    how_used: link-only
+    covers: The format of the maker's .engine model files, which work only with a matching version and graphics processor. The version they were made with is not known.
+
+  - id: alibaba-dashscope-source
+    title: dashscope/dashscope-sdk-python
+    short: DashScope for Python
+    kind: source-code
+    publisher: Alibaba Cloud
+    url: https://github.com/dashscope/dashscope-sdk-python
+    version: default branch
+    date_read: "2026-12-29"
+    terms: Apache-2.0
+    how_used: link-only
+    covers: The client for Alibaba Cloud's hosted models that the maker's large-model settings import.
+
+  - id: openrouter-api-documentation
+    title: "OpenRouter API Quickstart: API Key, Base URL & First Request"
+    short: OpenRouter quickstart
+    kind: software-documentation
+    publisher: OpenRouter
+    url: https://openrouter.ai/docs/quickstart
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: The outside service whose address the maker's large-model settings hold for picture understanding.
+
+  - id: pinto0309-hand-gesture-source
+    title: PINTO0309/hand-gesture-recognition-using-onnx
+    short: Hand gesture recognition with ONNX
+    kind: source-code
+    publisher: GitHub user PINTO0309
+    url: https://github.com/PINTO0309/hand-gesture-recognition-using-onnx
+    version: branch main
+    date_read: "2026-12-29"
+    terms: Apache-2.0
+    how_used: link-only
+    covers: Where the phone app's hand detection code and models come from; compared file by file.
+
+  - id: aprilrobotics-apriltag-source
+    title: AprilRobotics/apriltag, tag v3.4.2
+    short: AprilTag library
+    kind: source-code
+    publisher: AprilRobotics
+    url: https://github.com/AprilRobotics/apriltag/tree/v3.4.2
+    version: tag v3.4.2, the version in the container
+    date_read: "2026-12-29"
+    terms: BSD-2-Clause
+    how_used: link-only
+    covers: The detector of printed tags that the maker's examples apriltag_recognition and ar use through its Python module.
+
+  - id: siamtrackers-nanotrack-source
+    title: SiamTrackers/NanoTrack
+    short: NanoTrack
+    kind: source-code
+    publisher: GitHub user HonglinChu
+    url: https://github.com/HonglinChu/SiamTrackers/tree/master/NanoTrack
+    version: branch master
+    date_read: "2026-12-29"
+    terms: Apache-2.0 (repository license)
+    how_used: link-only
+    covers: The object follower that the maker's tracker.py is adapted from. The robot's two nanotrack .onnx files are equal to those in its folder models/nanotrackv2.
+
+  - id: ivmech-ivpid-source
+    title: ivmech/ivPID
+    short: ivPID
+    kind: source-code
+    publisher: Ivmech Mechatronics
+    url: https://github.com/ivmech/ivPID
+    version: branch master
+    date_read: "2026-12-29"
+    terms: GPL-3.0
+    how_used: link-only
+    covers: The PID controller that the maker's pid.py is adapted from.
+
+  - id: tobithiel-queue-source
+    title: tobithiel/Queue
+    short: Queue in C
+    kind: source-code
+    publisher: GitHub user tobithiel
+    url: https://github.com/tobithiel/Queue
+    version: branch master
+    date_read: "2026-12-29"
+    terms: MIT
+    how_used: link-only
+    covers: Two header files inside the maker's speech package come from here.
+
+  - id: yanjingang-xf-mic-asr-offline-source
+    title: yanjingang/xf_mic_asr_offline
+    short: Speech package for ROS 1
+    kind: source-code
+    publisher: GitHub user yanjingang
+    url: https://github.com/yanjingang/xf_mic_asr_offline
+    version: commit 25057af
+    date_read: "2026-12-29"
+    terms: none found; package.xml license is TODO
+    how_used: link-only
+    covers: The closest public copy of the maker's speech package for the six-microphone array. It is not shown to be the original.
+
+  - id: arebgun-dynamixel-motor-source
+    title: arebgun/dynamixel_motor
+    short: dynamixel_motor
+    kind: source-code
+    publisher: GitHub user arebgun
+    url: https://github.com/arebgun/dynamixel_motor
+    version: branch master
+    date_read: "2026-12-29"
+    terms: BSD-3-Clause
+    how_used: link-only
+    covers: ROS 1 servo controllers whose structure the maker's servo_controller follows; the link is inferred from names and similar lines.
+
+  - id: orbbec-sdk-ros2-source
+    title: orbbec/OrbbecSDK_ROS2 (main branch)
+    short: Orbbec camera driver
+    kind: source-code
+    publisher: Orbbec
+    url: https://github.com/orbbec/OrbbecSDK_ROS2/tree/main
+    version: branch main
+    date_read: "2026-12-29"
+    terms: Apache-2.0
+    how_used: link-only
+    covers: Where a USB rules file in the maker's workspace comes from. It is not the driver of the robot's camera. The robot also holds the whole driver, unused, equal to commit 4fdd46c of 2024-06-13 but for one settings file.
+
+  - id: opencv-contrib-python-package-record
+    title: opencv-contrib-python, version 4.12.0.88 (Python Package Index)
+    short: OpenCV package record
+    kind: software-documentation
+    publisher: Python Package Index
+    url: https://pypi.org/project/opencv-contrib-python/
+    version: version 4.12.0.88
+    date_read: "2026-12-29"
+    terms: Apache 2.0, by the record
+    how_used: restated
+    covers: Which NumPy versions the copy of OpenCV in the container asks for.
+
+  - id: mediapipe-package-record
+    title: mediapipe on the Python Package Index
+    short: MediaPipe package record
+    kind: product-page
+    publisher: Google, on the Python Package Index
+    url: https://pypi.org/project/mediapipe/
+    version: as of 2026-12-29
+    date_read: "2026-12-29"
+    terms: Apache 2.0, by the package record
+    how_used: restated
+    covers: Which versions can still be installed on arm64, and what they need. The robot's 0.10.9 is no longer there.
+
+  - id: webrtcvad-package-record
+    title: webrtcvad 2.0.10 on the Python Package Index
+    short: webrtcvad package record
+    kind: product-page
+    publisher: Python Package Index
+    url: https://pypi.org/project/webrtcvad/2.0.10/
+    version: 2.0.10, 2017-01-07
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: It is offered as source only, so installing it needs a compiler.
+
+  - id: romkatv-powerlevel10k-source
+    title: romkatv/powerlevel10k
+    short: powerlevel10k
+    kind: source-code
+    publisher: GitHub user romkatv
+    url: https://github.com/romkatv/powerlevel10k/tree/0cc19ac2ede35fd8accff590fa71df580dc7e109
+    version: commit 0cc19ac, 2024-02-23
+    date_read: "2026-12-29"
+    terms: MIT
+    how_used: link-only
+    covers: The look of the prompt in the container's shell.
+
+  # ---- Written by other owners and developers
+
+  - id: jravenelco-rrc-extended-firmware-source
+    title: Extended firmware for the Hiwonder ROS Robot Controller V1.2
+    short: Community firmware for the sister board
+    kind: community
+    publisher: GitHub user JRavenelco
+    url: https://github.com/JRavenelco/hiwonder-rrc-extended-firmware
+    version: commit 8b4b73f, 2026-11-22
+    date_read: "2026-12-29"
+    terms: no license found; the README says that none is granted for the maker's part
+    how_used: link-only
+    covers: "Firmware source for Hiwonder's general-purpose control board V1.2, derived from the maker's, with bench results. By an independent developer. Never load it on a ROSpider: its board is different."
+
+  - id: jravenelco-rrc-host-protocol
+    title: Host protocol
+    short: Community description of the board protocol
+    kind: community
+    publisher: GitHub user JRavenelco
+    url: https://github.com/JRavenelco/hiwonder-rrc-extended-firmware/blob/main/docs/PROTOCOL.md
+    version: commit 8b4b73f, 2026-11-22
+    date_read: "2026-12-29"
+    terms: none found for this document
+    how_used: link-only
+    covers: The clearest independent description of the serial frames between computer and control board, with checksum code. By an independent developer for the sister board; at least one function number means something else in newer Hiwonder software.
+
+  - id: eternal-echo-rrc-firmware-source
+    title: RosRobotControllerM4-armclang
+    short: Community copy of older firmware
+    kind: community
+    publisher: GitHub user eternal-echo
+    url: https://github.com/eternal-echo/RosRobotControllerM4-armclang
+    version: commit cf75bb6, 2024-09-19
+    date_read: "2026-12-29"
+    terms: No license detected
+    how_used: link-only
+    covers: An older firmware project for the sister board with a Chinese explanation of how it handles packets. By an independent developer; background only, it was not built or checked.
+
+  - id: hinoonyaso-ros-robot-controller-source
+    title: ros_robot_controller_cpp (in AI_secretary_robot)
+    short: Control board driver in C++
+    kind: community
+    publisher: GitHub user hinoonyaso
+    url: https://github.com/hinoonyaso/AI_secretary_robot/tree/main/src/control/ros_robot_controller_cpp
+    version: commit d57805e
+    date_read: "2026-12-29"
+    terms: package.xml says MIT; no license file at the root
+    how_used: link-only
+    covers: A rewrite of the maker's Python driver for the control board, written for the JetRover. By an independent developer, who calls it a scaffold; it was not run.
+
+  - id: austin-bowen-servo-bus-source
+    title: lewansoul-servo-bus
+    short: lewansoul-servo-bus
+    kind: community
+    publisher: GitHub user austin-bowen
+    url: https://github.com/austin-bowen/lewansoul-servo-bus
+    version: commit d26807c, 2021-08-01
+    date_read: "2026-12-29"
+    terms: MIT
+    how_used: link-only
+    covers: Python library that talks to the servo bus without the control board, with a circuit for a normal serial port. By an independent developer; not stated to be tested with this robot's servo models.
+
+  - id: etcetfelix-servo-bus-source
+    title: HiWonder-servo-bus (repository HiWonder-BusLinker-servo-bus)
+    short: HiWonder-servo-bus
+    kind: community
+    publisher: GitHub user EtcetFelix
+    url: https://github.com/EtcetFelix/HiWonder-BusLinker-servo-bus
+    version: commit 696cdbf, 2024-07-29
+    date_read: "2026-12-29"
+    terms: MIT
+    how_used: link-only
+    covers: Python library for the servo bus through Hiwonder's debug board. By an independent developer, who tested it with one other servo model and reports replies unlike the published protocol. Read as code, those are the last bytes of normal replies, because the library drops as many bytes as it sent although that board sends none back.
+
+  - id: maximkulkin-servo-bus-source
+    title: LewanSoul LX-16A servos driver & GUI
+    short: LX-16A driver and settings program
+    kind: community
+    publisher: GitHub user maximkulkin
+    url: https://github.com/maximkulkin/lewansoul-lx16a
+    version: commit 0654bdd, 2023-03-06
+    date_read: "2026-12-29"
+    terms: MIT
+    how_used: link-only
+    covers: Python library and window program for setting servo IDs and limits. By an independent developer for the LX-16A, a lower-voltage servo of the same protocol family.
+
+  - id: rospider-2nd-servo-map
+    title: ROSpider servo IDs and positions (SERVO_MAP.md, title translated from Korean)
+    short: "Student project: servo map"
+    kind: community
+    publisher: Korean ROSpider student team
+    url: https://github.com/rospider/rospider-2nd/blob/main/docs/jetson/SERVO_MAP.md
+    version: commit 12c129d
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Joint and ID of all 24 servos, standing positions and the servo model of each arm joint, in Korean. By the same student team, for its own robot, whose gripper is altered.
+
+  - id: rospider-2nd-robot-measurements
+    title: Read-only measurement of the real robot, 2026-11-17 (title translated from Korean)
+    short: "Student project: measurements"
+    kind: community
+    publisher: Korean ROSpider student team
+    url: https://github.com/rospider/rospider-2nd/blob/main/docs/experiments/2026-11-17-robot-readonly-measurement.md
+    version: "2026-11-17"
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Topic rates, IMU noise, lidar and camera behavior, servo delay and bus timing, with methods, in Korean. By the same student team; the rates belong to an Orin Nano, not to a Jetson Nano.
+
+  - id: rospider-2nd-model-audit
+    title: URDF check, 2026-11-08 (title translated from Korean)
+    short: "Student project: robot model check"
+    kind: community
+    publisher: Korean ROSpider student team
+    url: https://github.com/rospider/rospider-2nd/blob/main/docs/issues/urdf-audit.md
+    version: "2026-11-08"
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Faults found in the maker's robot model, in Korean. By the same student team; the foot fault agrees with a report on the maker's own repository.
+
+  - id: rospider-2nd-model-mass-errors
+    title: Three mass errors in the official URDF (title translated from Korean)
+    short: "Student project: weighed parts"
+    kind: community
+    publisher: Korean ROSpider student team
+    url: https://github.com/rospider/rospider-2nd/blob/main/docs/issues/official-urdf-mass-errors.md
+    version: "2026-11-06"
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: Weights of the parts of a dismantled robot beside those in the maker's model, in Korean. By the same student team.
+
+  - id: rospider-2nd-official-stack-review
+    title: Hiwonder ROSpider official stack and documentation (Jetson Orin Nano version, ROS 2 Humble) - what exists, what to reuse, what to build
+    short: "Student project: review of the maker's software"
+    kind: community
+    publisher: Korean ROSpider student team
+    url: https://github.com/rospider/rospider-2nd/blob/main/docs/research/final-goal/hiwonder_official_stack.md
+    version: "2026-11-14"
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: A review of the maker's manual and code by subject, in English. By the same student team; it looks at an older commit for the Orin Nano, and its remark on a missing license is out of date.
+
+  - id: rospider-2nd-servo-read-tool
+    title: read_servos.py (servo reading tool)
+    short: "Student project: servo reader"
+    kind: community
+    publisher: Korean ROSpider student team
+    url: https://github.com/rospider/rospider-2nd/blob/main/tools/jetson/read_servos.py
+    version: commit 12c129d
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: A program that reads every servo without ROS and allows only read commands. By the same student team; it was not run for this spec.
+
+  - id: cosmo0511-rospider-measurements
+    title: Measurement record of the real ROSpider (MEASURE.md, title translated from Korean)
+    short: Second team's measurements
+    kind: community
+    publisher: GitHub user cosmo0511 and team
+    url: https://github.com/cosmo0511/hiwonder-rospider/blob/main/tasks/obstacle_rl/real/MEASURE.md
+    version: "2026-11-11"
+    date_read: "2026-12-29"
+    terms: none found (no license file)
+    how_used: link-only
+    covers: Servo read times and step response, IMU bias and axis directions, joint directions and one failed servo, in Korean. By a second team; its computer is not stated, and the robot may be the same as the first team's.
+
+  - id: yeon-03-rospider-real-robot
+    title: real_robot - work on the real RoSpider (title translated from Korean)
+    short: Third team's work log
+    kind: community
+    publisher: GitHub user yeon-03, a student team
+    url: https://github.com/yeon-03/rospider-isaacsim/tree/main/real_robot
+    version: commit 5b108e3, 2026-12-22
+    date_read: "2026-12-29"
+    terms: none found (no license file)
+    how_used: link-only
+    covers: "Programs and a log for a real ROSpider: arm and gripper control, servo temperatures and observed faults, in Korean. By a student team; only its opening was read."
+
+  - id: jacksonw1025-rrc-mini-firmware-source
+    title: JetAuto_RCM, folder RosRobotControllerMini
+    short: Community copy of the maker's Mini firmware
+    kind: community
+    publisher: GitHub user JacksonW1025; code by Hiwonder
+    url: https://github.com/JacksonW1025/JetAuto_RCM
+    version: commit 69e34f5, 2025-03-11
+    date_read: "2026-12-29"
+    terms: no license found; it carries the maker's copyright lines. Link only, copy nothing
+    how_used: restated
+    covers: "The public source nearest to the ROSpider's firmware file: display task, display command, task structure, servo bus. The maker's code for the JetAuto's board, published by someone else. Never load it on a ROSpider."
+
+  - id: grzegorzewskiszymon-rrc-lite-firmware-source
+    title: RosRobotController (RosRobotControllerLite_ros_250811)
+    short: Community copy of the Lite firmware
+    kind: community
+    publisher: GitHub user GrzegorzewskiSzymon; code by Hiwonder
+    url: https://github.com/GrzegorzewskiSzymon/RosRobotController
+    version: commit c8afd85, 2026-06-12
+    date_read: "2026-12-29"
+    terms: no license found; it carries the maker's copyright lines. Link only, copy nothing
+    how_used: restated
+    covers: "Source for the maker's Lite control board: buttons, lights, I2C done in software. For comparison only."
+
+  - id: whsmcu-rrc-lite-firmware-source
+    title: RosRobotControllerLite
+    short: Second community copy of the Lite firmware
+    kind: community
+    publisher: GitHub user whsMCU; code by Hiwonder
+    url: https://github.com/whsMCU/RosRobotControllerLite
+    version: commit b1b010e, 2026-09-17
+    date_read: "2026-12-29"
+    terms: no license found; it carries the maker's copyright lines. Link only, copy nothing
+    how_used: restated
+    covers: The same Lite firmware with additions for wheel encoders. For comparison only.
+
+  - id: aroge21-rrc-lite-firmware-source
+    title: SIU-ROSLite-Board
+    short: Older community copy of the Lite firmware
+    kind: community
+    publisher: GitHub user Aroge21; code by Hiwonder
+    url: https://github.com/Aroge21/SIU-ROSLite-Board
+    version: branch ros, commit 7bf8455, 2025-02-13
+    date_read: "2026-12-29"
+    terms: no license found; it carries the maker's copyright lines. Link only, copy nothing
+    how_used: restated
+    covers: An older Lite firmware with comments in English. For comparison only.
+
+  - id: hmarthens1-rrc-lite-firmware-lab
+    title: Lab 02 - RRC Lite Firmware (rpi5-ros2-rrclite)
+    short: Reading and writing the Lite board from Linux
+    kind: community
+    publisher: GitHub user hmarthens1
+    url: https://github.com/hmarthens1/rpi5-ros2-rrclite/blob/4991dc22cedf46aa15f900b19e5c4e4ce6d7d5d1/Lab_02/index.md
+    version: commit 4991dc2, 2026-10-20
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: Saving, comparing and writing the program of the maker's Lite control board from Linux over its USB cable. Not tried on a ROSpider.
+
+  - id: saioogcn-aurora-930-driver-copy
+    title: dev_ws_DanZhao, folder src/deptrum-ros-driver
+    short: Community copy of the camera driver
+    kind: community
+    publisher: GitHub user SaiOogcn; code by Deptrum
+    url: https://github.com/SaiOogcn/dev_ws_DanZhao
+    version: commit 2c77107, 2026-10-21
+    date_read: "2026-12-29"
+    terms: no license found on the repository; the driver's files say all rights reserved
+    how_used: restated
+    covers: "A second public copy of the depth camera's driver, revision 0.2.1001 with the compiled library 1.1.19 for 64-bit ARM. By checksum it differs from Hiwonder's archive only in package.xml, the launch file and two files that the build does not need. Published by someone other than the camera's maker."
+
+  - id: maker-ps2-gamepad-product-page
+    title: Hiwonder PS2 Wireless Controller Remote Control with USB Receiver
+    short: Hiwonder's gamepad with USB receiver
+    kind: product-page
+    publisher: Hiwonder
+    url: https://www.hiwonder.com/products/ps2-wireless-handle-with-usb-receiver
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "The wireless gamepad with a USB receiver that the maker sells separately, order number 21090170. The page names no USB numbers, no battery size and no robot, and says that the pad works only with the maker's own servo controller."
+
+  - id: maker-oled-module-product-page
+    title: "OLED Display Module: Hiwonder Robot Module"
+    short: Hiwonder's display module in its shop
+    kind: product-page
+    publisher: Hiwonder
+    url: https://www.hiwonder.com/products/oled-display
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "The 0.91 inch display module, sold alone with a four-wire cable, order number 21090039. A drawing gives the board, 50 x 20 mm, with three holes of 4.2 mm, 8.00 mm apart; pictures show the module lit in robots."
+
+  - id: maker-wonderecho-product-page
+    title: Hiwonder WonderEcho AI Voice Recognition Module
+    short: Hiwonder's small voice module
+    kind: product-page
+    publisher: Hiwonder
+    url: https://www.hiwonder.com/products/wonderecho
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "The small voice module WonderEcho, 48 x 24 mm, order number 21090150, which speaks over I2C. It has the same speech chip as the WonderEcho Pro, but is another device."
+
+  - id: maker-six-microphone-product-page
+    title: Hiwonder 6-Microphone Far-Field Array Module for ROS Robots
+    short: Hiwonder's six-microphone array
+    kind: product-page
+    publisher: Hiwonder
+    url: https://www.hiwonder.com/products/6-microphone
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "The ring of six microphones with its processing board and housing, sold alone as order number 21090477, or as 21090478 with a USB sound card and a loudspeaker. Ring 79.5 mm in diameter, processing board 90 x 50 mm, as in the maker's lesson; it names another microphone type (SM0102B-TD381-M02), another current (50 mA) and a range of 6 m."
+
+  - id: chipintelli-voice-platform
+    title: Chipintelli Voice AI Platform
+    short: Chipintelli's firmware web site
+    kind: software-documentation
+    publisher: Chipintelli
+    url: https://aiplatform.chipintelli.com/home/index.html
+    version: undated
+    date_read: "2026-12-29"
+    terms: none found on the first page; it needs an account
+    how_used: link-only
+    covers: "The web site that makes firmware for speech chips such as the CI1302 of the WonderEcho Pro. Only its first page was opened."
+
+  - id: hbiyik-hid-shanwan-source
+    title: hbiyik/hid-shanwan
+    short: "ShanWan gamepad: report descriptors"
+    kind: community
+    publisher: GitHub user hbiyik
+    url: https://github.com/hbiyik/hid-shanwan
+    version: commit ec33e56, 2022-03-30
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: restated
+    covers: "Report descriptors, button names and two USB recordings, taken from a real device, of a gamepad receiver with the USB numbers 2563:0575 and of its second mode (20BC:0055), into which some requests throw it. Not the robot's receiver."
+
+  - id: origincar-x5-source
+    title: HUAT-IAE-OriginCar/OriginCar_X5
+    short: OriginCar X5 code
+    kind: source-code
+    publisher: HUAT-IAE-OriginCar, a university racing team
+    url: https://github.com/HUAT-IAE-OriginCar/OriginCar_X5
+    version: branch master, commit 8c2f0d9, 2025-08-02
+    date_read: "2026-12-29"
+    terms: "none found; the camera driver in it says all rights reserved"
+    how_used: link-only
+    covers: "The only public copy found of the depth camera's driver 0.2.11 as source, without the camera library. Folder src/deptrum-ros-driver-aurora930-0.2.11."
+
+  - id: maker-microros-source
+    title: Hiwonder/MicroROS, folder large_models/speech_pkg
+    short: MicroROS code
+    kind: source-code
+    publisher: Hiwonder
+    url: https://github.com/Hiwonder/MicroROS/tree/main/large_models/speech_pkg
+    version: branch main, commit dd70036
+    date_read: "2026-12-29"
+    terms: MIT License for the repository as a whole
+    how_used: restated
+    covers: "A later version, 2.1.0, of the Python package speech, in large_models/speech_pkg: compiled builds, stored with Git LFS, and beside them a readable version of most calls in plain Python, in the folders speech/x86 and speech/fallback, which are alike. The names and texts of the compiled one show how the classes for OpenAI's speech service work."
+
+  - id: kitt-ai-snowboy-source
+    title: Kitt-AI/snowboy
+    short: Snowboy
+    kind: source-code
+    publisher: KITT.AI
+    url: https://github.com/Kitt-AI/snowboy
+    version: branch master, commit c9ff036
+    date_read: "2026-12-29"
+    terms: "Apache License 2.0, also for the compiled detection library and the resource files"
+    how_used: restated
+    covers: "Hotword detector. Its file resources/common.res is byte for byte the common.res in the maker's package speech."
+
+  - id: silero-vad-source
+    title: snakers4/silero-vad, tag v5.1.2
+    short: Silero VAD
+    kind: source-code
+    publisher: Silero
+    url: https://github.com/snakers4/silero-vad/tree/v5.1.2
+    version: tag v5.1.2
+    date_read: "2026-12-29"
+    terms: MIT License
+    how_used: restated
+    covers: "Voice activity detector. Its file src/silero_vad/data/silero_vad.jit is byte for byte the vad.jit in the maker's public copies of the package speech."
+
+  - id: cgvict-rolabelimg-source
+    title: cgvict/roLabelImg
+    short: roLabelImg
+    kind: source-code
+    publisher: cgvict
+    url: https://github.com/cgvict/roLabelImg
+    version: commit 316da90, 2020-06-29
+    date_read: "2026-12-29"
+    terms: MIT License
+    how_used: restated
+    covers: "Program for drawing turned boxes on pictures, from which the maker's copy in /home/ubuntu/software/roLabelImg was made."
+
+  - id: google-hand-landmarker-model
+    title: hand_landmarker.task, float16, version 1
+    short: Hand landmarker model
+    kind: software-documentation
+    publisher: Google
+    url: https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+    version: "7819105 bytes, sha256 fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1"
+    date_read: "2026-12-29"
+    terms: none found
+    how_used: link-only
+    covers: "The model file that finds the joints of a hand."
+
+  - id: aos-aon6403-data-sheet
+    title: AON6403 30V P-Channel MOSFET
+    short: AON6403 data sheet
+    kind: data-sheet
+    publisher: Alpha and Omega Semiconductor
+    url: https://www.aosmd.com/sites/default/files/res/datasheets/AON6403.pdf
+    version: Rev 2.1, September 2023, 6 pages
+    date_read: "2026-12-29"
+    terms: none found on the pages read
+    how_used: link-only
+    covers: "An example of a transistor for the two places that this spec adds to a copy of the control board (guard against a reversed battery, power switch). It is not in the original."
+
+  - id: ti-tps2051c-data-sheet
+    title: TPS20xxC and TPS20xxC-2 Current Limited, Power-Distribution Switches
+    short: TPS2051C data sheet
+    kind: data-sheet
+    publisher: Texas Instruments
+    url: https://www.ti.com/lit/ds/symlink/tps2051c.pdf
+    version: revision I, May 2026
+    document_number: SLVSAU6I
+    date_read: "2026-12-29"
+    terms: none found on the pages read
+    how_used: link-only
+    covers: "An example of a power switch for 0.5 A that this spec adds ahead of the gamepad's socket in a copy of the control board. It is not in the original."
+
+  - id: same-sky-tb004-508-data-sheet
+    title: "TB004-508 terminal block"
+    short: TB004-508 data sheet
+    kind: data-sheet
+    publisher: Same Sky (formerly CUI Devices)
+    url: https://www.sameskydevices.com/product/resource/tb004-508.pdf
+    version: dated 2024-09-12, 3 pages
+    date_read: "2026-12-29"
+    terms: none found on the pages read
+    how_used: link-only
+    covers: "An example of a two-way screw terminal for J8 in a copy of the control board, with its hole pattern. Not the maker's part."
+
+  - id: same-sky-pj-002bh-data-sheet
+    title: "PJ-002BH DC power jack"
+    short: PJ-002BH data sheet
+    kind: data-sheet
+    publisher: Same Sky (formerly CUI Devices)
+    url: https://www.sameskydevices.com/product/resource/pj-002bh.pdf
+    version: dated 2024-09-12, 3 pages
+    date_read: "2026-12-29"
+    terms: none found on the pages read
+    how_used: link-only
+    covers: "An example of a charger jack for DC-IN in a copy of the control board, with its hole pattern and contact numbers. Not the maker's part."
+
+  - id: same-sky-uj2-a-hr-g-v-th-data-sheet
+    title: "UJ2-A-HR-G-V-TH USB receptacle"
+    short: UJ2-A-HR-G-V-TH data sheet
+    kind: data-sheet
+    publisher: Same Sky (formerly CUI Devices)
+    url: https://www.sameskydevices.com/product/resource/uj2-a-hr-g-v-th.pdf
+    version: dated 2024-10-21, 3 pages
+    date_read: "2026-12-29"
+    terms: none found on the pages read
+    how_used: link-only
+    covers: "An example of a USB-A socket that stands on its narrow side, for USB-1 in a copy of the control board, with its hole pattern. Not the maker's part."
+
+  - id: gct-usb4105-drawing
+    title: "USB4105 USB Type C receptacle for USB 2.0, SMT type, PCB top mount"
+    short: USB4105 drawing
+    kind: data-sheet
+    publisher: Global Connector Technology (GCT)
+    url: https://gct.co/files/drawings/usb4105.pdf
+    version: revision B4, 2023-12-19, 2 sheets
+    date_read: "2026-12-29"
+    terms: the drawing says that it must not be copied without permission
+    how_used: link-only
+    covers: "An example of a USB-C socket with 16 contacts for 5 A that lies on the board and needs no cut-out, for a copy of the control board. Not the maker's part."
+
+  - id: ck-pts636-data-sheet
+    title: "PTS636 Series 6.0 x 3.5 Top Actuated"
+    short: PTS636 data sheet
+    kind: data-sheet
+    publisher: C&K
+    url: https://www.farnell.com/datasheets/3763518.pdf
+    version: dated 2022-04-13, 6 pages
+    date_read: "2026-12-29"
+    terms: none found on the pages read
+    how_used: link-only
+    covers: "An example of the push buttons of a copy of the control board, with land patterns. Not the maker's part. A distributor's copy (Farnell)."
+
+  - id: kemet-t52x-data-sheet
+    title: "KEMET Organic Capacitor (KO-CAP) T52X/T530 Polymer Electrolytic Capacitors"
+    short: KEMET T52X data sheet
+    kind: data-sheet
+    publisher: KEMET
+    url: https://content.kemet.com/datasheets/KEM_T2076_T52X-530.pdf
+    version: dated 2026-12-03, 50 pages
+    document_number: T2076_T52X-530
+    date_read: "2026-12-29"
+    terms: none found on the pages read
+    how_used: link-only
+    covers: "Examples of the large polarized capacitors of a copy of the control board, with resistance and ripple current. Not the maker's parts."
+
+  - id: bourns-srp7028a-data-sheet
+    title: "SRP7028A Series shielded power inductors"
+    short: SRP7028A data sheet
+    kind: data-sheet
+    publisher: Bourns
+    url: https://www.bourns.com/docs/product-datasheets/srp7028a.pdf
+    version: REV. 11/26, 5 pages
+    date_read: "2026-12-29"
+    terms: none found on the pages read
+    how_used: link-only
+    covers: "An example of the coil L3 of a copy of the control board, and the currents that a coil of 15 uH in the original's size bears. Not the maker's part."
+
+  - id: bourns-srp1038a-data-sheet
+    title: "SRP1038A Series shielded power inductors"
+    short: SRP1038A data sheet
+    kind: data-sheet
+    publisher: Bourns
+    url: https://www.bourns.com/docs/product-datasheets/srp1038a.pdf
+    version: REV. 08/21, 5 pages
+    date_read: "2026-12-29"
+    terms: none found on the pages read
+    how_used: link-only
+    covers: "An example of the coil L2 of a copy of the control board. Not the maker's part."
+
+  - id: bourns-mf-nsmf-data-sheet
+    title: "MF-NSMF Series PTC resettable fuses"
+    short: MF-NSMF data sheet
+    kind: data-sheet
+    publisher: Bourns
+    url: https://www.bourns.com/docs/product-datasheets/mf-nsmf.pdf
+    version: REV. AF, 09/26, 14 pages
+    date_read: "2026-12-29"
+    terms: none found on the pages read
+    how_used: link-only
+    covers: "An example of the fuse F1 of a copy of the control board, in the size that the maker's photograph shows. Not the maker's part."
+
+  - id: abracon-abm8-data-sheet
+    title: "ABM8 ceramic SMD crystal"
+    short: ABM8 data sheet
+    kind: data-sheet
+    publisher: Abracon
+    url: https://abracon.com/Resonators/abm8.pdf
+    version: revised 2020-07-29, 2 pages
+    date_read: "2026-12-29"
+    terms: none found on the pages read
+    how_used: link-only
+    covers: "An example of the crystal Y1 of a copy of the control board. Not the maker's part."

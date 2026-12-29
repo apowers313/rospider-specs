@@ -1,0 +1,123 @@
+about: "One record per color name in the maker's file of color limits, /home/ubuntu/software/lab_tool/lab_config.yaml, as it was on the examined robot. A pixel has the color if L, A and B all lie in the ranges, both ends included. The numbers are rounded to steps of 5, because the file belongs to the maker and because good limits depend on the light: they are a start and not a standard."
+complete: true
+require: [origin]
+fields:
+  list: {type: string, required: true, values: [Stereo, Mono], meaning: "Which of the file's two lists. Stereo is for the depth camera, Mono for a single camera."}
+  color: {type: string, required: true, values: [red, green, blue, yellow, black, white], meaning: "The name by which programs ask for it."}
+  l_range: {type: string, required: true, label: L (lightness), meaning: "Lowest to highest L, 0 black to 255 white."}
+  a_range: {type: string, required: true, label: "A (green to red)", meaning: "Lowest to highest A; 128 is neutral."}
+  b_range: {type: string, required: true, label: "B (blue to yellow)", meaning: "Lowest to highest B; 128 is neutral."}
+records:
+  - id: stereo-red
+    list: Stereo
+    color: red
+    l_range: "35 to 255"
+    a_range: "160 to 255"
+    b_range: "110 to 255"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/software/lab_tool/lab_config.yaml, lab.Stereo.red"]
+
+  - id: stereo-green
+    list: Stereo
+    color: green
+    l_range: "0 to 255"
+    a_range: "0 to 110"
+    b_range: "0 to 255"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/software/lab_tool/lab_config.yaml, lab.Stereo.green"]
+
+  - id: stereo-blue
+    list: Stereo
+    color: blue
+    l_range: "0 to 255"
+    a_range: "0 to 255"
+    b_range: "0 to 110"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/software/lab_tool/lab_config.yaml, lab.Stereo.blue"]
+    note: "Only B decides, so a dark blue, a violet and a magenta count as blue too."
+
+  - id: stereo-yellow
+    list: Stereo
+    color: yellow
+    l_range: "155 to 255"
+    a_range: "115 to 255"
+    b_range: "135 to 255"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/software/lab_tool/lab_config.yaml, lab.Stereo.yellow"]
+    note: "A pure yellow (255, 255, 0) has A 106 and does not pass; a warm yellow such as 255, 200, 0 does."
+
+  - id: stereo-black
+    list: Stereo
+    color: black
+    l_range: "0 to 50"
+    a_range: "0 to 255"
+    b_range: "0 to 255"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/software/lab_tool/lab_config.yaml, lab.Stereo.black"]
+
+  - id: stereo-white
+    list: Stereo
+    color: white
+    l_range: "195 to 255"
+    a_range: "0 to 255"
+    b_range: "0 to 255"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/software/lab_tool/lab_config.yaml, lab.Stereo.white"]
+    note: "Every bright color passes: pure green and pure yellow are white as well."
+
+  - id: mono-red
+    list: Mono
+    color: red
+    l_range: "0 to 255"
+    a_range: "150 to 255"
+    b_range: "130 to 255"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/software/lab_tool/lab_config.yaml, lab.Mono.red"]
+
+  - id: mono-green
+    list: Mono
+    color: green
+    l_range: "45 to 255"
+    a_range: "0 to 110"
+    b_range: "135 to 255"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/software/lab_tool/lab_config.yaml, lab.Mono.green"]
+
+  - id: mono-blue
+    list: Mono
+    color: blue
+    l_range: "130 to 255"
+    a_range: "105 to 120"
+    b_range: "0 to 135"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/software/lab_tool/lab_config.yaml, lab.Mono.blue"]
+    note: "A is held to a narrow band and L begins at about 130, so an ordinary blue does not pass."
+
+  - id: mono-black
+    list: Mono
+    color: black
+    l_range: "0 to 90"
+    a_range: "0 to 255"
+    b_range: "0 to 255"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/software/lab_tool/lab_config.yaml, lab.Mono.black"]
+
+  - id: mono-white
+    list: Mono
+    color: white
+    l_range: "195 to 255"
+    a_range: "0 to 255"
+    b_range: "0 to 255"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/software/lab_tool/lab_config.yaml, lab.Mono.white"]

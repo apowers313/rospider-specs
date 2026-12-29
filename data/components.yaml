@@ -1,0 +1,670 @@
+about: One record per major part of the robot, hardware or software; the one list that says what is off the shelf and what is the maker's own.
+index: name
+require: [origin]
+fields:
+  name: {type: string, required: true, meaning: "What the part is, in plain words."}
+  kind: {type: string, required: true, values: [board, computer, sensor, actuator, power, cable, mechanical, accessory, storage, output, firmware, protocol, operating-system, container, framework, ros-packages, driver, library, application], meaning: "What sort of part it is. output: something that shows or sounds, such as a display."}
+  layer: {type: string, required: true, values: [hardware, software], meaning: "Which half of the inventory it belongs to."}
+  headline: {type: boolean, label: At a glance, meaning: "True for the parts in the At a glance table of the README; left out for the others."}
+  made_by: {type: string, required: true, meaning: "Who makes or publishes it."}
+  model: {type: string, meaning: "Model name, part number or version."}
+  role: {type: string, required: true, meaning: "What it does on this robot."}
+  contains: {type: string, label: What is in it, meaning: "For a part made of other parts: what it is made of and where each comes from. The Origin word describes the part as a whole."}
+  public_design: {type: string, values: ["yes", "no", partly], label: Source or design public, meaning: "Whether its source code or design files are published by anyone: yes, no, or partly (some of it). Written n/a for a bought-in part where the question does not arise."}
+  page: {type: string, required: true, meaning: "The page of this spec that describes it."}
+  references: {type: list, label: Documents, ref: "data/references.yaml#id", meaning: "The data sheets, manuals and other documents about it, by their ids in data/references.yaml. They say where to read more; what a value rests on goes in evidence."}
+records:
+  - id: control-board
+    name: Control board
+    kind: board
+    layer: hardware
+    headline: true
+    made_by: Hiwonder
+    model: "ROSpider Controller, schematic revision V1.0"
+    role: "Drives the 24 bus servos, holds the IMU, measures the battery, and makes the 5 V supply for the computer."
+    contains: "The maker's own board; the chips on it are catalog parts, among them an STM32F407VET6 microcontroller; its firmware is the maker's."
+    public_design: partly
+    page: hardware/control-board.md
+    references: [maker-schematic, maker-manual-chapter-1, maker-control-board-installation-guide, st-stm32f407-data-sheet]
+    note: "The schematic is public; the board layout and firmware source are not. The revision printed on the examined board has not been read yet. The maker's general-purpose control board (RRC) is a relative, not the same board: its documents and programs do not hold for this one."
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic title block"]
+
+  - id: computer-module
+    name: Computer module
+    kind: computer
+    layer: hardware
+    headline: true
+    made_by: NVIDIA
+    model: "Jetson Nano, P3448-0002, 4 GB memory, 16 GB built-in storage"
+    role: "Runs the operating system, the container and all ROS 2 programs."
+    public_design: n/a
+    page: hardware/computer.md
+    references: [nvidia-jetson-nano-module-data-sheet, nvidia-jetson-product-lifecycle]
+    note: "NVIDIA's part number, as the module reports it, is 699-13448-0002-402 B.0. The system calls itself NVIDIA Jetson Nano Developer Kit, but this is the version of the module that NVIDIA sells to makers of carrier boards."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/board-device-tree.txt compatible", "evidence/2026-12-29-computer-and-container/board-release.txt TNSPEC", "evidence/2026-12-29-computer-and-container/memory.txt", "evidence/2026-12-29-computer-and-container/storage.txt row mmcblk0", "pending: reading of 2026-12-29, jetson_release (not published)"]
+
+  - id: computer-carrier
+    name: Carrier board under the computer module
+    kind: board
+    layer: hardware
+    made_by: {unknown: teardown-photo, note: "printed name and revision on the board"}
+    model: {unknown: teardown-photo}
+    role: "Gives the module its ports, storage card slot and 40-pin header."
+    page: hardware/computer.md
+    references: [nvidia-developer-kit-identification-post, nvidia-jetson-nano-developer-kit-user-guide, waveshare-jetson-nano-dev-kit-documentation]
+    note: "Probably not NVIDIA's own board. The device tree names NVIDIA's carrier P3449-0000 revision B00, but that is only what the software was built for."
+    origin: unknown
+    known_by: inferred
+    reason: "The module is the kind with built-in storage, which NVIDIA's staff say is sold alone and not with NVIDIA's own carrier board, and the robot runs from a memory card besides, for which this kind of module has no slot."
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt rows mmcblk0 and mmcblk1", "evidence/2026-12-29-computer-and-container/board-device-tree.txt compatible", "source:nvidia-developer-kit-identification-post section \"Background story\""]
+
+  - id: expansion-board
+    name: "Expansion board on the computer's 40-pin header"
+    kind: board
+    layer: hardware
+    made_by: {value: "Hiwonder", known_by: maker-document, evidence: ["source:maker-product-page section \"Specifications\""]}
+    model: {unknown: teardown-photo, note: "the text printed on the board; the manual shows one marked JetsonAdapter V1.0 on another computer (page 94)"}
+    role: {value: "Carries buttons and lights for the computer and sockets for the lidar, I2C and general-purpose pins.", known_by: maker-document, evidence: ["source:maker-manual section 1.8.2.1"]}
+    public_design: "no"
+    page: hardware/expansion-board.md
+    references: [maker-manual-chapter-1, maker-jetson-orin-nano-hardware-course, maker-jetacker-getting-ready]
+    note: No schematic of it was found.
+    origin: maker-custom
+    known_by: inferred
+    reason: "The maker lists it as part of the kit, its own software reads the board's buttons, and its manuals for other robots of its own show the same board; no other seller of this board was found."
+    evidence: ["source:maker-product-page section \"Specifications\"", "source:maker-code src/driver/sdk", "source:maker-jetacker-getting-ready"]
+
+  - id: radio-card
+    name: Wi-Fi and Bluetooth radio of the computer
+    kind: board
+    layer: hardware
+    made_by: Realtek (the chip)
+    model: {value: "chip RTL8822CE", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/pci.txt 01:00.0", "evidence/2026-12-29-computer-and-container/usb-devices.txt 0bda:c822"]}
+    role: "Connects the computer to a Wi-Fi network, or makes the robot's own; the Bluetooth half is not known to be used by the maker's programs."
+    public_design: n/a
+    page: hardware/computer.md
+    references: n/a
+    note: "Whether it is a plug-in card or soldered to the carrier board has not been seen; who made the card is not known."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/pci.txt 01:00.0, kernel module rtl8822ce", "evidence/2026-12-29-computer-and-container/usb-devices.txt Bluetooth Radio"]
+
+  - id: memory-card
+    name: Memory card of the computer
+    kind: storage
+    layer: hardware
+    made_by: {unknown: teardown-photo, note: "the print on the card"}
+    model: {value: "SD card, 58.2 GiB", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/storage.txt row mmcblk1"]}
+    role: "Holds the running system: Ubuntu, Docker, the container and the maker's programs."
+    contains: "A bought card with the maker's system image written to it."
+    public_design: n/a
+    page: software/storage-and-boot.md
+    references: {unknown: part-document}
+    note: The maker states 64 GB on its product page.
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt row mmcblk1 and the device line with type SD"]
+
+  - id: computer-fan
+    name: Cooling fan of the computer
+    kind: accessory
+    layer: hardware
+    made_by: {unknown: teardown-photo}
+    model: {unknown: teardown-photo, note: "look first whether a fan is fitted"}
+    role: "Cools the computer module; the kernel sets its speed by the temperature."
+    page: hardware/computer.md
+    references: [nvidia-jetson-nano-power-guide, oe4t-linux-tegra-source, nvidia-jetson-nano-fan-thread]
+    note: "Not proven to be fitted: the speed reading was 0 every time, which fits a missing fan as well as one without a speed wire."
+    origin: unknown
+    known_by: inferred
+    reason: "The computer drove its fan output on 2026-12-29, and the manual's drawing of the Jetson Nano shows a fan."
+    evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt target_pwm and rpm_measured", "source:maker-manual-chapter-1 page 29"]
+
+  - id: bus-servos
+    name: Serial bus servos (24)
+    kind: actuator
+    layer: hardware
+    headline: true
+    made_by: Hiwonder
+    model: {value: "HX-35H, HTS-20H and HX-12H", known_by: maker-document, evidence: ["source:maker-product-page section \"Specifications\""]}
+    role: "Move the 18 leg joints and the 6 joints of the arm; report position, temperature and voltage."
+    contains: "By the maker's robot model 19 HX-35H (all legs and the first tilt joint of the arm), one HTS-20H (turning joint of the arm) and four HX-12H (inferred; the reason stands with each servo)."
+    public_design: "no"
+    page: hardware/servos.md
+    references: [maker-servo-bus-protocol, maker-hx-35h-user-manual, maker-hts-20h-user-manual, maker-hx-12h-user-manual, maker-servo-folder]
+    note: The maker sells servos of these names as products of their own. No label on the examined robot has been read yet.
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-product-page section \"Specifications\"", "source:maker-manual-chapter-1 section 1.8.2.7"]
+
+  - id: battery
+    name: Battery pack
+    kind: power
+    layer: hardware
+    headline: true
+    made_by: {unknown: teardown-photo, note: "the label on the pack"}
+    model: {value: "11.1 V, 6000 mAh", known_by: maker-document, evidence: ["source:maker-product-page section \"Specifications\""]}
+    conflict: "The pack that is put into a robot in the maker's wiring video is labeled 11.1 V, 3500 mAh, 5C, so two packs seem to exist. Which one the examined robot has is not known; read the label before you buy a spare or work out a run time."
+    role: Powers the servos directly and everything else through the control board.
+    contains: "Lithium cells (Hiwonder's document); three round cells side by side in the pack of the maker's video. Whether a protection circuit is inside is not known."
+    page: hardware/power.md
+    references: [maker-forum-topic-348, maker-manual-chapter-1]
+    origin: unknown
+    known_by: unknown
+    find_by: teardown-photo
+
+  - id: charger
+    name: Battery charger
+    kind: power
+    layer: hardware
+    made_by: {unknown: teardown-photo, note: "the label on the charger"}
+    model: {value: "12.6 V, 2 A, round plug 5.5 x 2.5 mm", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.1.2"]}
+    role: "Charges the battery pack through the jack on the control board, with the robot switched off."
+    public_design: n/a
+    page: hardware/power.md
+    references: [maker-manual-chapter-1]
+    note: "By the maker's schematic nothing but wire lies between the jack and the battery, so use no other supply."
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2", "source:maker-manual-chapter-1 section 1.3.1"]
+
+  - id: lidar
+    name: "Lidar (2-D, 360 degrees)"
+    kind: sensor
+    layer: hardware
+    headline: true
+    made_by: {value: "LDROBOT", known_by: inferred, evidence: ["source:maker-manual section 1.8.2.4"], reason: "The manual calls the lidar LD19 and the product page STL-19P; both are product names of LDROBOT. The cited pages do not name the manufacturer."}
+    model: {unknown: teardown-photo, note: "LD19 according to the manual and the driver setting, STL-19P according to the product page"}
+    role: Measures distances all around in one plane.
+    public_design: n/a
+    page: hardware/lidar.md
+    references: [ldrobot-ld19-development-manual, ldrobot-ld19-data-sheet, ldrobot-stl-19p-data-sheet, ldrobot-ldlidar-ros2-source]
+    note: "The scans of the examined lidar fit the STL-19P better: about 5000 distance readings a second, the figure in LDROBOT's data sheet for the STL-19P, where the LD19 has 4500 (inferred). The driver works with either."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-manual section 1.8.2.4", "source:maker-product-page section \"Specifications\"", "source:ldrobot-stl-19p-data-sheet section 4.1"]
+
+  - id: depth-camera
+    name: Depth camera
+    kind: sensor
+    layer: hardware
+    headline: true
+    made_by: {value: "Deptrum", known_by: maker-document, evidence: ["source:maker-manual section 1.8.2.3"]}
+    model: Aurora 930
+    role: "Gives color, depth and infrared pictures; it is mounted on the arm."
+    public_design: n/a
+    page: hardware/depth-camera.md
+    references: [deptrum-aurora-930-data-sheet, maker-aurora-930-introduction, maker-depth-camera-introduction, deptrum-aurora-930-ros2-driver-source, deptrum-aurora-900-sdk-guide]
+    note: "The maker's product page calls it Aurora930 Pro; the device reports the product name Aurora 930. The manual names two manufacturers in neighboring sentences, Orbbec and Deptrum. The camera's driver and its compiled library are Deptrum's."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/usb-devices.txt product Aurora 930"]
+
+  - id: display
+    name: Display of the robot (OLED)
+    kind: output
+    layer: hardware
+    made_by: {unknown: teardown-photo, note: "print on the module"}
+    model: {value: "Hiwonder's 0.91 inch display module, 128 x 32 dots, SSD1306, board 50 x 20 mm", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL", "source:maker-oled-module-manual", "source:maker-control-board-firmware address 0x08019538", "source:olikraus-u8g2-source"], reason: "The maker's robot model holds a display board of 50 x 20 mm with a glass of 27 x 11.5 mm behind the front plate, the size of the module that the maker sells; the firmware file starts a display of the same type and dots. The module itself has not been looked at."}
+    role: "Shows three lines: two of text, which any program can set, and the battery voltage."
+    public_design: n/a
+    page: hardware/display-and-controls.md
+    references: [maker-manual-chapter-2, maker-manual-chapter-1, maker-oled-module-manual, maker-oled-module-product-page]
+    note: "The maker sells the module under the order number 21090039. The maker's pictures show it in the front plate of the body, between the front legs, wired to the control board. That the examined robot has one has not been checked. Where it sits and how it is held is on rebuild/small-devices-integration.md. After start-up it shows a network name and address that belong to the unit: cover them in photographs."
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 page 91", "source:maker-manual-chapter-2 section 2.10", "source:maker-manual-chapter-2 page 71"]
+
+  - id: buzzer
+    name: Buzzer of the control board
+    kind: output
+    layer: hardware
+    made_by: {unknown: teardown-photo}
+    model: {value: "MLT-8530", known_by: maker-schematic, evidence: ["source:maker-schematic sheet 2, BUZ1"]}
+    role: "Gives the beeps of the control board and of the maker's programs."
+    public_design: n/a
+    page: hardware/display-and-controls.md
+    references: [huaneng-mlt-8530-data-sheet, maker-schematic]
+    note: "A part on the control board. The data sheet listed here is from one manufacturer of this type; which one made the fitted part is not known."
+    origin: off-the-shelf
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, BUZ1"]
+
+  - id: gamepad
+    name: Wireless gamepad with its receiver
+    kind: accessory
+    layer: hardware
+    made_by: {unknown: teardown-photo, note: "the label on the gamepad and on the receiver"}
+    model: {unknown: teardown-photo, note: "the label on the gamepad and on the receiver"}
+    role: "Drives the robot by hand. The receiver plugs into the USB socket of the control board, not into the computer."
+    public_design: n/a
+    page: hardware/display-and-controls.md
+    references: [maker-manual-chapter-1, maker-ps2-gamepad-product-page, hbiyik-hid-shanwan-source]
+    note: "It takes two AAA cells, as the maker's picture of them shows. The published firmware file accepts only receivers with the USB numbers 2563:0526 and 2563:0575, and only one of the report layouts known for them (rebuild/small-devices-integration.md). The maker's shop sells a gamepad with a USB receiver under the order number 21090170. By the pictures it has the same case and buttons as the one in the manual, but its middle button is printed ANALOG and the manual's MODE; that it is this one has not been checked, and its shop page says that it works only with the maker's own servo controller. The examined robot's receiver sends the layout that the firmware reads, because its reports at rest arrived as zeros (inferred)."
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2", "source:maker-manual-chapter-1 section 1.3.5.1"]
+
+  - id: body-and-legs
+    name: Body and six legs
+    kind: mechanical
+    layer: hardware
+    made_by: Hiwonder
+    model: n/a
+    role: "The frame that holds the boards, the battery and the servos, and the 18 moving parts of the legs."
+    contains: "Sheet parts of anodized aluminum alloy (Hiwonder's document) and bought servos."
+    public_design: partly
+    page: hardware/mechanical.md
+    references: [maker-dimension-drawing, maker-code, maker-code-issue-1]
+    note: The maker publishes the outer shape of the parts as the surface drawings of its robot model. No construction drawing or CAD file of the robot was found.
+    origin: maker-custom
+    known_by: maker-document
+    evidence: ["source:maker-product-page section \"Specifications\"", "source:maker-dimension-drawing"]
+
+  - id: arm
+    name: Arm with its gripper
+    kind: mechanical
+    layer: hardware
+    made_by: Hiwonder
+    model: n/a
+    role: "Carries the depth camera and grasps small objects; six servos move it."
+    contains: "The maker's parts and six bought servos."
+    public_design: partly
+    page: hardware/mechanical.md
+    references: [maker-dimension-drawing, maker-code]
+    note: "Shape published in the robot model only, as for the body."
+    origin: maker-custom
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2", "source:maker-product-page section \"Specifications\""]
+
+  - id: wonderecho-pro
+    name: WonderEcho Pro voice box
+    kind: sensor
+    layer: hardware
+    made_by: Hiwonder
+    model: "WonderEcho Pro, speech chip CI1302"
+    role: "Microphone and loudspeaker on USB; recognizes a wake word and fixed commands by itself."
+    public_design: "no"
+    page: hardware/sound.md
+    references: [maker-wonderecho-pro-introduction, maker-wonderecho-pro-overview, chipintelli-ci1302-data-sheet, maker-manual-chapter-9]
+    note: "Comes with the Advanced kit, the kit of the examined robot, but was not plugged in when the robot was read. The maker's introduction prints the chip as CL1302; its other documents and firmware names say CI1302."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2", "source:maker-manual-chapter-1 section 1.8.2.6", "source:maker-wonderecho-pro-introduction pages 1 and 2"]
+
+  - id: six-microphone-array
+    name: Six-microphone array
+    kind: sensor
+    layer: hardware
+    made_by: {unknown: teardown-photo, note: "not part of the examined kit; Hiwonder sells it, and its lesson says that the processing board runs software of iFLYTEK"}
+    model: ring of six microphones with a processing board named R818
+    role: "Picks up sound from all directions, finds the direction of the speaker and wakes on a phrase."
+    public_design: n/a
+    page: hardware/sound.md
+    references: [maker-six-microphone-product-page, maker-ring-microphone-lesson, maker-ring-microphone-package, maker-manual-chapter-9, iflytek-msc-api-documentation]
+    note: "Comes only with the Ultimate kit; the examined robot has none. The maker's shop sells such a ring alone as order number 21090477, and as 21090478 with a USB sound card and loudspeaker. Its sizes are those of the lesson; its microphone type and current differ from the lesson's, so it may be a later version."
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2", "source:maker-manual-chapter-1 section 1.8.2.5", "source:maker-ring-microphone-lesson pages 5 to 11"]
+
+  - id: usb-camera
+    name: Color camera without depth (USB)
+    kind: sensor
+    layer: hardware
+    made_by: {unknown: ask-maker}
+    model: {unknown: ask-maker, note: "the maker's sheet covers three lens angles, 70, 130 and 170 degrees, and does not say which the kit has"}
+    role: Gives color pictures in place of the depth camera.
+    public_design: n/a
+    page: hardware/components.md
+    references: [maker-usb-camera-introduction, maker-manual-chapter-4, ros-usb-cam-source]
+    note: "Comes only with the Starter kit; the examined robot has the depth camera."
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2", "source:maker-usb-camera-introduction pages 1 to 3"]
+
+  - id: start-up-code
+    name: Start-up code of the computer
+    kind: firmware
+    layer: software
+    made_by: NVIDIA
+    model: "from L4T R32.7.5, by the kernel that it starts (the copy in use was not read)"
+    role: Starts the module from its built-in memory and loads the kernel.
+    contains: "Several programs that run one after the other; the last is U-Boot."
+    public_design: partly
+    page: software/storage-and-boot.md
+    references: [nvidia-jetson-linux-developer-guide, nvidia-jetson-nano-bring-up-guide]
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "The partitions of the built-in memory have the names that NVIDIA's guide gives for this code. The kernel beside it is that of R32.7.5, and NVIDIA's tool writes both together. Its content was not compared with NVIDIA's."
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt partitions of mmcblk0", "evidence/2026-12-29-computer-and-container/packages.txt nvidia-l4t-bootloader", "source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]
+
+  - id: kernel
+    name: Linux kernel of the computer
+    kind: operating-system
+    layer: software
+    made_by: NVIDIA
+    model: "4.9.337-tegra"
+    role: "Runs the hardware for the computer's system and for the container, which has no kernel of its own."
+    public_design: "yes"
+    page: software/operating-system.md
+    references: [oe4t-linux-tegra-source, nvidia-jetson-linux-release-notes]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/kernel.txt", "evidence/2026-12-29-computer-and-container/packages.txt nvidia-l4t-kernel"]
+
+  - id: host-system
+    name: Operating system of the computer
+    kind: operating-system
+    layer: software
+    headline: true
+    made_by: Canonical and NVIDIA
+    model: Ubuntu 18.04.6 with NVIDIA L4T R32.7.6
+    role: "Starts the computer, the network and Docker. ROS 2 does not run here."
+    public_design: partly
+    page: software/operating-system.md
+    references: [canonical-ubuntu-18-04-release-notes, nvidia-jetson-linux-release-notes, nvidia-jetson-linux-developer-guide]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/operating-system.txt VERSION", "evidence/2026-12-29-computer-and-container/board-release.txt first line"]
+
+  - id: docker
+    name: Docker
+    kind: framework
+    layer: software
+    made_by: "Docker, packaged by Canonical"
+    model: "20.10.21"
+    role: Runs the container that holds ROS 2.
+    public_design: "yes"
+    page: software/container.md
+    references: [docker-engine-release-notes, docker-daemon-documentation]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages.txt docker.io"]
+
+  - id: ros-container
+    name: "Docker container `rospider`"
+    kind: container
+    layer: software
+    made_by: Hiwonder
+    model: "image tagged `ros:humble`, created 2024-04-17"
+    role: "Holds Ubuntu 22.04, ROS 2 Humble and the maker's workspace; everything that moves the robot runs in it."
+    contains: "Ubuntu 22.04.4 and ROS 2 Humble (public software) plus the maker's workspace, drivers of the part makers and many added packages."
+    public_design: "no"
+    page: software/container.md
+    references: [docker-hub-ros-image, osrf-ros-humble-dockerfile-2024, canonical-ubuntu-22-04-release-notes, ros2-humble-documentation]
+    note: "The image carries the name of the official ROS image but is the maker's own build."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-size.txt", "evidence/2026-12-29-computer-and-container/container-system.txt VERSION", "pending: reading of 2026-12-29, docker image inspect (not published)"]
+
+  - id: ros2
+    name: ROS 2 Humble
+    kind: framework
+    layer: software
+    headline: true
+    made_by: Open Robotics
+    model: Humble
+    role: "The messaging and tooling that the robot's programs are built on."
+    public_design: "yes"
+    page: software/ros2-workspace.md
+    references: [ros2-humble-documentation, ros-rep-2000-standard]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-ros-base"]
+
+  - id: maker-workspace
+    name: "The maker's ROS 2 workspace"
+    kind: ros-packages
+    layer: software
+    made_by: Hiwonder
+    model: {value: "V1.1.0, dated 2026-02-06 in the maker's settings file", known_by: measured, evidence: ["robot:/home/ubuntu/ros2_ws/.typerc inside the container"]}
+    role: "Walking, servo control, sensor start-up, the phone app's programs, examples and voice control."
+    contains: "23 packages: the maker's own, and compiled files from others; listed one by one on the workspace page."
+    public_design: partly
+    page: software/ros2-workspace.md
+    references: [maker-code]
+    note: "Published on GitHub with an MIT license at the root; three of its packages state Apache-2.0. It also holds files without source (compiled motion and voice libraries, some from a third party, and trained models); whether the root license covers those is not established. The robot's copy differs from the public one in more than 100 files; all files that drive the control board, servos, gaits and arm are equal."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src", "evidence/2026-12-29-computer-and-container/workspace-packages.txt"]
+
+  - id: third-party-workspaces
+    name: "Workspaces with other people's ROS packages"
+    kind: ros-packages
+    layer: software
+    made_by: several projects and part makers
+    model: n/a
+    role: "Drivers of the lidar and the depth camera, the camera page for browsers, IMU correction, and many packages that nothing starts."
+    contains: Three workspaces under /home/ubuntu/third_party_ros2 in the container.
+    public_design: partly
+    page: software/ros2-workspace.md
+    references: [robotwebtools-web-video-server-source, dpkoch-imu-calib-source, mapir-rf2o-laser-odometry-source, ldrobot-ldlidar-ros2-source, deptrum-aurora-930-ros2-driver-source]
+    note: "Most are unchanged copies of public code, compared file by file with their projects. The node that corrects the IMU is a rewrite for ROS 2 of a public ROS 1 package."
+    origin: off-the-shelf-modified
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-workspaces.txt", "evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt"]
+
+  - id: lidar-driver
+    name: Lidar driver
+    kind: driver
+    layer: software
+    made_by: LDROBOT
+    model: ldlidar_stl_ros2
+    role: "Reads the lidar's serial line and publishes its scans."
+    public_design: "yes"
+    page: api/lidar-serial-protocol.md
+    references: [ldrobot-ldlidar-ros2-source]
+    note: Equal to the public code but for the port name in one launch file that the robot does not use.
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt ldlidar_stl_ros2", "source:ldrobot-ldlidar-ros2-source"]
+
+  - id: depth-camera-driver
+    name: Depth camera driver
+    kind: driver
+    layer: software
+    made_by: Deptrum
+    model: "deptrum-ros-driver-aurora930, version 0.2.11"
+    role: Starts the depth camera and publishes its pictures.
+    contains: "A ROS 2 program with source, and a compiled library of the camera's manufacturer without source."
+    public_design: partly
+    page: hardware/depth-camera.md
+    references: [deptrum-aurora-930-ros2-driver-source, deptrum-aurora-900-sdk-guide, saioogcn-aurora-930-driver-copy]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt deptrum-ros-driver-aurora930-0.2.11", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt"]
+
+  - id: host-programs
+    name: "The maker's service programs on the computer"
+    kind: application
+    layer: software
+    made_by: Hiwonder
+    model: n/a
+    role: "Start the container's programs at power-on, set up the Wi-Fi, support the phone program, and watch the buttons of the expansion board."
+    public_design: "no"
+    page: software/startup.md
+    references: n/a
+    note: "Not in the maker's public code for this robot."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:systemctl list-unit-files, on the computer", "robot:/home/ubuntu/software/start_node.sh", "robot:/home/ubuntu/wifi_manager"]
+
+  - id: settings-program
+    name: "The maker's settings program"
+    kind: application
+    layer: software
+    made_by: Hiwonder
+    model: "Tool, in /home/ubuntu/software/tool"
+    role: "A window in which lidar, camera, voice device and language are chosen; it writes the maker's settings file."
+    public_design: "no"
+    page: software/configuration.md
+    references: [maker-manual-chapter-1]
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/software/tool/main.py", "source:maker-manual-chapter-1 section 1.7.1"]
+
+  - id: desktop-tools
+    name: "The maker's window programs for servos, motions and colors"
+    kind: application
+    layer: software
+    made_by: Hiwonder
+    model: "servo_tool, actionset_editor, lab_tool, collect_picture"
+    role: "Set up servos one at a time, edit stored motions, choose color limits, and take pictures for training."
+    public_design: "no"
+    page: api/maker-applications.md
+    references: [maker-manual-chapter-2]
+    note: The servo and motion programs move the robot.
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/software", "source:maker-manual-chapter-2 section 2.11"]
+
+  - id: jtop
+    name: jtop (jetson-stats)
+    kind: application
+    layer: software
+    made_by: Raffaello Bonghi
+    model: "4.2.7 on the computer, 4.3.2 in the container"
+    role: "Shows load, temperatures and power of the computer."
+    public_design: "yes"
+    page: software/operating-system.md
+    references: [rbonghi-jetson-stats-source]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages-other.txt jetson-stats", "evidence/2026-12-29-computer-and-container/container-python-added.txt jetson-stats"]
+
+  - id: nomachine
+    name: NoMachine
+    kind: application
+    layer: software
+    made_by: NoMachine
+    model: "7.17.1-3"
+    role: Shows the desktop of the robot on another computer.
+    public_design: "no"
+    page: software/operating-system.md
+    references: [nomachine-product-lifecycle]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages.txt nomachine"]
+
+  - id: web-bridge
+    name: rosbridge
+    kind: framework
+    layer: software
+    made_by: RobotWebTools
+    model: "2.0.1"
+    role: "Lets programs that are not ROS programs, such as the phone program, use topics and services."
+    public_design: "yes"
+    page: api/network-services.md
+    references: [robotwebtools-rosbridge-source, robotwebtools-rosbridge-protocol]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-rosbridge-server"]
+
+  - id: control-board-firmware
+    name: Firmware of the control board
+    kind: firmware
+    layer: software
+    made_by: Hiwonder
+    model: {unknown: ask-maker, note: "the board cannot be asked for a version; the published file is ROSpiderControllerM4.hex, which states none"}
+    role: "Runs on the control board: servo bus, motion sensor, display, buzzer, buttons, gamepad, battery voltage."
+    contains: "The maker's program, with a public real-time system and a public display library in it."
+    public_design: "no"
+    page: software/control-board-firmware.md
+    references: [maker-control-board-firmware, jacksonw1025-rrc-mini-firmware-source, olikraus-u8g2-source]
+    note: "The finished file is public, its source is not. The examined board probably runs another version than the published file (inferred): it answered a kind of request that the published file has no code for."
+    origin: maker-custom
+    known_by: maker-firmware
+    evidence: ["source:maker-control-board-firmware address 0x080113C0"]
+
+  - id: control-board-protocol
+    name: Serial protocol between computer and control board
+    kind: protocol
+    layer: software
+    made_by: Hiwonder
+    model: called RRC by the maker
+    role: Carries every command to the control board and every reading from it.
+    public_design: partly
+    page: api/control-board-serial-protocol.md
+    references: [maker-code, maker-rrc-host-protocol, maker-control-board-firmware]
+    note: "The maker's document of the protocol is written for a sister board that has other functions; the driver in the public code is the better source for this robot."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py", "source:maker-manual-chapter-1 section 1.6.2"]
+
+  - id: servo-bus-protocol
+    name: Servo bus protocol
+    kind: protocol
+    layer: software
+    made_by: Hiwonder
+    model: n/a
+    role: Carries commands and readings on the one wire that all servos share.
+    public_design: "yes"
+    page: api/servo-bus-protocol.md
+    references: [maker-servo-bus-protocol]
+    note: "Common to the maker's bus servos, which are sold separately. The control board passes on only part of its commands."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol"]
+
+  - id: lidar-protocol
+    name: Lidar serial protocol
+    kind: protocol
+    layer: software
+    made_by: LDROBOT
+    model: n/a
+    role: Carries the distance readings from the lidar to the computer.
+    public_design: "yes"
+    page: api/lidar-serial-protocol.md
+    references: [ldrobot-ld19-development-manual, ldrobot-ldlidar-ros2-source]
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:ldrobot-ld19-development-manual section 3"]
+
+  - id: phone-app-android
+    name: "WonderNex, phone program for Android"
+    kind: application
+    layer: software
+    made_by: Hiwonder
+    model: "1.1.3"
+    role: "Drives the robot, starts the modes of the maker's phone app programs and shows the camera picture."
+    public_design: "no"
+    page: api/maker-applications.md
+    references: [maker-android-app, maker-manual-chapter-1, maker-manual-chapter-2]
+    note: "Made for several of the maker's robots. The manual calls it WonderAi in chapter 1 and WonderNex in chapter 2. It was not tried with the examined robot."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-android-app the version in its manifest", "source:maker-manual-chapter-2 section 2.13"]
+
+  - id: phone-app-iphone
+    name: "WonderNex, phone program for the iPhone"
+    kind: application
+    layer: software
+    made_by: Hiwonder
+    model: "1.1.2 on 2026-12-29"
+    role: As the program for Android.
+    public_design: "no"
+    page: api/maker-applications.md
+    references: [maker-iphone-app]
+    note: "Only the entry in Apple's store was read."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-iphone-app"]
+
+  - id: pc-program
+    name: "RoSpider Terminal, PC program"
+    kind: application
+    layer: software
+    made_by: Hiwonder
+    model: "1.0.0"
+    role: Drives walking and body posture from a Windows computer over the network.
+    public_design: "no"
+    page: api/maker-applications.md
+    references: [maker-pc-program, maker-manual-chapter-2]
+    note: It was not tried with the examined robot.
+    origin: maker-custom
+    known_by: maker-document
+    evidence: ["source:maker-pc-program", "source:maker-manual-chapter-2 section 2.14"]

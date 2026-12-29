@@ -1,0 +1,70 @@
+# Processor
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: lscpu; echo; cat /proc/cpuinfo; echo; echo "online: $(cat /sys/devices/system/cpu/online)"; for g in /sys/devices/system/cpu/cpu[0-9]*/cpufreq; do printf "%s governor=%s now=%s min=%s max=%s\n" "$g" "$(cat $g/scaling_governor)" "$(cat $g/scaling_cur_freq)" "$(cat $g/scaling_min_freq)" "$(cat $g/scaling_max_freq)"; done
+# Cleaned as CONTRIBUTING.md says.
+
+Architecture:        aarch64
+Byte Order:          Little Endian
+CPU(s):              4
+On-line CPU(s) list: 0-3
+Thread(s) per core:  1
+Core(s) per socket:  4
+Socket(s):           1
+Vendor ID:           ARM
+Model:               1
+Model name:          Cortex-A57
+Stepping:            r1p1
+CPU max MHz:         1479.0000
+CPU min MHz:         102.0000
+BogoMIPS:            38.40
+L1d cache:           32K
+L1i cache:           48K
+L2 cache:            2048K
+Flags:               fp asimd evtstrm aes pmull sha1 sha2 crc32
+
+processor	: 0
+model name	: ARMv8 Processor rev 1 (v8l)
+BogoMIPS	: 38.40
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32
+CPU implementer	: 0x41
+CPU architecture: 8
+CPU variant	: 0x1
+CPU part	: 0xd07
+CPU revision	: 1
+
+processor	: 1
+model name	: ARMv8 Processor rev 1 (v8l)
+BogoMIPS	: 38.40
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32
+CPU implementer	: 0x41
+CPU architecture: 8
+CPU variant	: 0x1
+CPU part	: 0xd07
+CPU revision	: 1
+
+processor	: 2
+model name	: ARMv8 Processor rev 1 (v8l)
+BogoMIPS	: 38.40
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32
+CPU implementer	: 0x41
+CPU architecture: 8
+CPU variant	: 0x1
+CPU part	: 0xd07
+CPU revision	: 1
+
+processor	: 3
+model name	: ARMv8 Processor rev 1 (v8l)
+BogoMIPS	: 38.40
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32
+CPU implementer	: 0x41
+CPU architecture: 8
+CPU variant	: 0x1
+CPU part	: 0xd07
+CPU revision	: 1
+
+
+online: 0-3
+/sys/devices/system/cpu/cpu0/cpufreq governor=schedutil now=1479000 min=1200000 max=1479000
+/sys/devices/system/cpu/cpu1/cpufreq governor=schedutil now=1479000 min=1200000 max=1479000
+/sys/devices/system/cpu/cpu2/cpufreq governor=schedutil now=1479000 min=1200000 max=1479000
+/sys/devices/system/cpu/cpu3/cpufreq governor=schedutil now=1479000 min=1200000 max=1479000

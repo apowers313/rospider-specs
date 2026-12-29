@@ -1,0 +1,255 @@
+about: One record per item that the maker packs with the robot, saying in which kits it comes.
+require: [origin]
+fields:
+  item: {type: string, required: true, meaning: "The item, in plain words."}
+  category: {type: string, required: true, values: [assembled, electronics, sensor, power, cable, tool, spare, object, document], meaning: "What sort of item it is. assembled: already fitted to the robot in the box. object: a thing for the robot to look at or to grasp."}
+  quantity: {type: integer, required: true, meaning: "How many the packing list names. If kits differ, make one record per quantity."}
+  in_kits: {type: list, required: true, label: In kits, meaning: "The kits that contain it, by the maker's names, or 'all'."}
+  with_computer: {type: string, label: With computer, meaning: "The computer option it is packed with, or 'any'."}
+  quantity_received: {type: integer, label: In the examined box, meaning: "How many came with the examined robot."}
+  used_for: {type: string, label: Used for, meaning: "What the item is for."}
+  component: {type: string, label: Record of the part, ref: "data/components.yaml#id", meaning: "The id of its record in data/components.yaml; n/a for tools, screws and paper."}
+records:
+  - id: robot-assembled
+    item: "ROSpider, assembled, with the lidar"
+    category: assembled
+    quantity: 1
+    in_kits: [all]
+    with_computer: any
+    used_for: The robot itself.
+    component: body-and-legs
+    note: "The list names no battery, control board, computer, memory card or display as an item of its own. Every kit is also sold without a computer."
+    origin: maker-custom
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2", "source:maker-product-page the choice of kit and computer"]
+
+  - id: arm
+    item: Robotic arm
+    category: assembled
+    quantity: 1
+    in_kits: [all]
+    with_computer: any
+    used_for: Carries the camera and the gripper.
+    component: arm
+    note: "An item of its own in the list; its assembly onto the body is shown in the manual, section 1.2."
+    origin: maker-custom
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: charger
+    item: "Charger, 12.6 V, 2 A, with a round plug of 5.5 x 2.5 mm"
+    category: power
+    quantity: 1
+    in_kits: [all]
+    with_computer: any
+    used_for: Charges the battery through the jack on the control board.
+    component: charger
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: gamepad
+    item: Wireless gamepad with its receiver
+    category: electronics
+    quantity: 1
+    in_kits: [all]
+    with_computer: any
+    used_for: Drives the robot by hand.
+    component: gamepad
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: card-reader
+    item: Card reader
+    category: tool
+    quantity: 1
+    in_kits: [all]
+    with_computer: any
+    used_for: Writes the system image to the memory card on another computer.
+    component: n/a
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: usb-camera
+    item: Color camera without depth (USB)
+    category: sensor
+    quantity: 1
+    in_kits: ["Starter"]
+    with_computer: any
+    used_for: Color pictures.
+    component: usb-camera
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: depth-camera
+    item: Depth camera Aurora930 Pro
+    category: sensor
+    quantity: 1
+    in_kits: ["Standard", "Advanced", "Ultimate"]
+    with_computer: any
+    used_for: "Color, depth and infrared pictures."
+    component: depth-camera
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: depth-camera-bracket
+    item: Bracket of the depth camera
+    category: spare
+    quantity: 1
+    in_kits: ["Standard", "Advanced", "Ultimate"]
+    with_computer: any
+    used_for: Holds the camera on the arm.
+    component: arm
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: camera-cable-650
+    item: "Data cable, 650 mm"
+    category: cable
+    quantity: 1
+    in_kits: ["Starter"]
+    with_computer: any
+    used_for: Connects the USB camera to the computer (inferred from the kit it is in).
+    component: n/a
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: camera-cable-550
+    item: "Data cable, 550 mm"
+    category: cable
+    quantity: 1
+    in_kits: ["Standard", "Advanced", "Ultimate"]
+    with_computer: any
+    used_for: Connects the depth camera to the computer (inferred from the kits it is in).
+    component: n/a
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: usb-c-cable-280
+    item: "USB-C data cable, 280 mm"
+    category: cable
+    quantity: 1
+    in_kits: ["Advanced", "Ultimate"]
+    with_computer: any
+    used_for: Connects the voice device to the computer (inferred from the kits it is in).
+    component: n/a
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: wonderecho-pro
+    item: WonderEcho Pro voice box
+    category: sensor
+    quantity: 1
+    in_kits: ["Advanced"]
+    with_computer: any
+    used_for: "Microphone, loudspeaker and voice commands."
+    component: wonderecho-pro
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: six-microphone-array
+    item: Six-microphone array
+    category: sensor
+    quantity: 1
+    in_kits: ["Ultimate"]
+    with_computer: any
+    used_for: "Sound from all directions, wake word and direction of the speaker."
+    component: six-microphone-array
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: red-block
+    item: "Red block, 30 x 30 mm"
+    category: object
+    quantity: 1
+    in_kits: [all]
+    with_computer: any
+    used_for: An object for the camera and grasping examples.
+    component: n/a
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: tag-cards
+    item: "Cards with printed tags, 65 x 65 mm"
+    category: object
+    quantity: 3
+    in_kits: [all]
+    with_computer: any
+    used_for: Markers for the camera examples.
+    component: n/a
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: waste-cards
+    item: "Waste sorting cards, 40 x 40 mm"
+    category: object
+    quantity: 12
+    in_kits: [all]
+    with_computer: any
+    used_for: Pictures for the waste sorting example.
+    component: n/a
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: servo-cable-ph2
+    item: "Servo cable with PH2.0 plugs, 200 mm"
+    category: cable
+    quantity: 3
+    in_kits: [all]
+    with_computer: any
+    used_for: Spare cables for servos with this kind of socket.
+    component: n/a
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: servo-cable-5264
+    item: "Servo cable with 5264 plugs, 160 mm and 200 mm"
+    category: cable
+    quantity: 6
+    in_kits: [all]
+    with_computer: any
+    used_for: Spare cables for servos with this kind of socket.
+    component: n/a
+    note: "Six in all; the picture in the manual shows three of each length."
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: accessory-bag
+    item: Accessory bag
+    category: spare
+    quantity: 1
+    in_kits: [all]
+    with_computer: any
+    used_for: Assembly.
+    component: n/a
+    note: The picture in the manual shows screws of several kinds and a screwdriver.
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: printed-manual
+    item: Printed user manual
+    category: document
+    quantity: 1
+    in_kits: [all]
+    with_computer: any
+    used_for: First steps.
+    component: n/a
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]

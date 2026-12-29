@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" font-family="sans-serif" font-size="14" fill="#1a1a1a">
+<title>One leg from the side in the five stances that the stored motions are built from</title>
+<desc>Five side views of one leg, all to the same scale and with the axis of the upper leg on one dashed level line. The body is at the left and outward is to the right. Straight: upper leg level, lower leg upright, foot 122 mm out and 123 mm down; red arrows show that a positive U lifts the upper leg and a positive K swings the foot outward. Low: U 278, K -200, foot 115 mm out and 46 mm down. Work: U 200, K -200, foot 97 mm out and 66 mm down. Middle: U 90, K -88, foot 118 mm out and 95 mm down. High: U -98, K 175, foot 155 mm out and 148 mm down.</desc>
+<rect width="900" height="400" fill="#ffffff"/>
+<line x1="15" y1="170" x2="890" y2="170" stroke="#999999" stroke-width="1.2" stroke-dasharray="6 5"/>
+
+<g stroke="#0b4f9e" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="30,170 75.1,170 152.1,170 152.1,293.5"/>
+<polyline points="250,170 295.1,170 325.5,99.2 365.1,216.2"/>
+<polyline points="415,170 460.1,170 511.6,112.8 511.6,236.3"/>
+<polyline points="565,170 610.1,170 681.7,141.6 682.7,265.1"/>
+<polyline points="730,170 775.1,170 845.7,200.7 884.8,317.9"/>
+</g>
+<g stroke="#1a1a1a" stroke-width="2.5" fill="#ffffff">
+<circle cx="30" cy="170" r="5"/><circle cx="75.1" cy="170" r="5"/><circle cx="152.1" cy="170" r="5"/>
+<circle cx="250" cy="170" r="5"/><circle cx="295.1" cy="170" r="5"/><circle cx="325.5" cy="99.2" r="5"/>
+<circle cx="415" cy="170" r="5"/><circle cx="460.1" cy="170" r="5"/><circle cx="511.6" cy="112.8" r="5"/>
+<circle cx="565" cy="170" r="5"/><circle cx="610.1" cy="170" r="5"/><circle cx="681.7" cy="141.6" r="5"/>
+<circle cx="730" cy="170" r="5"/><circle cx="775.1" cy="170" r="5"/><circle cx="845.7" cy="200.7" r="5"/>
+</g>
+<g fill="#1a1a1a">
+<circle cx="152.1" cy="293.5" r="5"/><circle cx="365.1" cy="216.2" r="5"/><circle cx="511.6" cy="236.3" r="5"/><circle cx="682.7" cy="265.1" r="5"/><circle cx="884.8" cy="317.9" r="5"/>
+</g>
+
+<path d="M 164.7 162.2 A 90 90 0 0 0 153.0 125.0" fill="none" stroke="#b01818" stroke-width="2.5"/>
+<polygon points="148.5,117.2 158.2,122.0 149.6,127.0" fill="#b01818"/>
+<text x="168" y="138" fill="#b01818" font-weight="bold">+U</text>
+<path d="M 162.9 293.0 A 123.5 123.5 0 0 0 194.3 286.1" fill="none" stroke="#b01818" stroke-width="2.5"/>
+<polygon points="202.8,283.0 195.9,291.3 192.5,281.9" fill="#b01818"/>
+<text x="185" y="272" fill="#b01818" font-weight="bold">+K</text>
+<text x="30" y="195" text-anchor="middle">hip</text>
+<text x="75" y="195" text-anchor="middle">upper leg</text>
+<text x="144" y="190" text-anchor="end">knee</text>
+<text x="142" y="298" text-anchor="end">foot</text>
+
+<g font-size="16" font-weight="bold" text-anchor="middle">
+<text x="100" y="28">straight</text><text x="310" y="28">low</text><text x="470" y="28">work</text><text x="630" y="28">middle</text><text x="805" y="28">high</text>
+</g>
+<g text-anchor="middle">
+<text x="100" y="50">U 0, K 0</text><text x="310" y="50">U 278, K -200</text><text x="470" y="50">U 200, K -200</text><text x="630" y="50">U 90, K -88</text><text x="805" y="50">U -98, K 175</text>
+<text x="100" y="350">122 out, 123 down</text><text x="310" y="350">115 out, 46 down</text><text x="470" y="350">97 out, 66 down</text><text x="630" y="350">118 out, 95 down</text><text x="805" y="350">155 out, 148 down</text>
+</g>
+<text x="15" y="385">Place of the foot in mm: out from the hip axis, down from the axis of the upper leg (dashed line). To scale.</text>
+</svg>

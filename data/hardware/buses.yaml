@@ -1,0 +1,449 @@
+about: One record per data bus or serial link inside the robot, seen from the chip that runs it. The only home of the speed, framing, signal level and device path of a serial line.
+index: name
+fields:
+  name: {type: string, required: true, label: Bus, meaning: "The bus's name in this spec: its kind and what it joins. Every other file uses this name."}
+  kind: {type: string, required: true, values: [i2c, uart, servo-bus, usb, spi, sdio, pcie, other], meaning: "The kind of bus. servo-bus is the shared line of the serial bus servos."}
+  controller: {type: string, required: true, label: Run by, meaning: "The board and chip that runs the bus."}
+  controller_port: {type: string, label: Port of that chip, meaning: "The chip's own name for the port or built-in unit used; for the control board's microcontroller the name used in data/hardware/peripherals.yaml."}
+  controller_address: {type: string, label: Base address, meaning: "The base address of the computer's bus controller as its system reports it, in hexadecimal and in quotes, like \"0x2A\"; n/a for a bus that the control board's microcontroller runs, whose units are in data/hardware/peripherals.yaml."}
+  speed_bps: {type: integer, label: Speed (bit/s), meaning: "Bits per second as set on this robot."}
+  settings: {type: string, meaning: "What else both ends must agree on: data bits, parity, stop bits, one or two directions at a time."}
+  voltage_mv: {type: integer, label: Signal level (mV), meaning: "Voltage of a high signal."}
+  host_device: {type: string, label: Device on the computer, meaning: "Device path on the computer's own system; n/a for a bus that the computer does not run. Never a path that contains a serial number: write the fixed part and '...'."}
+  container_device: {type: string, label: Device in the container, meaning: "Device path that programs in the container open, or 'none' if the container cannot reach it; n/a for a bus that the computer does not run."}
+  opened_by: {type: string, label: Opened by, meaning: "The program that holds the bus open after a normal start, or 'none'."}
+  page: {type: string, required: true, ref: page, meaning: "The page that describes the protocol or the device; hardware/buses-and-registers.md if no other page does. For the lines of the control board, the servos and the lidar this is api/control-board-serial-protocol.md, api/servo-bus-protocol.md or api/lidar-serial-protocol.md."}
+records:
+  - id: computer-i2c-0
+    name: computer I2C bus 0
+    kind: i2c
+    controller: computer module, Tegra X1 processor
+    controller_port: {value: "I2C_1", known_by: inferred, reason: "The name comes from a pin list of NVIDIA's own carrier board.", evidence: ["source:jetsonhacks-jetson-nano-header-pinout"]}
+    controller_address: "0x7000C000"
+    speed_bps: {unknown: robot-on, note: "clock-frequency of the bus in the system's device tree"}
+    settings: 7-bit addresses
+    voltage_mv: {value: 3300, known_by: inferred, reason: "NVIDIA states 3.3 V for all signals of the header on its own carrier board; the robot's carrier is probably another maker's.", evidence: ["source:nvidia-jetson-nano-developer-kit-user-guide page 4"]}
+    opened_by: {unknown: robot-on}
+    host_device: /dev/i2c-0
+    container_device: {value: "/dev/i2c-0", known_by: inferred, reason: "The container is given the computer's whole /dev folder, so the path is the same inside.", evidence: ["pending: settings of the container read on 2026-12-29 (docker inspect), the computer's /dev passed in whole"]}
+    page: hardware/buses-and-registers.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/i2c-buses.txt i2c-0", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt probe of the header buses"]
+    note: On NVIDIA's carrier this bus is on header pins 27 and 28. A probe of every address on 2026-12-29 found no device.
+
+  - id: computer-i2c-1
+    name: computer I2C bus 1
+    kind: i2c
+    controller: computer module, Tegra X1 processor
+    controller_port: {value: "I2C_2", known_by: inferred, reason: "The name comes from a pin list of NVIDIA's own carrier board.", evidence: ["source:jetsonhacks-jetson-nano-header-pinout"]}
+    controller_address: "0x7000C400"
+    speed_bps: {unknown: robot-on, note: "clock-frequency of the bus in the system's device tree"}
+    settings: 7-bit addresses
+    voltage_mv: {value: 3300, known_by: inferred, reason: "NVIDIA states 3.3 V for all signals of the header on its own carrier board; the robot's carrier is probably another maker's.", evidence: ["source:nvidia-jetson-nano-developer-kit-user-guide page 4"]}
+    opened_by: {unknown: robot-on}
+    host_device: /dev/i2c-1
+    container_device: {value: "/dev/i2c-1", known_by: inferred, reason: "The container is given the computer's whole /dev folder, so the path is the same inside.", evidence: ["pending: settings of the container read on 2026-12-29 (docker inspect), the computer's /dev passed in whole"]}
+    page: hardware/buses-and-registers.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/i2c-buses.txt i2c-1", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt probe of the header buses"]
+    note: On NVIDIA's carrier this bus is on header pins 3 and 5. A probe of every address on 2026-12-29 found no device.
+
+  - id: computer-i2c-2
+    name: computer I2C bus 2
+    kind: i2c
+    controller: computer module, Tegra X1 processor
+    controller_port: {unknown: part-document, note: "the processor's reference manual"}
+    controller_address: "0x7000C500"
+    speed_bps: {unknown: robot-on, note: "clock-frequency of the bus in the system's device tree"}
+    settings: 7-bit addresses
+    opened_by: {unknown: robot-on}
+    host_device: /dev/i2c-2
+    container_device: {value: "/dev/i2c-2", known_by: inferred, reason: "The container is given the computer's whole /dev folder, so the path is the same inside.", evidence: ["pending: settings of the container read on 2026-12-29 (docker inspect), the computer's /dev passed in whole"]}
+    page: hardware/buses-and-registers.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/i2c-buses.txt i2c-2"]
+    note: No driver is attached to a device on this bus. NVIDIA places the module's identity memory here. The bus was not probed.
+
+  - id: computer-i2c-3
+    name: computer I2C bus 3
+    kind: i2c
+    controller: computer module, Tegra X1 processor
+    controller_port: {unknown: part-document, note: "the processor's reference manual"}
+    controller_address: "0x7000C700"
+    speed_bps: {unknown: robot-on, note: "clock-frequency of the bus in the system's device tree"}
+    settings: 7-bit addresses
+    opened_by: the kernel's HDMI driver
+    host_device: /dev/i2c-3
+    container_device: {value: "/dev/i2c-3", known_by: inferred, reason: "The container is given the computer's whole /dev folder, so the path is the same inside.", evidence: ["pending: settings of the container read on 2026-12-29 (docker inspect), the computer's /dev passed in whole"]}
+    page: hardware/buses-and-registers.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/i2c-buses.txt i2c-3", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt lines 3-003a, 3-0050 and 3-0054"]
+    note: The control lines of the HDMI socket. The system reserves the addresses 0x3A, 0x50 and 0x54 for a monitor; they are not devices of the robot.
+
+  - id: computer-i2c-4
+    name: computer I2C bus 4
+    kind: i2c
+    controller: computer module, Tegra X1 processor
+    controller_port: {unknown: part-document, note: "the processor's reference manual"}
+    controller_address: "0x7000D000"
+    speed_bps: {unknown: robot-on, note: "clock-frequency of the bus in the system's device tree"}
+    settings: 7-bit addresses
+    opened_by: the kernel's driver max77620
+    host_device: /dev/i2c-4
+    container_device: {value: "/dev/i2c-4", known_by: inferred, reason: "The container is given the computer's whole /dev folder, so the path is the same inside.", evidence: ["pending: settings of the container read on 2026-12-29 (docker inspect), the computer's /dev passed in whole"]}
+    page: hardware/buses-and-registers.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/i2c-buses.txt i2c-4", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt line 4-003c"]
+    note: Inside the module; do not write to it, it sets the module's supply voltages.
+
+  - id: computer-i2c-5
+    name: computer I2C bus 5
+    kind: i2c
+    controller: computer module, Tegra X1 processor
+    controller_port: {unknown: part-document, note: "the processor's reference manual"}
+    controller_address: "0x7000D100"
+    speed_bps: {unknown: robot-on, note: "clock-frequency of the bus in the system's device tree"}
+    settings: 7-bit addresses
+    opened_by: {unknown: robot-on}
+    host_device: /dev/i2c-5
+    container_device: {value: "/dev/i2c-5", known_by: inferred, reason: "The container is given the computer's whole /dev folder, so the path is the same inside.", evidence: ["pending: settings of the container read on 2026-12-29 (docker inspect), the computer's /dev passed in whole"]}
+    page: hardware/buses-and-registers.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/i2c-buses.txt i2c-5"]
+    note: No driver is attached to a device on this bus. It was not probed.
+
+  - id: computer-i2c-6
+    name: computer I2C bus 6
+    kind: i2c
+    controller: computer module, Tegra X1 processor
+    controller_port: {unknown: part-document, note: "the processor's reference manual"}
+    controller_address: {value: "0x546C0000", known_by: inferred, reason: "The system lists seven I2C controllers; six name their address as the bus name, and this is the only one left over.", evidence: ["evidence/2026-12-29-computer-and-container/i2c-buses.txt i2c-6", "evidence/2026-12-29-computer-and-container/platform-devices.txt 546c0000.i2c"]}
+    speed_bps: {unknown: robot-on, note: "clock-frequency of the bus in the system's device tree"}
+    settings: 7-bit addresses
+    opened_by: the kernel's driver ina3221x
+    host_device: /dev/i2c-6
+    container_device: {value: "/dev/i2c-6", known_by: inferred, reason: "The container is given the computer's whole /dev folder, so the path is the same inside.", evidence: ["pending: settings of the container read on 2026-12-29 (docker inspect), the computer's /dev passed in whole"]}
+    page: hardware/buses-and-registers.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/i2c-buses.txt i2c-6", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt line 6-0040"]
+    note: Also feeds buses 7 and 8 through a selector switch.
+
+  - id: computer-i2c-7
+    name: computer I2C bus 7
+    kind: i2c
+    controller: computer module, Tegra X1 processor
+    controller_port: branch 0 of the switch on bus 6
+    controller_address: n/a
+    speed_bps: {unknown: robot-on, note: "clock-frequency of the bus in the system's device tree"}
+    settings: 7-bit addresses
+    opened_by: {unknown: robot-on}
+    host_device: /dev/i2c-7
+    container_device: {value: "/dev/i2c-7", known_by: inferred, reason: "The container is given the computer's whole /dev folder, so the path is the same inside.", evidence: ["pending: settings of the container read on 2026-12-29 (docker inspect), the computer's /dev passed in whole"]}
+    page: hardware/buses-and-registers.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/i2c-buses.txt i2c-7", "pending: kernel messages of the computer read on 2026-12-29, imx219"]
+    note: One of two branches of bus 6, for the ribbon sockets of a camera. The system looks for an IMX219 camera at address 0x10 when it starts; nothing answered, so no such camera is connected.
+
+  - id: computer-i2c-8
+    name: computer I2C bus 8
+    kind: i2c
+    controller: computer module, Tegra X1 processor
+    controller_port: branch 1 of the switch on bus 6
+    controller_address: n/a
+    speed_bps: {unknown: robot-on, note: "clock-frequency of the bus in the system's device tree"}
+    settings: 7-bit addresses
+    opened_by: {unknown: robot-on}
+    host_device: /dev/i2c-8
+    container_device: {value: "/dev/i2c-8", known_by: inferred, reason: "The container is given the computer's whole /dev folder, so the path is the same inside.", evidence: ["pending: settings of the container read on 2026-12-29 (docker inspect), the computer's /dev passed in whole"]}
+    page: hardware/buses-and-registers.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/i2c-buses.txt i2c-8", "pending: kernel messages of the computer read on 2026-12-29, imx219"]
+    note: One of two branches of bus 6, for the ribbon sockets of a camera. The system looks for an IMX219 camera at address 0x10 when it starts; nothing answered, so no such camera is connected.
+
+  - id: computer-i2c-101
+    name: computer I2C bus 101
+    kind: i2c
+    controller: computer module, Tegra X1 processor
+    controller_port: display unit tegradc.1
+    controller_address: {unknown: robot-on}
+    speed_bps: {unknown: robot-on, note: "clock-frequency of the bus in the system's device tree"}
+    settings: 7-bit addresses
+    opened_by: {unknown: robot-on}
+    host_device: /dev/i2c-101
+    container_device: {value: "/dev/i2c-101", known_by: inferred, reason: "The container is given the computer's whole /dev folder, so the path is the same inside.", evidence: ["pending: settings of the container read on 2026-12-29 (docker inspect), the computer's /dev passed in whole"]}
+    page: hardware/buses-and-registers.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/i2c-buses.txt i2c-101"]
+    note: Belongs to the second display output (tegradc.1). Nothing on the robot is known to use it.
+
+  - id: lidar-serial-link
+    name: lidar serial link
+    kind: uart
+    controller: computer module, Tegra X1 processor
+    controller_port: {value: "UART_2", known_by: inferred, reason: "The name comes from a pin list of NVIDIA's own carrier board.", evidence: ["source:jetsonhacks-jetson-nano-header-pinout"]}
+    controller_address: "0x70006040"
+    speed_bps: {value: 230400, known_by: maker-code, evidence: ["source:maker-code src/peripherals/launch/include/ld19.launch.py port_baudrate", "robot:/home/ubuntu/ros2_ws/src/peripherals/launch/include/ld19.launch.py inside the container"]}
+    settings: {value: "8 data bits, no parity, 1 stop bit, no flow control; the lidar only sends", known_by: part-datasheet, evidence: ["source:ldrobot-ld19-development-manual section 2"]}
+    voltage_mv: {value: 3300, known_by: part-datasheet, evidence: ["source:ldrobot-ld19-development-manual section 2"], note: "typical level of the lidar's output; at most 3.5 V"}
+    host_device: /dev/lidar, a link to /dev/ttyTHS1
+    container_device: {value: "/dev/lidar", known_by: inferred, reason: "The container is given the computer's whole /dev folder, so the path is the same inside.", evidence: ["pending: settings of the container read on 2026-12-29 (docker inspect), the computer's /dev passed in whole"]}
+    opened_by: {value: "the lidar driver (ROS 2 node `/LD19`) in the container", known_by: maker-code, evidence: ["source:maker-code src/peripherals/launch/include/ld19.launch.py port_name", "robot:/home/ubuntu/ros2_ws/src/peripherals/launch/include/ld19.launch.py inside the container"]}
+    page: api/lidar-serial-protocol.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt serial ports, /dev/lidar and ttyTHS1"]
+    note: "The link works at these settings: scans arrived about 10 times a second on 2026-12-29. NVIDIA's data sheet warns that this processor's receiver tolerates little error in the speed when a sender uses only 1 stop bit, as the lidar does. No loss was seen: a lost packet leaves 12 readings out of its turn, and all 4443 scans of 2026-12-28 held 501 to 506."
+
+  - id: control-board-serial-link
+    name: control board serial link
+    kind: uart
+    controller: computer, through the USB serial chip on the control board
+    controller_port: USB serial port of the control board, on hub port 3
+    controller_address: n/a
+    speed_bps: {value: 1000000, known_by: maker-code, evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py class Board"]}
+    settings: {value: "8 data bits, no parity, 1 stop bit, both directions; RTS and DTR off", known_by: maker-code, evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py class Board"], note: "the code sets the speed, RTS and DTR; the rest is what the Python library pySerial uses when nothing is set"}
+    voltage_mv: {value: 3300, known_by: maker-schematic, note: "the serial chip makes 3.3 V itself and uses it for its signals; the microcontroller runs on 3V3", evidence: ["source:maker-schematic sheet 1, U12, pins 5 and 6 joined by R3", "source:wch-ch9102-data-sheet page 4"]}
+    host_device: "/dev/rrc, a link to /dev/ttyACM0"
+    container_device: {value: "/dev/rrc", known_by: inferred, reason: "The container is given the computer's whole /dev folder, so the path is the same inside.", evidence: ["pending: settings of the container read on 2026-12-29 (docker inspect), the computer's /dev passed in whole"]}
+    opened_by: {value: "the node `/ros_robot_controller` in the container, and the maker's button program on the computer", known_by: measured, evidence: [evidence/2026-12-29-computer-and-container/ros-nodes.txt, "robot:systemctl list-units, on the computer, button_scan.service", "robot:/home/ubuntu/wifi_manager/button_scan.py"]}
+    page: api/control-board-serial-protocol.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt serial ports, /dev/rrc and ttyACM0", "evidence/2026-12-29-computer-and-container/usb-devices.txt 1a86:55d4"]
+    note: "Two programs hold this port after a normal start. The button program (service `button_scan`) opens it only to sound the buzzer; by its code it never reads from it, so it takes no replies away from the node. The maker's firmware file uses the same speed (address 0x08008E2C). By the schematic the lines DTR and RTS also lead to the reset pin and the BOOT0 pin of the microcontroller (sheet 1, Q5 and Q4): a program that holds RTS on while DTR is off stops the board's program, and the chip can start its loader instead. Keep both off, as the maker's library does."
+
+  - id: computer-serial-console
+    name: computer serial console
+    kind: uart
+    controller: computer module, Tegra X1 processor
+    controller_port: {unknown: part-document}
+    controller_address: "0x70006000"
+    speed_bps: {value: 115200, known_by: measured, evidence: ["pending: command line of the running kernel read on 2026-12-29, console=ttyS0,115200n8"]}
+    settings: 8 data bits, no parity
+    host_device: /dev/ttyS0
+    container_device: {value: "/dev/ttyS0", known_by: inferred, reason: "The container is given the computer's whole /dev folder, so the path is the same inside.", evidence: ["pending: settings of the container read on 2026-12-29 (docker inspect), the computer's /dev passed in whole"]}
+    opened_by: {value: "the system's own console", known_by: measured, evidence: ["robot:systemctl list-units, on the computer, serial-getty@ttyS0.service"]}
+    page: hardware/buses-and-registers.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt serial ports, ttyS0", "pending: kernel messages of the computer read on 2026-12-29, 70006000.serial"]
+    note: Where its pins are on this carrier board has not been found.
+
+  - id: computer-serial-ttyths2
+    name: computer serial port ttyTHS2
+    kind: uart
+    controller: computer module, Tegra X1 processor
+    controller_port: {unknown: part-document}
+    controller_address: "0x70006200"
+    speed_bps: n/a
+    host_device: /dev/ttyTHS2
+    container_device: {value: "/dev/ttyTHS2", known_by: inferred, reason: "The container is given the computer's whole /dev folder, so the path is the same inside.", evidence: ["pending: settings of the container read on 2026-12-29 (docker inspect), the computer's /dev passed in whole"]}
+    opened_by: {unknown: robot-on}
+    page: hardware/buses-and-registers.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt serial ports, ttyTHS2"]
+    note: No program of the maker is known to use it. Where its pins are on this carrier board has not been found.
+
+  - id: voice-device-serial-link
+    name: voice device serial link
+    kind: uart
+    controller: {value: "a USB serial chip of the CH340 kind inside the voice device", known_by: maker-document, evidence: ["source:maker-wonderecho-pro-flashing-guide page 4", "source:maker-ring-microphone-lesson page 26"]}
+    controller_port: n/a
+    controller_address: n/a
+    speed_bps: 115200
+    settings: 8 data bits, no parity, 1 stop bit; the maker's programs open it with RTS and DTR off
+    voltage_mv: n/a
+    host_device: {value: "/dev/ring_mic, a second name of a port /dev/ttyUSB...", known_by: inferred, reason: "By the rule file on the examined robot; no voice device was connected.", evidence: ["robot:/etc/udev/rules.d/xf_mic.rules"]}
+    container_device: {value: "/dev/ring_mic", known_by: maker-code, evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/launch/mic_init.launch.py"]}
+    opened_by: "wonder_echo_pro_node.py or awake_node.py, only with a voice device plugged in"
+    page: hardware/sound.md
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/scripts/awake_node.py, class CircleMic", "source:maker-wonderecho-pro-flashing-guide page 4"]
+    note: "The same settings for the WonderEcho Pro and the six-microphone array, but other messages (rebuild/small-devices-integration.md)."
+
+  - id: computer-usb-2
+    name: computer USB 2.0 bus
+    kind: usb
+    controller: computer module, Tegra X1 processor
+    controller_port: 70090000.xusb (the system's name)
+    controller_address: "0x70090000"
+    speed_bps: 480000000
+    host_device: {value: "/dev/bus/usb/001/...", known_by: inferred, reason: "The usual place in Linux for the devices of the bus that `lsusb` numbers 001; the folder itself was not listed.", evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt USB devices, Bus 001"]}
+    container_device: {value: "/dev/bus/usb/001/...", known_by: inferred, reason: "The container is given the computer's whole /dev folder, so the path is the same inside.", evidence: ["pending: settings of the container read on 2026-12-29 (docker inspect), the computer's /dev passed in whole"]}
+    opened_by: n/a
+    page: hardware/computer.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/usb-devices.txt Bus=01", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt USB devices"]
+    note: "Bus 1 in `lsusb`. The camera, the control board and the Bluetooth radio are on it. A device may run slower than the bus: the control board and the Bluetooth radio run at 12 Mbit/s."
+
+  - id: computer-usb-3
+    name: computer USB 3 bus
+    kind: usb
+    controller: computer module, Tegra X1 processor
+    controller_port: 70090000.xusb (the system's name)
+    controller_address: "0x70090000"
+    speed_bps: 5000000000
+    host_device: {value: "/dev/bus/usb/002/...", known_by: inferred, reason: "The usual place in Linux for the devices of the bus that `lsusb` numbers 002; the folder itself was not listed.", evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt USB devices, Bus 002"]}
+    container_device: {value: "/dev/bus/usb/002/...", known_by: inferred, reason: "The container is given the computer's whole /dev folder, so the path is the same inside.", evidence: ["pending: settings of the container read on 2026-12-29 (docker inspect), the computer's /dev passed in whole"]}
+    opened_by: n/a
+    page: hardware/computer.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/usb-devices.txt Bus=02", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt USB devices"]
+    note: Bus 2 in `lsusb`. No part of the robot uses it.
+
+  - id: computer-pcie-radio
+    name: computer PCI Express, radio
+    kind: pcie
+    controller: computer module, Tegra X1 processor
+    controller_port: port 0, up to 4 lanes
+    controller_address: "0x01003000"
+    speed_bps: {unknown: robot-on, note: "`lspci -vv` as administrator"}
+    host_device: n/a
+    container_device: n/a
+    opened_by: the kernel's network driver
+    page: hardware/computer.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/pci.txt 00:01.0 and 01:00.0", "pending: kernel messages of the computer read on 2026-12-29, tegra-pcie"]
+    note: The Wi-Fi half of the radio is on it.
+
+  - id: computer-pcie-ethernet
+    name: computer PCI Express, Ethernet
+    kind: pcie
+    controller: computer module, Tegra X1 processor
+    controller_port: port 1, 1 lane
+    controller_address: "0x01003000"
+    speed_bps: {unknown: robot-on, note: "`lspci -vv` as administrator"}
+    host_device: n/a
+    container_device: n/a
+    opened_by: the kernel's network driver
+    page: hardware/computer.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/pci.txt 00:02.0 and 02:00.0", "pending: kernel messages of the computer read on 2026-12-29, tegra-pcie"]
+    note: Inside the module.
+
+  - id: computer-emmc
+    name: computer eMMC bus
+    kind: other
+    controller: computer module, Tegra X1 processor
+    controller_port: sdhci-tegra.3 (the system's name)
+    controller_address: {unknown: robot-on}
+    settings: eMMC in the mode HS400 with enhanced strobe
+    voltage_mv: {value: 1800, known_by: part-datasheet, evidence: ["source:nvidia-jetson-nano-module-data-sheet table 16"]}
+    host_device: /dev/mmcblk0
+    container_device: {value: "/dev/mmcblk0", known_by: inferred, reason: "The container is given the computer's whole /dev folder, so the path is the same inside.", evidence: ["pending: settings of the container read on 2026-12-29 (docker inspect), the computer's /dev passed in whole"]}
+    opened_by: the kernel
+    page: software/storage-and-boot.md
+    known_by: measured
+    evidence: ["pending: kernel messages of the computer read on 2026-12-29, mmc0 on sdhci-tegra.3", "evidence/2026-12-29-computer-and-container/storage.txt mmcblk0"]
+    note: Inside the module; leads to the built-in storage.
+
+  - id: computer-sd-card
+    name: computer SD card bus
+    kind: sdio
+    controller: computer module, Tegra X1 processor
+    controller_port: sdhci-tegra.2 (the system's name)
+    controller_address: {unknown: robot-on}
+    settings: SD card in the mode SDR104
+    voltage_mv: {value: 1800, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt vddio-sdmmc3-ap"], note: "the supply of the card's signals as set in this mode"}
+    host_device: /dev/mmcblk1
+    container_device: {value: "/dev/mmcblk1", known_by: inferred, reason: "The container is given the computer's whole /dev folder, so the path is the same inside.", evidence: ["pending: settings of the container read on 2026-12-29 (docker inspect), the computer's /dev passed in whole"]}
+    opened_by: the kernel
+    page: software/storage-and-boot.md
+    known_by: measured
+    evidence: ["pending: kernel messages of the computer read on 2026-12-29, mmc1 on sdhci-tegra.2", "evidence/2026-12-29-computer-and-container/storage.txt mmcblk1"]
+    note: Leads to the slot of the memory card from which the robot runs.
+
+  - id: computer-spi-0
+    name: computer SPI bus 0
+    kind: spi
+    controller: computer module, Tegra X1 processor
+    controller_port: {unknown: part-document}
+    controller_address: {value: "0x7000D400", known_by: inferred, reason: "The system lists two SPI controllers and two SPI buses; they are taken to be numbered in the order of their addresses.", evidence: ["evidence/2026-12-29-computer-and-container/platform-devices.txt"]}
+    speed_bps: {unknown: robot-on}
+    host_device: none; /dev/spidev* does not exist
+    container_device: none
+    opened_by: none
+    page: hardware/buses-and-registers.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/platform-devices.txt spi"]
+    note: Two devices (chip selects 0 and 1) are declared, but no program can open them until the kernel module `spidev` is loaded and the header pins are set to SPI.
+
+  - id: computer-spi-1
+    name: computer SPI bus 1
+    kind: spi
+    controller: computer module, Tegra X1 processor
+    controller_port: {unknown: part-document}
+    controller_address: {value: "0x7000D600", known_by: inferred, reason: "The system lists two SPI controllers and two SPI buses; they are taken to be numbered in the order of their addresses.", evidence: ["evidence/2026-12-29-computer-and-container/platform-devices.txt"]}
+    speed_bps: {unknown: robot-on}
+    host_device: none; /dev/spidev* does not exist
+    container_device: none
+    opened_by: none
+    page: hardware/buses-and-registers.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/platform-devices.txt spi"]
+    note: Two devices (chip selects 0 and 1) are declared, but no program can open them until the kernel module `spidev` is loaded and the header pins are set to SPI. Pins 18 and 22 of the header, which belong to one of the two SPI ports, serve the light and a button of the expansion board.
+
+  - id: servo-bus
+    name: servo bus
+    kind: servo-bus
+    controller: control board, microcontroller U1 (STM32F407VET6)
+    controller_port: USART6
+    controller_address: n/a
+    speed_bps: {value: 115200, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08008EA0"]}
+    settings: {value: "8 data bits, no parity, 1 stop bit; one wire, one direction at a time", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08008EA6", "source:maker-control-board-firmware address 0x08013FE8"]}
+    voltage_mv: {value: 3300, known_by: inferred, reason: "The wire is pulled up to 3V3 through the diode D4 and clamped with a 3.3 V zener diode, so its high level is a little below 3.3 V.", evidence: ["source:maker-schematic sheet 2, R23, D4, Q2 and D2"]}
+    host_device: n/a
+    container_device: n/a
+    opened_by: the control board's firmware
+    page: api/servo-bus-protocol.md
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, U2, Q2 and P1 to P10"]
+    note: "One wire reaches all ten servo sockets. The chip U2 connects it to the microcontroller: PE7 high lets the board send, PE8 high lets it listen (firmware file, addresses 0x0801400C and 0x0800A268). The enable levels are the opposite of those of the maker's general-purpose control board, so firmware written for that board does not drive this bus correctly."
+
+  - id: control-board-i2c
+    name: control board I2C bus
+    kind: i2c
+    controller: control board, microcontroller U1 (STM32F407VET6)
+    controller_port: {value: "pins PB10 and PB11, switched by the program; no I2C unit is used", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800889A", "source:maker-control-board-firmware address 0x08008248"]}
+    controller_address: n/a
+    speed_bps: {unknown: robot-on, note: "with an oscilloscope; the program makes the clock itself"}
+    settings: 7-bit addresses; pulled up with 1 kohm (R7 and R11)
+    voltage_mv: 3300
+    host_device: n/a
+    container_device: n/a
+    opened_by: the control board's firmware
+    page: hardware/buses-and-registers.md
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, U3, R7, R11 and P02", "source:maker-schematic sheet 1, U1 pins 47 and 48"]
+    note: "Joins the motion sensor and the header P02, to which the firmware writes the display. The computer cannot reach this bus: the control board's commands offer only the display's text and the sensor's readings."
+
+  - id: control-board-i2c-second
+    name: control board second I2C bus
+    kind: i2c
+    controller: control board, microcontroller U1 (STM32F407VET6)
+    controller_port: pins PB6 and PB7
+    controller_address: n/a
+    speed_bps: n/a
+    settings: pulled up with 1 kohm (R13 and R1)
+    voltage_mv: 3300
+    host_device: n/a
+    container_device: n/a
+    opened_by: {value: none, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080086F0, the pin set-up leaves out PB6 and PB7"]}
+    page: hardware/buses-and-registers.md
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, P01, R13 and R1", "source:maker-schematic sheet 1, U1 pins 92 and 93"]
+    note: Leads only to the header P01. Usable only with a firmware of your own.
+
+  - id: control-board-usb-host
+    name: control board USB host
+    kind: usb
+    controller: control board, microcontroller U1 (STM32F407VET6)
+    controller_port: USB OTG HS
+    controller_address: n/a
+    speed_bps: {value: 12000000, known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800BF7C"]}
+    settings: USB host at full speed
+    voltage_mv: n/a
+    host_device: n/a
+    container_device: n/a
+    opened_by: the control board's firmware
+    page: hardware/control-board.md
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, USB-1", "source:maker-schematic sheet 1, U1 pins 53 and 54"]
+    note: Leads to the socket USB-1. The firmware file serves the receiver of the gamepad and nothing else.

@@ -1,0 +1,39 @@
+# Installed packages of the workspace
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: ls /home/ubuntu/ros2_ws/install 2>&1
+# Cleaned as CONTRIBUTING.md says.
+
+COLCON_IGNORE
+_local_setup_util_ps1.py
+_local_setup_util_sh.py
+app
+arm_kinematics
+arm_kinematics_msgs
+bringup
+controller
+example
+interfaces
+kinematics
+kinematics_msgs
+large_models
+large_models_examples
+large_models_msgs
+local_setup.bash
+local_setup.ps1
+local_setup.sh
+local_setup.zsh
+navigation
+peripherals
+ros_robot_controller
+ros_robot_controller_msgs
+rospider_description
+sdk
+servo_controller
+servo_controller_msgs
+setup.bash
+setup.ps1
+setup.sh
+setup.zsh
+slam
+xf_mic_asr_offline
+xf_mic_asr_offline_msgs

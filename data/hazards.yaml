@@ -1,0 +1,462 @@
+about: One record per thing that can hurt someone, damage the robot or leave it moving out of control.
+open_ended: true
+fields:
+  title: {type: string, required: true, must_be_known: true, meaning: "A few words naming the hazard."}
+  short: {type: string, required: true, must_be_known: true, meaning: "The hazard in one plain sentence, for lists that link to the full text."}
+  do_not: {type: string, required: true, must_be_known: true, meaning: "The action to avoid, as a full sentence starting 'Do not', naming the exact call or condition."}
+  because: {type: string, required: true, must_be_known: true, meaning: "What happens if you do it."}
+  instead: {type: string, required: true, must_be_known: true, meaning: "The safe way to get the same result."}
+  recover: {type: string, meaning: "How to stop it or get back to a working state."}
+  severity: {type: string, required: true, must_be_known: true, values: [critical, caution], meaning: "critical: can injure, damage the robot or leave it uncontrolled. caution: every other. Both kinds are shown in full on the hazards page and on the page concerned, and in one line in AGENTS.md and llms.txt; the text to paste into another project holds the critical ones only, and the quick start those that concern its steps."}
+  page: {type: string, required: true, ref: page, meaning: "The page that describes the interface or part concerned. That page must show this hazard."}
+records:
+  - id: charger-while-on
+    title: Never run the robot from its charger
+    short: Never switch the robot on while its charger is plugged in.
+    do_not: Do not switch the robot on, or leave it switched on, while the charger is plugged in.
+    because: "By the schematic the charger jack is joined directly to the battery and no charge control is drawn, so with the robot on the charger would also feed the servos and the computer. The maker's manual forbids use while charging."
+    instead: Charge with the robot switched off, unplug the charger when its light turns green, then switch on.
+    severity: critical
+    page: hardware/power.md
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.3.1", "source:maker-schematic sheet 2, power input"]
+
+  - id: velocity-command-never-ends
+    title: A velocity command makes the robot walk without end
+    short: A velocity command (`/controller/cmd_vel`) makes the robot walk until it is told to stop; a velocity of zero does not stop it.
+    do_not: Do not publish to `/controller/cmd_vel` from a program that can crash or lose its connection, and do not use a velocity of zero to stop.
+    because: The robot keeps walking at the last velocity it was given; nothing on the robot stops it when commands stop arriving. A message with all velocities zero is treated like any other - it keeps the walking program running, and sent to a standing robot it starts it.
+    instead: Walk a counted number of steps by publishing a `kinematics_msgs/msg/Traveling` message on `/controller/traveling` with `steps` above 0; that ends by itself.
+    recover: End the program that sends the velocity commands, then publish a `Traveling` message with `gait` 0 and `time` 1.0; by the code the robot finishes the step it is taking and then stands; `gait` -2 takes the default stance at once. A velocity command that arrives after the stop makes it walk again.
+    severity: critical
+    page: api/walking.md
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/controller/step_controller.py, function cmd_vel", "source:maker-code src/driver/controller/controller/move_controller.py, function set_traveling_callback", "source:maker-code src/driver/controller/controller/move.py, function CmdVelGenerator (an endless loop without a test for zero)"]
+    note: Read from the code; neither the velocity command nor this stop has been tried on the robot. By the compiled leg library a velocity of zero lifts the feet in place, so the robot should step on the spot.
+
+  - id: zero-steps-means-forever
+    title: Zero steps means walk until told to stop
+    short: A walking command with 0 steps also walks without end.
+    do_not: Do not send a `Traveling` message with a gait of 1 or 2 and `steps` 0 unless your program is certain to send the stop.
+    because: "`steps` 0 is the maker's value for walking without end. A message that leaves `steps` out has 0 in it."
+    instead: Always write `steps` in the message, with the number of steps you want; a counted command ends by itself.
+    recover: Publish a `Traveling` message with `gait` 0 and `time` 1.0.
+    severity: critical
+    page: api/walking.md
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/controller/step_controller.py, function set_step_mode_base"]
+    note: Read from the code; not tried on the robot.
+
+  - id: servo-state-request-ends-driver
+    title: Requests for servo state can end the program that drives every servo
+    short: Asking through ROS for a servo's voltage or torque state ends the program that drives all 24 servos.
+    do_not: Do not call the service `/ros_robot_controller/pwm_servo/get_state` at all, and do not call `/ros_robot_controller/bus_servo/get_state` with `get_voltage` or `get_torque_state` set.
+    because: Each of these raises an error that nothing catches, and the error ends the node through which all 24 servos are commanded. The robot's other programs run on, and nothing starts the node again.
+    instead: "Read servos through the control board with the robot's programs stopped: support the body and the arm, stop the programs, then open the control board's port only with RTS and DTR off. If you must ask through ROS, ask `bus_servo/get_state` only for ID, position, offset, temperature and limits, one servo at a time: by the code even these can end the node (a position below 0 does not fit the reply's unsigned field) or block it for good (it waits for each servo's reply without a time limit). For the supply voltage use the battery report."
+    recover: Rest the body and the arm on a support, not in your hands, then start the robot's programs again or switch the robot off and on; legs and arm then move to the start pose within one second.
+    severity: critical
+    page: api/servo-control.md
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, functions get_bus_servo_state and get_pwm_servo_state", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, functions bus_servo_read_position and bus_servo_read_and_unpack (and the two functions called that do not exist)", "source:maker-code src/driver/ros_robot_controller_msgs/msg/BusServoState.msg", "source:maker-code-pull-request-3 (open, not merged)", "source:ros2-rclpy-source rclpy/rclpy/executors.py, class SingleThreadedExecutor (an error in a service's program is raised again and ends the node)"]
+    note: Read from the code; deliberately not tried on the robot.
+
+  - id: serial-port-reset-lines
+    title: Opening the control board's serial port carelessly can stop the board
+    short: Opening the control board's serial port the wrong way can stop the board.
+    do_not: Do not open `/dev/rrc` with the RTS line switched on, and do not read from it while the maker's driver node is running.
+    because: By the schematic, RTS switched on while DTR is off holds the microcontroller in reset and selects its bootloader, so its firmware may not start again; and two programs that read one port take bytes from each other.
+    instead: "Stop the robot's programs first, then set RTS off and DTR off before opening the port, as the maker's library does. After a normal start a second program holds the port too: `button_scan.service` on the computer, which the container's stop script does not end. By its code it only writes (the beep of KEY1 and KEY2), so it does not take replies away; stop it as well if you need the port alone. KEY1 and KEY2 do nothing until it runs again."
+    recover: Support the body and the arm, then press the button RST on the control board, or switch the robot off, pull the USB cable between computer and control board, and switch on again. The USB cable alone keeps the board running.
+    severity: caution
+    page: api/control-board-serial-protocol.md
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, serial download circuit and buttons", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, class Board", "robot:/home/ubuntu/wifi_manager/button_scan.py", "robot:/home/ubuntu/.stop_ros.sh inside the container"]
+    note: Read from the schematic; the failure was not provoked on the robot.
+
+  - id: servos-go-limp
+    title: Servos without power or holding force let the robot fall
+    short: A robot whose servos lose power or holding force drops to the floor.
+    do_not: Do not switch the robot off, or tell a servo to release its holding force, while the robot stands unsupported or the arm is raised.
+    because: Without power or holding force the joints go limp, so the body drops and the arm falls with the camera on it.
+    instead: Lower the robot onto a stand, or hold the body and the arm, first.
+    severity: critical
+    page: api/servo-control.md
+    known_by: inferred
+    reason: A servo of this kind has no force without power; the fall itself has not been recorded on the examined robot.
+    evidence: ["pending: two readings of all servos through the control board on 2026-12-28"]
+    note: "Ending the robot's programs did not release the servos: with the programs stopped, all 24 servos still reported their holding force on (two readings on 2026-12-28)."
+
+  - id: enable-torque-releases-servo
+    title: Asking to enable the holding force releases the servo
+    short: Setting `enable_torque` to 1 most likely makes the servo go limp; the name is the wrong way round.
+    do_not: Do not send `enable_torque` with the value 1 (`[1, 1]`) on `/ros_robot_controller/bus_servo/set_state`, or call `bus_servo_enable_torque(id, True)`, for a servo that carries weight.
+    because: The maker's library sends command 0x0B for "enable", and the control board's published firmware passes 0x0B on to the servo as "release" (load 0). The maker's protocol documents name it so too. A leg or arm joint would go limp and the robot or the arm would drop.
+    instead: "By the same sources the value 0 (command 0x0C) makes a servo hold. In the message that is `[1, 0]`: the first number says that the field is to be used, the second is the value; `[0, 0]` does nothing. Before you rely on it, try both values on the empty gripper, servo 24, with the robot resting on a support."
+    recover: Support the body and the arm, keep fingers away from the joint, then send the value 0 (`[1, 0]`) to the same servo. Whether it holds where it is or jumps back to its last commanded position is not known.
+    severity: critical
+    page: api/servo-control.md
+    known_by: maker-firmware
+    evidence: ["source:maker-control-board-firmware address 0x080118F2 (command 0x0B, load 0) and address 0x08011904 (command 0x0C, load 1); jump table at address 0x0801175E", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_enable_torque", "source:maker-servo-bus-protocol section 4, command 31", "source:maker-rrc-host-protocol pages 14, 15 (sister board: 0x0B unload, 0x0C load)", "robot:/home/ubuntu/software/actionset_editor/bus_servo_control.py, function unloadBusServo (frees a servo by asking for enable)", "robot:/home/ubuntu/software/servo_tool/bus_servo_control.py, function unloadBusServo (sends 0 instead)"]
+    note: "Read from the firmware file, the code and the protocol; not tried on the robot. The examined board probably runs another version than the published file (inferred). One of the maker's files says the opposite: in the program `servo_tool` the function that is to free a servo sends the value 0. Nothing in that program calls it; the same function in the program `actionset_editor`, which is called, sends 1."
+
+  - id: launch-file-moves-robot
+    title: Starting a launch file can move the robot at once
+    short: Starting one of the maker's launch files can move the legs and the arm at once.
+    do_not: Do not start `bringup.launch.py`, a walking example or another launch file that you have not read, while the robot stands on a table, is held in the hand or has something in reach of its legs and arm.
+    because: "`bringup.launch.py` also starts `init_pose`, which plays a stored motion on all servos; the walking examples begin to walk without being asked; `self_balancing_node.launch.py` with `debug:=true` takes a stance and begins to balance after about 2 seconds; the mapping launch files start the gamepad program with `slam` true, which moves the legs into another stance at once. Most of these files also start the servo and walking programs, a second time if the robot's own programs are still running."
+    instead: Read what the file starts, put the robot on the floor or on a support with its legs free, stop the robot's programs if the file starts them itself, and only then start it.
+    recover: "If the robot walks, publish a `Traveling` message on `/controller/traveling` with `gait` 0 and `time` 1.0 before you end the programs. Ctrl+C ends only the programs that this launch file started, and some of the walking examples send no stop when they end that way: if the robot's own programs run as well, the robot walks on until it gets the stop. A servo keeps its last commanded position when the programs end."
+    severity: critical
+    page: api/ros2-launch-files.md
+    known_by: maker-code
+    evidence: ["source:maker-code src/bringup/launch/bringup.launch.py, init_pose_launch", "source:maker-code src/driver/controller/controller/init_pose.py", "source:maker-code src/example/example/body_control/include/tripod_gait.py, function main", "source:maker-code src/app/app/self_balancing.py, debug", "robot:/home/ubuntu/ros2_ws/src/slam/launch/include/robot.launch.py, joystick_control_launch", "robot:/home/ubuntu/ros2_ws/src/peripherals/peripherals/joystick_control.py, function __init__ (slam)", "pending: reading of 2026-12-28, maker-programs-restarted.log, the start pose"]
+    note: Read from the code. The stored motion at the start of `bringup.launch.py` was also observed on 2026-12-28; the other files were not started.
+
+  - id: app-mode-keeps-walking
+    title: A phone app mode can go on walking without its client
+    short: A running app mode (line following and others) keeps the robot walking if the program or phone that started it disappears.
+    do_not: Do not start an app mode through its `enter` and `set_running` services and then leave it without a client that watches it.
+    because: "The time limit of 5 seconds that ends a mode is off until the first `heartbeat` call with `true`. Line following sends no stop either when it loses the line or when the lidar sees something nearer than 0.4 m; it only stops sending new velocities, and the last one goes on. The same follows from a key pressed in its picture window during a walk: the program ends without a stop. In the hand gesture mode a second hand movement during a walk ends the timer that would have stopped the first. In the ball kicking mode one more velocity can follow the stop of `set_running` with `false`, and the `exit` after it is what ends that walk."
+    instead: Call the mode's `heartbeat` service with `true` at least every 2 seconds from the start, so that the mode ends by itself about 5 seconds after your program stops, and call `set_running` with `false` (`/lidar_app/set_running` takes a number instead, 0 for off) and then `exit` when you are done. `/hand_trajectory` has neither `heartbeat` nor `set_running`.
+    recover: "Call the mode's `exit` service, then publish a `Traveling` message on `/controller/traveling` with `gait` -2 and `time` 1.0."
+    severity: critical
+    page: api/maker-applications.md
+    known_by: maker-code
+    evidence: ["source:maker-code src/app/app/common.py, class Heart", "robot:/home/ubuntu/ros2_ws/src/app/app/line_following.py, functions image_callback, lidar_callback and main", "robot:/home/ubuntu/ros2_ws/src/app/app/hand_gesture.py, functions get_hand_points_callback and move_action", "robot:/home/ubuntu/ros2_ws/src/app/app/lidar_controller.py, function set_running_srv_callback", "robot:/home/ubuntu/ros2_ws/src/app/app/hand_trajectory.py"]
+    note: Read from the code; not tried on the robot. That the last velocity goes on follows from the walking program, see the hazard on velocity commands.
+
+  - id: body-height-is-absolute
+    title: A posture message without a height lowers the body to the floor
+    short: A message on `/controller/set_pose_euler` whose height is left at 0 lowers the body onto the floor.
+    do_not: Do not publish on `/controller/set_pose_euler` with `position.z` left at 0, and keep hands from under the body.
+    because: "The values are absolute, not changes, and the move takes 0.4 seconds. The standing height counts as 120 after the start and as 130 after the default stance was asked for, so 0 means about 12 cm lower. By calculation the leg program carries out about half of it, enough to set the body down, and then refuses the rest. The maker's PC program can send such a message too: it starts with a height of 0 in its memory and sends it with the first posture slider you move."
+    instead: Always send the full posture with the present height (120 or 130), and change the height in small steps. In the PC program move the height slider first.
+    recover: Send a `Traveling` message with `gait` -2 and `time` 1.0. If the robot was standing, the same message with `position.z` 120 works too; if it was walking, every posture, walk and `gait` 0 is refused until `gait` -2 comes.
+    severity: caution
+    page: api/walking.md
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/controller/move_controller.py, function set_pose_euler_callback", "source:maker-code src/driver/controller/controller/pose_transformer.py, function PoseTransformer (absolutely)", "source:maker-code src/driver/controller/controller/step_controller.py, org_transform", "source:maker-code src/driver/controller/controller/build_in_pose.py, DEFAULT_POSE_TRANSFORM", "source:maker-pc-program resources/app.asar, rospider.ts"]
+    note: Read from the code and calculated; not tried on the robot.
+
+  - id: gait-3-can-tip
+    title: Gait 3 can tip the robot over
+    short: The undocumented gait 3 leaves the robot on two feet for part of every step.
+    do_not: Do not send a `Traveling` message with `gait` 3.
+    because: The walking program passes the number on without a check, and in the leg library gait 3 has four of the six feet off the floor for a sixth of its cycle.
+    instead: Use gait 1 (ripple, four feet on the floor) or gait 2 (tripod, three feet on the floor).
+    recover: Publish a `Traveling` message with `gait` 0 and `time` 1.0.
+    severity: caution
+    page: api/walking.md
+    known_by: inferred
+    reason: The order of the feet was read out of the machine code of the maker's compiled leg library; that a robot on two feet can tip is a conclusion. It was not tried.
+    evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so, gait tables at 0x48E4C", "source:maker-code src/driver/controller/controller/move_controller.py, function set_traveling_callback"]
+
+  - id: gamepad-moves-robot
+    title: Touching the gamepad moves the robot
+    short: The gamepad is live whenever the robot's programs run; a touched stick makes the robot walk.
+    do_not: Do not handle the gamepad, or leave it where something can press it, while the robot stands on a table or somebody works on it.
+    because: The program `/joystick_control` starts with the robot. The left stick, and the right stick to the sides, make it walk or turn, in the arm mode too; the right stick up and down changes the body height, and the buttons walk, turn and tilt the body or move the arm. Letting go of the stick sends a velocity of zero, which by the code does not end the walk; the robot goes on stepping.
+    instead: Keep the gamepad switched off while you work on the robot, and put the robot on the floor before you use it.
+    recover: Press START alone, without SELECT. By the code it sends the default stance and also moves the arm to its start position within a second, so keep hands clear of the arm.
+    severity: caution
+    page: api/using-display-and-controls.md
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/peripherals/joystick_control.py, functions axes_callback, start_callback and joy_callback", "source:maker-code src/bringup/launch/bringup.launch.py, joystick_control_launch"]
+    note: Read from the code; the sticks and buttons were not tried on the examined robot. The maker's manual (chapter 1, section 1.3.5) describes the controls.
+
+  - id: automatic-transport-moves-legs
+    title: The example automatic_transport moves leg servos as if they were an arm
+    short: The robot's copy of the example `automatic_transport` sends arm positions to leg servos as soon as it starts.
+    do_not: Do not start `automatic_transport.launch.py`, `transport_dietitianl.launch.py` or `vllm_transport_dietitianl.launch.py` as delivered on the examined robot.
+    because: Its program was written for another of the maker's robots, whose arm has servos 1 to 5 and 10. On the ROSpider these are leg servos, and it moves them at the start without being asked, so a standing robot can fall over. It also sends a velocity of zero at the start, which by the walking code sets the legs stepping.
+    instead: Use the version in the maker's public code, which moves servos 19 to 24. It too moves the arm at once when it starts, and it drives the robot by velocity commands; it was not run either.
+    recover: End the program, support the body, then publish a `Traveling` message on `/controller/traveling` with `gait` -2 and `time` 2.0.
+    severity: caution
+    page: api/maker-applications.md
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/transport_dietitianl/automatic_transport.py, the calls of set_servo_position", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml, servo IDs of the leg joints"]
+    note: Read from the code; not tried on the robot.
+
+  - id: hot-servo-lets-go
+    title: A servo that is too hot or outside its voltage limits lets go
+    short: A servo that gets too hot, or whose supply leaves its limits, drops its holding force without a command.
+    do_not: Do not leave the robot standing for long, block a joint or keep a load on the arm without watching the servo temperatures.
+    because: By the maker's protocol a servo switches its motor off when its inside is hotter than its limit, and again when its supply voltage is outside its limits. The joint then goes limp, and one leg that lets go can make a standing robot sag.
+    instead: Let the robot rest on its belly or on a support between runs, and read the temperatures now and then.
+    recover: Support the body and the arm and let the servo cool; by the protocol it works again below its limit.
+    severity: caution
+    page: hardware/servos.md
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol section 4, command 22 (voltage limits) and command 24 (temperature limit)", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, temperature and temperature limit of each servo"]
+    note: "On 2026-12-28 the hottest servo, 19, read 66 degrees C shortly after a walk, against a stored limit of 85; servos 21 to 24 have a limit of 70. No servo was seen to let go."
+
+  - id: servo-id-write-reaches-all
+    title: One wrong ID write can give many servos the same ID
+    short: Writing a servo ID to the broadcast address 254 gives every connected servo that ID.
+    do_not: Do not write an ID to address 254, and do not press "Default" in the maker's program `servo_tool`, while more than one servo is connected.
+    because: "All servos share one bus and every one that is addressed obeys and stores the ID. The button \"Default\" writes ID 1 to address 254 and asks for the ID. If the answer is 1, it stores for ID 1 an offset of 0, position limits of 0 to 1000, voltage limits of 4.5 to 14 V and a temperature limit of 85, and moves to 500 at full speed; every servo that took ID 1 obeys. With several servos their answers may collide, and then the program stops after the ID. Every servo of the examined robot has an offset of its own, servo 19 and servos 21 to 24 have narrower position limits (the gripper, 24, has 380 to 800), and 21 to 24 a temperature limit of 70. Servos with equal IDs cannot be told apart again without unplugging them."
+    instead: Connect only the one servo whose ID you want to change, with the robot supported, and address it by its present ID.
+    recover: Connect the servos one at a time and write each its own ID, offset and limits again. Note them down before you change anything.
+    severity: caution
+    page: hardware/servos.md
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/software/servo_tool/main.py, branch name == 'default'", "source:maker-servo-bus-protocol section 4, command 13", "source:maker-schematic sheet 2, servo sockets", "pending: reading of 2026-12-28, control-board.json, offsets and limits of each servo"]
+    note: Read from the code; not tried on the robot.
+
+  - id: low-battery-only-beeps
+    title: By the published firmware a low battery only makes the board beep
+    short: By the published firmware file the control board only beeps on a low battery; nothing switches off or lowers the robot.
+    do_not: Do not go on when the control board beeps again and again, and do not leave the robot on without watching the battery voltage.
+    because: The published firmware beeps five times when the battery has been below 9.6 V for about 10 seconds and does nothing else. The servos' own lower limit is stored as 4.5 V, far below the 10 V at which the maker's manual says to stop. A lithium battery that is emptied too far is damaged, and a robot whose supply fails drops.
+    instead: Stop at 10 V, as the manual says; the topic `/ros_robot_controller/battery` gives the voltage in millivolts.
+    recover: Set the robot on a support, switch it off and charge the battery.
+    severity: caution
+    page: hardware/power.md
+    known_by: maker-firmware
+    evidence: ["source:maker-control-board-firmware address 0x0800F16E", "source:maker-manual-chapter-1 section 1.3.1.1", "pending: reading of 2026-12-28, control-board.json, voltage limits of the servos"]
+    note: "The alarm was not provoked on the robot. The examined board probably runs another version than the published file (inferred). Do not rely on being warned."
+
+  - id: battery-side-unprotected
+    title: The schematic shows no fuse and no polarity protection on the battery side
+    short: By the schematic battery input, charger jack and servo sockets have no fuse, and the charger jack always carries battery voltage.
+    do_not: Do not connect the battery the wrong way round, do not plug anything but the 12.6 V charger of the kit into the charger jack, and keep metal out of the jack and the servo sockets.
+    because: In the schematic the charger jack is joined straight to the battery input, ahead of the power switch, so it is live even with the switch off. It shows no fuse and no diode between the battery and these connectors; the board's only fuse is in the 3.3 V supply. A short or a reversed battery can destroy the board or start a fire.
+    instead: Leave the battery's own plug as delivered. If you ever connect the leads to the board's terminal yourself, find plus with a meter first. By the schematic pin 1 of the terminal is plus and pin 2 ground; in the maker's photograph the board prints a plus sign beside the screw next to the charger jack. Unplug the battery before you work on the wiring; the power switch does not cut the battery input and the charger jack off.
+    recover: If something gets hot or smells, unplug the charger, switch off with the body supported, and unplug the battery. Its plug is behind the cover on the underside, held by two screws, so keep the screwdriver at hand when you work on this.
+    severity: caution
+    page: hardware/power.md
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, power input (J8, DC-IN, S1), servo sockets and 3.3 V supply (fuse F1)", "source:maker-manual-chapter-1 section 1.3.1.2 (the plug behind the cover)"]
+    note: Read from the schematic; the board was not opened or measured.
+
+  - id: charger-in-computer-socket
+    title: The battery charger may fit the computer's supply socket
+    short: Never plug the 12.6 V battery charger into the round supply socket of the computer; that input is made for 5 V.
+    do_not: Do not plug the battery charger into the round supply socket of the computer, or into any other socket than the charger jack DC-IN of the control board.
+    because: The charger gives 12.6 V. NVIDIA's data sheet allows the supply of the Jetson Nano module 5.5 V at most, so the charger can destroy the computer. By the maker's manual the charger's round plug is 5.5 mm outside, the size that the supply socket of NVIDIA's own carrier board takes.
+    instead: Charge only through DC-IN on the side of the control board. Feed the computer from the control board's socket 5V5A-OUT, or from a 5 V supply.
+    recover: If it happened, pull the plug at once and do not use the computer until its supply has been checked.
+    severity: critical
+    page: hardware/power.md
+    known_by: inferred
+    reason: The sizes and voltages are from the documents named; that the plug fits was not tried, and the socket of this robot's computer has not been measured.
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2", "source:nvidia-jetson-nano-module-data-sheet table 28", "source:nvidia-jetson-nano-developer-kit-user-guide page 3"]
+    note: "Inferred from the sizes of the plugs; not tried, and the socket of this robot's computer has not been measured."
+
+  - id: servo-sockets-carry-battery-voltage
+    title: The servo sockets carry battery voltage
+    short: By the schematic the servo sockets carry the battery's voltage, up to 12.6 V; never feed a Jetson Nano or a 5 V part from them.
+    do_not: Do not connect a Jetson Nano, a hobby servo or any other part made for 5 V to a servo socket of the control board.
+    because: By the schematic the middle pin of each servo socket is the switched battery voltage. The maker's manual uses one of these sockets to supply a Jetson Orin computer, so a wiring picture for that robot must not be followed on one with a Jetson Nano.
+    instead: Supply the Jetson Nano from the USB-C socket marked 5V5A-OUT.
+    severity: caution
+    page: hardware/power.md
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, servo sockets (net VIN)", "source:maker-manual-chapter-1 section 1.2.2.4"]
+
+  - id: computer-supply-socket
+    title: The 5 V socket for the computer may give more than 5 V to other devices
+    short: Plug nothing but the computer's supply cable into the socket 5V5A-OUT.
+    do_not: Do not plug a phone, a power bank, a laptop or a USB-C test plug into the socket 5V5A-OUT, and do not feed power into it.
+    because: By the schematic the socket's chip is one that can agree on higher voltages with a USB-C device, and it is connected to the converter it would need to raise. The socket is joined directly to the supply of the computer, and is live whenever the robot is on. It lies beside the data socket (marked UART) and looks the same.
+    instead: Use it only for the supply cable that came with the robot, and read the print before you plug.
+    severity: caution
+    page: hardware/power.md
+    known_by: inferred
+    reason: The control wires of the socket and the feedback wire to the converter are drawn as connected and the separating transistor is drawn as left out. Which voltages the chip really offers, and whether the resistor in the feedback wire is fitted, is not known.
+    evidence: ["source:maker-schematic sheet 1, PD output circuit (U4, U8, PP1, R42)", "source:maker-schematic sheet 2, 5V5A supply (R56)", "source:injoinic-ip2723t-data-sheet"]
+
+  - id: usb-cable-keeps-board-live
+    title: With the switch off, the USB cable still powers the control board
+    short: While the computer has its own supply, the USB cable keeps the control board and its servo sockets under voltage.
+    do_not: Do not work on the wiring of the servos or the control board with the USB cable to the computer plugged in, even with the power switch off.
+    because: By the schematic the cable supplies the board's 5 V and 3.3 V parts. With the battery not feeding it, the board still reported 3.41 V on the net of the servo sockets.
+    instead: Switch off, unplug the battery and pull the USB cable between computer and control board.
+    severity: caution
+    page: hardware/power.md
+    known_by: inferred
+    reason: The voltage was measured by the board itself on the net that also feeds the servo sockets; the voltage at the sockets was not measured with a meter.
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery, first message", "source:maker-schematic sheet 1, UART socket (diode D3)", "source:maker-schematic sheet 2, voltage sensing (R26, R27) and servo sockets (both on net VIN)"]
+
+  - id: flashing-control-board
+    title: Writing firmware to the control board can leave the robot without servo control
+    short: Do not write firmware to the control board, not even the file that the maker publishes for the ROSpider.
+    do_not: Do not write any firmware file to the ROSpider's control board, neither the published ROSpiderControllerM4.hex nor a file from the maker's control board tutorial or for another of its robots.
+    because: The published file is probably not the version that the examined board runs. It reads the fields of a move command in other places than the maker's library on the robot writes them, so with that file the robot's own programs could send servos to wrong positions. The files for the sister boards use another serial port to the computer. A write replaces what the board holds now, and while the board restarts, or if writing fails, nothing commands the servos.
+    instead: Leave the firmware as it is. If it must be written, support the body and the arm, read out the chip's present content, keep that copy, and write back only that. The chip may be protected against reading, and taking the protection off erases its content; if it cannot be read out, write nothing and ask Hiwonder which file fits your board.
+    recover: The microcontroller's own bootloader should stay usable after a failed write (hold BOOT, press and release RST); write back the copy that you saved. Without a copy ask Hiwonder for the file that fits your board; the published file is no safe substitute.
+    severity: caution
+    page: hardware/control-board.md
+    known_by: inferred
+    reason: "The serial port was compared between the published ROSpider file (USART1) and the source code of the sister board (USART3), and the move command between the file and the maker's library. The examined board walks with that library, so it probably does not hold this file. The rest follows from how such chips start. Nothing was written to a board."
+    evidence: ["source:maker-control-board-firmware address 0x08008E18 (USART1)", "source:maker-control-board-firmware address 0x080117DE (move command: time at bytes 2 and 3, number at byte 4, servos from byte 6)", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_position (time at bytes 1 and 2, number at byte 3, servos from byte 4)", "source:maker-rrc-v1-1-lesson-sources", "source:maker-schematic sheet 1, buttons BOOT and RST", "source:st-stm32-boot-mode-application-note", "source:hmarthens1-rrc-lite-firmware-lab (reading protection; written for a related board)"]
+    note: "How sure this is: that the examined board runs another version is inferred from its answers on 2026-12-28. Reading out and writing back were not tried on it, and whether it is protected against reading is not known."
+
+  - id: beep-time-out-of-range
+    title: A beep or light time out of range can end the servo driver
+    short: A time below 0 or above 65.535 seconds sent to the buzzer or the light ends the program that drives every servo.
+    do_not: Do not publish on `/ros_robot_controller/set_buzzer` or `/ros_robot_controller/set_led` with an `on_time` or `off_time` below 0 or above 65.535.
+    because: The time is packed as milliseconds into two bytes; a number that does not fit raises an error that nothing catches, and the error ends the node through which all 24 servos are commanded.
+    instead: Keep both times between 0 and 65 seconds. For a longer signal send `repeat` with a larger count.
+    recover: Rest the body and the arm on a support, not in your hands, then start the robot's programs again; legs and arm then move to the start pose within one second.
+    severity: caution
+    page: api/using-display-and-controls.md
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, functions set_buzzer and set_led", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, functions set_buzzer_state and main", "source:ros2-rclpy-source rclpy/rclpy/executors.py, class SingleThreadedExecutor"]
+    note: Read from the code; not tried on the robot.
+
+  - id: servo-message-out-of-range
+    title: A servo message with a value out of range can end the servo driver
+    short: A servo number above 255, an offset outside -128 to 127 or a list that is too short ends the program that drives every servo.
+    do_not: Do not publish on `/ros_robot_controller/bus_servo/set_position` or `/ros_robot_controller/bus_servo/set_state` with a servo number above 255, and on `set_state` not with an `offset` outside -128 to 127, a `max_temperature_limit` above 127 or a list that holds fewer numbers than its field needs (such as a single 1 for `position`).
+    because: Nothing checks the values. One that does not fit its byte, or that is missing, raises an error that nothing catches, and the error ends the node through which all 24 servos are commanded.
+    instead: Move servos through `/servo_controller`. If you must use these two topics, check every number and the length of every list in your own program before you publish.
+    recover: Rest the body and the arm on a support, not in your hands, then start the robot's programs again; legs and arm then move to the start pose within one second.
+    severity: caution
+    page: api/servo-control.md
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, functions set_bus_servo_position, set_bus_servo_state and main", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, functions bus_servo_set_position, bus_servo_set_offset and bus_servo_set_temp_limit", "source:ros2-rclpy-source rclpy/rclpy/executors.py, class SingleThreadedExecutor"]
+    note: Read from the code; not tried on the robot.
+
+  - id: stored-motion-stop-jumps
+    title: Stopping a stored motion makes all servos jump
+    short: The name `stop` on `/controller/run_actionset` makes all legs and the arm jump to the start pose within 0.2 seconds.
+    do_not: Do not send `stop` on `/controller/run_actionset` while a hand or an object is near the legs or the arm, or while the robot stands on a table.
+    because: About half a second after the stop the program plays the stored motion `init_pose`, a single step of 0.2 seconds for all 24 servos, from wherever the joints are.
+    instead: Let a stored motion play to its end; look up its length before you start it, and start it only with free space around the robot.
+    recover: Keep clear until the robot stands still.
+    severity: caution
+    page: api/walking.md
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/controller/move_controller.py, function run_actionset_callback", "robot:/home/ubuntu/software/actionset_editor/ActionGroups/init_pose.d6a"]
+    note: Read from the code and the stored file; not tried on the robot.
+
+  - id: stored-motion-of-another-robot
+    title: The stored motion wave_and_grip is made for another robot
+    short: The stored motion `wave_and_grip` sends legs and arm to positions meant for another robot.
+    do_not: Do not play `wave_and_grip` on `/controller/run_actionset` or in the maker's programs.
+    because: The file is the same, byte for byte, as in the maker's code for the SpiderPi Pro, whose servos are numbered in another way. On the ROSpider its positions go to the wrong joints of the legs and the arm, in 41 steps over 18 seconds.
+    instead: Use another stored motion.
+    recover: Support the body and keep clear of the joints, then send the name `stop`; all servos then jump to the start pose.
+    severity: caution
+    page: api/walking.md
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/software/actionset_editor/ActionGroups/wave_and_grip.d6a", "source:maker-spiderpi-pro-source section \"action_groups/wave_and_grip.d6a\""]
+    note: Read from the file; not tried on the robot.
+
+  - id: edge-examples-old-floor-distance
+    title: The examples for edges and bridges walk at once and may misjudge the edge
+    short: The examples `prevent_falling` and `cross_bridge` walk as soon as they start, and may use an old floor distance.
+    do_not: Do not start `prevent_falling.launch.py` or `cross_bridge.launch.py` near a real edge before you have compared the floor distance they load with the real one.
+    because: Both take a floor that differs by more than 4 cm from their stored distance for an edge, and walk by velocity commands without being asked. A calibration with `debug:=true` holds only until the program ends, because it is saved in a file that the next start does not load. If the camera's pictures stop arriving, the programs send nothing new and the last velocity goes on.
+    instead: Try them first on a floor without an edge, with somebody beside the robot. Copy the measured distance into the file that is loaded (see the known problem on floor calibrations), and restart the camera program if pictures get fewer.
+    recover: End the example with Ctrl+C, because it sends new velocities as long as it runs. If the robot still walks, publish a `Traveling` message on `/controller/traveling` with `gait` 0 and `time` 1.0.
+    severity: caution
+    page: api/walking.md
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/prevent_falling_node.py, functions move_policy and main", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/prevent_falling.launch.py", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/cross_bridge_node.py, functions move_policy and main", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/cross_bridge.launch.py"]
+    note: Read from the code; neither example was run on the robot.
+
+  - id: voice-device-moves-robot
+    title: With a voice device plugged in the robot walks on spoken words
+    short: If the maker's voice device is plugged in, every start of the robot also starts a program that walks on spoken words.
+    do_not: Do not leave the maker's voice device plugged in while the robot stands on a table or somebody works on it.
+    because: "The start-up program looks for the device `/dev/ring_mic` and, if it is there, starts the voice control for walking. An order makes the robot walk or turn for about 4 seconds, or dance. With the English firmware that the maker publishes for the WonderEcho Pro the words may not match: by the maker's table \"stop tracking\" sends the number that this program takes for \"move right\"."
+    instead: Unplug the voice device when you do not use it. Try each word first with free floor on all sides.
+    recover: Unplug the device. By the code a walk ends by itself after about 4 seconds; a `Traveling` message on `/controller/traveling` with `gait` -2 and `time` 1.0 ends it sooner.
+    severity: caution
+    page: api/using-display-and-controls.md
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/bringup/bringup/startup_check.py, function check_mic", "robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/launch/startup_test.launch.py", "robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/scripts/voice_control_move.py, function main", "robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/scripts/wonder_echo_pro_node.py, en_cmd", "source:maker-wonderecho-pro-command-words"]
+    note: Read from the code and the maker's table; the examined robot has no voice device. Which voice programs start depends on the setting `MIC_TYPE`. Which firmware a delivered WonderEcho Pro holds is not known.
+
+  - id: camera-firmware-parameter
+    title: A camera parameter writes firmware into the camera
+    short: The depth camera's parameter `update_file_path` makes its driver write that file into the camera as firmware.
+    do_not: Do not set the parameter `update_file_path` of the depth camera's driver.
+    because: With any text in it the driver sends that file to the camera as a firmware update at the start and then exits. A wrong file or a lost supply can make the camera unusable.
+    instead: Leave it empty, as the maker's launch file does.
+    severity: caution
+    page: hardware/depth-camera.md
+    known_by: inferred
+    reason: The update and the exit are in the driver's public source code; that a wrong file can harm the camera is a conclusion.
+    evidence: ["source:deptrum-aurora-930-ros2-driver-source src/aurora900_ros2_device.cc, function SetDeviceParams"]
+
+  - id: picking-examples-blind-grip
+    title: The picking examples can grip into the robot itself or walk on blindly
+    short: The examples that carry a block can push the arm against the body, or walk on, when the depth picture has gaps.
+    do_not: "Do not start `automatic_pick.launch.py`, `intelligent_pick.launch.py` or the transport launch files of the package example unattended, near an edge, or with fingers near the arm."
+    because: "If no distance is measured at the wanted pixel, the arm is sent to the last place, which before the first grip is its own foot. If the depth pictures stop for a second, the part that steers the robot ends and the legs go on at the last velocity. They also go on when the color pictures stop."
+    instead: "Stay beside the robot on a clear floor, and check first that the depth picture shows values at the block."
+    recover: "Press Ctrl+C in the terminal of the launch file, which ends the walking and servo programs too, and support the robot. If the arm presses against the body, hold the robot and switch it off."
+    severity: caution
+    page: rebuild/example-programs-transport-picking.md
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/navigation_transport/automatic_pick.py, functions pick_handle and action_thread", "robot:/home/ubuntu/ros2_ws/src/example/example/intelligent_transport/intelligent_pick.py, functions pick_handle and action_thread"]
+    note: Read from the code; not tried.
+
+  - id: gripper-opens-too-far
+    title: The gripper can open so far that its gears part
+    short: Do not send the gripper, servo 24, above 700 counts, although the servo accepts 800.
+    do_not: Do not command servo 24 to more than 700 counts, neither in a test nor to find its end.
+    because: By the robot model the last teeth of the two gear links leave each other when the links stand about 100 degrees from straight ahead. The servo's own upper limit of 800 can turn them that far, so it does not protect the gripper. The right finger is then no longer driven, and the teeth can meet again in a wrong place.
+    instead: Stay between 450 and 700, the positions that the maker's programs use. To find the closed end go down in steps of 10 and stop when the servo no longer follows.
+    recover: Rest the body and the arm on a support, switch the robot off, and turn both gear links by hand to the same angle before their teeth meet again.
+    severity: caution
+    page: api/manipulator.md
+    known_by: inferred
+    reason: Worked out from the shapes and joints of the maker's robot model. Where the real linkage meets a stop is not known, and it was not tried.
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/gripper.urdf.xacro, joints and shapes of the gripper; worked out on rebuild/frame-arm-parts.md, section \"How far you may open it\"", "source:maker-code src/example/example/navigation_transport/automatic_pick.py (servo 24 at 450, 500 and 700)", "pending: reading of 2026-12-28, control-board.json, position limits of servo 24"]
+    note: Worked out from the robot model; not tried on the robot.
+
+  - id: spoken-walk-loses-its-stop
+    title: A spoken walk can lose its stop
+    short: With the WonderEcho Pro, the order "come here" during a spoken walk leaves the robot walking without end.
+    do_not: Do not say "come here" to a robot with the WonderEcho Pro, and do not end the program `voice_control_move.py` while the robot walks on a spoken order.
+    because: "The WonderEcho Pro reports no direction. The order \"come here\" needs one, so the part of the program that obeys and stops ends with an error, while the program itself seems to run on. A walk begun less than 4 seconds before is then never stopped, and later orders do nothing. Ending the program during a walk has the same effect, because it sends no stop."
+    instead: Use the other seven orders, and wait for the end of a walk before you end the program.
+    recover: End the voice programs, then publish a `Traveling` message on `/controller/traveling` with `gait` -2 and `time` 1.0. Then start the voice programs again.
+    severity: caution
+    page: rebuild/voice-programs.md
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/scripts/voice_control_move.py, function main (inside the container)", "robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/launch/mic_init.launch.py (inside the container)"]
+    note: Read from the code; not tried.
+
+  - id: lithium-pack-can-burn
+    title: A lithium battery pack can burn
+    short: A shorted, damaged, overcharged or wrongly charged lithium battery pack can catch fire.
+    do_not: Do not charge or use a pack that is swollen, dented, pierced, wet, hot or below 9 V (3.0 V for each cell), do not solder to it or open it, never let its two contacts touch each other or the same piece of metal, and never leave it alone while it charges.
+    because: The cells hold enough energy to burn, and a fire in them is hard to put out. By the schematic nothing in the robot limits the current of a short circuit or ends a charge, and whether the pack itself holds a protection circuit is not known.
+    instead: "Charge it on a surface that cannot burn, away from anything that can, with the charger of the kit or one for three lithium cells in series that gives 12.6 V and ends the charge by itself, and with no more current than the maker of the pack allows. Keep a pack that is not in use in a box that cannot burn, with its contacts covered. Take a spent or damaged pack to a battery collection point, never into the household waste."
+    recover: "If the pack smells, or gets hot while it still looks sound, pull the charger from the wall, switch the robot off with the body supported, and unplug the pack if you can do it without touching anything hot. If it hisses, smokes or swells, do not touch it: leave the room, close the door and call the fire service."
+    severity: critical
+    page: hardware/power.md
+    known_by: inferred
+    reason: The maker's manual forbids to hit, open, short or solder the battery and asks for the kit's own charger; the voltage limit and what to do at smoke or swelling are general practice for lithium packs, not statements of the maker. The missing fuse and charge control are read from the schematic.
+    evidence: ["source:maker-manual-chapter-1 section 1.3.1.1", "source:maker-schematic sheet 2, power input"]
+
+  - id: held-joint-overheats-plug
+    title: A joint that is held fast can overheat its cable
+    short: A leg or arm joint that is held against its command can overheat its plug and wire; no fuse stops that.
+    do_not: Do not hold a joint against its command, and do not let a leg, the arm or the gripper go on pressing against a stop.
+    because: By the maker's figures a blocked HX-35H or HTS-20H servo draws 3 A and a blocked leg about 9 A, while the first plug of a leg is made for about 3 A and that of the arm for about 2 A. Plug and wire get hot long before the fuse of 15 A that this spec advises would open, and the original shows no fuse at all.
+    instead: Move new or refitted joints one at a time and slowly, and send a joint back as soon as it no longer follows.
+    recover: Send the joint to a position that it can reach. If you cannot, support the body and the arm and switch the robot off. Let the plug cool, and look at it before you go on.
+    severity: caution
+    page: hardware/wiring.md
+    known_by: inferred
+    reason: The currents are the maker's, the limits of the plugs those of JST and Molex, whose plugs may not be the ones fitted; the heating follows from them and was not observed.
+    evidence: ["source:maker-hx-35h-user-manual", "source:maker-hts-20h-user-manual", "source:jst-ph-connector-data-sheet page 1", "source:molex-5264-product-specification page 2", "source:maker-schematic sheet 2, servo sockets"]
+
+  - id: disk-program-erases-wrong-disk
+    title: A program that writes a disk erases the disk you name
+    short: A program that writes a card image or changes a partition erases whatever disk you name, also the one your PC runs from.
+    do_not: Do not start a program that writes an image, changes a partition or enlarges a file system before you have proved which device name belongs to the memory card.
+    because: Such a program asks for a device name such as `/dev/sdb` and does not know which disk you meant. The names can change each time a disk is plugged in, and what was overwritten cannot be brought back.
+    instead: "Do it on a PC and never on the robot, whose system runs from its card. Unplug every other external disk. Run `lsblk -o NAME,SIZE,MODEL,TRAN,MOUNTPOINT` without the card and again with it: the device that is new and has the size of the card is the right one. Unmount its partitions, and look once more just before you press Enter."
+    recover: Stop the program at once with Ctrl+C and do not restart that computer. What was written over is lost and must come from a backup; the rest can sometimes be saved. A card can simply be written again.
+    severity: critical
+    page: rebuild/computer-system-image.md
+    known_by: inferred
+    reason: How disk names and such programs behave on any Linux computer; nothing was written for this spec.
+    evidence: ["source:nvidia-jetpack-461-card-image", "robot:/home/ubuntu/software/.expand_rootfs.sh"]

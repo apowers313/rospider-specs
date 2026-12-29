@@ -1,0 +1,1767 @@
+about: One record per message, service or action type -- all types defined by the maker, and the upstream types that the robot's own interfaces use. What uses a type is found by its name in data/api/topics.yaml, services.yaml and actions.yaml.
+index: name
+complete: true
+require: [origin]
+fields:
+  name: {type: string, required: true, label: Type, meaning: "The full type name, written package/kind/Name."}
+  kind: {type: string, required: true, values: [message, service, action], meaning: "Whether it is a message, a service or an action type."}
+  package: {type: string, required: true, meaning: "The ROS 2 package that defines it."}
+  purpose: {type: string, required: true, meaning: "What it carries, in one sentence."}
+  definition: {type: string, meaning: "Path of the unchanged copy under upstream/, or the name of the public package that holds it."}
+  same_on_robot: {type: boolean, label: Same on the robot, meaning: "True if the definition on the examined robot is identical to the published copy."}
+  page: {type: string, ref: page, meaning: "The page that explains the fields, with units and allowed values."}
+records:
+  - id: arm-kinematics-msgs-msg-jointrange
+    name: arm_kinematics_msgs/msg/JointRange
+    kind: message
+    package: arm_kinematics_msgs
+    purpose: "The smallest and largest angle of a joint. Part of JointsRange."
+    definition: "upstream/arm_kinematics_msgs/msg/JointRange.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/arm_kinematics_msgs/msg/JointRange.msg"]}
+    page: api/manipulator.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/arm_kinematics_msgs/msg/JointRange.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt arm_kinematics_msgs/msg/JointRange"]
+
+  - id: arm-kinematics-msgs-msg-jointsrange
+    name: arm_kinematics_msgs/msg/JointsRange
+    kind: message
+    package: arm_kinematics_msgs
+    purpose: "The angle ranges of the five arm joints."
+    definition: "upstream/arm_kinematics_msgs/msg/JointsRange.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/arm_kinematics_msgs/msg/JointsRange.msg"]}
+    page: api/manipulator.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/arm_kinematics_msgs/msg/JointsRange.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt arm_kinematics_msgs/msg/JointsRange"]
+
+  - id: arm-kinematics-msgs-msg-link
+    name: arm_kinematics_msgs/msg/Link
+    kind: message
+    package: arm_kinematics_msgs
+    purpose: "The lengths of the arm's five parts."
+    definition: "upstream/arm_kinematics_msgs/msg/Link.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/arm_kinematics_msgs/msg/Link.msg"]}
+    page: api/manipulator.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/arm_kinematics_msgs/msg/Link.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt arm_kinematics_msgs/msg/Link"]
+
+  - id: arm-kinematics-msgs-srv-getjointrange
+    name: arm_kinematics_msgs/srv/GetJointRange
+    kind: service
+    package: arm_kinematics_msgs
+    purpose: "Reads the angle ranges of the arm joints."
+    definition: "upstream/arm_kinematics_msgs/srv/GetJointRange.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/arm_kinematics_msgs/srv/GetJointRange.srv"]}
+    page: api/manipulator.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/arm_kinematics_msgs/srv/GetJointRange.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt arm_kinematics_msgs/srv/GetJointRange"]
+
+  - id: arm-kinematics-msgs-srv-getlink
+    name: arm_kinematics_msgs/srv/GetLink
+    kind: service
+    package: arm_kinematics_msgs
+    purpose: "Reads the lengths of the arm's parts."
+    definition: "upstream/arm_kinematics_msgs/srv/GetLink.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/arm_kinematics_msgs/srv/GetLink.srv"]}
+    page: api/manipulator.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/arm_kinematics_msgs/srv/GetLink.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt arm_kinematics_msgs/srv/GetLink"]
+
+  - id: arm-kinematics-msgs-srv-getrobotpose
+    name: arm_kinematics_msgs/srv/GetRobotPose
+    kind: service
+    package: arm_kinematics_msgs
+    purpose: "Reads the pose of the gripper."
+    definition: "upstream/arm_kinematics_msgs/srv/GetRobotPose.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/arm_kinematics_msgs/srv/GetRobotPose.srv"]}
+    page: api/manipulator.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/arm_kinematics_msgs/srv/GetRobotPose.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt arm_kinematics_msgs/srv/GetRobotPose"]
+
+  - id: arm-kinematics-msgs-srv-setjointrange
+    name: arm_kinematics_msgs/srv/SetJointRange
+    kind: service
+    package: arm_kinematics_msgs
+    purpose: "Changes the angle ranges of the arm joints."
+    definition: "upstream/arm_kinematics_msgs/srv/SetJointRange.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/arm_kinematics_msgs/srv/SetJointRange.srv"]}
+    page: api/manipulator.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/arm_kinematics_msgs/srv/SetJointRange.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt arm_kinematics_msgs/srv/SetJointRange"]
+
+  - id: arm-kinematics-msgs-srv-setjointvalue
+    name: arm_kinematics_msgs/srv/SetJointValue
+    kind: service
+    package: arm_kinematics_msgs
+    purpose: "Hands over arm servo positions and returns the pose of the gripper."
+    definition: "upstream/arm_kinematics_msgs/srv/SetJointValue.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/arm_kinematics_msgs/srv/SetJointValue.srv"]}
+    page: api/manipulator.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/arm_kinematics_msgs/srv/SetJointValue.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt arm_kinematics_msgs/srv/SetJointValue"]
+
+  - id: arm-kinematics-msgs-srv-setlink
+    name: arm_kinematics_msgs/srv/SetLink
+    kind: service
+    package: arm_kinematics_msgs
+    purpose: "Changes the lengths of the arm's parts."
+    definition: "upstream/arm_kinematics_msgs/srv/SetLink.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/arm_kinematics_msgs/srv/SetLink.srv"]}
+    page: api/manipulator.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/arm_kinematics_msgs/srv/SetLink.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt arm_kinematics_msgs/srv/SetLink"]
+
+  - id: arm-kinematics-msgs-srv-setrobotpose
+    name: arm_kinematics_msgs/srv/SetRobotPose
+    kind: service
+    package: arm_kinematics_msgs
+    purpose: "Hands over a gripper position and returns arm servo positions."
+    definition: "upstream/arm_kinematics_msgs/srv/SetRobotPose.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/arm_kinematics_msgs/srv/SetRobotPose.srv"]}
+    page: api/manipulator.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/arm_kinematics_msgs/srv/SetRobotPose.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt arm_kinematics_msgs/srv/SetRobotPose"]
+
+  - id: kinematics-msgs-msg-euler
+    name: kinematics_msgs/msg/Euler
+    kind: message
+    package: kinematics_msgs
+    purpose: "Three angles: roll, pitch and yaw. Part of Pose and SetHead."
+    definition: "upstream/kinematics_msgs/msg/Euler.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/kinematics_msgs/msg/Euler.msg"]}
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/kinematics_msgs/msg/Euler.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt kinematics_msgs/msg/Euler"]
+
+  - id: kinematics-msgs-msg-feetpositions
+    name: kinematics_msgs/msg/FeetPositions
+    kind: message
+    package: kinematics_msgs
+    purpose: "Six poses, one for each foot. None of the maker's Python programs uses it."
+    definition: "upstream/kinematics_msgs/msg/FeetPositions.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/kinematics_msgs/msg/FeetPositions.msg"]}
+    page: n/a
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/kinematics_msgs/msg/FeetPositions.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt kinematics_msgs/msg/FeetPositions"]
+
+  - id: kinematics-msgs-msg-legjoints
+    name: kinematics_msgs/msg/LegJoints
+    kind: message
+    package: kinematics_msgs
+    purpose: "Four joint angles of a leg. None of the maker's Python programs uses it."
+    definition: "upstream/kinematics_msgs/msg/LegJoints.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/kinematics_msgs/msg/LegJoints.msg"]}
+    page: n/a
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/kinematics_msgs/msg/LegJoints.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt kinematics_msgs/msg/LegJoints"]
+
+  - id: kinematics-msgs-msg-legposition
+    name: kinematics_msgs/msg/LegPosition
+    kind: message
+    package: kinematics_msgs
+    purpose: "A foot position for one leg, with the time for it."
+    definition: "upstream/kinematics_msgs/msg/LegPosition.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/kinematics_msgs/msg/LegPosition.msg"]}
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/kinematics_msgs/msg/LegPosition.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt kinematics_msgs/msg/LegPosition"]
+
+  - id: kinematics-msgs-msg-legsjoints
+    name: kinematics_msgs/msg/LegsJoints
+    kind: message
+    package: kinematics_msgs
+    purpose: "The joint angles of six legs. None of the maker's Python programs uses it."
+    definition: "upstream/kinematics_msgs/msg/LegsJoints.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/kinematics_msgs/msg/LegsJoints.msg"]}
+    page: n/a
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/kinematics_msgs/msg/LegsJoints.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt kinematics_msgs/msg/LegsJoints"]
+
+  - id: kinematics-msgs-msg-pose
+    name: kinematics_msgs/msg/Pose
+    kind: message
+    package: kinematics_msgs
+    purpose: "A position and a tilt of the body."
+    definition: "upstream/kinematics_msgs/msg/Pose.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/kinematics_msgs/msg/Pose.msg"]}
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/kinematics_msgs/msg/Pose.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt kinematics_msgs/msg/Pose"]
+
+  - id: kinematics-msgs-msg-runactionset
+    name: kinematics_msgs/msg/RunActionSet
+    kind: message
+    package: kinematics_msgs
+    purpose: "The name of a stored motion and how often to run it. The programs use the type of the same name in interfaces instead."
+    definition: "upstream/kinematics_msgs/msg/RunActionSet.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/kinematics_msgs/msg/RunActionSet.msg"]}
+    page: n/a
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/kinematics_msgs/msg/RunActionSet.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt kinematics_msgs/msg/RunActionSet"]
+
+  - id: kinematics-msgs-msg-sethead
+    name: kinematics_msgs/msg/SetHead
+    kind: message
+    package: kinematics_msgs
+    purpose: "A tilt of a head, with the time for it. None of the maker's Python programs uses it."
+    definition: "upstream/kinematics_msgs/msg/SetHead.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/kinematics_msgs/msg/SetHead.msg"]}
+    page: n/a
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/kinematics_msgs/msg/SetHead.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt kinematics_msgs/msg/SetHead"]
+
+  - id: kinematics-msgs-msg-state
+    name: kinematics_msgs/msg/State
+    kind: message
+    package: kinematics_msgs
+    purpose: "A supply voltage. None of the maker's Python programs uses it."
+    definition: "upstream/kinematics_msgs/msg/State.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/kinematics_msgs/msg/State.msg"]}
+    page: n/a
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/kinematics_msgs/msg/State.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt kinematics_msgs/msg/State"]
+
+  - id: kinematics-msgs-msg-transformeuler
+    name: kinematics_msgs/msg/TransformEuler
+    kind: message
+    package: kinematics_msgs
+    purpose: "A shift and a tilt of the body, with the time for them."
+    definition: "upstream/kinematics_msgs/msg/TransformEuler.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/kinematics_msgs/msg/TransformEuler.msg"]}
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/kinematics_msgs/msg/TransformEuler.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt kinematics_msgs/msg/TransformEuler"]
+
+  - id: kinematics-msgs-msg-traveling
+    name: kinematics_msgs/msg/Traveling
+    kind: message
+    package: kinematics_msgs
+    purpose: "A walking command: gait, step length and height, direction, turn, time and number of steps; or a stop or a stance."
+    definition: "upstream/kinematics_msgs/msg/Traveling.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/kinematics_msgs/msg/Traveling.msg"]}
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/kinematics_msgs/msg/Traveling.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt kinematics_msgs/msg/Traveling"]
+
+  - id: kinematics-msgs-srv-posetransform
+    name: kinematics_msgs/srv/PoseTransform
+    kind: service
+    package: kinematics_msgs
+    purpose: "Asks for a shift and a rotation of the body. None of the maker's Python programs uses it."
+    definition: "upstream/kinematics_msgs/srv/PoseTransform.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/kinematics_msgs/srv/PoseTransform.srv"]}
+    page: n/a
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/kinematics_msgs/srv/PoseTransform.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt kinematics_msgs/srv/PoseTransform"]
+
+  - id: kinematics-msgs-srv-setfloat64
+    name: kinematics_msgs/srv/SetFloat64
+    kind: service
+    package: kinematics_msgs
+    purpose: "Hands over a number. None of the maker's Python programs uses it."
+    definition: "upstream/kinematics_msgs/srv/SetFloat64.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/kinematics_msgs/srv/SetFloat64.srv"]}
+    page: n/a
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/kinematics_msgs/srv/SetFloat64.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt kinematics_msgs/srv/SetFloat64"]
+
+  - id: kinematics-msgs-srv-setfloat64list
+    name: kinematics_msgs/srv/SetFloat64List
+    kind: service
+    package: kinematics_msgs
+    purpose: "Hands over a list of numbers. None of the maker's Python programs uses it."
+    definition: "upstream/kinematics_msgs/srv/SetFloat64List.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/kinematics_msgs/srv/SetFloat64List.srv"]}
+    page: n/a
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/kinematics_msgs/srv/SetFloat64List.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt kinematics_msgs/srv/SetFloat64List"]
+
+  - id: kinematics-msgs-srv-setint64
+    name: kinematics_msgs/srv/SetInt64
+    kind: service
+    package: kinematics_msgs
+    purpose: "Hands over a whole number. None of the maker's Python programs uses it."
+    definition: "upstream/kinematics_msgs/srv/SetInt64.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/kinematics_msgs/srv/SetInt64.srv"]}
+    page: n/a
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/kinematics_msgs/srv/SetInt64.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt kinematics_msgs/srv/SetInt64"]
+
+  - id: kinematics-msgs-srv-setpose1
+    name: kinematics_msgs/srv/SetPose1
+    kind: service
+    package: kinematics_msgs
+    purpose: "Asks for a built-in stance by its name."
+    definition: "upstream/kinematics_msgs/srv/SetPose1.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/kinematics_msgs/srv/SetPose1.srv"]}
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/kinematics_msgs/srv/SetPose1.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt kinematics_msgs/srv/SetPose1"]
+
+  - id: kinematics-msgs-srv-setpose2
+    name: kinematics_msgs/srv/SetPose2
+    kind: service
+    package: kinematics_msgs
+    purpose: "Asks for a stance by its foot positions. None of the maker's Python programs uses it."
+    definition: "upstream/kinematics_msgs/srv/SetPose2.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/kinematics_msgs/srv/SetPose2.srv"]}
+    page: n/a
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/kinematics_msgs/srv/SetPose2.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt kinematics_msgs/srv/SetPose2"]
+
+  - id: kinematics-msgs-srv-simplemoving
+    name: kinematics_msgs/srv/SimpleMoving
+    kind: service
+    package: kinematics_msgs
+    purpose: "Asks for a simple movement by its number. None of the maker's Python programs uses it."
+    definition: "upstream/kinematics_msgs/srv/SimpleMoving.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/kinematics_msgs/srv/SimpleMoving.srv"]}
+    page: n/a
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/kinematics_msgs/srv/SimpleMoving.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt kinematics_msgs/srv/SimpleMoving"]
+
+  - id: ros-robot-controller-msgs-msg-busservostate
+    name: ros_robot_controller_msgs/msg/BusServoState
+    kind: message
+    package: ros_robot_controller_msgs
+    purpose: "The settings of one servo, each as a list. Part of SetBusServoState and of the reply of GetBusServoState."
+    definition: "upstream/ros_robot_controller_msgs/msg/BusServoState.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/ros_robot_controller_msgs/msg/BusServoState.msg"]}
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller_msgs/msg/BusServoState.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt ros_robot_controller_msgs/msg/BusServoState"]
+
+  - id: ros-robot-controller-msgs-msg-buttonstate
+    name: ros_robot_controller_msgs/msg/ButtonState
+    kind: message
+    package: ros_robot_controller_msgs
+    purpose: "A button of the control board and what happened to it."
+    definition: "upstream/ros_robot_controller_msgs/msg/ButtonState.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/ros_robot_controller_msgs/msg/ButtonState.msg"]}
+    page: "api/using-display-and-controls.md"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller_msgs/msg/ButtonState.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt ros_robot_controller_msgs/msg/ButtonState"]
+
+  - id: ros-robot-controller-msgs-msg-buzzerstate
+    name: ros_robot_controller_msgs/msg/BuzzerState
+    kind: message
+    package: ros_robot_controller_msgs
+    purpose: "A sound for the buzzer."
+    definition: "upstream/ros_robot_controller_msgs/msg/BuzzerState.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/ros_robot_controller_msgs/msg/BuzzerState.msg"]}
+    page: "api/using-display-and-controls.md"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller_msgs/msg/BuzzerState.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt ros_robot_controller_msgs/msg/BuzzerState"]
+
+  - id: ros-robot-controller-msgs-msg-getbusservocmd
+    name: ros_robot_controller_msgs/msg/GetBusServoCmd
+    kind: message
+    package: ros_robot_controller_msgs
+    purpose: "Which values to read from one servo. Part of the request of GetBusServoState."
+    definition: "upstream/ros_robot_controller_msgs/msg/GetBusServoCmd.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/ros_robot_controller_msgs/msg/GetBusServoCmd.msg"]}
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller_msgs/msg/GetBusServoCmd.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt ros_robot_controller_msgs/msg/GetBusServoCmd"]
+
+  - id: ros-robot-controller-msgs-msg-getpwmservocmd
+    name: ros_robot_controller_msgs/msg/GetPWMServoCmd
+    kind: message
+    package: ros_robot_controller_msgs
+    purpose: "Which values to read from one pulse-width servo. Part of the request of GetPWMServoState."
+    definition: "upstream/ros_robot_controller_msgs/msg/GetPWMServoCmd.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/ros_robot_controller_msgs/msg/GetPWMServoCmd.msg"]}
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller_msgs/msg/GetPWMServoCmd.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt ros_robot_controller_msgs/msg/GetPWMServoCmd"]
+
+  - id: ros-robot-controller-msgs-msg-ledstate
+    name: ros_robot_controller_msgs/msg/LedState
+    kind: message
+    package: ros_robot_controller_msgs
+    purpose: "A blinking pattern for a light."
+    definition: "upstream/ros_robot_controller_msgs/msg/LedState.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/ros_robot_controller_msgs/msg/LedState.msg"]}
+    page: "api/using-display-and-controls.md"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller_msgs/msg/LedState.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt ros_robot_controller_msgs/msg/LedState"]
+
+  - id: ros-robot-controller-msgs-msg-motorstate
+    name: ros_robot_controller_msgs/msg/MotorState
+    kind: message
+    package: ros_robot_controller_msgs
+    purpose: "One motor number and its speed. Part of MotorsState."
+    definition: "upstream/ros_robot_controller_msgs/msg/MotorState.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/ros_robot_controller_msgs/msg/MotorState.msg"]}
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller_msgs/msg/MotorState.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt ros_robot_controller_msgs/msg/MotorState"]
+
+  - id: ros-robot-controller-msgs-msg-motorsstate
+    name: ros_robot_controller_msgs/msg/MotorsState
+    kind: message
+    package: ros_robot_controller_msgs
+    purpose: "Speeds for one or more wheel motors."
+    definition: "upstream/ros_robot_controller_msgs/msg/MotorsState.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/ros_robot_controller_msgs/msg/MotorsState.msg"]}
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller_msgs/msg/MotorsState.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt ros_robot_controller_msgs/msg/MotorsState"]
+
+  - id: ros-robot-controller-msgs-msg-oledstate
+    name: ros_robot_controller_msgs/msg/OLEDState
+    kind: message
+    package: ros_robot_controller_msgs
+    purpose: "A line of text for the display."
+    definition: "upstream/ros_robot_controller_msgs/msg/OLEDState.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/ros_robot_controller_msgs/msg/OLEDState.msg"]}
+    page: "api/using-display-and-controls.md"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller_msgs/msg/OLEDState.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt ros_robot_controller_msgs/msg/OLEDState"]
+
+  - id: ros-robot-controller-msgs-msg-pwmservostate
+    name: ros_robot_controller_msgs/msg/PWMServoState
+    kind: message
+    package: ros_robot_controller_msgs
+    purpose: "The state of one pulse-width servo. Part of SetPWMServoState and of the reply of GetPWMServoState."
+    definition: "upstream/ros_robot_controller_msgs/msg/PWMServoState.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/ros_robot_controller_msgs/msg/PWMServoState.msg"]}
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller_msgs/msg/PWMServoState.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt ros_robot_controller_msgs/msg/PWMServoState"]
+
+  - id: ros-robot-controller-msgs-msg-sbus
+    name: ros_robot_controller_msgs/msg/Sbus
+    kind: message
+    package: ros_robot_controller_msgs
+    purpose: "The channels of a model aircraft remote control."
+    definition: "upstream/ros_robot_controller_msgs/msg/Sbus.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/ros_robot_controller_msgs/msg/Sbus.msg"]}
+    page: api/sensor-interfaces.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller_msgs/msg/Sbus.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt ros_robot_controller_msgs/msg/Sbus"]
+
+  - id: ros-robot-controller-msgs-msg-servoposition
+    name: ros_robot_controller_msgs/msg/ServoPosition
+    kind: message
+    package: ros_robot_controller_msgs
+    purpose: "One servo number and its position in counts. Part of ServosPosition."
+    definition: "upstream/ros_robot_controller_msgs/msg/ServoPosition.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/ros_robot_controller_msgs/msg/ServoPosition.msg"]}
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller_msgs/msg/ServoPosition.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt ros_robot_controller_msgs/msg/ServoPosition"]
+
+  - id: ros-robot-controller-msgs-msg-servosposition
+    name: ros_robot_controller_msgs/msg/ServosPosition
+    kind: message
+    package: ros_robot_controller_msgs
+    purpose: "Positions for one or more servos in counts, with the time for the move; the form handed to the control board."
+    definition: "upstream/ros_robot_controller_msgs/msg/ServosPosition.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/ros_robot_controller_msgs/msg/ServosPosition.msg"]}
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller_msgs/msg/ServosPosition.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt ros_robot_controller_msgs/msg/ServosPosition"]
+
+  - id: ros-robot-controller-msgs-msg-setbusservostate
+    name: ros_robot_controller_msgs/msg/SetBusServoState
+    kind: message
+    package: ros_robot_controller_msgs
+    purpose: "Settings and commands for one or more servos."
+    definition: "upstream/ros_robot_controller_msgs/msg/SetBusServoState.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/ros_robot_controller_msgs/msg/SetBusServoState.msg"]}
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller_msgs/msg/SetBusServoState.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt ros_robot_controller_msgs/msg/SetBusServoState"]
+
+  - id: ros-robot-controller-msgs-msg-setpwmservostate
+    name: ros_robot_controller_msgs/msg/SetPWMServoState
+    kind: message
+    package: ros_robot_controller_msgs
+    purpose: "Positions and offsets for pulse-width servos."
+    definition: "upstream/ros_robot_controller_msgs/msg/SetPWMServoState.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/ros_robot_controller_msgs/msg/SetPWMServoState.msg"]}
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller_msgs/msg/SetPWMServoState.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt ros_robot_controller_msgs/msg/SetPWMServoState"]
+
+  - id: ros-robot-controller-msgs-srv-getbusservostate
+    name: ros_robot_controller_msgs/srv/GetBusServoState
+    kind: service
+    package: ros_robot_controller_msgs
+    purpose: "Reads values that the servos hold."
+    definition: "upstream/ros_robot_controller_msgs/srv/GetBusServoState.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/ros_robot_controller_msgs/srv/GetBusServoState.srv"]}
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller_msgs/srv/GetBusServoState.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt ros_robot_controller_msgs/srv/GetBusServoState"]
+
+  - id: ros-robot-controller-msgs-srv-getpwmservostate
+    name: ros_robot_controller_msgs/srv/GetPWMServoState
+    kind: service
+    package: ros_robot_controller_msgs
+    purpose: "Meant to read pulse-width servos."
+    definition: "upstream/ros_robot_controller_msgs/srv/GetPWMServoState.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/ros_robot_controller_msgs/srv/GetPWMServoState.srv"]}
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller_msgs/srv/GetPWMServoState.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt ros_robot_controller_msgs/srv/GetPWMServoState"]
+
+  - id: servo-controller-msgs-msg-servoposition
+    name: servo_controller_msgs/msg/ServoPosition
+    kind: message
+    package: servo_controller_msgs
+    purpose: "One servo number and its position. Part of ServosPosition."
+    definition: "upstream/servo_controller_msgs/msg/ServoPosition.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/servo_controller_msgs/msg/ServoPosition.msg"]}
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/servo_controller_msgs/msg/ServoPosition.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt servo_controller_msgs/msg/ServoPosition"]
+
+  - id: servo-controller-msgs-msg-servostate
+    name: servo_controller_msgs/msg/ServoState
+    kind: message
+    package: servo_controller_msgs
+    purpose: "The state of one servo. Part of ServoStateList."
+    definition: "upstream/servo_controller_msgs/msg/ServoState.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/servo_controller_msgs/msg/ServoState.msg"]}
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/servo_controller_msgs/msg/ServoState.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt servo_controller_msgs/msg/ServoState"]
+
+  - id: servo-controller-msgs-msg-servostatelist
+    name: servo_controller_msgs/msg/ServoStateList
+    kind: message
+    package: servo_controller_msgs
+    purpose: "The state of all servos."
+    definition: "upstream/servo_controller_msgs/msg/ServoStateList.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/servo_controller_msgs/msg/ServoStateList.msg"]}
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/servo_controller_msgs/msg/ServoStateList.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt servo_controller_msgs/msg/ServoStateList"]
+
+  - id: servo-controller-msgs-msg-servosposition
+    name: servo_controller_msgs/msg/ServosPosition
+    kind: message
+    package: servo_controller_msgs
+    purpose: "Positions for one or more servos, with their unit and the time for the move."
+    definition: "upstream/servo_controller_msgs/msg/ServosPosition.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt driver/servo_controller_msgs/msg/ServosPosition.msg"]}
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/servo_controller_msgs/msg/ServosPosition.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt servo_controller_msgs/msg/ServosPosition"]
+
+  - id: interfaces-msg-apriltaginfo
+    name: interfaces/msg/ApriltagInfo
+    kind: message
+    package: interfaces
+    purpose: "A recognized printed tag: number and place in the picture."
+    definition: "upstream/interfaces/msg/ApriltagInfo.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/msg/ApriltagInfo.msg"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/msg/ApriltagInfo.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/msg/ApriltagInfo"]
+
+  - id: interfaces-msg-apriltagsinfo
+    name: interfaces/msg/ApriltagsInfo
+    kind: message
+    package: interfaces
+    purpose: "The recognized printed tags."
+    definition: "upstream/interfaces/msg/ApriltagsInfo.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/msg/ApriltagsInfo.msg"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/msg/ApriltagsInfo.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/msg/ApriltagsInfo"]
+
+  - id: interfaces-msg-cmdparam
+    name: interfaces/msg/CmdParam
+    kind: message
+    package: interfaces
+    purpose: "A stance with gait, step height and step time for later velocity commands."
+    definition: "upstream/interfaces/msg/CmdParam.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/msg/CmdParam.msg"]}
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/msg/CmdParam.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/msg/CmdParam"]
+
+  - id: interfaces-msg-colordetect
+    name: interfaces/msg/ColorDetect
+    kind: message
+    package: interfaces
+    purpose: "A color to look for and the way to look for it. Part of the request of SetColorDetectParam."
+    definition: "upstream/interfaces/msg/ColorDetect.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/msg/ColorDetect.msg"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/msg/ColorDetect.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/msg/ColorDetect"]
+
+  - id: interfaces-msg-colorinfo
+    name: interfaces/msg/ColorInfo
+    kind: message
+    package: interfaces
+    purpose: "A recognized colored area: color, place, size and angle."
+    definition: "upstream/interfaces/msg/ColorInfo.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/msg/ColorInfo.msg"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/msg/ColorInfo.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/msg/ColorInfo"]
+
+  - id: interfaces-msg-colorsinfo
+    name: interfaces/msg/ColorsInfo
+    kind: message
+    package: interfaces
+    purpose: "The recognized colored areas."
+    definition: "upstream/interfaces/msg/ColorsInfo.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/msg/ColorsInfo.msg"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/msg/ColorsInfo.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/msg/ColorsInfo"]
+
+  - id: interfaces-msg-lineroi
+    name: interfaces/msg/LineROI
+    kind: message
+    package: interfaces
+    purpose: "Three parts of a picture, for following a line."
+    definition: "upstream/interfaces/msg/LineROI.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/msg/LineROI.msg"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/msg/LineROI.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/msg/LineROI"]
+
+  - id: interfaces-msg-objectinfo
+    name: interfaces/msg/ObjectInfo
+    kind: message
+    package: interfaces
+    purpose: "A recognized object: name, frame in the picture, certainty, picture size and angle."
+    definition: "upstream/interfaces/msg/ObjectInfo.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/msg/ObjectInfo.msg"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/msg/ObjectInfo.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/msg/ObjectInfo"]
+
+  - id: interfaces-msg-objectsinfo
+    name: interfaces/msg/ObjectsInfo
+    kind: message
+    package: interfaces
+    purpose: "The recognized objects."
+    definition: "upstream/interfaces/msg/ObjectsInfo.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/msg/ObjectsInfo.msg"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/msg/ObjectsInfo.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/msg/ObjectsInfo"]
+
+  - id: interfaces-msg-pixelposition
+    name: interfaces/msg/PixelPosition
+    kind: message
+    package: interfaces
+    purpose: "A point of a picture. Part of Points."
+    definition: "upstream/interfaces/msg/PixelPosition.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/msg/PixelPosition.msg"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/msg/PixelPosition.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/msg/PixelPosition"]
+
+  - id: interfaces-msg-point2d
+    name: interfaces/msg/Point2D
+    kind: message
+    package: interfaces
+    purpose: "A picture size and a point in it. None of the maker's Python programs uses it."
+    definition: "upstream/interfaces/msg/Point2D.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/msg/Point2D.msg"]}
+    page: n/a
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/msg/Point2D.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/msg/Point2D"]
+
+  - id: interfaces-msg-points
+    name: interfaces/msg/Points
+    kind: message
+    package: interfaces
+    purpose: "A list of points of a picture."
+    definition: "upstream/interfaces/msg/Points.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/msg/Points.msg"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/msg/Points.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/msg/Points"]
+
+  - id: interfaces-msg-pose2d
+    name: interfaces/msg/Pose2D
+    kind: message
+    package: interfaces
+    purpose: "A place and heading on the map."
+    definition: "upstream/interfaces/msg/Pose2D.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/msg/Pose2D.msg"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/msg/Pose2D.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/msg/Pose2D"]
+
+  - id: interfaces-msg-roi
+    name: interfaces/msg/ROI
+    kind: message
+    package: interfaces
+    purpose: "A part of a picture, with a weight."
+    definition: "upstream/interfaces/msg/ROI.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/msg/ROI.msg"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/msg/ROI.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/msg/ROI"]
+
+  - id: interfaces-msg-runactionset
+    name: interfaces/msg/RunActionSet
+    kind: message
+    package: interfaces
+    purpose: "The name of a stored motion or dance."
+    definition: "upstream/interfaces/msg/RunActionSet.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/msg/RunActionSet.msg"]}
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/msg/RunActionSet.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/msg/RunActionSet"]
+
+  - id: interfaces-srv-getpose
+    name: interfaces/srv/GetPose
+    kind: service
+    package: interfaces
+    purpose: "Reads a position and an orientation. None of the maker's Python programs uses it."
+    definition: "upstream/interfaces/srv/GetPose.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/srv/GetPose.srv"]}
+    page: n/a
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/srv/GetPose.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/srv/GetPose"]
+
+  - id: interfaces-srv-setbox
+    name: interfaces/srv/SetBox
+    kind: service
+    package: interfaces
+    purpose: "Hands over a frame in the picture."
+    definition: "upstream/interfaces/srv/SetBox.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/srv/SetBox.srv"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/srv/SetBox.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/srv/SetBox"]
+
+  - id: interfaces-srv-setcircleroi
+    name: interfaces/srv/SetCircleROI
+    kind: service
+    package: interfaces
+    purpose: "Hands over the part of the picture to search."
+    definition: "upstream/interfaces/srv/SetCircleROI.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/srv/SetCircleROI.srv"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/srv/SetCircleROI.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/srv/SetCircleROI"]
+
+  - id: interfaces-srv-setcolordetectparam
+    name: interfaces/srv/SetColorDetectParam
+    kind: service
+    package: interfaces
+    purpose: "Hands over the colors to look for."
+    definition: "upstream/interfaces/srv/SetColorDetectParam.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/srv/SetColorDetectParam.srv"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/srv/SetColorDetectParam.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/srv/SetColorDetectParam"]
+
+  - id: interfaces-srv-setcolorrgba
+    name: interfaces/srv/SetColorRGBA
+    kind: service
+    package: interfaces
+    purpose: "Hands over a color. None of the maker's Python programs uses it."
+    definition: "upstream/interfaces/srv/SetColorRGBA.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/srv/SetColorRGBA.srv"]}
+    page: n/a
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/srv/SetColorRGBA.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/srv/SetColorRGBA"]
+
+  - id: interfaces-srv-setfloat64
+    name: interfaces/srv/SetFloat64
+    kind: service
+    package: interfaces
+    purpose: "Hands over a number."
+    definition: "upstream/interfaces/srv/SetFloat64.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/srv/SetFloat64.srv"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/srv/SetFloat64.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/srv/SetFloat64"]
+
+  - id: interfaces-srv-setfloat64list
+    name: interfaces/srv/SetFloat64List
+    kind: service
+    package: interfaces
+    purpose: "Hands over a list of numbers."
+    definition: "upstream/interfaces/srv/SetFloat64List.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/srv/SetFloat64List.srv"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/srv/SetFloat64List.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/srv/SetFloat64List"]
+
+  - id: interfaces-srv-setint64
+    name: interfaces/srv/SetInt64
+    kind: service
+    package: interfaces
+    purpose: "Hands over a whole number."
+    definition: "upstream/interfaces/srv/SetInt64.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/srv/SetInt64.srv"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/srv/SetInt64.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/srv/SetInt64"]
+
+  - id: interfaces-srv-setlineroi
+    name: interfaces/srv/SetLineROI
+    kind: service
+    package: interfaces
+    purpose: "Hands over the three parts of the picture in which to look for a line."
+    definition: "upstream/interfaces/srv/SetLineROI.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/srv/SetLineROI.srv"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/srv/SetLineROI.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/srv/SetLineROI"]
+
+  - id: interfaces-srv-setpoint
+    name: interfaces/srv/SetPoint
+    kind: service
+    package: interfaces
+    purpose: "Hands over a point, such as a place in the picture."
+    definition: "upstream/interfaces/srv/SetPoint.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/srv/SetPoint.srv"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/srv/SetPoint.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/srv/SetPoint"]
+
+  - id: interfaces-srv-setpose
+    name: interfaces/srv/SetPose
+    kind: service
+    package: interfaces
+    purpose: "Hands over a position and an orientation and returns servo positions. None of the maker's Python programs uses it."
+    definition: "upstream/interfaces/srv/SetPose.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/srv/SetPose.srv"]}
+    page: n/a
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/srv/SetPose.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/srv/SetPose"]
+
+  - id: interfaces-srv-setpose2d
+    name: interfaces/srv/SetPose2D
+    kind: service
+    package: interfaces
+    purpose: "Hands over a place on the map."
+    definition: "upstream/interfaces/srv/SetPose2D.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/srv/SetPose2D.srv"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/srv/SetPose2D.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/srv/SetPose2D"]
+
+  - id: interfaces-srv-setstring
+    name: interfaces/srv/SetString
+    kind: service
+    package: interfaces
+    purpose: "Hands over a text, such as the name of a color."
+    definition: "upstream/interfaces/srv/SetString.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/srv/SetString.srv"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/srv/SetString.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/srv/SetString"]
+
+  - id: interfaces-srv-setstringlist
+    name: interfaces/srv/SetStringList
+    kind: service
+    package: interfaces
+    purpose: "Hands over a list of texts."
+    definition: "upstream/interfaces/srv/SetStringList.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt interfaces/srv/SetStringList.srv"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/interfaces/srv/SetStringList.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt interfaces/srv/SetStringList"]
+
+  - id: large-models-msgs-msg-agentresult
+    name: large_models_msgs/msg/AgentResult
+    kind: message
+    package: large_models_msgs
+    purpose: "Actions and an answer of a language model. None of the maker's Python programs uses it."
+    definition: "upstream/large_models_msgs/msg/AgentResult.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt large_models/large_models_msgs/msg/AgentResult.msg"]}
+    page: n/a
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/large_models/large_models_msgs/msg/AgentResult.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt large_models_msgs/msg/AgentResult"]
+
+  - id: large-models-msgs-msg-tools
+    name: large_models_msgs/msg/Tools
+    kind: message
+    package: large_models_msgs
+    purpose: "A call of a function by a language model, and its result."
+    definition: "upstream/large_models_msgs/msg/Tools.msg"
+    same_on_robot: {value: false, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt the folder large_models_msgs"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/large_models/large_models_msgs/msg/Tools.msg"]
+    note: "Only in the public code; the examined robot does not have it."
+
+  - id: large-models-msgs-msg-transport
+    name: large_models_msgs/msg/Transport
+    kind: message
+    package: large_models_msgs
+    purpose: "An action, an object and its position. None of the maker's Python programs uses it."
+    definition: "upstream/large_models_msgs/msg/Transport.msg"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt large_models/large_models_msgs/msg/Transport.msg"]}
+    page: n/a
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/large_models/large_models_msgs/msg/Transport.msg", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt large_models_msgs/msg/Transport"]
+
+  - id: large-models-msgs-srv-setbox
+    name: large_models_msgs/srv/SetBox
+    kind: service
+    package: large_models_msgs
+    purpose: "Hands over a frame in the picture with an offset and a name."
+    definition: "upstream/large_models_msgs/srv/SetBox.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt large_models/large_models_msgs/srv/SetBox.srv"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/large_models/large_models_msgs/srv/SetBox.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt large_models_msgs/srv/SetBox"]
+
+  - id: large-models-msgs-srv-setcontent
+    name: large_models_msgs/srv/SetContent
+    kind: service
+    package: large_models_msgs
+    purpose: "Hands over a question, with or without a picture, and the language model to ask."
+    definition: "upstream/large_models_msgs/srv/SetContent.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt large_models/large_models_msgs/srv/SetContent.srv"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/large_models/large_models_msgs/srv/SetContent.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt large_models_msgs/srv/SetContent"]
+
+  - id: large-models-msgs-srv-setint32
+    name: large_models_msgs/srv/SetInt32
+    kind: service
+    package: large_models_msgs
+    purpose: "Hands over a whole number."
+    definition: "upstream/large_models_msgs/srv/SetInt32.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt large_models/large_models_msgs/srv/SetInt32.srv"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/large_models/large_models_msgs/srv/SetInt32.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt large_models_msgs/srv/SetInt32"]
+
+  - id: large-models-msgs-srv-setmodel
+    name: large_models_msgs/srv/SetModel
+    kind: service
+    package: large_models_msgs
+    purpose: "Chooses the language model and its settings."
+    definition: "upstream/large_models_msgs/srv/SetModel.srv"
+    same_on_robot: {value: false, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt large_models/large_models_msgs/srv/SetModel.srv"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/large_models/large_models_msgs/srv/SetModel.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt large_models_msgs/srv/SetModel"]
+    note: "The robot's version lacks the last two fields of the public one, `enable_search` and `enable_think`."
+
+  - id: large-models-msgs-srv-setstring
+    name: large_models_msgs/srv/SetString
+    kind: service
+    package: large_models_msgs
+    purpose: "Hands over a text."
+    definition: "upstream/large_models_msgs/srv/SetString.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt large_models/large_models_msgs/srv/SetString.srv"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/large_models/large_models_msgs/srv/SetString.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt large_models_msgs/srv/SetString"]
+
+  - id: large-models-msgs-srv-settools
+    name: large_models_msgs/srv/SetTools
+    kind: service
+    package: large_models_msgs
+    purpose: "Hands over the functions that a language model may call."
+    definition: "upstream/large_models_msgs/srv/SetTools.srv"
+    same_on_robot: {value: false, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt the folder large_models_msgs"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/large_models/large_models_msgs/srv/SetTools.srv"]
+    note: "Only in the public code; the examined robot does not have it."
+
+  - id: large-models-msgs-srv-settransportobject
+    name: large_models_msgs/srv/SetTransportObject
+    kind: service
+    package: large_models_msgs
+    purpose: "Hands over a list of objects to carry. None of the maker's Python programs uses it."
+    definition: "upstream/large_models_msgs/srv/SetTransportObject.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt large_models/large_models_msgs/srv/SetTransportObject.srv"]}
+    page: n/a
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/large_models/large_models_msgs/srv/SetTransportObject.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt large_models_msgs/srv/SetTransportObject"]
+
+  - id: xf-mic-asr-offline-msgs-srv-getofflineresult
+    name: xf_mic_asr_offline_msgs/srv/GetOfflineResult
+    kind: service
+    package: xf_mic_asr_offline_msgs
+    purpose: "Starts recognizing speech without the internet and returns the words."
+    definition: "upstream/xf_mic_asr_offline_msgs/srv/GetOfflineResult.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt xf_mic_asr_offline_msgs/srv/GetOfflineResult.srv"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/xf_mic_asr_offline_msgs/srv/GetOfflineResult.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt xf_mic_asr_offline_msgs/srv/GetOfflineResult"]
+
+  - id: xf-mic-asr-offline-msgs-srv-setstring
+    name: xf_mic_asr_offline_msgs/srv/SetString
+    kind: service
+    package: xf_mic_asr_offline_msgs
+    purpose: "Hands over a text, such as a wake word."
+    definition: "upstream/xf_mic_asr_offline_msgs/srv/SetString.srv"
+    same_on_robot: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt xf_mic_asr_offline_msgs/srv/SetString.srv"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/xf_mic_asr_offline_msgs/srv/SetString.srv", "evidence/2026-12-29-computer-and-container/ros-interfaces.txt xf_mic_asr_offline_msgs/srv/SetString"]
+
+  - id: control-msgs-action-followjointtrajectory
+    name: control_msgs/action/FollowJointTrajectory
+    kind: action
+    package: control_msgs
+    purpose: "Moves joints through a list of points in time."
+    definition: control_msgs
+    same_on_robot: n/a
+    page: api/manipulator.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt control_msgs/action/FollowJointTrajectory"]
+
+  - id: diagnostic-msgs-msg-diagnosticarray
+    name: diagnostic_msgs/msg/DiagnosticArray
+    kind: message
+    package: diagnostic_msgs
+    purpose: "Health reports of programs."
+    definition: diagnostic_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt diagnostic_msgs/msg/DiagnosticArray"]
+
+  - id: geometry-msgs-msg-posewithcovariancestamped
+    name: geometry_msgs/msg/PoseWithCovarianceStamped
+    kind: message
+    package: geometry_msgs
+    purpose: "A position and orientation with their uncertainty."
+    definition: geometry_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt geometry_msgs/msg/PoseWithCovarianceStamped"]
+
+  - id: geometry-msgs-msg-twist
+    name: geometry_msgs/msg/Twist
+    kind: message
+    package: geometry_msgs
+    purpose: "A velocity: ahead, sideways, up, and turning about three axes."
+    definition: geometry_msgs
+    same_on_robot: n/a
+    page: api/walking.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt geometry_msgs/msg/Twist"]
+
+  - id: nav-msgs-msg-odometry
+    name: nav_msgs/msg/Odometry
+    kind: message
+    package: nav_msgs
+    purpose: "A position and velocity, estimated from movement."
+    definition: nav_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt nav_msgs/msg/Odometry"]
+
+  - id: rcl-interfaces-msg-log
+    name: rcl_interfaces/msg/Log
+    kind: message
+    package: rcl_interfaces
+    purpose: "A log line."
+    definition: rcl_interfaces
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rcl_interfaces/msg/Log"]
+
+  - id: rcl-interfaces-msg-parameterevent
+    name: rcl_interfaces/msg/ParameterEvent
+    kind: message
+    package: rcl_interfaces
+    purpose: "A change of parameters."
+    definition: rcl_interfaces
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rcl_interfaces/msg/ParameterEvent"]
+
+  - id: robot-localization-srv-setpose
+    name: robot_localization/srv/SetPose
+    kind: service
+    package: robot_localization
+    purpose: "Hands a pose to the position filter."
+    definition: robot_localization
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt robot_localization/srv/SetPose"]
+
+  - id: robot-localization-srv-togglefilterprocessing
+    name: robot_localization/srv/ToggleFilterProcessing
+    kind: service
+    package: robot_localization
+    purpose: "Switches the position filter on or off."
+    definition: robot_localization
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt robot_localization/srv/ToggleFilterProcessing"]
+
+  - id: rosapi-msgs-srv-deleteparam
+    name: rosapi_msgs/srv/DeleteParam
+    kind: service
+    package: rosapi_msgs
+    purpose: "Deletes a parameter of a node, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/DeleteParam"]
+
+  - id: rosapi-msgs-srv-getactionservers
+    name: rosapi_msgs/srv/GetActionServers
+    kind: service
+    package: rosapi_msgs
+    purpose: "Lists the action servers, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/GetActionServers"]
+
+  - id: rosapi-msgs-srv-getparam
+    name: rosapi_msgs/srv/GetParam
+    kind: service
+    package: rosapi_msgs
+    purpose: "Reads a parameter of a node, named node:parameter, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/GetParam"]
+
+  - id: rosapi-msgs-srv-getparamnames
+    name: rosapi_msgs/srv/GetParamNames
+    kind: service
+    package: rosapi_msgs
+    purpose: "Lists the parameters of all nodes, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/GetParamNames"]
+
+  - id: rosapi-msgs-srv-getrosversion
+    name: rosapi_msgs/srv/GetROSVersion
+    kind: service
+    package: rosapi_msgs
+    purpose: "Tells the ROS version, 2, and the name of the release, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/GetROSVersion"]
+
+  - id: rosapi-msgs-srv-gettime
+    name: rosapi_msgs/srv/GetTime
+    kind: service
+    package: rosapi_msgs
+    purpose: "Tells the present ROS time, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/GetTime"]
+
+  - id: rosapi-msgs-srv-hasparam
+    name: rosapi_msgs/srv/HasParam
+    kind: service
+    package: rosapi_msgs
+    purpose: "Tells whether a node has a given parameter, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/HasParam"]
+
+  - id: rosapi-msgs-srv-interfaces
+    name: rosapi_msgs/srv/Interfaces
+    kind: service
+    package: rosapi_msgs
+    purpose: "Lists all message, service and action types that are installed, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/Interfaces"]
+
+  - id: rosapi-msgs-srv-messagedetails
+    name: rosapi_msgs/srv/MessageDetails
+    kind: service
+    package: rosapi_msgs
+    purpose: "Lists the fields of a given message type, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/MessageDetails"]
+
+  - id: rosapi-msgs-srv-nodedetails
+    name: rosapi_msgs/srv/NodeDetails
+    kind: service
+    package: rosapi_msgs
+    purpose: "Lists what a given node publishes, listens to and serves, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/NodeDetails"]
+
+  - id: rosapi-msgs-srv-nodes
+    name: rosapi_msgs/srv/Nodes
+    kind: service
+    package: rosapi_msgs
+    purpose: "Lists all nodes, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/Nodes"]
+
+  - id: rosapi-msgs-srv-publishers
+    name: rosapi_msgs/srv/Publishers
+    kind: service
+    package: rosapi_msgs
+    purpose: "Lists the nodes that publish on a given topic, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/Publishers"]
+
+  - id: rosapi-msgs-srv-servicenode
+    name: rosapi_msgs/srv/ServiceNode
+    kind: service
+    package: rosapi_msgs
+    purpose: "Tells the node that offers a given service, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/ServiceNode"]
+
+  - id: rosapi-msgs-srv-serviceproviders
+    name: rosapi_msgs/srv/ServiceProviders
+    kind: service
+    package: rosapi_msgs
+    purpose: "Lists the nodes that offer services of a given type, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/ServiceProviders"]
+
+  - id: rosapi-msgs-srv-servicerequestdetails
+    name: rosapi_msgs/srv/ServiceRequestDetails
+    kind: service
+    package: rosapi_msgs
+    purpose: "Lists the request fields of a given service type, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/ServiceRequestDetails"]
+
+  - id: rosapi-msgs-srv-serviceresponsedetails
+    name: rosapi_msgs/srv/ServiceResponseDetails
+    kind: service
+    package: rosapi_msgs
+    purpose: "Lists the reply fields of a given service type, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/ServiceResponseDetails"]
+
+  - id: rosapi-msgs-srv-servicetype
+    name: rosapi_msgs/srv/ServiceType
+    kind: service
+    package: rosapi_msgs
+    purpose: "Tells the type of a given service, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/ServiceType"]
+
+  - id: rosapi-msgs-srv-services
+    name: rosapi_msgs/srv/Services
+    kind: service
+    package: rosapi_msgs
+    purpose: "Lists all services, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/Services"]
+
+  - id: rosapi-msgs-srv-servicesfortype
+    name: rosapi_msgs/srv/ServicesForType
+    kind: service
+    package: rosapi_msgs
+    purpose: "Lists the services of a given type, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/ServicesForType"]
+
+  - id: rosapi-msgs-srv-setparam
+    name: rosapi_msgs/srv/SetParam
+    kind: service
+    package: rosapi_msgs
+    purpose: "Sets a parameter of a node, named node:parameter, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/SetParam"]
+
+  - id: rosapi-msgs-srv-subscribers
+    name: rosapi_msgs/srv/Subscribers
+    kind: service
+    package: rosapi_msgs
+    purpose: "Lists the nodes that listen on a given topic, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/Subscribers"]
+
+  - id: rosapi-msgs-srv-topictype
+    name: rosapi_msgs/srv/TopicType
+    kind: service
+    package: rosapi_msgs
+    purpose: "Tells the type of a given topic, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/TopicType"]
+
+  - id: rosapi-msgs-srv-topics
+    name: rosapi_msgs/srv/Topics
+    kind: service
+    package: rosapi_msgs
+    purpose: "Lists all topics with their types, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/Topics"]
+
+  - id: rosapi-msgs-srv-topicsandrawtypes
+    name: rosapi_msgs/srv/TopicsAndRawTypes
+    kind: service
+    package: rosapi_msgs
+    purpose: "Lists all topics with their types and the full text of each type, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/TopicsAndRawTypes"]
+
+  - id: rosapi-msgs-srv-topicsfortype
+    name: rosapi_msgs/srv/TopicsForType
+    kind: service
+    package: rosapi_msgs
+    purpose: "Lists the topics of a given type, for clients of the bridge."
+    definition: rosapi_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosapi_msgs/srv/TopicsForType"]
+
+  - id: rosbridge-msgs-msg-connectedclients
+    name: rosbridge_msgs/msg/ConnectedClients
+    kind: message
+    package: rosbridge_msgs
+    purpose: "The clients connected to the bridge for web clients."
+    definition: rosbridge_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt rosbridge_msgs/msg/ConnectedClients"]
+
+  - id: sensor-msgs-msg-camerainfo
+    name: sensor_msgs/msg/CameraInfo
+    kind: message
+    package: sensor_msgs
+    purpose: "The lens values of a camera."
+    definition: sensor_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt sensor_msgs/msg/CameraInfo"]
+
+  - id: sensor-msgs-msg-image
+    name: sensor_msgs/msg/Image
+    kind: message
+    package: sensor_msgs
+    purpose: "A picture."
+    definition: sensor_msgs
+    same_on_robot: n/a
+    page: "api/sensor-interfaces.md"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt sensor_msgs/msg/Image"]
+
+  - id: sensor-msgs-msg-imu
+    name: sensor_msgs/msg/Imu
+    kind: message
+    package: sensor_msgs
+    purpose: "Orientation, turning rate and acceleration."
+    definition: sensor_msgs
+    same_on_robot: n/a
+    page: "api/sensor-interfaces.md"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt sensor_msgs/msg/Imu"]
+
+  - id: sensor-msgs-msg-jointstate
+    name: sensor_msgs/msg/JointState
+    kind: message
+    package: sensor_msgs
+    purpose: "Names, positions, speeds and efforts of joints."
+    definition: sensor_msgs
+    same_on_robot: n/a
+    page: "api/servo-control.md"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt sensor_msgs/msg/JointState"]
+
+  - id: sensor-msgs-msg-joy
+    name: sensor_msgs/msg/Joy
+    kind: message
+    package: sensor_msgs
+    purpose: "The sticks and buttons of a gamepad."
+    definition: sensor_msgs
+    same_on_robot: n/a
+    page: "api/using-display-and-controls.md"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt sensor_msgs/msg/Joy"]
+
+  - id: sensor-msgs-msg-laserscan
+    name: sensor_msgs/msg/LaserScan
+    kind: message
+    package: sensor_msgs
+    purpose: "The distances of one turn of a lidar."
+    definition: sensor_msgs
+    same_on_robot: n/a
+    page: "api/sensor-interfaces.md"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt sensor_msgs/msg/LaserScan"]
+
+  - id: sensor-msgs-msg-pointcloud2
+    name: sensor_msgs/msg/PointCloud2
+    kind: message
+    package: sensor_msgs
+    purpose: "Points in space."
+    definition: sensor_msgs
+    same_on_robot: n/a
+    page: "api/sensor-interfaces.md"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt sensor_msgs/msg/PointCloud2"]
+
+  - id: std-msgs-msg-bool
+    name: std_msgs/msg/Bool
+    kind: message
+    package: std_msgs
+    purpose: "True or false."
+    definition: std_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt std_msgs/msg/Bool"]
+
+  - id: std-msgs-msg-int32
+    name: std_msgs/msg/Int32
+    kind: message
+    package: std_msgs
+    purpose: "A whole number."
+    definition: std_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt std_msgs/msg/Int32"]
+
+  - id: std-msgs-msg-string
+    name: std_msgs/msg/String
+    kind: message
+    package: std_msgs
+    purpose: "A text."
+    definition: std_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt std_msgs/msg/String"]
+
+  - id: std-msgs-msg-uint16
+    name: std_msgs/msg/UInt16
+    kind: message
+    package: std_msgs
+    purpose: "A whole number from 0 to 65535."
+    definition: std_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt std_msgs/msg/UInt16"]
+
+  - id: std-srvs-srv-empty
+    name: std_srvs/srv/Empty
+    kind: service
+    package: std_srvs
+    purpose: "A request and a reply without content."
+    definition: std_srvs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt std_srvs/srv/Empty"]
+
+  - id: std-srvs-srv-setbool
+    name: std_srvs/srv/SetBool
+    kind: service
+    package: std_srvs
+    purpose: "A request with true or false; the reply says success or not, with a text."
+    definition: std_srvs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt std_srvs/srv/SetBool"]
+
+  - id: std-srvs-srv-trigger
+    name: std_srvs/srv/Trigger
+    kind: service
+    package: std_srvs
+    purpose: "A request without a value; the reply says success or not, with a text."
+    definition: std_srvs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt std_srvs/srv/Trigger"]
+
+  - id: tf2-msgs-msg-tfmessage
+    name: tf2_msgs/msg/TFMessage
+    kind: message
+    package: tf2_msgs
+    purpose: "Coordinate frames and how they lie to each other."
+    definition: tf2_msgs
+    same_on_robot: n/a
+    page: n/a
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-interfaces.txt tf2_msgs/msg/TFMessage"]
+
+  - id: geometry-msgs-msg-posestamped
+    name: geometry_msgs/msg/PoseStamped
+    kind: message
+    package: geometry_msgs
+    purpose: "A position and orientation with the name of its coordinate frame and a time."
+    definition: geometry_msgs
+    same_on_robot: n/a
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-geometry-msgs"]
+
+  - id: nav-msgs-msg-occupancygrid
+    name: nav_msgs/msg/OccupancyGrid
+    kind: message
+    package: nav_msgs
+    purpose: "A map of square cells: free, taken or not known."
+    definition: nav_msgs
+    same_on_robot: n/a
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-nav-msgs"]
+
+  - id: nav-msgs-msg-path
+    name: nav_msgs/msg/Path
+    kind: message
+    package: nav_msgs
+    purpose: "A path as a list of positions."
+    definition: nav_msgs
+    same_on_robot: n/a
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-nav-msgs"]
+
+  - id: nav2-msgs-action-navigatetopose
+    name: nav2_msgs/action/NavigateToPose
+    kind: action
+    package: nav2_msgs
+    purpose: "Walks to one place on the map."
+    definition: nav2_msgs
+    same_on_robot: n/a
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:nav2-source nav2_msgs/action/NavigateToPose.action"]
+
+  - id: nav2-msgs-action-followwaypoints
+    name: nav2_msgs/action/FollowWaypoints
+    kind: action
+    package: nav2_msgs
+    purpose: "Walks to several places one after another."
+    definition: nav2_msgs
+    same_on_robot: n/a
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:nav2-source nav2_msgs/action/FollowWaypoints.action"]
+
+  - id: slam-toolbox-srv-savemap
+    name: slam_toolbox/srv/SaveMap
+    kind: service
+    package: slam_toolbox
+    purpose: "Saves the map that is being made; the request holds a name, the reply a result number."
+    definition: slam_toolbox
+    same_on_robot: n/a
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:slam-toolbox-source srvs/SaveMap.srv"]

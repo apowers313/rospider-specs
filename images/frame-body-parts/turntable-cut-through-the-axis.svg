@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" font-family="sans-serif" font-size="13">
+<title>The turntable cut through its axis</title>
+<desc>Cut to scale, worked out from the maker's robot model (Hiwonder/ROSpider, MIT License). The horn of servo 19, the lower disc and the upper disc turn. The arm tower top and the clamp ring stand still. The bearing lies between them: the discs hold its inner ring, tower top and clamp ring its outer ring.</desc>
+<rect width="900" height="400" fill="#ffffff"/>
+<text x="14" y="24" font-size="17" font-weight="bold">The turntable cut through its axis</text>
+<rect x="14" y="38" width="16" height="12" fill="#9db8e8" stroke="#1a1a1a"/><text x="36" y="49">turns with the arm</text>
+<rect x="170" y="38" width="16" height="12" fill="#d5dbe3" stroke="#1a1a1a"/><text x="192" y="49">stands still</text>
+<rect x="290" y="38" width="16" height="12" fill="#f6e7a6" stroke="#1a1a1a"/><text x="312" y="49">bearing: its inner ring turns, its outer ring stands still</text>
+<g transform="translate(450 1040) scale(10.5 -10.5)" stroke="#1a1a1a" stroke-width="0.1">
+<rect x="-9.5" y="69.9" width="19" height="5.5" fill="#9db8e8"/>
+<rect x="-24" y="75.1" width="48" height="1.5" fill="#9db8e8" fill-opacity="0.8"/>
+<rect x="-24" y="82.6" width="48" height="2" fill="#9db8e8"/>
+<rect x="-35" y="75.1" width="9.7" height="1.5" fill="#d5dbe3"/>
+<rect x="25.3" y="75.1" width="9.7" height="1.5" fill="#d5dbe3"/>
+<rect x="-27.5" y="76.6" width="5" height="6" fill="#f6e7a6"/>
+<rect x="22.5" y="76.6" width="5" height="6" fill="#f6e7a6"/>
+<rect x="-32.5" y="82.6" width="6.5" height="2" fill="#d5dbe3"/>
+<rect x="26" y="82.6" width="6.5" height="2" fill="#d5dbe3"/>
+<path d="M 0 67.6 L 0 87" fill="none" stroke="#1f3a78" stroke-dasharray="1 0.3 0.2 0.3"/>
+<path d="M -19.5 74.4 L -19.5 85.6 M 19.5 74.4 L 19.5 85.6 M -29.25 74.4 L -29.25 85.6 M 29.25 74.4 L 29.25 85.6" fill="none" stroke="#a02020" stroke-dasharray="0.6 0.3"/>
+</g>
+<g stroke="#1a1a1a" stroke-width="1" fill="none">
+<path d="M 330 118 L 345 152"/>
+<path d="M 790 118 L 780 152"/>
+<path d="M 600 205 L 686 205"/>
+<path d="M 806 290 L 800 252"/>
+<path d="M 270 290 L 290 252"/>
+<path d="M 590 290 L 550 285"/>
+</g>
+<text x="250" y="110">upper disc, z 82.6 to 84.6</text>
+<text x="735" y="96">clamp ring,</text><text x="735" y="112">z 82.6 to 84.6</text>
+<text x="462" y="110" fill="#1f3a78">axis of servo 19</text>
+<text x="462" y="201">bearing 45 x 55 x 6,</text><text x="462" y="217">z 76.6 to 82.6</text>
+<text x="752" y="304">arm tower top,</text><text x="752" y="320">z 75.1 to 76.6</text>
+<text x="170" y="304">lower disc, z 75.1 to 76.6</text>
+<text x="594" y="296">horn of servo 19,</text><text x="594" y="312">z 69.9 to 75.4 as drawn</text>
+<text x="14" y="350" fill="#a02020">Red dashed: circles on which the screws stand, four through both discs and four through clamp ring and tower top.</text>
+<text x="14" y="370" fill="#444444">To scale, z in mm in base_link. As drawn, the horn reaches 0.3 mm into the lower disc, so set the servo 0.3 mm lower.</text>
+<text x="14" y="390" fill="#444444">Where the two rings of the bearing part is not in the robot model. Holes and openings of the discs are left out.</text>
+</svg>

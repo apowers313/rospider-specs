@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 738" width="900" height="738" font-family="sans-serif" font-size="13">
+<title>Clamp ring of the turntable bearing: flat faces and cross-sections</title>
+<desc>Measured from the shapes in the maker's robot model (Hiwonder/ROSpider, MIT License), not from a real part. Every panel is a map of two coordinates in millimeters of the frame base_link. The path data inside each panel is in millimeters.</desc>
+<rect width="900" height="738" fill="#ffffff"/>
+<text x="14" y="24" font-size="17" font-weight="bold" fill="#111111">Clamp ring of the turntable bearing, 2 mm thick, coordinates of base_link in mm</text>
+<text x="14" y="56" font-weight="bold" fill="#111111">Face 1: z = 82.58</text><text x="14" y="72" font-size="12" fill="#444444">right = x, up = y</text>
+<g transform="translate(-234.09 366.00) scale(8.6154 -8.6154)"><path d="M 56.18 31.28 L 60.62 32.21 A 32.48 32.48 0 0 0 70.60 32.02 A 32.50 32.50 0 0 0 97.51 0.00 A 32.50 32.50 0 0 0 63.57 -32.47 A 32.50 32.50 0 0 0 32.51 0.00 A 32.50 32.50 0 0 0 56.18 31.28 Z M 39.01 0.00 A 26.00 26.00 0 1 1 91.01 0.00 A 26.00 26.00 0 1 1 39.01 0.00 Z M 87.37 16.78 A 1.60 1.60 0 1 1 90.57 16.78 A 1.60 1.60 0 1 1 87.37 16.78 Z M 87.37 -16.77 A 1.60 1.60 0 1 1 90.57 -16.77 A 1.60 1.60 0 1 1 87.37 -16.77 Z M 39.45 -16.77 A 1.60 1.60 0 1 1 42.65 -16.77 A 1.60 1.60 0 1 1 39.45 -16.77 Z M 39.45 16.78 A 1.60 1.60 0 1 1 42.65 16.78 A 1.60 1.60 0 1 1 39.45 16.78 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.128"/></g>
+<line y1="366.0" y2="366.0" x1="40.0" x2="612.0" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="46.0" y="666.0">32.51</text><text x="606.0" y="666.0" text-anchor="end">97.51</text><text x="612.0" y="646.0">-32.50</text><text x="612.0" y="96.0">32.50</text></g>
+<text x="326.0" y="370.0" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+<text x="532.4" y="225.4" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+<text x="532.4" y="514.5" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+<text x="119.6" y="514.5" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+<text x="119.6" y="225.4" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+</svg>

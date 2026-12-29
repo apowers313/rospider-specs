@@ -1,0 +1,866 @@
+about: One record per joint of the maker's robot model, with its numbers as the model file has them, for writing the model again. data/hardware/joints.yaml holds the same movable joints rounded and compared with other sources; use that file to look up a length or a limit.
+complete: true
+fields:
+  joint: {type: string, required: true, meaning: "The joint's name in the model."}
+  group: {type: string, required: true, values: [body, leg, camera, arm, gripper], meaning: "The part of the robot it belongs to."}
+  joint_type: {type: string, required: true, label: Type, values: [fixed, revolute], meaning: "The URDF joint type."}
+  parent: {type: string, required: true, meaning: "Parent link."}
+  child: {type: string, required: true, meaning: "Child link."}
+  xyz_m: {type: string, required: true, label: "Place x, y, z (m)", meaning: "Origin of the child link in the parent link."}
+  rpy_rad: {type: string, required: true, label: "Turn r, p, y (rad)", meaning: "Turn of the child link in the parent link at angle 0: about fixed x, then y, then z."}
+  axis: {type: string, required: true, label: "Axis x, y, z", meaning: "Axis of the joint in the child link's frame; n/a for a fixed joint."}
+  limit_low_rad: {type: number, label: "Lower limit (rad)", meaning: "Lower limit in the model."}
+  limit_high_rad: {type: number, label: "Upper limit (rad)", meaning: "Upper limit in the model."}
+  effort: {type: number, label: "Effort (N m)", meaning: "Effort limit in the model; a placeholder, not a property of the servo."}
+  velocity: {type: number, label: "Velocity (rad/s)", meaning: "Velocity limit in the model; a placeholder."}
+  follows: {type: string, meaning: "The joint whose angle it copies and the factor (URDF mimic, offset 0)."}
+records:
+  - id: model-base-joint
+    joint: base_joint
+    group: body
+    joint_type: fixed
+    parent: base_footprint
+    child: base_link
+    xyz_m: "0, 0, 0.116091082"
+    rpy_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    effort: n/a
+    velocity: n/a
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint base_joint"]
+
+  - id: model-leg-center-lf-joint
+    joint: leg_center_LF_joint
+    group: leg
+    joint_type: fixed
+    parent: base_link
+    child: leg_center_LF
+    xyz_m: "0.10463, 0.050629, 0.016552"
+    rpy_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    effort: n/a
+    velocity: n/a
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint leg_center_LF_joint"]
+
+  - id: model-coxa-lf-joint
+    joint: coxa_LF_joint
+    group: leg
+    joint_type: revolute
+    parent: leg_center_LF
+    child: coxa_LF
+    xyz_m: "0, 0, 0"
+    rpy_rad: "-0.0010803, -0.0010787, 0.78612"
+    axis: "0.0010787, -0.0010802, 1"
+    limit_low_rad: -1
+    limit_high_rad: 1.5
+    effort: 1
+    velocity: 1
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint coxa_LF_joint"]
+
+  - id: model-femur-lf-joint
+    joint: femur_LF_joint
+    group: leg
+    joint_type: revolute
+    parent: coxa_LF
+    child: femur_LF
+    xyz_m: "0.045042, -0.00052682, 0.0011277"
+    rpy_rad: "-1.5708, 0, 0"
+    axis: "0, 0, -1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.75
+    effort: 1
+    velocity: 1
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint femur_LF_joint"]
+
+  - id: model-tibla-lf-joint
+    joint: tibla_LF_joint
+    group: leg
+    joint_type: revolute
+    parent: femur_LF
+    child: tibla_LF
+    xyz_m: "0.071317, 0.029326, 0.00086661"
+    rpy_rad: "0.00046199, -0.0012097, 1.5707"
+    axis: "0, 0, -1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.35
+    effort: 1
+    velocity: 1
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint tibla_LF_joint"]
+
+  - id: model-end-lf-joint
+    joint: end_LF_joint
+    group: leg
+    joint_type: fixed
+    parent: tibla_LF
+    child: end_LF
+    xyz_m: "0.11519, -0.0097341, 0.001174"
+    rpy_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    effort: n/a
+    velocity: n/a
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint end_LF_joint"]
+
+  - id: model-leg-center-lm-joint
+    joint: leg_center_LM_joint
+    group: leg
+    joint_type: fixed
+    parent: base_link
+    child: leg_center_LM
+    xyz_m: "0.011327, 0.073537, 0.016552"
+    rpy_rad: "0, -0.001086, 0.00072249"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    effort: n/a
+    velocity: n/a
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint leg_center_LM_joint"]
+
+  - id: model-coxa-lm-joint
+    joint: coxa_LM_joint
+    group: leg
+    joint_type: revolute
+    parent: leg_center_LM
+    child: coxa_LM
+    xyz_m: "0, 0, 0"
+    rpy_rad: "0.001086, 0, 1.5701"
+    axis: "0, 0, 1"
+    limit_low_rad: -1
+    limit_high_rad: 1.5
+    effort: 1
+    velocity: 1
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint coxa_LM_joint"]
+
+  - id: model-femur-lm-joint
+    joint: femur_LM_joint
+    group: leg
+    joint_type: revolute
+    parent: coxa_LM
+    child: femur_LM
+    xyz_m: "0.045042, -0.00039312, 0.0011769"
+    rpy_rad: "-1.5719, 0, 0.00072249"
+    axis: "0, 0, -1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.75
+    effort: 1
+    velocity: 1
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint femur_LM_joint"]
+
+  - id: model-tibla-lm-joint
+    joint: tibla_LM_joint
+    group: leg
+    joint_type: revolute
+    parent: femur_LM
+    child: tibla_LM
+    xyz_m: "0.07132, 0.02932, 0.0040547"
+    rpy_rad: "0.00039899, -0.0010859, 1.5707"
+    axis: "0, 0, -1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.35
+    effort: 1
+    velocity: 1
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint tibla_LM_joint"]
+
+  - id: model-end-lm-joint
+    joint: end_LM_joint
+    group: leg
+    joint_type: fixed
+    parent: tibla_LM
+    child: end_LM
+    xyz_m: "0.11519, -0.0097478, -0.0020999"
+    rpy_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    effort: n/a
+    velocity: n/a
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint end_LM_joint"]
+
+  - id: model-leg-center-lr-joint
+    joint: leg_center_LR_joint
+    group: leg
+    joint_type: fixed
+    parent: base_link
+    child: leg_center_LR
+    xyz_m: "-0.082126, 0.050982, 0.016552"
+    rpy_rad: "0, -0.001086, 0.00072249"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    effort: n/a
+    velocity: n/a
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint leg_center_LR_joint"]
+
+  - id: model-coxa-lr-joint
+    joint: coxa_LR_joint
+    group: leg
+    joint_type: revolute
+    parent: leg_center_LR
+    child: coxa_LR
+    xyz_m: "0, 0, 0"
+    rpy_rad: "0.00076805, -0.00076775, 2.356"
+    axis: "0, 0, 1"
+    limit_low_rad: -1
+    limit_high_rad: 1.5
+    effort: 1
+    velocity: 1
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint coxa_LR_joint"]
+
+  - id: model-femur-lr-joint
+    joint: femur_LR_joint
+    group: leg
+    joint_type: revolute
+    parent: coxa_LR
+    child: femur_LR
+    xyz_m: "0.045039, 0.00014539, 0.0011769"
+    rpy_rad: "-1.5718, 0.0010443, 0"
+    axis: "0, 0, -1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.75
+    effort: 1
+    velocity: 1
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint femur_LR_joint"]
+
+  - id: model-tibla-lr-joint
+    joint: tibla_LR_joint
+    group: leg
+    joint_type: revolute
+    parent: femur_LR
+    child: tibla_LR
+    xyz_m: "0.071353, 0.029246, 0.0031441"
+    rpy_rad: "0.00020896, -0.0010431, 1.5707"
+    axis: "0, 0, -1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.375
+    effort: 1
+    velocity: 1
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint tibla_LR_joint"]
+
+  - id: model-end-lr-joint
+    joint: end_LR_joint
+    group: leg
+    joint_type: fixed
+    parent: tibla_LR
+    child: end_LR
+    xyz_m: "0.11519, -0.0097478, -0.00039987"
+    rpy_rad: "-0.00020896, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    effort: n/a
+    velocity: n/a
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint end_LR_joint"]
+
+  - id: model-leg-center-rf-joint
+    joint: leg_center_RF_joint
+    group: leg
+    joint_type: fixed
+    parent: base_link
+    child: leg_center_RF
+    xyz_m: "0.10463, -0.050623, 0.016552"
+    rpy_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    effort: n/a
+    velocity: n/a
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint leg_center_RF_joint"]
+
+  - id: model-coxa-rf-joint
+    joint: coxa_RF_joint
+    group: leg
+    joint_type: revolute
+    parent: leg_center_RF
+    child: coxa_RF
+    xyz_m: "0, 0, 0"
+    rpy_rad: "0, 0, -0.78612"
+    axis: "0, 0, 1"
+    limit_low_rad: -1.5
+    limit_high_rad: 1
+    effort: 1
+    velocity: 1
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint coxa_RF_joint"]
+
+  - id: model-femur-rf-joint
+    joint: femur_RF_joint
+    group: leg
+    joint_type: revolute
+    parent: coxa_RF
+    child: femur_RF
+    xyz_m: "0.045041, 0.0005255, 0.0011769"
+    rpy_rad: "1.5719, 0, 0"
+    axis: "0, 0, 1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.75
+    effort: 1
+    velocity: 1
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint femur_RF_joint"]
+
+  - id: model-tibla-rf-joint
+    joint: tibla_RF_joint
+    group: leg
+    joint_type: revolute
+    parent: femur_RF
+    child: tibla_RF
+    xyz_m: "0.071317, -0.029326, 0.00096668"
+    rpy_rad: "-0.00046096, -0.0010802, -1.5707"
+    axis: "0, 0, 1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.375
+    effort: 1
+    velocity: 1
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint tibla_RF_joint"]
+
+  - id: model-end-rf-joint
+    joint: end_RF_joint
+    group: leg
+    joint_type: fixed
+    parent: tibla_RF
+    child: end_RF
+    xyz_m: "0.11519, 0.009749, 0.0010888"
+    rpy_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    effort: n/a
+    velocity: n/a
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint end_RF_joint"]
+
+  - id: model-leg-center-rm-joint
+    joint: leg_center_RM_joint
+    group: leg
+    joint_type: fixed
+    parent: base_link
+    child: leg_center_RM
+    xyz_m: "0.011327, -0.073531, 0.016552"
+    rpy_rad: "0, -0.0010946, -0.00072621"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    effort: n/a
+    velocity: n/a
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint leg_center_RM_joint"]
+
+  - id: model-coxa-rm-joint
+    joint: coxa_RM_joint
+    group: leg
+    joint_type: revolute
+    parent: leg_center_RM
+    child: coxa_RM
+    xyz_m: "0, 0, 0"
+    rpy_rad: "-0.0010945, 0, -1.5708"
+    axis: "0, 0, 1"
+    limit_low_rad: -1
+    limit_high_rad: 1.5
+    effort: 1
+    velocity: 1
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint coxa_RM_joint"]
+
+  - id: model-femur-rm-joint
+    joint: femur_RM_joint
+    group: leg
+    joint_type: revolute
+    parent: coxa_RM
+    child: femur_RM
+    xyz_m: "0.045041, 0.00027583, 0.0011769"
+    rpy_rad: "1.5719, 0, 0"
+    axis: "0, 0, 1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.75
+    effort: 1
+    velocity: 1
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint femur_RM_joint"]
+
+  - id: model-tibla-rm-joint
+    joint: tibla_RM_joint
+    group: leg
+    joint_type: revolute
+    parent: femur_RM
+    child: tibla_RM
+    xyz_m: "0.071317, -0.029326, 0.00061658"
+    rpy_rad: "-0.00046804, -0.0010945, -1.5707"
+    axis: "0, 0, 1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.375
+    effort: 1
+    velocity: 1
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint tibla_RM_joint"]
+
+  - id: model-end-rm-joint
+    joint: end_RM_joint
+    group: leg
+    joint_type: fixed
+    parent: tibla_RM
+    child: end_RM
+    xyz_m: "0.1107, 0.011377, 0.016938"
+    rpy_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    effort: n/a
+    velocity: n/a
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint end_RM_joint"]
+
+  - id: model-leg-center-rr-joint
+    joint: leg_center_RR_joint
+    group: leg
+    joint_type: fixed
+    parent: base_link
+    child: leg_center_RR
+    xyz_m: "-0.082126, -0.050977, 0.016552"
+    rpy_rad: "0, -0.0010946, -0.00072621"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    effort: n/a
+    velocity: n/a
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint leg_center_RR_joint"]
+
+  - id: model-coxa-rr-joint
+    joint: coxa_RR_joint
+    group: leg
+    joint_type: revolute
+    parent: leg_center_RR
+    child: coxa_RR
+    xyz_m: "0, 0, 0"
+    rpy_rad: "-0.00077413, -0.00077383, -2.356"
+    axis: "0, 0, 1"
+    limit_low_rad: -1
+    limit_high_rad: 1.5
+    effort: 1
+    velocity: 1
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint coxa_RR_joint"]
+
+  - id: model-femur-rr-joint
+    joint: femur_RR_joint
+    group: leg
+    joint_type: revolute
+    parent: coxa_RR
+    child: femur_RR
+    xyz_m: "0.045039, -0.00024527, 0.0011769"
+    rpy_rad: "1.5718, 0, 0"
+    axis: "0, 0, 1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.75
+    effort: 1
+    velocity: 1
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint femur_RR_joint"]
+
+  - id: model-tibla-rr-joint
+    joint: tibla_RR_joint
+    group: leg
+    joint_type: revolute
+    parent: femur_RR
+    child: tibla_RR
+    xyz_m: "0.071321, -0.029325, 0.0017059"
+    rpy_rad: "-0.00027645, -0.0010484, -1.5707"
+    axis: "0, 0, 1"
+    limit_low_rad: -1.75
+    limit_high_rad: 1.375
+    effort: 1
+    velocity: 1
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint tibla_RR_joint"]
+
+  - id: model-end-rr-joint
+    joint: end_RR_joint
+    group: leg
+    joint_type: fixed
+    parent: tibla_RR
+    child: end_RR
+    xyz_m: "0.11519, 0.009749, 0.00093881"
+    rpy_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    effort: n/a
+    velocity: n/a
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint end_RR_joint"]
+
+  - id: model-lidar-link-joint
+    joint: lidar_link_joint
+    group: body
+    joint_type: fixed
+    parent: base_link
+    child: lidar_link
+    xyz_m: "0.10163, 0.00022075, 0.035152"
+    rpy_rad: "0, -0.001086, 0.00072249"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    effort: n/a
+    velocity: n/a
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/lidar.urdf.xacro joint lidar_link_joint"]
+
+  - id: model-lidar-frame-joint
+    joint: lidar_frame_joint
+    group: body
+    joint_type: fixed
+    parent: lidar_link
+    child: lidar_frame
+    xyz_m: "0, 0, 0"
+    rpy_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    effort: n/a
+    velocity: n/a
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/lidar.urdf.xacro joint lidar_frame_joint"]
+
+  - id: model-imu-joint
+    joint: imu_joint
+    group: body
+    joint_type: fixed
+    parent: base_link
+    child: imu_link
+    xyz_m: "0.0048416, 0.011168, -0.0057398"
+    rpy_rad: "0, 0, -1.57079633"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    effort: n/a
+    velocity: n/a
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/imu.urdf.xacro joint imu_joint"]
+
+  - id: model-camera-connect-joint
+    joint: camera_connect_joint
+    group: camera
+    joint_type: fixed
+    parent: link4
+    child: camera_connect_link
+    xyz_m: "-0.0417060267, 0, 0.0448484119"
+    rpy_rad: "0, 0, -1.57079633"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    effort: n/a
+    velocity: n/a
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/depth_camera.urdf.xacro joint camera_connect_joint"]
+
+  - id: model-depth-cam-joint
+    joint: depth_cam_joint
+    group: camera
+    joint_type: fixed
+    parent: camera_connect_link
+    child: depth_cam_link
+    xyz_m: "0, 0, 0.014475"
+    rpy_rad: "3.14159265, -1.57079633, -1.57079633"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    effort: n/a
+    velocity: n/a
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/depth_camera.urdf.xacro joint depth_cam_joint"]
+
+  - id: model-depth-cam-joint-sim
+    joint: depth_cam_joint_sim
+    group: camera
+    joint_type: fixed
+    parent: depth_cam_link
+    child: depth_cam_frame
+    xyz_m: "0, 0, 0"
+    rpy_rad: "-1.57079633, 0, -1.57079633"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    effort: n/a
+    velocity: n/a
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/depth_camera.urdf.xacro joint depth_cam_joint_sim"]
+
+  - id: model-joint1
+    joint: joint1
+    group: arm
+    joint_type: revolute
+    parent: base_link
+    child: link1
+    xyz_m: "0.065006, 0, 0.082583"
+    rpy_rad: "0, 0, 0"
+    axis: "0.00040398, 0, 1"
+    limit_low_rad: -3.14159265
+    limit_high_rad: 3.14159265
+    effort: 1000
+    velocity: 10
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro joint joint1"]
+
+  - id: model-joint2
+    joint: joint2
+    group: arm
+    joint_type: revolute
+    parent: link1
+    child: link2
+    xyz_m: "-2.7885e-05, 0.00045188, 0.043027"
+    rpy_rad: "0, 0, 0"
+    axis: "0, -1, 0"
+    limit_low_rad: -2.09
+    limit_high_rad: 2.09
+    effort: 1000
+    velocity: 10
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro joint joint2"]
+
+  - id: model-joint3
+    joint: joint3
+    group: arm
+    joint_type: revolute
+    parent: link2
+    child: link3
+    xyz_m: "0, -0.00015386, 0.08"
+    rpy_rad: "0, 0, 1.2291e-05"
+    axis: "0, -1, 0"
+    limit_low_rad: -2.09
+    limit_high_rad: 2.09
+    effort: 1000
+    velocity: 10
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro joint joint3"]
+
+  - id: model-joint4
+    joint: joint4
+    group: arm
+    joint_type: revolute
+    parent: link3
+    child: link4
+    xyz_m: "0.00035733, 0.0010042, 0.080556"
+    rpy_rad: "0, -0.014429, 0"
+    axis: "0, -1, 0"
+    limit_low_rad: -2.09
+    limit_high_rad: 2.09
+    effort: 1000
+    velocity: 10
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro joint joint4"]
+
+  - id: model-joint5
+    joint: joint5
+    group: arm
+    joint_type: revolute
+    parent: link4
+    child: link5
+    xyz_m: "-0.0010511, 0.0027762, 0.049547"
+    rpy_rad: "0, 0, 0"
+    axis: "0, 0, 1"
+    limit_low_rad: -2.09
+    limit_high_rad: 2.09
+    effort: 1000
+    velocity: 10
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro joint joint5"]
+
+  - id: model-gripper-joint
+    joint: gripper_joint
+    group: arm
+    joint_type: fixed
+    parent: link5
+    child: gripper_link
+    xyz_m: "-5.1766e-05, 0, 0.0034996"
+    rpy_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    effort: n/a
+    velocity: n/a
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro joint gripper_joint"]
+
+  - id: model-end-effector-joint
+    joint: end_effector_joint
+    group: arm
+    joint_type: fixed
+    parent: link5
+    child: end_effector_link
+    xyz_m: "0, 0, 0.08"
+    rpy_rad: "0, 0, 0"
+    axis: n/a
+    limit_low_rad: n/a
+    limit_high_rad: n/a
+    effort: n/a
+    velocity: n/a
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro joint end_effector_joint"]
+
+  - id: model-r-joint
+    joint: r_joint
+    group: gripper
+    joint_type: revolute
+    parent: gripper_link
+    child: r_link
+    xyz_m: "-0.0066673, -0.013997, 0.033624"
+    rpy_rad: "0.69807, -0.013488, 0.00018494"
+    axis: "0.99996, -0.004699, -0.0070434"
+    limit_low_rad: -0.66
+    limit_high_rad: 0.75
+    effort: 1000
+    velocity: 10
+    follows: n/a
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/gripper.urdf.xacro joint r_joint"]
+
+  - id: model-l-joint
+    joint: l_joint
+    group: gripper
+    joint_type: revolute
+    parent: gripper_link
+    child: l_link
+    xyz_m: "-0.0066671, 0.014011, 0.033624"
+    rpy_rad: "-0.69813, -0.013488, 0.00018494"
+    axis: "0.99997, 0.0055811, -0.0058397"
+    limit_low_rad: -0.66
+    limit_high_rad: 0.75
+    effort: 1000
+    velocity: 10
+    follows: "r_joint x -1"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/gripper.urdf.xacro joint l_joint"]
+
+  - id: model-l-in-joint
+    joint: l_in_joint
+    group: gripper
+    joint_type: revolute
+    parent: gripper_link
+    child: l_in_link
+    xyz_m: "-0.0069227, 0.0050038, 0.052592"
+    rpy_rad: "-0.70347, -0.013488, 0.00018494"
+    axis: "0.99996, 0.0046983, -0.0070439"
+    limit_low_rad: -0.66
+    limit_high_rad: 0.75
+    effort: 1000
+    velocity: 10
+    follows: "r_joint x -1"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/gripper.urdf.xacro joint l_in_joint"]
+
+  - id: model-l-out-joint
+    joint: l_out_joint
+    group: gripper
+    joint_type: revolute
+    parent: l_in_link
+    child: l_out_link
+    xyz_m: "0.0030045, -0.00016649, 0.030005"
+    rpy_rad: "0.70347, -0.00059773, -0.00074951"
+    axis: "-1, 0.00021123, 0"
+    limit_low_rad: -0.66
+    limit_high_rad: 0.75
+    effort: 1000
+    velocity: 10
+    follows: "r_joint x -1"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/gripper.urdf.xacro joint l_out_joint"]
+
+  - id: model-r-in-joint
+    joint: r_in_joint
+    group: gripper
+    joint_type: revolute
+    parent: gripper_link
+    child: r_in_link
+    xyz_m: "-0.0069226, -0.0049819, 0.052575"
+    rpy_rad: "0.70163, -0.013488, 0.00018494"
+    axis: "-0.99996, 0.0046987, 0.0070436"
+    limit_low_rad: -0.66
+    limit_high_rad: 0.75
+    effort: 1000
+    velocity: 10
+    follows: "r_joint x -1"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/gripper.urdf.xacro joint r_in_joint"]
+
+  - id: model-r-out-joint
+    joint: r_out_joint
+    group: gripper
+    joint_type: revolute
+    parent: r_in_link
+    child: r_out_link
+    xyz_m: "0.0029971, 0.00014485, 0.030071"
+    rpy_rad: "-1.5721, -0.86916, 1.5723"
+    axis: "0.0091248, -0.00051139, 0.99996"
+    limit_low_rad: -0.66
+    limit_high_rad: 0.75
+    effort: 1000
+    velocity: 10
+    follows: "r_joint x 1"
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/gripper.urdf.xacro joint r_out_joint"]

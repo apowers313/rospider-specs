@@ -1,0 +1,1905 @@
+about: One record per line of a sensor's specification, either stated in a document or measured on the examined robot, never both in one record. Picture sizes, formats and rates as delivered are in data/hardware/sensor-streams.yaml.
+fields:
+  sensor: {type: string, required: true, ref: "data/hardware/sensors.yaml#id", meaning: "The id of the sensor's record in data/hardware/sensors.yaml."}
+  quantity: {type: string, required: true, meaning: "What the line specifies, in plain words, with the stream or axis if it applies to one only."}
+  kind: {type: string, required: true, values: [specified, measured], meaning: "specified: stated by the part's manufacturer or by Hiwonder; the Known by word says which. measured: found on the examined robot."}
+  part_model: {type: string, label: Model the figure is for, meaning: "The exact model that the document describes. Needed because sources can name different models."}
+  minimum: {type: number, meaning: "Lowest value the document guarantees or allows. Never a measured value."}
+  typical: {type: string, label: Typical or stated, meaning: "The document's typical value, or its only value if it gives no limits; words are allowed. Never a measured value."}
+  maximum: {type: number, meaning: "Highest value the document guarantees or allows. Never a measured value."}
+  measured_value: {type: string, label: Measured, meaning: "The result on the examined robot, with its spread. Only in records of kind measured; n/a in the others."}
+  unit: {type: string, required: true, meaning: "The unit of all values in the record; n/a if there is none."}
+  conditions: {type: string, meaning: "What the value holds for: temperature, supply, distance, surface, mode; for a measurement also the method and the number of readings."}
+  page: {type: string, required: true, ref: page, meaning: "The page of this spec that shows the record: the same page as the sensor's own record."}
+records:
+  - id: lidar-range
+    sensor: lidar
+    quantity: Distance range
+    kind: specified
+    part_model: LD19
+    minimum: 0.02
+    typical: n/a
+    maximum: 12
+    measured_value: n/a
+    unit: m
+    conditions: surface that returns 70 percent of the light
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-ld19-data-sheet section 2.3']
+
+  - id: stl-19p-range
+    sensor: lidar
+    quantity: Distance range
+    kind: specified
+    part_model: STL-19P
+    minimum: 0.03
+    typical: n/a
+    maximum: 12
+    measured_value: n/a
+    unit: m
+    conditions: white surface that returns 80 percent of the light
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-stl-19p-data-sheet section 4.1']
+
+  - id: stl-19p-range-dark
+    sensor: lidar
+    quantity: Distance range, dark surface
+    kind: specified
+    part_model: STL-19P
+    minimum: 0.03
+    typical: n/a
+    maximum: 8
+    measured_value: n/a
+    unit: m
+    conditions: black surface that returns 4 percent of the light
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-stl-19p-data-sheet section 4.1']
+
+  - id: lidar-mean-error
+    sensor: lidar
+    quantity: Error of the average distance
+    kind: specified
+    part_model: LD19
+    minimum: -45
+    typical: n/a
+    maximum: 45
+    measured_value: n/a
+    unit: mm
+    conditions: 300 mm to 12 m, average of 100 readings, matt surface that returns 70 percent of the light
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-ld19-data-sheet section 2.3']
+    note: Nearer than 300 mm the lidar still gives readings, but its data sheet states no accuracy for them, only that they follow the distance.
+
+  - id: stl-19p-mean-error
+    sensor: lidar
+    quantity: Error of the average distance
+    kind: specified
+    part_model: STL-19P
+    minimum: -30
+    typical: n/a
+    maximum: 30
+    measured_value: n/a
+    unit: mm
+    conditions: "2 to 12 m, white surface; within 20 mm from 0.5 to 2 m and within 10 mm from 0.03 to 0.5 m"
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-stl-19p-data-sheet section 4.1']
+
+  - id: lidar-spread
+    sensor: lidar
+    quantity: Standard deviation of a distance reading
+    kind: specified
+    part_model: LD19
+    minimum: n/a
+    typical: '10'
+    maximum: n/a
+    measured_value: n/a
+    unit: mm
+    conditions: 300 mm to 12 m
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-ld19-data-sheet section 2.3']
+
+  - id: stl-19p-spread
+    sensor: lidar
+    quantity: Standard deviation of a distance reading
+    kind: specified
+    part_model: STL-19P
+    minimum: n/a
+    typical: '15'
+    maximum: n/a
+    measured_value: n/a
+    unit: mm
+    conditions: "2 to 12 m, white surface; 4 mm from 0.5 to 2 m and 2 mm from 0.03 to 0.5 m"
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-stl-19p-data-sheet section 4.1']
+
+  - id: lidar-resolution
+    sensor: lidar
+    quantity: Resolution of a distance reading
+    kind: specified
+    part_model: LD19
+    minimum: n/a
+    typical: '15'
+    maximum: n/a
+    measured_value: n/a
+    unit: mm
+    conditions: n/a
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-ld19-data-sheet section 2.3']
+
+  - id: lidar-turns
+    sensor: lidar
+    quantity: Turns per second
+    kind: specified
+    part_model: LD19
+    minimum: 5
+    typical: '10'
+    maximum: 13
+    measured_value: n/a
+    unit: Hz
+    conditions: speed set from outside through the control pin
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-ld19-data-sheet section 2.3']
+
+  - id: stl-19p-turns
+    sensor: lidar
+    quantity: Turns per second
+    kind: specified
+    part_model: STL-19P
+    minimum: 6
+    typical: '10'
+    maximum: 13
+    measured_value: n/a
+    unit: Hz
+    conditions: speed set from outside through the control pin
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-stl-19p-data-sheet section 4.1']
+
+  - id: lidar-readings
+    sensor: lidar
+    quantity: Distance readings per second
+    kind: specified
+    part_model: LD19
+    minimum: n/a
+    typical: '4500'
+    maximum: n/a
+    measured_value: n/a
+    unit: readings per second
+    conditions: fixed
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-ld19-data-sheet section 2.3']
+
+  - id: stl-19p-readings
+    sensor: lidar
+    quantity: Distance readings per second
+    kind: specified
+    part_model: STL-19P
+    minimum: n/a
+    typical: '5000'
+    maximum: n/a
+    measured_value: n/a
+    unit: readings per second
+    conditions: fixed
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-stl-19p-data-sheet section 4.1']
+
+  - id: lidar-readings-by-driver
+    sensor: lidar
+    quantity: Distance readings per second, by the manufacturer's driver
+    kind: specified
+    part_model: LD19, LD06, STL-06P, STL-26
+    minimum: n/a
+    typical: 4500 for the LD19 and LD06, 5000 for the STL-06P and STL-26
+    maximum: n/a
+    measured_value: n/a
+    unit: readings per second
+    conditions: The driver's own table of models; it has no entry for the STL-19P. Only the LD06, the LD19 and the STL27L (21600) can be chosen by a product name
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-ldlidar-ros2-source ldlidar_driver/src/dataprocess/lipkg.cpp function SetProductType', evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt ldlidar_driver/src/dataprocess/lipkg.cpp]
+
+  - id: lidar-angle-step
+    sensor: lidar
+    quantity: Angle between two readings
+    kind: specified
+    part_model: LD19
+    minimum: n/a
+    typical: '0.8'
+    maximum: n/a
+    measured_value: n/a
+    unit: degrees
+    conditions: at 10 turns per second
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-ld19-data-sheet section 2.3']
+
+  - id: stl-19p-angle-step
+    sensor: lidar
+    quantity: Angle between two readings
+    kind: specified
+    part_model: STL-19P
+    minimum: n/a
+    typical: '0.72'
+    maximum: n/a
+    measured_value: n/a
+    unit: degrees
+    conditions: at 10 turns per second
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-stl-19p-data-sheet section 4.1']
+
+  - id: lidar-angle-error
+    sensor: lidar
+    quantity: Error of the angle
+    kind: specified
+    part_model: LD19
+    minimum: n/a
+    typical: n/a
+    maximum: 2
+    measured_value: n/a
+    unit: degrees
+    conditions: n/a
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-ld19-data-sheet section 2.3']
+
+  - id: stl-19p-angle-error
+    sensor: lidar
+    quantity: Error of the angle
+    kind: specified
+    part_model: STL-19P
+    minimum: -1
+    typical: '0'
+    maximum: 1
+    measured_value: n/a
+    unit: degrees
+    conditions: n/a
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-stl-19p-data-sheet section 4.1']
+
+  - id: lidar-tilt
+    sensor: lidar
+    quantity: Tilt of the scan plane
+    kind: specified
+    part_model: LD19
+    minimum: 0
+    typical: '0.5'
+    maximum: 2
+    measured_value: n/a
+    unit: degrees
+    conditions: n/a
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-ld19-data-sheet section 2.2']
+
+  - id: stl-19p-tilt
+    sensor: lidar
+    quantity: Tilt of the scan plane
+    kind: specified
+    part_model: STL-19P
+    minimum: 0.5
+    typical: n/a
+    maximum: 2
+    measured_value: n/a
+    unit: degrees
+    conditions: n/a
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-stl-19p-data-sheet section 4.1']
+
+  - id: lidar-scan-plane-height
+    sensor: lidar
+    quantity: Height of the scan plane above the frame lidar_frame
+    kind: specified
+    part_model: LD19
+    minimum: n/a
+    typical: about 26 without ears, 27 with ears
+    maximum: n/a
+    measured_value: n/a
+    unit: mm
+    conditions: The scan plane is then about 61 or 62 mm above the frame base_link
+    page: hardware/lidar.md
+    known_by: inferred
+    evidence: ['source:ldrobot-ld19-data-sheet page 7', 'source:maker-code src/simulations/rospider_description/urdf/lidar.urdf.xacro joint lidar_link_joint', 'source:maker-code src/simulations/rospider_description/meshes/body/lidar_link.STL']
+    reason: The data sheet's drawing shows the laser 7.8 mm below the top of a housing with ears, 34.8 mm high; for the housing without ears the same sheet gives a height of 33.5 mm. In the maker's robot model lidar_frame lies at the underside of the housing. Not measured on the robot.
+
+  - id: lidar-ambient-light
+    sensor: lidar
+    quantity: Ambient light it tolerates
+    kind: specified
+    part_model: LD19
+    minimum: n/a
+    typical: n/a
+    maximum: 30
+    measured_value: n/a
+    unit: klx
+    conditions: n/a
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-ld19-data-sheet section 2.3']
+
+  - id: stl-19p-ambient-light
+    sensor: lidar
+    quantity: Ambient light it tolerates
+    kind: specified
+    part_model: STL-19P
+    minimum: n/a
+    typical: n/a
+    maximum: 60
+    measured_value: n/a
+    unit: klx
+    conditions: n/a
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-stl-19p-data-sheet section 4.1']
+
+  - id: lidar-wavelength
+    sensor: lidar
+    quantity: Laser wavelength
+    kind: specified
+    part_model: LD19
+    minimum: 895
+    typical: '905'
+    maximum: 915
+    measured_value: n/a
+    unit: nm
+    conditions: infrared, not visible
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-ld19-data-sheet section 2.2']
+
+  - id: stl-19p-wavelength
+    sensor: lidar
+    quantity: Laser wavelength
+    kind: specified
+    part_model: STL-19P
+    minimum: 895
+    typical: '905'
+    maximum: 915
+    measured_value: n/a
+    unit: nm
+    conditions: infrared, not visible
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-stl-19p-data-sheet section 4.3']
+
+  - id: lidar-laser-class
+    sensor: lidar
+    quantity: Laser safety class
+    kind: specified
+    part_model: LD19
+    minimum: n/a
+    typical: Class 1 of IEC 60825
+    maximum: n/a
+    measured_value: n/a
+    unit: n/a
+    conditions: n/a
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-ld19-data-sheet section 2.2']
+
+  - id: stl-19p-laser-class
+    sensor: lidar
+    quantity: Laser safety class
+    kind: specified
+    part_model: STL-19P
+    minimum: n/a
+    typical: Class 1 of IEC 60825
+    maximum: n/a
+    measured_value: n/a
+    unit: n/a
+    conditions: n/a
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-stl-19p-data-sheet section 4.3']
+
+  - id: lidar-supply-voltage
+    sensor: lidar
+    quantity: Supply voltage
+    kind: specified
+    part_model: LD19
+    minimum: 4.5
+    typical: '5'
+    maximum: 5.5
+    measured_value: n/a
+    unit: V
+    conditions: n/a
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-ld19-data-sheet section 2.1']
+
+  - id: stl-19p-supply-voltage
+    sensor: lidar
+    quantity: Supply voltage
+    kind: specified
+    part_model: STL-19P
+    minimum: 4.5
+    typical: '5'
+    maximum: 5.5
+    measured_value: n/a
+    unit: V
+    conditions: n/a
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-stl-19p-data-sheet section 4.2']
+
+  - id: lidar-start-current
+    sensor: lidar
+    quantity: Supply current while starting
+    kind: specified
+    part_model: LD19
+    minimum: n/a
+    typical: '300'
+    maximum: n/a
+    measured_value: n/a
+    unit: mA
+    conditions: n/a
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-ld19-data-sheet section 2.1']
+
+  - id: lidar-current
+    sensor: lidar
+    quantity: Supply current while scanning
+    kind: specified
+    part_model: LD19
+    minimum: n/a
+    typical: '180'
+    maximum: n/a
+    measured_value: n/a
+    unit: mA
+    conditions: n/a
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-ld19-data-sheet section 2.1']
+
+  - id: stl-19p-current
+    sensor: lidar
+    quantity: Supply current while scanning
+    kind: specified
+    part_model: STL-19P
+    minimum: n/a
+    typical: '290'
+    maximum: n/a
+    measured_value: n/a
+    unit: mA
+    conditions: n/a
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-stl-19p-data-sheet section 4.2']
+
+  - id: lidar-temperature
+    sensor: lidar
+    quantity: Operating temperature
+    kind: specified
+    part_model: LD19
+    minimum: -10
+    typical: '25'
+    maximum: 40
+    measured_value: n/a
+    unit: degrees Celsius
+    conditions: n/a
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-ld19-data-sheet section 2.1']
+
+  - id: stl-19p-temperature
+    sensor: lidar
+    quantity: Operating temperature
+    kind: specified
+    part_model: STL-19P
+    minimum: -10
+    typical: '25'
+    maximum: 45
+    measured_value: n/a
+    unit: degrees Celsius
+    conditions: n/a
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-stl-19p-data-sheet section 4.1']
+
+  - id: lidar-life
+    sensor: lidar
+    quantity: Working life
+    kind: specified
+    part_model: LD19
+    minimum: 10000
+    typical: n/a
+    maximum: n/a
+    measured_value: n/a
+    unit: h
+    conditions: n/a
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-ld19-data-sheet section 2.3']
+
+  - id: stl-19p-life
+    sensor: lidar
+    quantity: Working life
+    kind: specified
+    part_model: STL-19P
+    minimum: 10000
+    typical: n/a
+    maximum: n/a
+    measured_value: n/a
+    unit: h
+    conditions: n/a
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: ['source:ldrobot-stl-19p-data-sheet section 4.1']
+
+  - id: lidar-speed-hiwonder
+    sensor: lidar
+    quantity: Turns per second, by Hiwonder
+    kind: specified
+    part_model: LD19
+    minimum: 9.9
+    typical: '10'
+    maximum: 10.1
+    measured_value: n/a
+    unit: Hz
+    conditions: reached within 3 seconds after power-on
+    page: hardware/lidar.md
+    known_by: maker-document
+    evidence: ['source:maker-manual-chapter-1 section 1.8.2.4, page 98']
+
+  - id: lidar-measured-readings-per-turn
+    sensor: lidar
+    quantity: Readings per turn
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 504 (501 to 506)
+    unit: readings
+    conditions: Counted in three recordings of 2026-12-28, 4443 scans
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw", evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan_raw]
+
+  - id: lidar-measured-angle-step
+    sensor: lidar
+    quantity: Angle between two readings
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: '0.716'
+    unit: degrees
+    conditions: Median of 4443 scans of 2026-12-28, as the scan message states it
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw", 'evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan_raw, angle_increment']
+    conflict: The LD19 data sheet states 0.8 degrees at 10 turns per second.
+
+  - id: lidar-measured-readings-per-second
+    sensor: lidar
+    quantity: Distance readings per second
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: about 5000
+    unit: readings per second
+    conditions: 504 readings per turn at about 10 turns per second
+    page: hardware/lidar.md
+    known_by: inferred
+    evidence: ["pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw", 'evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan_raw, scan_time and time_increment', 'source:rospider-2nd-robot-measurements line 119']
+    reason: Worked out from the number of readings in a scan and the time from one scan to the next.
+    conflict: The LD19 data sheet states a fixed 4500 readings per second, so the lidar behaves like another model than the LD19 of the manual; its label has not been read. A student team measured about 5000 on its own ROSpider as well and takes that for the figure of the STL-19P, the model on the maker's product page.
+
+  - id: lidar-measured-scan-rate
+    sensor: lidar
+    quantity: Scans per second
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 10.1 at rest, 9.9 in recordings with walking
+    unit: Hz
+    conditions: 81 scans in 8 seconds on 2026-12-29; 4443 scans in three recordings on 2026-12-28
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: [evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan_raw, "pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw"]
+
+  - id: lidar-measured-missing-behind
+    sensor: lidar
+    quantity: Readings without a distance, 120 to 240 degrees (behind the robot)
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: '99.9'
+    unit: percent
+    conditions: 4443 scans of 2026-12-28
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw"]
+    note: The driver is set to leave out everything between 120 and 240 degrees, so the robot does not see behind itself. Both topics lack this part.
+
+  - id: lidar-measured-missing-elsewhere
+    sensor: lidar
+    quantity: Readings without a distance, in all other directions
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 24 to 26
+    unit: percent
+    conditions: Average of each of three recordings in a home, 4443 scans; mostly while walking
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw"]
+
+  - id: lidar-measured-near
+    sensor: lidar
+    quantity: Readings nearer than 0.2 m
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 12 to 13
+    unit: percent of all readings
+    conditions: "Counted as minus infinity on `/scan`; three recordings of 2026-12-28"
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan"]
+
+  - id: camera-range
+    sensor: depth-camera
+    quantity: Working distance
+    kind: specified
+    part_model: Aurora 930
+    minimum: 150
+    typical: n/a
+    maximum: 3000
+    measured_value: n/a
+    unit: mm
+    conditions: n/a
+    page: hardware/depth-camera.md
+    known_by: part-datasheet
+    evidence: ['source:deptrum-aurora-930-data-sheet section 3']
+
+  - id: camera-range-hiwonder
+    sensor: depth-camera
+    quantity: Working distance, by Hiwonder
+    kind: specified
+    part_model: Aurora930 Pro
+    minimum: 300
+    typical: n/a
+    maximum: 3000
+    measured_value: n/a
+    unit: mm
+    conditions: n/a
+    page: hardware/depth-camera.md
+    known_by: maker-document
+    evidence: ['source:maker-aurora-930-introduction section 1.3', 'source:maker-manual-chapter-1 section 1.8.2.3, page 97']
+
+  - id: camera-accuracy
+    sensor: depth-camera
+    quantity: Accuracy of a distance
+    kind: specified
+    part_model: Aurora 930
+    minimum: n/a
+    typical: '8'
+    maximum: n/a
+    measured_value: n/a
+    unit: mm
+    conditions: at 1 m
+    page: hardware/depth-camera.md
+    known_by: part-datasheet
+    evidence: ['source:deptrum-aurora-930-data-sheet section 3']
+    note: Hiwonder states the same figures for accuracy, precision, lens spacing, supply, power, operating temperature and laser class.
+
+  - id: camera-precision
+    sensor: depth-camera
+    quantity: Precision of a distance
+    kind: specified
+    part_model: Aurora 930
+    minimum: n/a
+    typical: 3 at 0.5 m, 7 at 1 m
+    maximum: n/a
+    measured_value: n/a
+    unit: mm
+    conditions: n/a
+    page: hardware/depth-camera.md
+    known_by: part-datasheet
+    evidence: ['source:deptrum-aurora-930-data-sheet section 3']
+
+  - id: camera-baseline
+    sensor: depth-camera
+    quantity: Baseline (spacing used to work out distances)
+    kind: specified
+    part_model: Aurora 930
+    minimum: n/a
+    typical: '40'
+    maximum: n/a
+    measured_value: n/a
+    unit: mm
+    conditions: n/a
+    page: hardware/depth-camera.md
+    known_by: part-datasheet
+    evidence: ['source:deptrum-aurora-930-data-sheet section 3']
+
+  - id: camera-picture-size
+    sensor: depth-camera
+    quantity: Picture size, all three kinds
+    kind: specified
+    part_model: Aurora 930
+    minimum: n/a
+    typical: 640 x 400
+    maximum: n/a
+    measured_value: n/a
+    unit: pixels
+    conditions: n/a
+    page: hardware/depth-camera.md
+    known_by: part-datasheet
+    evidence: ['source:deptrum-aurora-930-data-sheet section 3']
+
+  - id: camera-picture-size-hiwonder
+    sensor: depth-camera
+    quantity: Picture size, all three kinds, by Hiwonder
+    kind: specified
+    part_model: Aurora930 Pro
+    minimum: n/a
+    typical: 640 x 400 or 320 x 240
+    maximum: n/a
+    measured_value: n/a
+    unit: pixels
+    conditions: n/a
+    page: hardware/depth-camera.md
+    known_by: maker-document
+    evidence: ['source:maker-aurora-930-introduction section 1.3', 'source:maker-manual-chapter-1 section 1.8.2.3, page 98']
+
+  - id: camera-picture-rate
+    sensor: depth-camera
+    quantity: Pictures per second, all three kinds
+    kind: specified
+    part_model: Aurora 930
+    minimum: n/a
+    typical: '12'
+    maximum: n/a
+    measured_value: n/a
+    unit: Hz
+    conditions: 640 x 400
+    page: hardware/depth-camera.md
+    known_by: part-datasheet
+    evidence: ['source:deptrum-aurora-930-data-sheet section 3']
+
+  - id: camera-picture-rate-hiwonder
+    sensor: depth-camera
+    quantity: Pictures per second, all three kinds, by Hiwonder
+    kind: specified
+    part_model: Aurora930 Pro
+    minimum: 5
+    typical: n/a
+    maximum: 15
+    measured_value: n/a
+    unit: Hz
+    conditions: n/a
+    page: hardware/depth-camera.md
+    known_by: maker-document
+    evidence: ['source:maker-aurora-930-introduction section 1.3', 'source:maker-manual-chapter-1 section 1.8.2.3, page 98']
+
+  - id: camera-picture-rate-choices
+    sensor: depth-camera
+    quantity: Pictures per second that can be set
+    kind: specified
+    part_model: Aurora 930
+    minimum: n/a
+    typical: 5, 10, 12 or 15
+    maximum: n/a
+    measured_value: n/a
+    unit: Hz
+    conditions: Set for the infrared picture; the color picture follows
+    page: hardware/depth-camera.md
+    known_by: part-datasheet
+    evidence: ['source:deptrum-aurora-900-sdk-guide section 5.2.12']
+    note: The maker's launch file asks for 15. The measured rate is lower.
+
+  - id: camera-field-of-view
+    sensor: depth-camera
+    quantity: Field of view, all three kinds
+    kind: specified
+    part_model: Aurora 930
+    minimum: n/a
+    typical: 70 across, 48 up and down, each +-3
+    maximum: n/a
+    measured_value: n/a
+    unit: degrees
+    conditions: n/a
+    page: hardware/depth-camera.md
+    known_by: part-datasheet
+    evidence: ['source:deptrum-aurora-930-data-sheet section 3', 'source:deptrum-aurora-930-data-sheet section 4']
+    note: The drawing in section 4 of the same data sheet shows 74 across and 51 up and down for both lenses, which is what the examined camera's calibration gives.
+
+  - id: camera-field-of-view-hiwonder
+    sensor: depth-camera
+    quantity: Field of view, all three kinds, by Hiwonder
+    kind: specified
+    part_model: Aurora930 Pro
+    minimum: n/a
+    typical: 71 across, 46 up and down
+    maximum: n/a
+    measured_value: n/a
+    unit: degrees
+    conditions: n/a
+    page: hardware/depth-camera.md
+    known_by: maker-document
+    evidence: ['source:maker-aurora-930-introduction section 1.3', 'source:maker-manual-chapter-1 section 1.8.2.3, page 98']
+
+  - id: camera-ambient-light
+    sensor: depth-camera
+    quantity: Ambient light
+    kind: specified
+    part_model: Aurora 930
+    minimum: 3
+    typical: n/a
+    maximum: 80000
+    measured_value: n/a
+    unit: lx
+    conditions: n/a
+    page: hardware/depth-camera.md
+    known_by: part-datasheet
+    evidence: ['source:deptrum-aurora-930-data-sheet section 3']
+
+  - id: camera-ambient-light-hiwonder
+    sensor: depth-camera
+    quantity: Ambient light, by Hiwonder's robot manual
+    kind: specified
+    part_model: Aurora930 Pro
+    minimum: 3
+    typical: n/a
+    maximum: 6000
+    measured_value: n/a
+    unit: lx
+    conditions: n/a
+    page: hardware/depth-camera.md
+    known_by: maker-document
+    evidence: ['source:maker-manual-chapter-1 section 1.8.2.3, page 97', 'source:maker-depth-camera-introduction page 3', 'source:maker-aurora-930-introduction section 1.3']
+    note: Hiwonder's two other descriptions of the camera state 3 to 80000 lx, as the manufacturer does.
+
+  - id: camera-supply-voltage
+    sensor: depth-camera
+    quantity: Supply voltage
+    kind: specified
+    part_model: Aurora 930
+    minimum: 4.5
+    typical: '5'
+    maximum: 5.5
+    measured_value: n/a
+    unit: V
+    conditions: from a supply that can give 1.5 A
+    page: hardware/depth-camera.md
+    known_by: part-datasheet
+    evidence: ['source:deptrum-aurora-930-data-sheet section 3']
+
+  - id: camera-power
+    sensor: depth-camera
+    quantity: Average power
+    kind: specified
+    part_model: Aurora 930
+    minimum: n/a
+    typical: n/a
+    maximum: 1.6
+    measured_value: n/a
+    unit: W
+    conditions: n/a
+    page: hardware/depth-camera.md
+    known_by: part-datasheet
+    evidence: ['source:deptrum-aurora-930-data-sheet section 3']
+
+  - id: camera-temperature
+    sensor: depth-camera
+    quantity: Operating temperature
+    kind: specified
+    part_model: Aurora 930
+    minimum: -10
+    typical: n/a
+    maximum: 55
+    measured_value: n/a
+    unit: degrees Celsius
+    conditions: n/a
+    page: hardware/depth-camera.md
+    known_by: part-datasheet
+    evidence: ['source:deptrum-aurora-930-data-sheet section 3']
+
+  - id: camera-humidity-hiwonder
+    sensor: depth-camera
+    quantity: Operating humidity, by Hiwonder
+    kind: specified
+    part_model: Aurora930 Pro
+    minimum: 0
+    typical: n/a
+    maximum: 95
+    measured_value: n/a
+    unit: percent
+    conditions: without condensation
+    page: hardware/depth-camera.md
+    known_by: maker-document
+    evidence: ['source:maker-manual-chapter-1 section 1.8.2.3, page 97']
+
+  - id: camera-laser-class
+    sensor: depth-camera
+    quantity: Laser safety class
+    kind: specified
+    part_model: Aurora 930
+    minimum: n/a
+    typical: Class 1
+    maximum: n/a
+    measured_value: n/a
+    unit: n/a
+    conditions: n/a
+    page: hardware/depth-camera.md
+    known_by: part-datasheet
+    evidence: ['source:deptrum-aurora-930-data-sheet section 3']
+
+  - id: camera-measured-sizes
+    sensor: depth-camera
+    quantity: Picture sizes that the camera offers
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 320 x 200, 480 x 300, 640 x 400
+    unit: pixels
+    conditions: Listed by the driver when it was started on 2026-12-28; the sizes are numbered 0 to 2, and 2 is in use
+    page: hardware/depth-camera.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, camera-restarted.log, the list \"device supported frame_mode\""]
+    conflict: Hiwonder's page on the camera and its manual name 320 x 240 as the second size.
+
+  - id: camera-measured-rate
+    sensor: depth-camera
+    quantity: Pictures per second
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 13.5 at rest; 10.5 to 10.6 in recordings with walking
+    unit: Hz
+    conditions: "From the time stamps in the pictures: 134 color pictures in 10 seconds, and 1566 and 1693 in two walks, all on 2026-12-28"
+    page: hardware/depth-camera.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, probe-pictures-2, time stamps of the pictures", "pending: reading of 2026-12-28, recorded pictures of walks 2 and 3, their time stamps"]
+    note: Single gaps lasted up to 1.0 s. Color and depth pictures come in pairs with the same time stamp.
+
+  - id: camera-measured-fov-color
+    sensor: depth-camera
+    quantity: Field of view of the color picture
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: about 75 across, 51 up and down
+    unit: degrees
+    conditions: Lens distortion not taken into account
+    page: hardware/depth-camera.md
+    known_by: inferred
+    evidence: [evidence/2026-12-29-computer-and-container/ros-graph.json topic /depth_cam/rgb/camera_info]
+    reason: Worked out from the focal length in the calibration that the camera reports and the size of the picture.
+    conflict: The table in the manufacturer's data sheet states 70 across and 48 up and down, each +-3 degrees; the drawing in section 4 of the same data sheet shows 74 and 51.
+
+  - id: camera-measured-fov-depth
+    sensor: depth-camera
+    quantity: Field of view of the depth picture
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: about 74 across, 51 up and down
+    unit: degrees
+    conditions: Lens distortion not taken into account
+    page: hardware/depth-camera.md
+    known_by: inferred
+    evidence: [evidence/2026-12-29-computer-and-container/ros-graph.json topic /depth_cam/depth/camera_info]
+    reason: Worked out from the focal length in the calibration that the camera reports and the size of the picture.
+    conflict: The table in the manufacturer's data sheet states 70 across and 48 up and down, each +-3 degrees; the drawing in section 4 of the same data sheet shows 74 and 51.
+
+  - id: camera-measured-lens-spacing
+    sensor: depth-camera
+    quantity: Distance between the infrared and the color lens
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: about 10
+    unit: mm
+    conditions: From the calibration that the driver printed on 2026-12-28
+    page: hardware/depth-camera.md
+    known_by: inferred
+    evidence: ["pending: reading of 2026-12-28, camera-restarted.log, \"Ir to Rgb Extrinsic\"", "source:deptrum-aurora-930-ros2-driver-source src/camera_parameters.cc function PublishDepthToRgbTf"]
+    reason: The driver prints the shift between the two lenses without a unit. Its source divides the same numbers by 1000 for a message that is in meters, so they are millimeters.
+    note: The maker's launch file nevertheless puts the frames of the two pictures at the same point.
+
+  - id: camera-measured-missing
+    sensor: depth-camera
+    quantity: Pixels without a distance
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 65 and 67 on average (50 to 79 in single pictures)
+    unit: percent
+    conditions: Two walks through a home on 2026-12-28, 327 pictures, pixels with the value 0
+    page: hardware/depth-camera.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, recorded pictures of walks 2 and 3, depth values, every tenth picture"]
+
+  - id: camera-measured-range
+    sensor: depth-camera
+    quantity: Smallest and largest distance given
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 489 and 4000
+    unit: mm
+    conditions: The same pictures; not a test of the limits. The unit is the one that the camera manufacturer's guide states
+    page: hardware/depth-camera.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, recorded pictures of walks 2 and 3, depth values, every tenth picture", 'source:deptrum-aurora-900-sdk-guide section 4.3']
+    note: Values above 3000, the end of the stated working distance, do occur; 4000 is where the driver is set to cut off.
+
+  - id: imu-acceleration-ranges
+    sensor: imu
+    quantity: Selectable ranges, acceleration
+    kind: specified
+    part_model: QMI8658A
+    minimum: n/a
+    typical: +-2, +-4, +-8, +-16
+    maximum: n/a
+    measured_value: n/a
+    unit: g
+    conditions: n/a
+    page: hardware/imu.md
+    known_by: part-datasheet
+    evidence: ['source:qst-qmi8658a-data-sheet table 8']
+
+  - id: imu-turning-ranges
+    sensor: imu
+    quantity: Selectable ranges, turning rate
+    kind: specified
+    part_model: QMI8658A
+    minimum: n/a
+    typical: +-16, +-32, +-64, +-128, +-256, +-512, +-1024, +-2048
+    maximum: n/a
+    measured_value: n/a
+    unit: degrees per second
+    conditions: n/a
+    page: hardware/imu.md
+    known_by: part-datasheet
+    evidence: ['source:qst-qmi8658a-data-sheet table 9']
+
+  - id: imu-resolution
+    sensor: imu
+    quantity: Resolution
+    kind: specified
+    part_model: QMI8658A
+    minimum: n/a
+    typical: '16'
+    maximum: n/a
+    measured_value: n/a
+    unit: bits
+    conditions: n/a
+    page: hardware/imu.md
+    known_by: part-datasheet
+    evidence: ['source:qst-qmi8658a-data-sheet table 8']
+
+  - id: imu-acceleration-noise
+    sensor: imu
+    quantity: Noise, acceleration
+    kind: specified
+    part_model: QMI8658A
+    minimum: n/a
+    typical: '150'
+    maximum: n/a
+    measured_value: n/a
+    unit: ug per square root of Hz
+    conditions: 1.8 V supply, 25 degrees Celsius, high-resolution mode
+    page: hardware/imu.md
+    known_by: part-datasheet
+    evidence: ['source:qst-qmi8658a-data-sheet table 8']
+
+  - id: imu-turning-noise
+    sensor: imu
+    quantity: Noise, turning rate
+    kind: specified
+    part_model: QMI8658A
+    minimum: n/a
+    typical: '13'
+    maximum: n/a
+    measured_value: n/a
+    unit: mdps per square root of Hz
+    conditions: 1.8 V supply, 25 degrees Celsius, high-resolution mode, up to 896.8 readings per second
+    page: hardware/imu.md
+    known_by: part-datasheet
+    evidence: ['source:qst-qmi8658a-data-sheet table 9']
+    note: mdps is thousandths of a degree per second.
+
+  - id: imu-acceleration-offset
+    sensor: imu
+    quantity: Offset, acceleration
+    kind: specified
+    part_model: QMI8658A
+    minimum: n/a
+    typical: +-100
+    maximum: n/a
+    measured_value: n/a
+    unit: mg
+    conditions: 1.8 V supply, 25 degrees Celsius, chip on a board
+    page: hardware/imu.md
+    known_by: part-datasheet
+    evidence: ['source:qst-qmi8658a-data-sheet table 8']
+
+  - id: imu-turning-offset
+    sensor: imu
+    quantity: Offset, turning rate
+    kind: specified
+    part_model: QMI8658A
+    minimum: n/a
+    typical: +-10
+    maximum: n/a
+    measured_value: n/a
+    unit: degrees per second
+    conditions: 1.8 V supply, 25 degrees Celsius, chip on a board
+    page: hardware/imu.md
+    known_by: part-datasheet
+    evidence: ['source:qst-qmi8658a-data-sheet table 9']
+
+  - id: imu-acceleration-scale-error
+    sensor: imu
+    quantity: Error of the scale, acceleration
+    kind: specified
+    part_model: QMI8658A
+    minimum: n/a
+    typical: +-1
+    maximum: n/a
+    measured_value: n/a
+    unit: percent
+    conditions: 1.8 V supply, 25 degrees Celsius, chip on a board
+    page: hardware/imu.md
+    known_by: part-datasheet
+    evidence: ['source:qst-qmi8658a-data-sheet table 8']
+
+  - id: imu-turning-scale-error
+    sensor: imu
+    quantity: Error of the scale, turning rate
+    kind: specified
+    part_model: QMI8658A
+    minimum: n/a
+    typical: +-1.5
+    maximum: n/a
+    measured_value: n/a
+    unit: percent
+    conditions: 1.8 V supply, 25 degrees Celsius, chip on a board
+    page: hardware/imu.md
+    known_by: part-datasheet
+    evidence: ['source:qst-qmi8658a-data-sheet table 9']
+    note: The first page of the same data sheet says +-3 percent.
+
+  - id: imu-acceleration-offset-drift
+    sensor: imu
+    quantity: Change of the offset with temperature, acceleration
+    kind: specified
+    part_model: QMI8658A
+    minimum: n/a
+    typical: +-0.7
+    maximum: n/a
+    measured_value: n/a
+    unit: mg per degree Celsius
+    conditions: -40 to 85 degrees Celsius
+    page: hardware/imu.md
+    known_by: part-datasheet
+    evidence: ['source:qst-qmi8658a-data-sheet table 8']
+
+  - id: imu-turning-offset-drift
+    sensor: imu
+    quantity: Change of the offset with temperature, turning rate
+    kind: specified
+    part_model: QMI8658A
+    minimum: n/a
+    typical: +-0.035 for x and y, +-0.01 for z
+    maximum: n/a
+    measured_value: n/a
+    unit: degrees per second per degree Celsius
+    conditions: -40 to 85 degrees Celsius
+    page: hardware/imu.md
+    known_by: part-datasheet
+    evidence: ['source:qst-qmi8658a-data-sheet table 9']
+
+  - id: imu-output-rates
+    sensor: imu
+    quantity: Selectable output rates
+    kind: specified
+    part_model: QMI8658A
+    minimum: n/a
+    typical: 28.0, 56.1, 112.1, 224.2, 448.4, 896.8, 1793.6, 3587.2, 7174.4
+    maximum: n/a
+    measured_value: n/a
+    unit: Hz
+    conditions: n/a
+    page: hardware/imu.md
+    known_by: part-datasheet
+    evidence: ['source:qst-qmi8658a-data-sheet table 13']
+    note: The control board sets the rate 112.1; about 114 readings a second were counted.
+
+  - id: imu-bandwidth-as-set
+    sensor: imu
+    quantity: Bandwidth (faster changes are smoothed out) with the filters that the control board sets
+    kind: specified
+    part_model: QMI8658A
+    minimum: n/a
+    typical: 3.0 for acceleration, 15.0 for turning rate
+    maximum: n/a
+    measured_value: n/a
+    unit: Hz
+    conditions: output rate 112.1 Hz, both sensors on, filter mode 0 for acceleration and mode 3 for turning rate
+    page: hardware/imu.md
+    known_by: part-datasheet
+    evidence: ['source:qst-qmi8658a-data-sheet table 12', 'source:qst-qmi8658a-data-sheet table 14', 'source:maker-control-board-firmware address 0x0800E9A2', 'source:maker-control-board-firmware address 0x0800E774']
+    note: The figures are the data sheet's for these modes; that these modes are set is read from the control board's firmware file. Nothing was measured.
+
+  - id: imu-supply-voltage
+    sensor: imu
+    quantity: Supply voltage
+    kind: specified
+    part_model: QMI8658A
+    minimum: 1.71
+    typical: '1.8'
+    maximum: 3.6
+    measured_value: n/a
+    unit: V
+    conditions: n/a
+    page: hardware/imu.md
+    known_by: part-datasheet
+    evidence: ['source:qst-qmi8658a-data-sheet table 6']
+
+  - id: imu-temperature
+    sensor: imu
+    quantity: Operating temperature
+    kind: specified
+    part_model: QMI8658A
+    minimum: -40
+    typical: n/a
+    maximum: 85
+    measured_value: n/a
+    unit: degrees Celsius
+    conditions: n/a
+    page: hardware/imu.md
+    known_by: part-datasheet
+    evidence: ['source:qst-qmi8658a-data-sheet page 1']
+
+  - id: imu-measured-turning-offset
+    sensor: imu
+    quantity: Offset of the turning rate, x, y, z
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: -5.15, 3.26, -0.33
+    unit: degrees per second
+    conditions: At rest, robot's programs stopped, 3.5 seconds (401 readings) on 2026-12-28, straight from the control board
+    page: hardware/imu.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest"]
+    note: A reading 12 minutes earlier gave the same within 0.02. The offset belongs to this unit; another robot will have another.
+
+  - id: imu-measured-turning-spread
+    sensor: imu
+    quantity: Spread of the turning rate at rest, x, y, z
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 0.045, 0.046, 0.044
+    unit: degrees per second
+    conditions: At rest, robot's programs stopped, 3.5 seconds (401 readings) on 2026-12-28, straight from the control board; standard deviation
+    page: hardware/imu.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest"]
+
+  - id: imu-measured-acceleration
+    sensor: imu
+    quantity: Acceleration at rest, x, y, z
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: -0.011, 0.057, 1.001
+    unit: g
+    conditions: At rest, robot's programs stopped, 3.5 seconds (401 readings) on 2026-12-28, straight from the control board
+    page: hardware/imu.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest"]
+    note: Holds both the offset of the chip and any tilt of the robot; the two were not separated.
+
+  - id: imu-measured-acceleration-spread
+    sensor: imu
+    quantity: Spread of the acceleration at rest, x, y, z
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 0.0002, 0.0002, 0.0002
+    unit: g
+    conditions: At rest, robot's programs stopped, 3.5 seconds (401 readings) on 2026-12-28, straight from the control board; standard deviation
+    page: hardware/imu.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest"]
+
+  - id: imu-measured-step
+    sensor: imu
+    quantity: Smallest step, turning rate and acceleration
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 1/512 degrees per second and 1/8192 g
+    unit: n/a
+    conditions: All 16734 raw readings of three walks on 2026-12-28 are whole multiples of these steps
+    page: hardware/imu.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /ros_robot_controller/imu_raw"]
+    note: With 16-bit values these are the steps of the ranges +-64 degrees per second and +-4 g, which the control board's firmware file sets.
+
+  - id: imu-measured-fastest-turn
+    sensor: imu
+    quantity: Fastest turning seen while walking, x, y, z
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 22.0, 22.8, 44.9
+    unit: degrees per second
+    conditions: Largest raw reading without its sign in three walks on 2026-12-28, 16734 readings; the resting offset is still in it
+    page: hardware/imu.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /ros_robot_controller/imu_raw"]
+    note: The range ends at 64 degrees per second. Walking did not reach it; turning the robot by hand can.
+
+  - id: imu-measured-walk-turning
+    sensor: imu
+    quantity: Shaking of the turning rate while walking, x, y, z
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 0.048 to 0.051, 0.059 to 0.061, 0.081 to 0.084
+    unit: rad/s
+    conditions: Robot walking straight ahead, about 6500 readings of the topic in three walks on 2026-12-28; standard deviation of each walk
+    page: hardware/imu.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /ros_robot_controller/imu_raw between walk_out_begin and walk_out_end"]
+
+  - id: imu-measured-walk-acceleration
+    sensor: imu
+    quantity: Shaking of the acceleration while walking, x, y, z
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 0.05 to 0.06, 0.27 to 0.29, 0.10
+    unit: m/s2
+    conditions: Robot walking straight ahead, about 6500 readings of the topic in three walks on 2026-12-28; standard deviation of each walk
+    page: hardware/imu.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /ros_robot_controller/imu_raw between walk_out_begin and walk_out_end"]
+
+  - id: battery-voltage-measured-spread
+    sensor: battery-voltage
+    quantity: Agreement with the voltages that the servos report
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 11031 on the board; 11000 to 11178 at the servos
+    unit: mV
+    conditions: Read one after the other on 2026-12-28, robot standing, programs stopped; no meter was used
+    page: hardware/sensors.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, battery_mv and voltage_mv"]
+
+  - id: battery-voltage-reference-error
+    sensor: battery-voltage
+    quantity: Error from the voltage reference and the two resistors
+    kind: specified
+    part_model: STM32F407 and the resistors R26 and R27
+    minimum: n/a
+    typical: n/a
+    maximum: 4.3
+    measured_value: n/a
+    unit: percent, either way
+    conditions: worst case; -40 to 105 degrees Celsius
+    page: hardware/sensors.md
+    known_by: inferred
+    evidence: ['source:st-stm32f407-data-sheet table 72', 'source:maker-schematic sheet 2, R26 and R27', 'source:maker-control-board-firmware address 0x0800F028']
+    reason: The firmware takes the chip's internal reference as exactly 1.21 V, while the chip's data sheet allows 1.18 to 1.24 V, which is 2.5 percent. Two resistors of 1 percent add up to 1.8 percent. The error of the converter itself is left out.
+    note: The report has not been compared with a meter.
+
+  - id: servo-position-scale-hx-35h
+    sensor: servo-position
+    quantity: Position range, HX-35H
+    kind: specified
+    part_model: HX-35H
+    minimum: 0
+    typical: 1000 counts are 240 degrees, so 1 count is 0.24 degrees
+    maximum: 1000
+    measured_value: n/a
+    unit: counts
+    conditions: n/a
+    page: hardware/sensors.md
+    known_by: maker-document
+    evidence: ['source:maker-hx-35h-user-manual section 2']
+
+  - id: servo-position-accuracy-hx-35h
+    sensor: servo-position
+    quantity: Accuracy, HX-35H
+    kind: specified
+    part_model: HX-35H
+    minimum: n/a
+    typical: '0.3'
+    maximum: n/a
+    measured_value: n/a
+    unit: degrees
+    conditions: The manual does not say whether this is the accuracy of the reading or of reaching a position
+    page: hardware/sensors.md
+    known_by: maker-document
+    evidence: ['source:maker-hx-35h-user-manual section 2']
+
+  - id: servo-position-scale-hts-20h
+    sensor: servo-position
+    quantity: Position range, HTS-20H
+    kind: specified
+    part_model: HTS-20H
+    minimum: 0
+    typical: 1000 counts are 240 degrees, so 1 count is 0.24 degrees
+    maximum: 1000
+    measured_value: n/a
+    unit: counts
+    conditions: n/a
+    page: hardware/sensors.md
+    known_by: maker-document
+    evidence: ['source:maker-hts-20h-user-manual section 2']
+
+  - id: servo-position-accuracy-hts-20h
+    sensor: servo-position
+    quantity: Accuracy, HTS-20H
+    kind: specified
+    part_model: HTS-20H
+    minimum: n/a
+    typical: '0.2'
+    maximum: n/a
+    measured_value: n/a
+    unit: degrees
+    conditions: The manual does not say whether this is the accuracy of the reading or of reaching a position
+    page: hardware/sensors.md
+    known_by: maker-document
+    evidence: ['source:maker-hts-20h-user-manual section 2']
+
+  - id: servo-position-scale-hx-12h
+    sensor: servo-position
+    quantity: Position range, HX-12H
+    kind: specified
+    part_model: HX-12H
+    minimum: 0
+    typical: 1000 counts are 240 degrees, so 1 count is 0.24 degrees
+    maximum: 1000
+    measured_value: n/a
+    unit: counts
+    conditions: n/a
+    page: hardware/sensors.md
+    known_by: maker-document
+    evidence: ['source:maker-hx-12h-user-manual section 2.1']
+
+  - id: servo-position-accuracy-hx-12h
+    sensor: servo-position
+    quantity: Accuracy, HX-12H
+    kind: specified
+    part_model: HX-12H
+    minimum: n/a
+    typical: '0.3'
+    maximum: n/a
+    measured_value: n/a
+    unit: degrees
+    conditions: The manual does not say whether this is the accuracy of the reading or of reaching a position
+    page: hardware/sensors.md
+    known_by: maker-document
+    evidence: ['source:maker-hx-12h-user-manual section 2.1']
+
+  - id: servo-temperature-accuracy
+    sensor: servo-temperature
+    quantity: Accuracy of the temperature reading
+    kind: specified
+    part_model: n/a
+    minimum: n/a
+    typical: {unknown: ask-maker, note: no document of the servos states it}
+    maximum: n/a
+    measured_value: n/a
+    unit: degrees Celsius
+    conditions: n/a
+    page: hardware/sensors.md
+    known_by: unknown
+    find_by: ask-maker
+
+  - id: servo-voltage-accuracy
+    sensor: servo-voltage
+    quantity: Accuracy of the voltage reading
+    kind: specified
+    part_model: n/a
+    minimum: n/a
+    typical: {unknown: ask-maker, note: no document of the servos states it}
+    maximum: n/a
+    measured_value: n/a
+    unit: mV
+    conditions: n/a
+    page: hardware/sensors.md
+    known_by: unknown
+    find_by: ask-maker
+
+  - id: computer-cpu-therm-limits
+    sensor: computer-cpu-therm
+    quantity: Temperatures at which the computer protects itself
+    kind: specified
+    part_model: Jetson Nano
+    minimum: n/a
+    typical: 97.0 slows down by software, 100.5 slows down by hardware, 102.0 shuts down, 102.5 is cut off
+    maximum: n/a
+    measured_value: n/a
+    unit: degrees Celsius
+    conditions: n/a
+    page: hardware/sensors.md
+    known_by: part-datasheet
+    evidence: ['source:nvidia-jetson-nano-power-guide section "Thermal Specifications"', "pending: reading of 2026-12-29, kernel-messages.txt, the lines of tegra_soctherm on cpu"]
+    note: When it starts, the examined computer reports the same two hardware limits.
+
+  - id: computer-gpu-therm-limits
+    sensor: computer-gpu-therm
+    quantity: Temperatures at which the computer protects itself
+    kind: specified
+    part_model: Jetson Nano
+    minimum: n/a
+    typical: 97.5 slows down by software, 101.0 slows down by hardware, 102.5 shuts down, 103.0 is cut off
+    maximum: n/a
+    measured_value: n/a
+    unit: degrees Celsius
+    conditions: n/a
+    page: hardware/sensors.md
+    known_by: part-datasheet
+    evidence: ['source:nvidia-jetson-nano-power-guide section "Thermal Specifications"']
+
+  - id: computer-pmic-die-limit
+    sensor: computer-pmic-die
+    quantity: Temperature at which the computer is cut off
+    kind: specified
+    part_model: Jetson Nano
+    minimum: n/a
+    typical: '120'
+    maximum: n/a
+    measured_value: n/a
+    unit: degrees Celsius
+    conditions: n/a
+    page: hardware/sensors.md
+    known_by: part-datasheet
+    evidence: ['source:nvidia-jetson-nano-power-guide section "Thermal Specifications"']
+
+  - id: computer-temperature-measured-step
+    sensor: computer-cpu-therm
+    quantity: Smallest step of the reading
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: '0.5'
+    unit: degrees Celsius
+    conditions: All readings of the four processor temperatures on 2026-12-28
+    page: hardware/sensors.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, jetson-sensors.csv of all six runs"]
+
+  - id: computer-power-monitor-voltage-range
+    sensor: computer-power-monitor
+    quantity: Voltage it can measure
+    kind: specified
+    part_model: INA3221
+    minimum: 0
+    typical: n/a
+    maximum: 26
+    measured_value: n/a
+    unit: V
+    conditions: n/a
+    page: hardware/sensors.md
+    known_by: part-datasheet
+    evidence: ['source:ti-ina3221-data-sheet section 6.5']
+
+  - id: computer-power-monitor-voltage-step
+    sensor: computer-power-monitor
+    quantity: Smallest step, voltage
+    kind: specified
+    part_model: INA3221
+    minimum: n/a
+    typical: '8'
+    maximum: n/a
+    measured_value: n/a
+    unit: mV
+    conditions: n/a
+    page: hardware/sensors.md
+    known_by: part-datasheet
+    evidence: ['source:ti-ina3221-data-sheet section 6.5']
+
+  - id: computer-power-monitor-voltage-offset
+    sensor: computer-power-monitor
+    quantity: Offset, voltage
+    kind: specified
+    part_model: INA3221
+    minimum: -16
+    typical: +-8
+    maximum: 16
+    measured_value: n/a
+    unit: mV
+    conditions: n/a
+    page: hardware/sensors.md
+    known_by: part-datasheet
+    evidence: ['source:ti-ina3221-data-sheet section 6.5']
+
+  - id: computer-power-monitor-current-step
+    sensor: computer-power-monitor
+    quantity: Smallest step of the voltage across the resistor in which it measures current
+    kind: specified
+    part_model: INA3221
+    minimum: n/a
+    typical: '40'
+    maximum: n/a
+    measured_value: n/a
+    unit: uV
+    conditions: n/a
+    page: hardware/sensors.md
+    known_by: part-datasheet
+    evidence: ['source:ti-ina3221-data-sheet section 6.5']
+
+  - id: computer-power-monitor-current-offset
+    sensor: computer-power-monitor
+    quantity: Offset of the voltage across that resistor
+    kind: specified
+    part_model: INA3221
+    minimum: -80
+    typical: +-40
+    maximum: 80
+    measured_value: n/a
+    unit: uV
+    conditions: n/a
+    page: hardware/sensors.md
+    known_by: part-datasheet
+    evidence: ['source:ti-ina3221-data-sheet section 6.5']
+
+  - id: computer-power-monitor-gain-error
+    sensor: computer-power-monitor
+    quantity: Error of the scale, voltage and current
+    kind: specified
+    part_model: INA3221
+    minimum: n/a
+    typical: '0.1'
+    maximum: 0.25
+    measured_value: n/a
+    unit: percent
+    conditions: The resistor adds its own error to the current
+    page: hardware/sensors.md
+    known_by: part-datasheet
+    evidence: ['source:ti-ina3221-data-sheet section 6.5']
+
+  - id: wonderecho-pro-loudspeaker
+    sensor: wonderecho-pro-microphone
+    quantity: Loudspeaker power
+    kind: specified
+    part_model: WonderEcho Pro
+    minimum: n/a
+    typical: 3.0 per channel into 4 ohms
+    maximum: n/a
+    measured_value: n/a
+    unit: W
+    conditions: n/a
+    page: hardware/sound.md
+    known_by: maker-document
+    evidence: ['source:maker-wonderecho-pro-overview section 10.1.2', 'source:maker-wonderecho-pro-introduction page 2']
+
+  - id: wonderecho-pro-supply
+    sensor: wonderecho-pro-microphone
+    quantity: Supply voltage
+    kind: specified
+    part_model: WonderEcho Pro
+    minimum: n/a
+    typical: '5'
+    maximum: n/a
+    measured_value: n/a
+    unit: V
+    conditions: n/a
+    page: hardware/sound.md
+    known_by: maker-document
+    evidence: ['source:maker-wonderecho-pro-overview section 10.1.2', 'source:maker-wonderecho-pro-introduction page 2']
+
+  - id: wonderecho-pro-interface
+    sensor: wonderecho-pro-microphone
+    quantity: Connection
+    kind: specified
+    part_model: WonderEcho Pro
+    minimum: n/a
+    typical: USB 2.0, works without a special driver
+    maximum: n/a
+    measured_value: n/a
+    unit: n/a
+    conditions: n/a
+    page: hardware/sound.md
+    known_by: maker-document
+    evidence: ['source:maker-wonderecho-pro-overview section 10.1.2', 'source:maker-wonderecho-pro-introduction page 1']
+
+  - id: six-microphone-array-coverage
+    sensor: six-microphone-array
+    quantity: Directions it hears
+    kind: specified
+    part_model: n/a
+    minimum: n/a
+    typical: 360, with six microphones in one plane
+    maximum: n/a
+    measured_value: n/a
+    unit: degrees
+    conditions: n/a
+    page: hardware/sound.md
+    known_by: maker-document
+    evidence: ['source:maker-manual-chapter-1 section 1.8.2.5, page 99']
+
+  - id: six-microphone-array-distance
+    sensor: six-microphone-array
+    quantity: Distance from which it picks up speech
+    kind: specified
+    part_model: R818 board with ring of six microphones
+    minimum: n/a
+    typical: n/a
+    maximum: 10
+    measured_value: n/a
+    unit: m
+    conditions: n/a
+    page: hardware/sound.md
+    known_by: maker-document
+    evidence: ['source:maker-ring-microphone-lesson page 9']
+
+  - id: six-microphone-array-supply
+    sensor: six-microphone-array
+    quantity: Supply voltage
+    kind: specified
+    part_model: R818 board with ring of six microphones
+    minimum: 4.75
+    typical: '5'
+    maximum: 5.25
+    measured_value: n/a
+    unit: V
+    conditions: n/a
+    page: hardware/sound.md
+    known_by: maker-document
+    evidence: ['source:maker-ring-microphone-lesson page 7']
+
+  - id: six-microphone-array-current
+    sensor: six-microphone-array
+    quantity: Supply current
+    kind: specified
+    part_model: R818 board with ring of six microphones
+    minimum: 250
+    typical: '300'
+    maximum: 400
+    measured_value: n/a
+    unit: mA
+    conditions: n/a
+    page: hardware/sound.md
+    known_by: maker-document
+    evidence: ['source:maker-ring-microphone-lesson page 7']
+
+  - id: six-microphone-array-noise
+    sensor: six-microphone-array
+    quantity: Signal-to-noise ratio of a microphone
+    kind: specified
+    part_model: SPA1687LR5H-1, the microphone on the ring
+    minimum: n/a
+    typical: '65'
+    maximum: n/a
+    measured_value: n/a
+    unit: dB
+    conditions: n/a
+    page: hardware/sound.md
+    known_by: maker-document
+    evidence: ['source:maker-ring-microphone-lesson page 10']
+
+  - id: usb-camera-picture
+    sensor: usb-camera
+    quantity: Largest picture and its rate
+    kind: specified
+    part_model: Hiwonder's USB cameras
+    minimum: n/a
+    typical: 640 x 480 at 30 pictures per second
+    maximum: n/a
+    measured_value: n/a
+    unit: pixels
+    conditions: format YUY2
+    page: hardware/sensors.md
+    known_by: maker-document
+    evidence: ['source:maker-usb-camera-introduction pages 2 and 3']
+
+  - id: usb-camera-field-of-view
+    sensor: usb-camera
+    quantity: Field of view, corner to corner
+    kind: specified
+    part_model: Hiwonder's USB cameras
+    minimum: n/a
+    typical: 70, 130 or 170, by lens
+    maximum: n/a
+    measured_value: n/a
+    unit: degrees
+    conditions: n/a
+    page: hardware/sensors.md
+    known_by: maker-document
+    evidence: ['source:maker-usb-camera-introduction page 1']
+    note: Hiwonder sells the camera with three lenses and recommends the one of 170 degrees for robot arms. It does not say which the Starter kit has.
+
+  - id: usb-camera-nearest
+    sensor: usb-camera
+    quantity: Distance of objects
+    kind: specified
+    part_model: Hiwonder's USB cameras
+    minimum: 30
+    typical: n/a
+    maximum: n/a
+    measured_value: n/a
+    unit: cm
+    conditions: fixed focus, which can be changed by turning the lens
+    page: hardware/sensors.md
+    known_by: maker-document
+    evidence: ['source:maker-usb-camera-introduction page 2']
+
+  - id: usb-camera-supply
+    sensor: usb-camera
+    quantity: Supply voltage
+    kind: specified
+    part_model: Hiwonder's USB cameras
+    minimum: 4.75
+    typical: '5'
+    maximum: 5.25
+    measured_value: n/a
+    unit: V
+    conditions: fed through its USB cable
+    page: hardware/sensors.md
+    known_by: maker-document
+    evidence: ['source:maker-usb-camera-introduction page 2']
+    note: The document states 5 V, 5 percent either way.

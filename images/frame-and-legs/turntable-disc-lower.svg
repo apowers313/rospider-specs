@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 738" width="900" height="738" font-family="sans-serif" font-size="13">
+<title>Lower turntable disc: flat faces and cross-sections</title>
+<desc>Measured from the shapes in the maker's robot model (Hiwonder/ROSpider, MIT License), not from a real part. Every panel is a map of two coordinates in millimeters of the frame base_link. The path data inside each panel is in millimeters.</desc>
+<rect width="900" height="738" fill="#ffffff"/>
+<text x="14" y="24" font-size="17" font-weight="bold" fill="#111111">Lower turntable disc, 1.5 mm thick, coordinates of base_link in mm</text>
+<text x="14" y="56" font-weight="bold" fill="#111111">Face 1: z = 75.08</text><text x="14" y="72" font-size="12" fill="#444444">right = x, up = y</text>
+<g transform="translate(-433.10 366.18) scale(11.6740 -11.6740)"><path d="M 89.25 -6.05 L 88.19 -9.32 L 86.75 -12.32 L 86.75 -12.32 A 0.22 0.22 0 0 0 86.47 -12.39 L 86.05 -12.15 A 0.30 0.30 0 0 1 85.66 -12.23 A 24.02 24.02 0 0 0 76.05 -21.30 A 24.00 24.00 0 0 0 53.35 -20.97 A 24.00 24.00 0 0 0 65.01 24.00 A 24.00 24.00 0 0 0 77.59 20.44 A 24.03 24.03 0 0 0 85.66 12.23 A 0.30 0.30 0 0 1 86.05 12.15 L 86.47 12.40 A 0.20 0.20 0 0 0 86.75 12.32 A 24.99 24.99 0 0 0 89.82 -2.97 L 89.25 -6.05 Z M 81.14 -8.19 A 1.60 1.60 0 1 1 84.34 -8.19 A 1.60 1.60 0 1 1 81.14 -8.19 Z M 81.14 8.19 A 1.60 1.60 0 1 1 84.34 8.19 A 1.60 1.60 0 1 1 81.14 8.19 Z M 56.58 -12.03 L 54.09 -15.58 A 2.00 2.00 0 0 1 54.76 -18.48 A 21.13 21.13 0 0 1 75.25 -18.48 A 2.00 2.00 0 0 1 75.92 -15.58 L 73.50 -12.12 A 2.00 2.00 0 0 1 70.94 -11.49 A 12.94 12.94 0 0 0 59.07 -11.49 A 2.00 2.00 0 0 1 56.58 -12.03 Z M 54.09 15.59 L 56.52 12.13 A 2.00 2.00 0 0 1 59.07 11.50 A 12.93 12.93 0 0 0 70.94 11.50 A 2.00 2.00 0 0 1 73.50 12.13 L 75.92 15.59 A 2.00 2.00 0 0 1 75.25 18.49 A 21.13 21.13 0 0 1 54.76 18.49 A 2.00 2.00 0 0 1 54.09 15.59 Z M 70.86 0.00 A 1.15 1.15 0 1 1 73.16 0.00 A 1.15 1.15 0 1 1 70.86 0.00 Z M 68.36 -4.95 A 1.60 1.60 0 1 1 71.56 -4.95 A 1.60 1.60 0 1 1 68.36 -4.95 Z M 68.36 4.95 A 1.60 1.60 0 1 1 71.56 4.95 A 1.60 1.60 0 1 1 68.36 4.95 Z M 60.51 0.00 A 4.50 4.50 0 1 1 69.51 0.00 A 4.50 4.50 0 1 1 60.51 0.00 Z M 63.86 -7.00 A 1.15 1.15 0 1 1 66.16 -7.00 A 1.15 1.15 0 1 1 63.86 -7.00 Z M 63.86 7.00 A 1.15 1.15 0 1 1 66.16 7.00 A 1.15 1.15 0 1 1 63.86 7.00 Z M 58.46 4.95 A 1.60 1.60 0 1 1 61.66 4.95 A 1.60 1.60 0 1 1 58.46 4.95 Z M 58.46 -4.95 A 1.60 1.60 0 1 1 61.66 -4.95 A 1.60 1.60 0 1 1 58.46 -4.95 Z M 56.86 0.00 A 1.15 1.15 0 1 1 59.16 0.00 A 1.15 1.15 0 1 1 56.86 0.00 Z M 45.67 -8.19 A 1.60 1.60 0 1 1 48.87 -8.19 A 1.60 1.60 0 1 1 45.67 -8.19 Z M 45.67 8.19 A 1.60 1.60 0 1 1 48.87 8.19 A 1.60 1.60 0 1 1 45.67 8.19 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.094"/></g>
+<line y1="366.2" y2="366.2" x1="40.0" x2="623.3" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="46.0" y="666.0">41.04</text><text x="617.3" y="666.0" text-anchor="end">89.98</text><text x="623.3" y="646.0">-23.97</text><text x="623.3" y="96.0">24.00</text></g>
+<text x="532.8" y="465.8" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+<text x="532.8" y="274.6" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+<text x="325.8" y="559.1" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+<text x="325.8" y="181.3" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+<text x="407.5" y="370.2" font-size="12" text-anchor="middle" fill="#8a1f1f">C</text>
+<text x="383.6" y="428.0" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+<text x="383.6" y="312.4" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+<text x="325.8" y="370.2" font-size="12" text-anchor="middle" fill="#8a1f1f">D</text>
+<text x="325.8" y="451.9" font-size="12" text-anchor="middle" fill="#8a1f1f">C</text>
+<text x="325.8" y="288.5" font-size="12" text-anchor="middle" fill="#8a1f1f">C</text>
+<text x="268.0" y="312.4" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+<text x="268.0" y="428.0" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+<text x="244.1" y="370.2" font-size="12" text-anchor="middle" fill="#8a1f1f">C</text>
+<text x="118.7" y="465.8" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+<text x="118.7" y="274.6" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+</svg>

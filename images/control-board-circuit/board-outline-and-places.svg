@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 996 788" width="996" height="788" font-family="sans-serif" role="img"><title>Outline of the control board with its holes, sockets and large parts</title><desc>The board seen on its upper side with the power switch at the left. Drawn for this spec from measured places, which were worked out from the maker's photograph; the photograph itself was not traced. Dashed boxes are sockets that sit on the underside. The arrows x and y are the axes of the motion sensor.</desc><rect width="996" height="788" fill="#fff"/>
+<path d="M102,84 L834.0,84 A32,32 0 0 1 866.0,116 L866.0,410.4 A32,32 0 0 1 834.0,442.4 L778.0,442.4 Q765.2,442.4 761.2,440.0 A29.6,29.6 0 1 0 724.4,483.2 L724.4,701.6 L551.6,701.6 Q538.8,674.4 520.4,674.4 L422.8,674.4 Q398,674.4 384.4,701.6 L212.4,701.6 L212.4,460 Q212.4,442.4 194.8,442.4 L102,442.4 A32,32 0 0 1 70,410.4 L70,116 A32,32 0 0 1 102,84 Z" fill="#eef3ee" stroke="#111" stroke-width="2"/>
+<circle cx="102.8" cy="116.0" r="12.8" fill="#fff" stroke="#111"/>
+<circle cx="834.8" cy="115.2" r="12.8" fill="#fff" stroke="#111"/>
+<circle cx="100.4" cy="412.0" r="12.8" fill="#fff" stroke="#111"/>
+<circle cx="833.2" cy="412.0" r="12.8" fill="#fff" stroke="#111"/>
+<circle cx="351.6" cy="556.8" r="12.0" fill="#fff" stroke="#111"/>
+<circle cx="583.6" cy="556.0" r="12.0" fill="#fff" stroke="#111"/>
+<circle cx="272.4" cy="458.4" r="29.2" fill="#fff" stroke="#111"/>
+<rect x="62.0" y="225.6" width="56" height="136" fill="#fff" stroke="#111"/>
+<text x="90.0" y="297.6" font-size="13" text-anchor="middle">S1</text>
+<rect x="20.8" y="258.0" width="44.0" height="44.0" fill="#fff" stroke="#111"/>
+<text x="42.8" y="284.0" font-size="12" text-anchor="middle">knob</text>
+<rect x="79.6" y="144.8" width="48" height="28.8" fill="#fff" stroke="#111"/>
+<rect x="81.2" y="177.6" width="48" height="28.8" fill="#fff" stroke="#111"/>
+<rect x="144.4" y="377.6" width="48" height="28.8" fill="#fff" stroke="#111"/>
+<text x="168.4" y="396.0" font-size="13" text-anchor="middle">K1</text>
+<rect x="142.8" y="409.6" width="48" height="28.8" fill="#fff" stroke="#111"/>
+<text x="166.8" y="428.0" font-size="13" text-anchor="middle">K2</text>
+<text x="146.8" y="180.8" font-size="13">RST and BOOT</text>
+<rect x="401.2" y="164.0" width="112" height="112" fill="#fff" stroke="#111"/>
+<text x="457.2" y="224.0" font-size="13" text-anchor="middle">U1</text>
+<rect x="436.8" y="490.0" width="69.6" height="31.2" fill="#fff" stroke="#111"/>
+<text x="471.6" y="509.6" font-size="13" text-anchor="middle">U2</text>
+<rect x="456.4" y="382.0" width="24" height="20.0" fill="#fff" stroke="#111"/>
+<text x="468.4" y="396.0" font-size="12" text-anchor="middle">U3</text>
+<rect x="695.6" y="121.6" width="32" height="32" fill="#fff" stroke="#111"/>
+<text x="711.6" y="141.6" font-size="12" text-anchor="middle">U4</text>
+<rect x="669.2" y="230.4" width="24" height="32" fill="#fff" stroke="#111"/>
+<text x="681.2" y="250.4" font-size="12" text-anchor="middle">U6</text>
+<rect x="266.4" y="188.4" width="31.2" height="39.2" fill="#fff" stroke="#111"/>
+<text x="282.0" y="212.0" font-size="12" text-anchor="middle">U7</text>
+<rect x="534.0" y="390.4" width="32" height="32" fill="#fff" stroke="#111"/>
+<text x="550.0" y="410.4" font-size="12" text-anchor="middle">U12</text>
+<rect x="198.0" y="125.2" width="24" height="23.2" fill="#fff" stroke="#111"/>
+<text x="210.0" y="140.8" font-size="12" text-anchor="middle">U11</text>
+<rect x="550.4" y="214.4" width="20.0" height="25.6" fill="#fff" stroke="#111"/>
+<text x="560.4" y="231.2" font-size="12" text-anchor="middle">Y1</text>
+<rect x="429.6" y="593.2" width="68.0" height="68.0" fill="#fff" stroke="#111"/>
+<text x="463.6" y="631.2" font-size="13" text-anchor="middle">BUZ1</text>
+<rect x="305.2" y="285.6" width="52.8" height="52.8" fill="#fff" stroke="#111"/>
+<text x="331.6" y="316.0" font-size="13" text-anchor="middle">L2</text>
+<rect x="710.8" y="261.6" width="52.8" height="52.8" fill="#fff" stroke="#111"/>
+<text x="737.2" y="292.0" font-size="13" text-anchor="middle">L3</text>
+<rect x="654.8" y="116.0" width="25.6" height="51.2" fill="#fff" stroke="#111"/>
+<text x="667.6" y="145.6" font-size="12" text-anchor="middle">R47</text>
+<rect x="212.0" y="524.0" width="68.0" height="83.2" fill="#fff" stroke="#111"/>
+<text x="246.0" y="569.6" font-size="13" text-anchor="middle">J8</text>
+<rect x="169.2" y="616.0" width="128" height="68.8" fill="#fff" stroke="#111"/>
+<text x="233.2" y="654.4" font-size="13" text-anchor="middle">DC-IN</text>
+<rect x="623.6" y="639.2" width="112" height="44.8" fill="#fff" stroke="#111"/>
+<text x="679.6" y="665.6" font-size="13" text-anchor="middle">USB-1</text>
+<rect x="798.0" y="166.8" width="73.6" height="71.2" fill="#fff" stroke="#111"/>
+<text x="834.8" y="206.4" font-size="12" text-anchor="middle">5V5A-OUT</text>
+<rect x="794.8" y="286.0" width="76.8" height="71.2" fill="#fff" stroke="#111"/>
+<text x="833.2" y="325.6" font-size="13" text-anchor="middle">UART</text>
+<rect x="655.6" y="488.0" width="38.4" height="64" fill="#fff" stroke="#111"/>
+<rect x="697.2" y="488.0" width="38.4" height="64" fill="#fff" stroke="#111"/>
+<rect x="655.6" y="555.2" width="38.4" height="64" fill="#fff" stroke="#111"/>
+<rect x="698.0" y="556.0" width="38.4" height="64" fill="#fff" stroke="#111"/>
+<circle cx="671.6" cy="504.0" r="3" fill="#111"/>
+<circle cx="671.6" cy="520.0" r="3" fill="#111"/>
+<circle cx="671.6" cy="536.0" r="3" fill="#111"/>
+<circle cx="713.2" cy="504.0" r="3" fill="#111"/>
+<circle cx="713.2" cy="520.0" r="3" fill="#111"/>
+<circle cx="713.2" cy="536.0" r="3" fill="#111"/>
+<circle cx="671.6" cy="571.2" r="3" fill="#111"/>
+<circle cx="671.6" cy="587.2" r="3" fill="#111"/>
+<circle cx="671.6" cy="603.2" r="3" fill="#111"/>
+<circle cx="714.0" cy="572.0" r="3" fill="#111"/>
+<circle cx="714.0" cy="588.0" r="3" fill="#111"/>
+<circle cx="714.0" cy="604.0" r="3" fill="#111"/>
+<rect x="222.4" y="303.2" width="76.0" height="37.6" fill="none" stroke="#111" stroke-dasharray="5 3"/>
+<circle cx="240.4" cy="322.0" r="4" fill="none" stroke="#111"/>
+<circle cx="260.4" cy="322.0" r="4" fill="none" stroke="#111"/>
+<circle cx="280.4" cy="322.0" r="4" fill="none" stroke="#111"/>
+<rect x="222.4" y="343.6" width="76.0" height="37.6" fill="none" stroke="#111" stroke-dasharray="5 3"/>
+<circle cx="240.4" cy="362.4" r="4" fill="none" stroke="#111"/>
+<circle cx="260.4" cy="362.4" r="4" fill="none" stroke="#111"/>
+<circle cx="280.4" cy="362.4" r="4" fill="none" stroke="#111"/>
+<rect x="222.4" y="384.0" width="76.0" height="37.6" fill="none" stroke="#111" stroke-dasharray="5 3"/>
+<circle cx="240.4" cy="402.8" r="4" fill="none" stroke="#111"/>
+<circle cx="260.4" cy="402.8" r="4" fill="none" stroke="#111"/>
+<circle cx="280.4" cy="402.8" r="4" fill="none" stroke="#111"/>
+<rect x="638.4" y="307.2" width="76.0" height="37.6" fill="none" stroke="#111" stroke-dasharray="5 3"/>
+<circle cx="656.4" cy="326.0" r="4" fill="none" stroke="#111"/>
+<circle cx="676.4" cy="326.0" r="4" fill="none" stroke="#111"/>
+<circle cx="696.4" cy="326.0" r="4" fill="none" stroke="#111"/>
+<rect x="638.4" y="347.6" width="76.0" height="37.6" fill="none" stroke="#111" stroke-dasharray="5 3"/>
+<circle cx="656.4" cy="366.4" r="4" fill="none" stroke="#111"/>
+<circle cx="676.4" cy="366.4" r="4" fill="none" stroke="#111"/>
+<circle cx="696.4" cy="366.4" r="4" fill="none" stroke="#111"/>
+<rect x="638.4" y="388.0" width="76.0" height="37.6" fill="none" stroke="#111" stroke-dasharray="5 3"/>
+<circle cx="656.4" cy="406.8" r="4" fill="none" stroke="#111"/>
+<circle cx="676.4" cy="406.8" r="4" fill="none" stroke="#111"/>
+<circle cx="696.4" cy="406.8" r="4" fill="none" stroke="#111"/>
+<rect x="362.0" y="88.8" width="80" height="20.8" fill="none" stroke="#111" stroke-dasharray="5 3"/>
+<circle cx="372.0" cy="99.2" r="4" fill="none" stroke="#111"/>
+<circle cx="392.0" cy="99.2" r="4" fill="none" stroke="#111"/>
+<circle cx="412.0" cy="99.2" r="4" fill="none" stroke="#111"/>
+<circle cx="432.0" cy="99.2" r="4" fill="none" stroke="#111"/>
+<text x="402.0" y="126.4" font-size="13" text-anchor="middle">P01</text>
+<rect x="469.2" y="89.6" width="80" height="20.8" fill="none" stroke="#111" stroke-dasharray="5 3"/>
+<circle cx="479.2" cy="100.0" r="4" fill="none" stroke="#111"/>
+<circle cx="499.2" cy="100.0" r="4" fill="none" stroke="#111"/>
+<circle cx="519.2" cy="100.0" r="4" fill="none" stroke="#111"/>
+<circle cx="539.2" cy="100.0" r="4" fill="none" stroke="#111"/>
+<text x="509.2" y="126.4" font-size="13" text-anchor="middle">P02</text>
+<circle cx="411.6" cy="319.2" r="4" fill="none" stroke="#111"/>
+<circle cx="427.6" cy="319.2" r="4" fill="none" stroke="#111"/>
+<circle cx="443.6" cy="319.2" r="4" fill="none" stroke="#111"/>
+<circle cx="459.6" cy="319.2" r="4" fill="none" stroke="#111"/>
+<text x="478" y="323.2" font-size="13">J1</text>
+<rect x="222.8" y="485.6" width="13" height="7" fill="#333"/>
+<rect x="222.8" y="496.8" width="13" height="7" fill="#333"/>
+<rect x="222.8" y="509.6" width="13" height="7" fill="#333"/>
+<rect x="841.2" y="148.8" width="13" height="7" fill="#333"/>
+<rect x="842.8" y="370.4" width="13" height="7" fill="#333"/>
+<text x="242.8" y="504" font-size="12">LED1 to LED3</text>
+<text x="833.2" y="156.0" font-size="12" text-anchor="end">PWR1</text><text x="834.8" y="377.6" font-size="12" text-anchor="end">PWR2</text>
+<path d="M598,468 L550,468 m8,-5 l-8,5 l8,5 M598,468 L598,516 m-5,-8 l5,8 l5,-8" fill="none" stroke="#a00000" stroke-width="2.5"/><text x="534" y="473" font-size="15" fill="#a00000">x</text><text x="606" y="520" font-size="15" fill="#a00000">y</text>
+<path d="M70,56.0 L866.0,56.0" stroke="#1a4fa0" stroke-width="1.2" fill="none"/>
+<text x="467.6" y="48.0" font-size="13" fill="#1a4fa0" text-anchor="middle">99.5 mm; corner holes 91.5 mm apart</text>
+<path d="M894,84 L894,701.6" stroke="#1a4fa0" stroke-width="1.2" fill="none"/>
+<text x="926" y="392.8" font-size="13" fill="#1a4fa0" text-anchor="middle">77 mm</text>
+<text x="938.0" y="410.8" font-size="13" fill="#1a4fa0" text-anchor="middle">corner holes</text>
+<text x="938.0" y="426.8" font-size="13" fill="#1a4fa0" text-anchor="middle">37.0 mm</text>
+<text x="938.0" y="442.8" font-size="13" fill="#1a4fa0" text-anchor="middle">apart</text>
+<path d="M212.4,720.0 L724.4,720.0" stroke="#1a4fa0" stroke-width="1.2" fill="none"/>
+<text x="467.6" y="740" font-size="13" fill="#1a4fa0" text-anchor="middle">64 mm; inner holes 29.0 mm apart, 18.0 mm below the lower corner holes</text>
+<text x="467.6" y="32" font-size="14" text-anchor="middle">this end points to the rear of the robot</text><text x="467.6" y="768.0" font-size="14" text-anchor="middle">this end points to the front of the robot</text>
+</svg>

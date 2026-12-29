@@ -1,0 +1,120 @@
+about: One record per chip register that the robot's firmware or drivers set, and one per identity register that tells which chip is fitted. Not a copy of any chip's register map. The base addresses of the units inside the microcontroller are in data/hardware/peripherals.yaml.
+index: register
+fields:
+  register: {type: string, required: true, meaning: "The register's name in the data sheet of the chip's manufacturer."}
+  chip: {type: string, required: true, ref: "data/hardware/chips.yaml#id", meaning: "The id of the chip's record in data/hardware/chips.yaml."}
+  address: {type: string, required: true, meaning: "The register's address inside the chip, in hexadecimal and in quotes, like \"0x2A\"."}
+  kind: {type: string, required: true, values: [setting, identity], meaning: "setting: written by the robot's own software. identity: read only, tells which chip it is."}
+  value_set: {type: string, label: Value written, meaning: "The value the robot's software writes, in hexadecimal and in quotes; n/a for an identity register."}
+  value_read: {type: string, label: Value read, meaning: "The value read back from the examined robot, in hexadecimal and in quotes."}
+  effect: {type: string, required: true, label: Meaning, meaning: "What that value means on this robot, in words and units: a range, a rate, a filter, a chip version."}
+  set_by: {type: string, label: Written by, meaning: "The firmware or driver that writes it, and when; n/a for an identity register."}
+  datasheet_place: {type: string, label: Data sheet, meaning: "The place that defines the register, as a pointer 'source:<id> <section, table or page>'; the id is in data/references.yaml."}
+records:
+  - id: imu-who-am-i
+    register: WHO_AM_I
+    chip: control-board-imu
+    address: "0x00"
+    kind: identity
+    value_set: n/a
+    value_read: {unknown: robot-on, note: "needs a debug probe on J1; the board has no command that reports it"}
+    effect: A QMI8658 answers 0x05. The firmware checks for this value.
+    set_by: n/a
+    datasheet_place: "source:qst-qmi8658a-data-sheet table 22"
+    known_by: maker-firmware
+    evidence: ["source:maker-control-board-firmware address 0x0800EB1C", "source:qst-qmi8658a-data-sheet table 22"]
+    note: The names are those of the data sheet of the A type; the letter on the fitted chip has not been read.
+
+  - id: imu-reset
+    register: RESET
+    chip: control-board-imu
+    address: "0x60"
+    kind: setting
+    value_set: "0xB0"
+    value_read: {unknown: robot-on, note: "needs a debug probe on J1; the board has no command that reports it"}
+    effect: Restarts the sensor. The firmware then waits up to 0.5 s for the value 0x80 in register 0x4D.
+    set_by: the control board's firmware, once when the board starts
+    datasheet_place: "source:qst-qmi8658a-data-sheet table 28"
+    known_by: maker-firmware
+    evidence: ["source:maker-control-board-firmware address 0x0800EA54", "source:maker-control-board-firmware address 0x0800EA80"]
+    note: Done twice, 0.05 s apart, before the other settings.
+
+  - id: imu-ctrl1
+    register: CTRL1
+    chip: control-board-imu
+    address: "0x02"
+    kind: setting
+    value_set: {value: "0x70", known_by: inferred, reason: "The firmware sets only bits 6 and 4; the other bits keep their values after a restart, 0x20 by the data sheet.", evidence: ["source:maker-control-board-firmware address 0x0800EABC", "source:maker-control-board-firmware address 0x0800EB8E", "source:qst-qmi8658a-data-sheet table 20"]}
+    value_read: {unknown: robot-on, note: "needs a debug probe on J1; the board has no command that reports it"}
+    effect: "Bit 6: the address moves on by itself when several bytes are read. Bit 4: the output INT2 is on. Bit 5, on from the chip's own restart value, is named big-endian in the data sheet; the firmware leaves it on and all the same takes the byte at the lower address as the low one."
+    set_by: the control board's firmware, once when the board starts
+    datasheet_place: "source:qst-qmi8658a-data-sheet table 23"
+    known_by: maker-firmware
+    evidence: ["source:maker-control-board-firmware address 0x0800EABC", "source:maker-control-board-firmware address 0x0800EB8E"]
+
+  - id: imu-ctrl2
+    register: CTRL2
+    chip: control-board-imu
+    address: "0x03"
+    kind: setting
+    value_set: "0x96"
+    value_read: {unknown: robot-on, note: "needs a debug probe on J1; the board has no command that reports it"}
+    effect: "Acceleration: range +-4 g; rate code 6, which is 112.1 readings a second by the data sheet of the A type; bit 7, the self-test, is set and never cleared."
+    set_by: the control board's firmware, once when the board starts
+    datasheet_place: "source:qst-qmi8658a-data-sheet table 23"
+    known_by: maker-firmware
+    evidence: ["source:maker-control-board-firmware address 0x0800E910", "source:maker-control-board-firmware address 0x0800E95A", "source:maker-control-board-firmware address 0x0800E9BC"]
+    note: On 2026-12-28 the board sent about 114 readings a second, which fits the rate of the A type. The effect of the self-test bit while measuring is not established; at rest the examined robot read 1.00 g.
+
+  - id: imu-ctrl3
+    register: CTRL3
+    chip: control-board-imu
+    address: "0x04"
+    kind: setting
+    value_set: "0xA6"
+    value_read: {unknown: robot-on, note: "needs a debug probe on J1; the board has no command that reports it"}
+    effect: "Turning rate: range +-64 degrees per second; rate code 6, which is 112.1 readings a second by the data sheet of the A type; bit 7, the self-test, is set and never cleared."
+    set_by: the control board's firmware, once when the board starts
+    datasheet_place: "source:qst-qmi8658a-data-sheet table 23"
+    known_by: maker-firmware
+    evidence: ["source:maker-control-board-firmware address 0x0800E6C6", "source:maker-control-board-firmware address 0x0800E72C", "source:maker-control-board-firmware address 0x0800E78E"]
+    note: Faster turning than 64 degrees per second about any axis is cut off. Whether the scale is right while the self-test bit is set has not been checked.
+
+  - id: imu-ctrl5
+    register: CTRL5
+    chip: control-board-imu
+    address: "0x06"
+    kind: setting
+    value_set: {value: "0x71", known_by: inferred, reason: "The firmware writes bits 0 to 2 and 4 to 6; bits 3 and 7 are 0 after a restart by the data sheet.", evidence: ["source:maker-control-board-firmware address 0x0800E97E", "source:maker-control-board-firmware address 0x0800E99C", "source:maker-control-board-firmware address 0x0800E750", "source:maker-control-board-firmware address 0x0800E768", "source:qst-qmi8658a-data-sheet table 20"]}
+    value_read: {unknown: robot-on, note: "needs a debug probe on J1; the board has no command that reports it"}
+    effect: "Low-pass filters: on for acceleration at 2.66 percent of the reading rate, on for turning rate at 13.37 percent."
+    set_by: the control board's firmware, once when the board starts
+    datasheet_place: "source:qst-qmi8658a-data-sheet table 23"
+    known_by: maker-firmware
+    evidence: ["source:maker-control-board-firmware address 0x0800E97E", "source:maker-control-board-firmware address 0x0800E99C", "source:maker-control-board-firmware address 0x0800E750", "source:maker-control-board-firmware address 0x0800E768"]
+
+  - id: imu-ctrl7
+    register: CTRL7
+    chip: control-board-imu
+    address: "0x08"
+    kind: setting
+    value_set: {value: "0x03", known_by: inferred, reason: "The firmware sets bits 0 and 1 and clears bit 5; the others are 0 after a restart by the data sheet.", evidence: ["source:maker-control-board-firmware address 0x0800E7D0", "source:maker-control-board-firmware address 0x0800E9FC", "source:maker-control-board-firmware address 0x0800E8B8", "source:qst-qmi8658a-data-sheet table 20"]}
+    value_read: {unknown: robot-on, note: "needs a debug probe on J1; the board has no command that reports it"}
+    effect: Both sensors on; the signal for each new reading goes to the output INT2.
+    set_by: the control board's firmware, once when the board starts
+    datasheet_place: "source:qst-qmi8658a-data-sheet table 23"
+    known_by: maker-firmware
+    evidence: ["source:maker-control-board-firmware address 0x0800E7D0", "source:maker-control-board-firmware address 0x0800E9FC", "source:maker-control-board-firmware address 0x0800E8B8"]
+
+  - id: imu-ctrl8
+    register: CTRL8
+    chip: control-board-imu
+    address: "0x09"
+    kind: setting
+    value_set: "0x80"
+    value_read: {unknown: robot-on, note: "needs a debug probe on J1; the board has no command that reports it"}
+    effect: The sensor reports the end of a command in a status bit instead of on a pin.
+    set_by: the control board's firmware, once when the board starts
+    datasheet_place: "source:qst-qmi8658a-data-sheet table 23"
+    known_by: maker-firmware
+    evidence: ["source:maker-control-board-firmware address 0x0800EB2C"]

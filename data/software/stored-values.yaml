@@ -1,0 +1,443 @@
+about: "One record per number, or small group of numbers, that is measured or chosen once and then kept in a file or in a sensor: distances to the floor, places in the picture, lens and sensor calibration, correction factors. The values are those of the examined robot: an example of one unit, to compare your own with, not to copy. Color limits are in data/software/color-limits.yaml; what a servo stores is in data/hardware/servos.yaml; ROS 2 parameters of the programs that run after power-on are in data/api/parameters.yaml."
+complete: true
+require: [origin]
+fields:
+  group: {type: string, required: true, values: [distance, grip, region, lens, motion-sensor, odometry], meaning: "What the number is about."}
+  file: {type: string, required: true, meaning: "The file that holds it, as a path in the workspace's folder src, or the device that holds it."}
+  key: {type: string, required: true, meaning: "The key in the file. In every settings file but imu_calib.yaml and camera_info.yaml it stands under '/**' and 'ros__parameters'."}
+  value: {type: string, required: true, label: Value on the examined robot, meaning: "The value as it stands in the file, or rounded, which the note then says."}
+  unit: {type: string, required: true, meaning: "The unit of the value; n/a if it has none."}
+  meaning: {type: string, required: true, meaning: "What the number says."}
+  read_by: {type: string, required: true, meaning: "The programs that use it."}
+  written_by: {type: string, required: true, meaning: "The program that measures and stores it."}
+  public_value: {type: string, required: true, label: "Value in Hiwonder's public code", meaning: "The value in the maker's public code at commit 0df6245, a second example."}
+records:
+  - id: floor-distance
+    group: distance
+    file: "example/config/plane_distance.yaml"
+    key: "plane_distance"
+    value: "0.32"
+    unit: "m"
+    meaning: "Distance to the floor in the three measuring squares of the depth picture."
+    read_by: "prevent_falling"
+    written_by: "nothing; see the next row"
+    public_value: "0.35433333333333333"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/plane_distance.yaml, plane_distance", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/prevent_falling_node.py"]
+
+  - id: floor-distance-stray
+    group: distance
+    file: "example/example/config/plane_distance.yaml"
+    key: "plane_distance"
+    value: "0.30266666666666664"
+    unit: "m"
+    meaning: "The same quantity, as prevent_falling last measured it."
+    read_by: "nothing"
+    written_by: "prevent_falling with debug:=true"
+    public_value: "no such file"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/config/plane_distance.yaml, plane_distance", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/prevent_falling_node.py"]
+    note: "The program stores its result here and not where it is read. The value is a mean of three numbers with three decimals each, for example 0.302, 0.303 and 0.303."
+
+  - id: bridge-distance
+    group: distance
+    file: "example/config/bridge_plane_distance.yaml"
+    key: "plane_distance"
+    value: "0.412"
+    unit: "m"
+    meaning: "Distance to the surface of the bridge in the middle measuring square."
+    read_by: "cross_bridge"
+    written_by: "nothing: cross_bridge with debug:=true writes to example/example/config, where no file of this name was found"
+    public_value: "0.423"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/bridge_plane_distance.yaml, plane_distance", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/cross_bridge_node.py"]
+    note: "The public file has a second key, plane_distance_1 with 0.368, that the robot's file lacks."
+
+  - id: object-distance
+    group: distance
+    file: "example/config/object_classification_plane_distance.yaml"
+    key: "plane_distance"
+    value: "227"
+    unit: "mm"
+    meaning: "Distance to the ground under the objects to be sorted; a whole number."
+    read_by: "object_classification and object_volume_measurement"
+    written_by: "object_classification with debug:=true"
+    public_value: "234"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/object_classification_plane_distance.yaml, plane_distance", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/object_classification.py", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/object_volume_measurement.py"]
+
+  - id: volume-distance
+    group: distance
+    file: "example/config/object_volume_measurement_plane_distance.yaml"
+    key: "plane_distance"
+    value: "245"
+    unit: "mm"
+    meaning: "Distance to the ground in the pose of the volume example; a whole number."
+    read_by: "nothing"
+    written_by: "object_volume_measurement with debug:=true"
+    public_value: "257"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/object_volume_measurement_plane_distance.yaml, plane_distance", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/object_volume_measurement.py", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/object_volume_measurement.launch.py"]
+    note: "The launch file of the volume example hands it the file of the sorting example, although its arm stands in another pose. Enter this file in the launch file of a rebuild."
+
+  - id: grip-pick
+    group: grip
+    file: "example/config/automatic_pick_roi.yaml"
+    key: "pick_stop_pixel_coordinate"
+    value: "332, 318"
+    unit: "pixels: x, y"
+    meaning: "Where the block must be seen before the arm takes it."
+    read_by: "automatic_pick and intelligent_pick of the package example"
+    written_by: "either of them with debug:=pick"
+    public_value: "354, 363"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/automatic_pick_roi.yaml, pick_stop_pixel_coordinate", "robot:/home/ubuntu/ros2_ws/src/example/example/navigation_transport/automatic_pick.py", "robot:/home/ubuntu/ros2_ws/src/example/example/intelligent_transport/intelligent_pick.py"]
+
+  - id: grip-place
+    group: grip
+    file: "example/config/automatic_pick_roi.yaml"
+    key: "place_stop_pixel_coordinate"
+    value: "352, 227"
+    unit: "pixels: x, y"
+    meaning: "Where the mark must be seen before the arm puts the block down."
+    read_by: "the same two"
+    written_by: "intelligent_pick with debug:=place"
+    public_value: "352, 227"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/automatic_pick_roi.yaml, place_stop_pixel_coordinate", "robot:/home/ubuntu/ros2_ws/src/example/example/navigation_transport/automatic_pick.py", "robot:/home/ubuntu/ros2_ws/src/example/example/intelligent_transport/intelligent_pick.py"]
+
+  - id: grip-pick-language
+    group: grip
+    file: "large_models_examples/config/automatic_pick_roi.yaml"
+    key: "pick_stop_pixel_coordinate"
+    value: "329, 313"
+    unit: "pixels: x, y"
+    meaning: "Where the thing must be seen before the arm takes it."
+    read_by: "automatic_pick of the package large_models_examples; llm_control reads it too, without effect"
+    written_by: "that automatic_pick with debug:=pick"
+    public_value: "352, 363"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/config/automatic_pick_roi.yaml, pick_stop_pixel_coordinate", "robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/navigation_transport/automatic_pick.py"]
+
+  - id: grip-place-language
+    group: grip
+    file: "large_models_examples/config/automatic_pick_roi.yaml"
+    key: "place_stop_pixel_coordinate"
+    value: "356, 204"
+    unit: "pixels: x, y"
+    meaning: "Where the mark must be seen before the arm puts it down."
+    read_by: "the same two"
+    written_by: "that automatic_pick with debug:=place"
+    public_value: "356, 204"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/config/automatic_pick_roi.yaml, place_stop_pixel_coordinate", "robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/navigation_transport/automatic_pick.py"]
+
+  - id: basket-pick
+    group: grip
+    file: "large_models_examples/config/automatic_transport_roi.yaml"
+    key: "pick_stop_pixel_coordinate"
+    value: "320, 129"
+    unit: "pixels: x, y"
+    meaning: "Where the basket must be seen before the arm takes it."
+    read_by: "automatic_transport"
+    written_by: "automatic_transport with debug:=pick"
+    public_value: "320, 129"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/config/automatic_transport_roi.yaml, pick_stop_pixel_coordinate", "robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/transport_dietitianl/automatic_transport.py"]
+    note: "This program addresses the servos of another robot. Do not start it on a ROSpider."
+
+  - id: basket-place
+    group: grip
+    file: "large_models_examples/config/automatic_transport_roi.yaml"
+    key: "place_stop_pixel_coordinate"
+    value: "300, 300"
+    unit: "pixels: x, y"
+    meaning: "Where the table must be seen before the basket is put down."
+    read_by: "automatic_transport"
+    written_by: "automatic_transport with debug:=place"
+    public_value: "300, 300"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/config/automatic_transport_roi.yaml, place_stop_pixel_coordinate", "robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/transport_dietitianl/automatic_transport.py"]
+
+  - id: card-region
+    group: region
+    file: "example/config/garbage_classification_roi.yaml"
+    key: "roi.x_min, x_max, y_min, y_max"
+    value: "x 367 to 397, y 211 to 241"
+    unit: "pixels"
+    meaning: "The middle of a waste card must lie inside before the arm takes it."
+    read_by: "garbage_classification"
+    written_by: "garbage_classification with debug:=true"
+    public_value: "x 345 to 375, y 288 to 318"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/garbage_classification_roi.yaml, roi", "robot:/home/ubuntu/ros2_ws/src/example/example/garbage_classification/garbage_classification.py"]
+
+  - id: color-sorting-region
+    group: region
+    file: "example/config/color_sorting_roi.yaml"
+    key: "roi.x_min, x_max, y_min, y_max"
+    value: "x 292 to 312, y 390 to 410"
+    unit: "pixels"
+    meaning: "Left over from another program."
+    read_by: "nothing"
+    written_by: "nothing"
+    public_value: "the same"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/color_sorting_roi.yaml, roi"]
+
+  - id: line-clean-region
+    group: region
+    file: "example/config/line_follow_clean_roi.yaml"
+    key: "roi.x_min, x_max, y_min, y_max"
+    value: "x 280 to 310, y 267 to 297"
+    unit: "pixels"
+    meaning: "Left over from another program."
+    read_by: "nothing"
+    written_by: "nothing"
+    public_value: "the same"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/line_follow_clean_roi.yaml, roi"]
+
+  - id: line-upper
+    group: region
+    file: "example/config/roi.yaml"
+    key: "roi_line.roi_up"
+    value: "[330, 360, 0, 640]"
+    unit: "pixels"
+    meaning: "Upper strip in which a line is looked for: rows from, to, columns from, to."
+    read_by: "color_detect"
+    written_by: "nothing; the services set_line_roi, set_circle_roi and set_rect_roi change it until the program ends"
+    public_value: "the same"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/roi.yaml, roi_line.roi_up", "robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_detect_node.py"]
+
+  - id: line-middle
+    group: region
+    file: "example/config/roi.yaml"
+    key: "roi_line.roi_center"
+    value: "[390, 420, 0, 640]"
+    unit: "pixels"
+    meaning: "Middle strip, in the same order."
+    read_by: "color_detect"
+    written_by: "nothing; the services set_line_roi, set_circle_roi and set_rect_roi change it until the program ends"
+    public_value: "the same"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/roi.yaml, roi_line.roi_center", "robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_detect_node.py"]
+
+  - id: line-lower
+    group: region
+    file: "example/config/roi.yaml"
+    key: "roi_line.roi_down"
+    value: "[450, 480, 0, 640]"
+    unit: "pixels"
+    meaning: "Lower strip, in the same order."
+    read_by: "color_detect"
+    written_by: "nothing; the services set_line_roi, set_circle_roi and set_rect_roi change it until the program ends"
+    public_value: "the same"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/roi.yaml, roi_line.roi_down", "robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_detect_node.py"]
+    note: "The strip lies below the 400 rows of the depth camera's picture, so with that camera it is empty."
+
+  - id: line-scale
+    group: region
+    file: "example/config/roi.yaml"
+    key: "roi_line.scale"
+    value: "[0.1, 0.2, 0.7]"
+    unit: "n/a"
+    meaning: "Weights meant for the three strips."
+    read_by: "nothing"
+    written_by: "nothing; the services set_line_roi, set_circle_roi and set_rect_roi change it until the program ends"
+    public_value: "the same"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/roi.yaml, roi_line.scale", "robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_detect_node.py"]
+    note: "color_detect does not read it; it takes the weights from its service set_line_roi."
+
+  - id: circle-region
+    group: region
+    file: "example/config/roi.yaml"
+    key: "roi_circle.x_min, x_max, y_min, y_max"
+    value: "0, 640, 0, 480"
+    unit: "pixels"
+    meaning: "Part of the picture in which round things are looked for."
+    read_by: "color_detect"
+    written_by: "nothing; the services set_line_roi, set_circle_roi and set_rect_roi change it until the program ends"
+    public_value: "the same"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/roi.yaml, roi_circle.x_min, x_max, y_min, y_max", "robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_detect_node.py"]
+
+  - id: rect-region
+    group: region
+    file: "example/config/roi.yaml"
+    key: "roi_rect.x_min, x_max, y_min, y_max"
+    value: "0, 640, 0, 480"
+    unit: "pixels"
+    meaning: "Part of the picture in which angular things are looked for."
+    read_by: "color_detect"
+    written_by: "nothing; the services set_line_roi, set_circle_roi and set_rect_roi change it until the program ends"
+    public_value: "the same"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/roi.yaml, roi_rect.x_min, x_max, y_min, y_max", "robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_detect_node.py"]
+
+  - id: linear-odometry-factor
+    group: odometry
+    file: "driver/controller/config/calibrate_params.yaml"
+    key: "linear_correction_factor"
+    value: "1.5"
+    unit: "n/a"
+    meaning: "Meant to scale the distance that the program works out from the commands."
+    read_by: "odom_publisher, which nothing starts"
+    written_by: "nothing"
+    public_value: "the same"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/driver/controller/config/calibrate_params.yaml, linear_correction_factor"]
+
+  - id: angular-odometry-factor
+    group: odometry
+    file: "driver/controller/config/calibrate_params.yaml"
+    key: "angular_correction_factor"
+    value: "1.05"
+    unit: "n/a"
+    meaning: "Meant to scale the turning that the program works out from the commands."
+    read_by: "odom_publisher, which nothing starts"
+    written_by: "nothing"
+    public_value: "the same"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/driver/controller/config/calibrate_params.yaml, angular_correction_factor"]
+
+  - id: imu-matrix
+    group: motion-sensor
+    file: "peripherals/config/imu_calib.yaml"
+    key: "SM"
+    value: "1.00, 0.01, -0.06; -0.04, 1.00, 0.03; 0.03, -0.01, 1.00"
+    unit: "n/a"
+    meaning: "Matrix that corrects the acceleration, row by row."
+    read_by: "/imu_calib"
+    written_by: "do_calib"
+    public_value: "other numbers"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/config/imu_calib.yaml, SM"]
+    note: "Rounded, because the exact numbers belong to one unit. In the file the nine numbers form one list."
+
+  - id: imu-bias
+    group: motion-sensor
+    file: "peripherals/config/imu_calib.yaml"
+    key: "bias"
+    value: "-0.30, 0.40, -0.05"
+    unit: "m/s2"
+    meaning: "Taken away after the matrix: x, y, z."
+    read_by: "/imu_calib"
+    written_by: "do_calib"
+    public_value: "other numbers"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/config/imu_calib.yaml, bias"]
+    note: "Rounded, because the exact numbers belong to one unit."
+
+  - id: usb-camera-matrix
+    group: lens
+    file: "peripherals/config/camera_info.yaml"
+    key: "camera_matrix"
+    value: "fx 522, fy 525, cx 285, cy 245"
+    unit: "pixels"
+    meaning: "Focal lengths and center of the USB camera at 640 x 480."
+    read_by: "usb_cam, on a robot without the depth camera"
+    written_by: "nothing on the robot; the ROS program cameracalibrator makes such a file"
+    public_value: "521.9, 525.1, 339.7, 240.3"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/config/camera_info.yaml, camera_matrix"]
+    note: "Rounded, as are the two rows below, because the exact numbers belong to one camera. The examined robot has no USB camera; which camera was measured is not known. The maker's public code has the values of yet another one."
+
+  - id: usb-camera-distortion
+    group: lens
+    file: "peripherals/config/camera_info.yaml"
+    key: "distortion_coefficients"
+    value: "-0.47, 0.20, 0.006, 0.005, 0"
+    unit: "n/a"
+    meaning: "Distortion of its lens: k1, k2, p1, p2, k3 of the model plumb_bob."
+    read_by: "usb_cam, on a robot without the depth camera"
+    written_by: "nothing on the robot; the ROS program cameracalibrator makes such a file"
+    public_value: "-0.471, 0.179, 0.005, -0.009, 0"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/config/camera_info.yaml, distortion_coefficients"]
+
+  - id: usb-camera-projection
+    group: lens
+    file: "peripherals/config/camera_info.yaml"
+    key: "projection_matrix"
+    value: "fx 413, fy 466, cx 274, cy 249"
+    unit: "pixels"
+    meaning: "The same after the distortion is taken out."
+    read_by: "usb_cam, on a robot without the depth camera"
+    written_by: "nothing on the robot; the ROS program cameracalibrator makes such a file"
+    public_value: "407.4, 466.2, 338.9, 243.4"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/config/camera_info.yaml, projection_matrix"]
+
+  - id: depth-camera-color-lens
+    group: lens
+    file: "inside the depth camera"
+    key: "color lens"
+    value: "fx 419, fy 420, cx 318, cy 188; k1 0.01, k2 -0.05, p1 0, p2 0, k3 0.03"
+    unit: "pixels; none"
+    meaning: "Focal lengths, center and distortion at 640 x 400."
+    read_by: "the camera driver, at each start"
+    written_by: "the camera's factory"
+    public_value: "n/a"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, camera-restarted.log, \"Camera Parameters\"", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /depth_cam/rgb/camera_info"]
+    note: "Rounded, because the exact numbers belong to one unit. The zeros for the distortion in the published reading ros-graph.json come from rounding too."
+
+  - id: depth-camera-infrared-lens
+    group: lens
+    file: "inside the depth camera"
+    key: "infrared lens"
+    value: "fx 422, fy 423, cx 319, cy 201; k1 0.06, k2 -0.10, p1 0.001, p2 -0.001, k3 0.05"
+    unit: "pixels; none"
+    meaning: "The same for the lens that sees the depth pattern."
+    read_by: "the camera driver, at each start"
+    written_by: "the camera's factory"
+    public_value: "n/a"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, camera-restarted.log, \"Camera Parameters\"", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /depth_cam/rgb/camera_info"]
+
+  - id: depth-camera-lens-shift
+    group: lens
+    file: "inside the depth camera"
+    key: "shift from infrared to color"
+    value: "-10.1, -0.1, 0.5"
+    unit: "mm"
+    meaning: "Place of one lens against the other; they are turned against each other by less than 0.3 degrees."
+    read_by: "the camera driver, at each start"
+    written_by: "the camera's factory"
+    public_value: "n/a"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, camera-restarted.log, \"Camera Parameters\"", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /depth_cam/rgb/camera_info"]

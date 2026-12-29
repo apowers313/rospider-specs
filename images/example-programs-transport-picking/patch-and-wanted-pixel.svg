@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" font-family="sans-serif">
+<title>The camera picture during the approach: the red patch, the wanted pixel and the two differences</title>
+<desc>A picture 640 pixels wide and 400 high, with x counted from the left and y from the top. The wanted pixel lies at 332, 318, where two yellow lines cross, inside a square that shows the tolerance of 20 pixels. The center of the red patch lies at 200, 150. The patch is 168 pixels too high, so the robot walks ahead, and 132 pixels too far left, so the robot turns left.</desc>
+<defs>
+<marker id="up" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0,0 L8,4 L0,8 z" fill="#1b4f8a"/></marker>
+</defs>
+<rect width="900" height="480" fill="#fff"/>
+<text x="30" y="28" font-size="16" font-weight="bold" fill="#111">The camera picture, 640 x 400 pixels</text>
+<rect x="30" y="60" width="576" height="360" fill="#f3f3f3" stroke="#111" stroke-width="2"/>
+<text x="30" y="52" font-size="13" fill="#111">0, 0</text>
+<text x="606" y="52" font-size="13" text-anchor="end" fill="#111">x to the right</text>
+<text x="600" y="412" font-size="13" text-anchor="end" fill="#111">640, 400</text>
+<text x="38" y="412" font-size="13" fill="#111">y downward</text>
+<line x1="328.8" y1="60" x2="328.8" y2="420" stroke="#d9a400" stroke-width="3"/>
+<line x1="30" y1="346.2" x2="606" y2="346.2" stroke="#d9a400" stroke-width="3"/>
+<rect x="310.8" y="328.2" width="36" height="36" fill="none" stroke="#111" stroke-width="2"/>
+<circle cx="328.8" cy="346.2" r="4" fill="#111"/>
+<text x="356" y="336" font-size="14" font-weight="bold" fill="#111">wanted pixel 332, 318</text>
+<text x="356" y="370" font-size="13" fill="#111">square: tolerance of 20 pixels</text>
+<rect x="183" y="168" width="54" height="54" fill="#d23b3b" stroke="#7a1010" stroke-width="2" transform="rotate(20 210 195)"/>
+<circle cx="210" cy="195" r="4" fill="#fff"/>
+<text x="210" y="140" font-size="14" font-weight="bold" text-anchor="middle" fill="#7a1010">red patch, center 200, 150</text>
+<line x1="210" y1="232" x2="210" y2="338" stroke="#1b4f8a" stroke-width="3" marker-end="url(#up)"/>
+<text x="200" y="282" font-size="14" text-anchor="end" fill="#1b4f8a">168 pixels too high</text>
+<line x1="246" y1="195" x2="321" y2="195" stroke="#1b4f8a" stroke-width="3" marker-end="url(#up)"/>
+<text x="340" y="192" font-size="14" fill="#1b4f8a">132 pixels too far left</text>
+<text x="630" y="80" font-size="15" font-weight="bold" fill="#111">What the program does</text>
+<text x="630" y="112" font-size="14" fill="#1b4f8a" font-weight="bold">Patch too high</text>
+<text x="630" y="132" font-size="14" fill="#111">walk ahead, 0.02 m/s</text>
+<text x="630" y="166" font-size="14" fill="#1b4f8a" font-weight="bold">Patch too far left</text>
+<text x="630" y="186" font-size="14" fill="#111">turn left, 0.142 rad/s</text>
+<text x="630" y="220" font-size="14" fill="#1b4f8a" font-weight="bold">Patch inside the square</text>
+<text x="630" y="240" font-size="14" fill="#111">both speeds 0; then turn until</text>
+<text x="630" y="258" font-size="14" fill="#111">the block's sides stand square</text>
+<text x="630" y="292" font-size="14" fill="#1b4f8a" font-weight="bold">Grip</text>
+<text x="630" y="312" font-size="14" fill="#111">at the wanted pixel, wherever in</text>
+<text x="630" y="330" font-size="14" fill="#111">the tolerance the block lies</text>
+<text x="30" y="452" font-size="13" fill="#111">The pixel is that of the examined robot. The place and size of the patch are an example.</text>
+</svg>

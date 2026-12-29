@@ -1,0 +1,383 @@
+# Software installed outside the package system
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: echo "manually marked: $(apt-mark showmanual | wc -l)"; echo; snap list 2>&1; echo; python3 --version 2>&1; python --version 2>&1; echo; pip3 list 2>/dev/null; echo; ls /opt /opt/ros 2>&1; echo; ls /usr/local/bin /usr/local/lib 2>&1 | head -80
+# Cleaned as CONTRIBUTING.md says.
+
+manually marked: 740
+
+No snaps are installed yet. Try 'snap install hello-world'.
+
+Python 3.6.9
+Python 2.7.17
+
+Package                       Version
+----------------------------- ---------------------
+absl-py                       0.15.0
+alabaster                     0.7.8
+anyio                         3.6.1
+appdirs                       1.4.4
+apturl                        0.5.2
+argon2-cffi                   21.3.0
+argon2-cffi-bindings          21.2.0
+asn1crypto                    0.24.0
+astor                         0.8.1
+astunparse                    1.6.3
+async-generator               1.10
+attrs                         21.4.0
+autobahn                      21.2.1
+Automat                       20.2.0
+Babel                         2.4.0
+backcall                      0.2.0
+beautifulsoup4                4.6.0
+bleach                        4.1.0
+blinker                       1.4
+Brlapi                        0.6.6
+cachetools                    4.2.4
+catkin-pkg                    0.5.2
+certifi                       2018.1.18
+cffi                          1.15.0
+chardet                       3.0.4
+charset-normalizer            2.0.12
+click                         8.0.4
+colorama                      0.3.7
+ConfigArgParse                1.7
+constantly                    15.1.0
+contextvars                   2.4
+cppy                          1.2.0
+crcmod                        1.7
+cryptography                  37.0.2
+cupshelpers                   1.0
+cycler                        0.11.0
+Cython                        0.29.21
+dataclasses                   0.8
+decorator                     4.4.2
+defer                         1.0.6
+defusedxml                    0.7.1
+distlib                       0.3.5
+distro                        1.9.0
+distro-info                   0.18ubuntu0.18.04.2
+docker-pycreds                0.4.0
+docutils                      0.18.1
+entrypoints                   0.4
+feedparser                    5.2.1
+filelock                      3.4.1
+flatbuffers                   1.12
+gast                          0.3.3
+gdown                         4.4.0
+gitdb                         4.0.9
+GitPython                     3.1.18
+google-auth                   2.6.6
+google-auth-oauthlib          0.4.6
+google-pasta                  0.2.0
+graphsurgeon                  0.4.5
+greenlet                      2.0.2
+grpcio                        1.32.0
+h5py                          2.10.0
+html5lib                      0.999999999
+httplib2                      0.9.2
+hyperlink                     21.0.0
+idna                          3.3
+imageio                       2.15.0
+imagesize                     0.7.1
+immutables                    0.18
+importlib-metadata            4.8.3
+importlib-resources           5.4.0
+incremental                   21.3.0
+ipykernel                     5.5.6
+ipython                       7.16.3
+ipython-genutils              0.2.0
+ipywidgets                    7.7.1
+jedi                          0.17.2
+Jetson.GPIO                   2.0.17
+jetson-stats                  4.2.7
+Jinja2                        2.10
+joblib                        1.1.0
+json5                         0.9.8
+jsonschema                    3.2.0
+jupyter                       1.0.0
+jupyter-client                7.1.2
+jupyter-console               6.4.3
+jupyter-core                  4.9.2
+jupyter-server                1.13.1
+jupyterlab                    3.2.9
+jupyterlab-pygments           0.1.2
+jupyterlab-server             2.10.3
+jupyterlab-widgets            1.1.1
+Keras-Applications            1.0.8
+Keras-Preprocessing           1.1.2
+keyring                       10.6.0
+keyrings.alt                  3.0
+kiwisolver                    1.3.1
+language-selector             0.1
+launchpadlib                  1.10.6
+lazr.restfulclient            0.13.5
+lazr.uri                      1.0.3
+louis                         3.5.0
+lxml                          4.2.1
+macaroonbakery                1.1.3
+Mako                          1.0.7
+Markdown                      3.3.7
+MarkupSafe                    2.1.1
+matplotlib                    3.3.4
+mediapipe                     0.8.5-cuda102
+mistune                       0.8.4
+mock                          4.0.3
+mpmath                        1.2.1
+msgpack                       1.0.5
+nbclassic                     0.3.5
+nbclient                      0.5.9
+nbconvert                     6.0.7
+nbformat                      5.1.3
+nest-asyncio                  1.5.5
+netaddr                       0.8.0
+netifaces                     0.11.0
+networkx                      2.5.1
+notebook                      6.4.10
+numpy                         1.19.4
+oauth                         1.0.1
+oauthlib                      3.2.0
+olefile                       0.45.1
+onboard                       1.4.1
+onnx                          1.9.0
+onnxruntime-gpu               1.10.0
+open3d                        0.15.2+ee0fda9bb
+opencv-contrib-python         4.6.0.66
+opt-einsum                    3.3.0
+packaging                     21.3
+pandas                        1.1.5
+pandocfilters                 1.5.0
+parso                         0.7.1
+pathtools                     0.1.2
+pbr                           5.9.0
+pexpect                       4.8.0
+pickleshare                   0.7.5
+Pillow                        8.4.0
+pip                           21.3.1
+platformdirs                  2.4.0
+prettytable                   2.5.0
+primesense                    2.2.0.30.post5
+prometheus-client             0.14.1
+promise                       2.3
+prompt-toolkit                3.0.29
+protobuf                      3.19.4
+psutil                        5.9.1
+ptyprocess                    0.7.0
+pyasn1                        0.4.8
+pyasn1-modules                0.2.8
+PyAudio                       0.2.11
+pybind11                      2.10.3
+pycairo                       1.16.2
+pycocotools                   2.0.4
+pycparser                     2.21
+pycrypto                      2.6.1
+pycuda                        2021.1
+pycups                        1.9.73
+Pygments                      2.12.0
+PyGObject                     3.26.1
+PyJWT                         1.5.3
+pymacaroons                   0.13.0
+PyNaCl                        1.1.2
+pynvim                        0.4.3
+pyparsing                     3.0.9
+pyRFC3339                     1.0
+pyrsistent                    0.18.0
+pyserial                      3.5
+PySocks                       1.7.1
+python-apt                    1.6.6
+python-dateutil               2.8.2
+python-debian                 0.1.32
+pytools                       2022.1.12
+pytz                          2018.3
+PyWavelets                    1.1.1
+pywifi                        1.1.12
+pyxattr                       0.6.0
+pyxdg                         0.25
+PyYAML                        6.0
+pyzmq                         23.2.0
+qrcode                        7.3.1
+qtconsole                     5.2.2
+QtPy                          2.0.1
+remarkable                    1.87
+requests                      2.27.1
+requests-oauthlib             1.3.1
+requests-unixsocket           0.1.5
+roman                         2.0.0
+ros_numpy                     0.0.5
+roslibpy                      1.3.0
+rospkg                        1.4.0
+rsa                           4.8
+scikit-image                  0.17.2
+scikit-learn                  0.24.2
+scipy                         1.5.4
+seaborn                       0.11.2
+SecretStorage                 2.3.1
+Send2Trash                    1.8.0
+sentry-sdk                    1.9.7
+setproctitle                  1.2.3
+setuptools                    59.6.0
+shortuuid                     1.0.9
+simplejson                    3.13.2
+six                           1.16.0
+smbus                         1.1.post2
+smbus2                        0.4.1
+smmap                         5.0.0
+sniffio                       1.2.0
+Sphinx                        1.6.7
+srt                           3.5.2
+ssh-import-id                 5.7
+stevedore                     3.5.0
+sympy                         1.9
+system-service                0.3
+systemd-python                234
+tcping                        0.1.1rc1
+tensorboard                   1.15.0
+tensorboard-data-server       0.6.1
+tensorboard-plugin-wit        1.8.1
+tensorflow                    2.4.1
+tensorflow-estimator          1.15.1
+tensorrt                      8.2.1.8
+termcolor                     1.1.0
+terminado                     0.12.1
+testpath                      0.6.0
+testresources                 2.0.1
+tf2onnx                       1.13.0
+thop                          0.0.31.post2005241907
+threadpoolctl                 3.1.0
+tifffile                      2020.9.3
+torch                         1.10.0a0+git36449ea
+torchvision                   0.11.0a0+fa347eb
+tornado                       6.1
+tqdm                          4.64.0
+traitlets                     4.3.3
+transforms3d                  0.4.1
+Twisted                       22.4.0
+txaio                         22.2.1
+typing-extensions             3.7.4.3
+ubuntu-drivers-common         0.0.0
+ubuntu-pro-client             8001
+uff                           0.6.9
+ujson                         4.3.0
+unity-scope-calculator        0.1
+unity-scope-chromiumbookmarks 0.1
+unity-scope-colourlovers      0.1
+unity-scope-devhelp           0.1
+unity-scope-firefoxbookmarks  0.1
+unity-scope-manpages          0.1
+unity-scope-openclipart       0.1
+unity-scope-texdoc            0.1
+unity-scope-tomboy            0.1
+unity-scope-virtualbox        0.1
+unity-scope-yelp              0.1
+unity-scope-zotero            0.1
+UNKNOWN                       0.0.0
+urllib3                       1.26.12
+urwid                         2.0.1
+virtualenv                    20.16.3
+virtualenv-clone              0.5.7
+virtualenvwrapper             4.8.4
+vosk                          0.3.42
+wadllib                       1.3.2
+wandb                         0.13.2
+wcwidth                       0.2.5
+webencodings                  0.5
+webrtcvad                     2.0.10
+websocket-client              1.3.1
+websockets                    9.1
+Werkzeug                      2.0.3
+wheel                         0.37.1
+widgetsnbextension            3.6.1
+wrapt                         1.15.0
+xkit                          0.0.0
+youtube_dl                    2018.3.14
+zipp                          3.6.0
+zope.interface                5.4.0
+
+/opt:
+containerd
+nvidia
+ota_package
+ros
+
+/opt/ros:
+melodic
+
+/usr/local/bin:
+apriltag_demo
+automat-visualize
+catkin_create_pkg
+catkin_find_pkg
+catkin_generate_changelog
+catkin_package_version
+catkin_prepare_release
+catkin_tag_changelog
+catkin_test_changelog
+cftp
+ckeygen
+conch
+convert-caffe2-to-onnx
+convert-onnx-to-caffe2
+cygdb
+cython
+cythonize
+distro
+estimator_ckpt_converter
+et_test
+f2py
+f2py3
+f2py3.6
+gdown
+google-oauthlib-tool
+gs_ota
+gs_test
+imageio_download_bin
+imageio_remove_bin
+import_pb_to_tensorboard
+iptest
+iptest3
+ipython
+ipython3
+isympy
+jetson_config
+jetson_release
+jetson_swap
+jlpm
+jsonschema
+jtop
+jupyter
+jupyter-bundlerextension
+jupyter-console
+jupyter-execute
+jupyter-kernel
+jupyter-kernelspec
+jupyter-lab
+jupyter-labextension
+jupyter-labhub
+jupyter-migrate
+jupyter-nbclassic
+jupyter-nbconvert
+jupyter-nbextension
+jupyter-notebook
+jupyter-qtconsole
+jupyter-run
+jupyter-server
+jupyter-serverextension
+jupyter-troubleshoot
+jupyter-trust
+lidar_c_api_test
+lsm2bin
+mailmail
+maketags
+markdown_py
+netaddr
+normalizer
+nvgpuswitch.py
+nvim
+onnxruntime_test
+opencv_demo
+pbr
+pip
+pip3
+pip3.6
+pybind11-config
+__pycache__
+pygmentize

@@ -1,0 +1,14 @@
+# Power mode of the computer
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: nvpmodel -q 2>&1; echo; grep -E "^< POWER_MODEL|^< PM_CONFIG" /etc/nvpmodel.conf 2>&1
+# Cleaned as CONTRIBUTING.md says.
+
+NVPM WARN: fan mode is not set!
+NV Power Mode: MAXN
+0
+NVPM ERROR: Error opening /sys/kernel/nvpmodel_emc_cap/emc_iso_cap: 13
+NVPM ERROR: failed to read PARAM EMC: ARG MAX_FREQ: PATH /sys/kernel/nvpmodel_emc_cap/emc_iso_cap
+
+< POWER_MODEL ID=0 NAME=MAXN >
+< POWER_MODEL ID=1 NAME=5W >
+< PM_CONFIG DEFAULT=0 >

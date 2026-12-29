@@ -1,0 +1,845 @@
+about: "One record per hole, socket, control, light or large part of the control board, with its place on the board as worked out from the maker's photograph. Not a drawing to cut by: measure a real board before you order one."
+complete: false
+fields:
+  place: {type: string, required: true, meaning: "The hole or the part, by its name in the maker's schematic where the photograph shows which it is."}
+  group: {type: string, required: true, values: [hole, connector, control, light, chip, coil, resistor, capacitor, diode, transistor, fuse], meaning: "What sort of thing stands there."}
+  x_mm: {type: number, required: true, label: x (mm), meaning: "Distance from the left end of the board to the middle of the thing. The board lies with its chips up and the power switch at the left, which is how the maker photographed it; in the robot this left side is the robot's right."}
+  y_mm: {type: number, required: true, label: y (mm), meaning: "Distance from the upper end of the board, which is the one toward the robot's rear."}
+  side: {type: string, required: true, values: [top, bottom, through], meaning: "The side on which the part sits; through for a hole."}
+  detail: {type: string, required: true, meaning: "What the middle refers to, sizes, and which way it is turned."}
+records:
+  - id: place-corner-hole-upper-left
+    place: "corner hole, upper left"
+    group: hole
+    x_mm: 4.1
+    y_mm: 4.0
+    side: through
+    detail: "3.2 mm in diameter"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-corner-hole-upper-right
+    place: "corner hole, upper right"
+    group: hole
+    x_mm: 95.6
+    y_mm: 3.9
+    side: through
+    detail: "3.2 mm in diameter"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-corner-hole-lower-left
+    place: "corner hole, lower left"
+    group: hole
+    x_mm: 3.8
+    y_mm: 41.0
+    side: through
+    detail: "3.2 mm in diameter"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-corner-hole-lower-right
+    place: "corner hole, lower right"
+    group: hole
+    x_mm: 95.4
+    y_mm: 41.0
+    side: through
+    detail: "3.2 mm in diameter"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-inner-hole-left
+    place: "inner hole, left"
+    group: hole
+    x_mm: 35.2
+    y_mm: 59.1
+    side: through
+    detail: "3.0 mm in diameter, bare copper rim"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-inner-hole-right
+    place: "inner hole, right"
+    group: hole
+    x_mm: 64.2
+    y_mm: 59.0
+    side: through
+    detail: "3.0 mm in diameter, bare copper rim"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-large-hole
+    place: "large hole"
+    group: hole
+    x_mm: 25.3
+    y_mm: 46.8
+    side: through
+    detail: "7.3 mm in diameter, no pad"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-round-cut-out
+    place: "round cut-out"
+    group: hole
+    x_mm: 83.0
+    y_mm: 46.4
+    side: through
+    detail: "7.4 mm in diameter; it opens into the right edge"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-s1
+    place: "S1"
+    group: control
+    x_mm: 2.5
+    y_mm: 26.2
+    side: top
+    detail: "middle of the body, 17 x 7 mm; its knob points out over the left edge by about 6 mm. The part is tall, so x may be off by 1.5 mm; its face is about flush with the edge"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-rst-and-boot-upper-button
+    place: "RST and BOOT, upper button"
+    group: control
+    x_mm: 4.2
+    y_mm: 9.4
+    side: top
+    detail: "which of the two is which cannot be read"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-rst-and-boot-lower-button
+    place: "RST and BOOT, lower button"
+    group: control
+    x_mm: 4.4
+    y_mm: 13.5
+    side: top
+    detail: "which of the two is which cannot be read"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-k1
+    place: "K1"
+    group: control
+    x_mm: 12.3
+    y_mm: 38.5
+    side: top
+    detail: n/a
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-k2
+    place: "K2"
+    group: control
+    x_mm: 12.1
+    y_mm: 42.5
+    side: top
+    detail: n/a
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-led1
+    place: "LED1"
+    group: light
+    x_mm: 19.9
+    y_mm: 50.6
+    side: top
+    detail: n/a
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-led2
+    place: "LED2"
+    group: light
+    x_mm: 19.9
+    y_mm: 52.0
+    side: top
+    detail: n/a
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-led3
+    place: "LED3"
+    group: light
+    x_mm: 19.9
+    y_mm: 53.6
+    side: top
+    detail: n/a
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-pwr1
+    place: "PWR1"
+    group: light
+    x_mm: 97.2
+    y_mm: 8.5
+    side: top
+    detail: n/a
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-pwr2
+    place: "PWR2"
+    group: light
+    x_mm: 97.4
+    y_mm: 36.2
+    side: top
+    detail: n/a
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-j8
+    place: "J8"
+    group: connector
+    x_mm: 22.0
+    y_mm: 60.2
+    side: top
+    detail: "between the two screws, 5.1 mm apart; body about 8.5 mm across and 10.4 mm deep; the wires enter from the left edge; plus is the lower screw"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-dc-in
+    place: "DC-IN"
+    group: connector
+    x_mm: 20.4
+    y_mm: 70.8
+    side: top
+    detail: "middle of the body, 16 x 9 mm; its mouth looks to the left and stands about 5 mm over the edge"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-usb-1
+    place: "USB-1"
+    group: connector
+    x_mm: 76.2
+    y_mm: 72.2
+    side: top
+    detail: "middle of the shell, 14 mm long and 5.3 mm across, so it stands on its narrow side; its mouth looks to the right and stands about 1.4 mm over the edge"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-5v5a-out
+    place: "5V5A-OUT"
+    group: connector
+    x_mm: 92.3
+    y_mm: 14.8
+    side: top
+    detail: "middle of the row of contacts; the shell reaches to the right and about 0.7 mm over the edge"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-uart
+    place: "UART"
+    group: connector
+    x_mm: 91.8
+    y_mm: 29.7
+    side: top
+    detail: "middle of the row of contacts; the shell reaches to the right and about 0.7 mm over the edge"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-p01
+    place: "P01"
+    group: connector
+    x_mm: 41.5
+    y_mm: 1.9
+    side: bottom
+    detail: "middle of four joints in a row from left to right, 2.5 mm apart: 4, 3, 2, 1"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-p02
+    place: "P02"
+    group: connector
+    x_mm: 54.9
+    y_mm: 2.0
+    side: bottom
+    detail: "middle of four joints in a row from left to right, 2.5 mm apart: 4, 3, 2, 1"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-servo-socket-upper-left
+    place: "servo socket, upper left"
+    group: connector
+    x_mm: 75.2
+    y_mm: 54.5
+    side: top
+    detail: "middle contact; the three stand in a column, 2.0 mm apart, from above minus, plus, S"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-servo-socket-upper-right
+    place: "servo socket, upper right"
+    group: connector
+    x_mm: 80.4
+    y_mm: 54.5
+    side: top
+    detail: "middle contact; the three stand in a column, 2.0 mm apart, from above minus, plus, S"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-servo-socket-lower-left
+    place: "servo socket, lower left"
+    group: connector
+    x_mm: 75.2
+    y_mm: 62.9
+    side: top
+    detail: "middle contact; the three stand in a column, 2.0 mm apart, from above minus, plus, S"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-servo-socket-lower-right
+    place: "servo socket, lower right"
+    group: connector
+    x_mm: 80.5
+    y_mm: 63.0
+    side: top
+    detail: "middle contact; the three stand in a column, 2.0 mm apart, from above minus, plus, S"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-six-servo-sockets-underneath-left-three
+    place: "six servo sockets underneath, left three"
+    group: connector
+    x_mm: 23.8
+    y_mm: 34.8
+    side: bottom
+    detail: "middle of nine joints: three rows 5.05 mm apart, one row for each socket, joints 2.5 mm apart; by the pads the left joint is ground, the middle one VIN, the right one the signal"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-six-servo-sockets-underneath-right-three
+    place: "six servo sockets underneath, right three"
+    group: connector
+    x_mm: 75.8
+    y_mm: 35.3
+    side: bottom
+    detail: "middle of nine joints: three rows 5.05 mm apart, one row for each socket, joints 2.5 mm apart; by the pads the left joint is ground, the middle one VIN, the right one the signal"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-j1
+    place: "J1"
+    group: connector
+    x_mm: 45.7
+    y_mm: 29.4
+    side: top
+    detail: "middle of four holes in a row from left to right, 2.0 mm apart: 4, 3, 2, 1; the right one has the square pad"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-u1
+    place: "U1"
+    group: chip
+    x_mm: 48.4
+    y_mm: 17.0
+    side: top
+    detail: "pin 1 at the lower right corner"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-u2
+    place: "U2"
+    group: chip
+    x_mm: 50.2
+    y_mm: 52.7
+    side: top
+    detail: "pin 1 at the upper right corner"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-u3
+    place: "U3"
+    group: chip
+    x_mm: 49.8
+    y_mm: 38.5
+    side: top
+    detail: "pin 1 at the lower right corner"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-u4
+    place: "U4"
+    group: chip
+    x_mm: 80.2
+    y_mm: 6.7
+    side: top
+    detail: "pin 1 at the upper right corner"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-u6
+    place: "U6"
+    group: chip
+    x_mm: 76.4
+    y_mm: 20.3
+    side: top
+    detail: "pin 1 at the lower right corner, because the end with five contacts (5 to 9) looks up"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-u7
+    place: "U7"
+    group: chip
+    x_mm: 26.5
+    y_mm: 15.5
+    side: top
+    detail: "pin 1 at the lower right corner; read from the broad copper at the two lower left contacts, VIN (7) and the coil (8)"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-u11
+    place: "U11"
+    group: chip
+    x_mm: 17.5
+    y_mm: 6.6
+    side: top
+    detail: "pin 1 at the upper left corner; the side with three contacts looks left"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-u12
+    place: "U12"
+    group: chip
+    x_mm: 60.0
+    y_mm: 40.3
+    side: top
+    detail: "pin 1 at the lower right corner"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-y1
+    place: "Y1"
+    group: chip
+    x_mm: 61.3
+    y_mm: 17.9
+    side: top
+    detail: "3.2 mm from above to below, 2.5 mm across; a half turn changes nothing"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-buz1
+    place: "BUZ1"
+    group: control
+    x_mm: 49.2
+    y_mm: 67.9
+    side: top
+    detail: "plus at the lower right corner; by its data sheet minus is then at the upper right, and the two left pads have no function"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-l2
+    place: "L2"
+    group: coil
+    x_mm: 32.7
+    y_mm: 28.5
+    side: top
+    detail: "contacts above and below"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-l3
+    place: "L3"
+    group: coil
+    x_mm: 83.4
+    y_mm: 25.5
+    side: top
+    detail: "contacts left and right"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-r47
+    place: "R47"
+    group: resistor
+    x_mm: 74.7
+    y_mm: 7.2
+    side: top
+    detail: "contacts above and below"
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board: the contacts of six parts whose pin spacing is standard served as rulers, and the corner holes were taken to form a rectangle. Parts whose size is known come out right within 0.3 mm. Which part is which follows from its package, its print and its neighbors. It is the maker's photograph, not the examined board."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-ec2
+    place: "EC2"
+    group: capacitor
+    x_mm: 15.8
+    y_mm: 29.7
+    side: top
+    detail: "stands upright beside S1, plus above"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-c19-c27
+    place: "C19 and C27"
+    group: capacitor
+    x_mm: 12.0
+    y_mm: 27.7
+    side: top
+    detail: "middle of two small parts, one above the other, 3.5 mm apart; which is which cannot be told"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-ec1-or-ec3-rear
+    place: "EC1 or EC3, the rear one"
+    group: capacitor
+    x_mm: 64.5
+    y_mm: 26.6
+    side: top
+    detail: "lies level, plus at the right; serves the sockets underneath"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-ec1-or-ec3-front
+    place: "EC1 or EC3, the front one"
+    group: capacitor
+    x_mm: 65.1
+    y_mm: 49.5
+    side: top
+    detail: "lies level, plus at the right; serves the sockets on the top; a small capacitor, C4 or C20, lies 4.5 mm below it"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-c1
+    place: "C1"
+    group: capacitor
+    x_mm: 83.7
+    y_mm: 15.5
+    side: top
+    detail: "lies level, plus at the right"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-c24-c58
+    place: "C24 and C58"
+    group: capacitor
+    x_mm: 84.2
+    y_mm: 19.9
+    side: top
+    detail: "middle of two small parts, one above the other, 1.9 mm apart; which is which cannot be told"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-c59
+    place: "C59"
+    group: capacitor
+    x_mm: 74.5
+    y_mm: 24.2
+    side: top
+    detail: "lies level, directly below U6"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-c46
+    place: "C46"
+    group: capacitor
+    x_mm: 42.9
+    y_mm: 34.8
+    side: top
+    detail: "stands upright, plus above"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-c30
+    place: "C30"
+    group: capacitor
+    x_mm: 39.1
+    y_mm: 36.0
+    side: top
+    detail: "stands upright, left of C46; C31 stands 4.9 mm above it"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-c33
+    place: "C33"
+    group: capacitor
+    x_mm: 16.5
+    y_mm: 14.6
+    side: top
+    detail: "stands upright, the largest of three parts left of U7"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-c34
+    place: "C34"
+    group: capacitor
+    x_mm: 19.1
+    y_mm: 15.2
+    side: top
+    detail: "stands upright between C33 and R21"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-r21
+    place: "R21"
+    group: resistor
+    x_mm: 20.9
+    y_mm: 15.4
+    side: top
+    detail: "stands upright, next to U7"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-c32
+    place: "C32"
+    group: capacitor
+    x_mm: 19.8
+    y_mm: 18.9
+    side: top
+    detail: "lies level, between U7 and D6"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-d6
+    place: "D6"
+    group: diode
+    x_mm: 21.9
+    y_mm: 21.8
+    side: top
+    detail: "lies level, cathode (the band) at the right, toward L2"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-c39
+    place: "C39"
+    group: capacitor
+    x_mm: 13.4
+    y_mm: 6.4
+    side: top
+    detail: "stands upright, left of U11"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-c38
+    place: "C38"
+    group: capacitor
+    x_mm: 21.5
+    y_mm: 6.4
+    side: top
+    detail: "stands upright, between U11 and F1"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-f1
+    place: "F1"
+    group: fuse
+    x_mm: 24.6
+    y_mm: 6.0
+    side: top
+    detail: "stands upright"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-c45
+    place: "C45"
+    group: capacitor
+    x_mm: 28.0
+    y_mm: 6.0
+    side: top
+    detail: "stands upright, plus below"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-d8
+    place: "D8"
+    group: diode
+    x_mm: 30.7
+    y_mm: 6.1
+    side: top
+    detail: "stands upright; its band cannot be made out; C23 stands 2.2 mm to its right"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-u8
+    place: "U8, an empty place"
+    group: transistor
+    x_mm: 86.0
+    y_mm: 11.7
+    side: top
+    detail: "bare pads with solder, 3.3 mm square"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-d1
+    place: "D1"
+    group: diode
+    x_mm: 86.9
+    y_mm: 32.2
+    side: top
+    detail: "between D3 and the socket UART"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-d3
+    place: "D3"
+    group: diode
+    x_mm: 82.1
+    y_mm: 32.7
+    side: top
+    detail: "lies level, the larger of two diodes"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-d5
+    place: "D5"
+    group: diode
+    x_mm: 82.0
+    y_mm: 35.1
+    side: top
+    detail: "lies level, the smaller of two diodes"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-q4-q5
+    place: "Q4 and Q5"
+    group: transistor
+    x_mm: 87.8
+    y_mm: 37.3
+    side: top
+    detail: "middle of two alike parts side by side, 4.5 mm apart, their collectors looking up; which is which cannot be told; R2, R10, R18 and R38 lie in a row 3 mm below"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-d4
+    place: "D4"
+    group: diode
+    x_mm: 58.5
+    y_mm: 51.3
+    side: top
+    detail: "stands upright, right of U2"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-r23-r34
+    place: "R23 and R34"
+    group: resistor
+    x_mm: 56.9
+    y_mm: 53.1
+    side: top
+    detail: "middle of two upright places, 3.5 mm apart; the upper one, beside D4, is empty and is most likely R34"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-r8
+    place: "R8"
+    group: resistor
+    x_mm: 45.6
+    y_mm: 60.5
+    side: top
+    detail: "lies level, left of Q2"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-q2
+    place: "Q2"
+    group: diode
+    x_mm: 49.3
+    y_mm: 60.6
+    side: top
+    detail: "contact 3 looks left, toward R8; D2 stands 3.4 mm to the right of it"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-q3
+    place: "Q3"
+    group: transistor
+    x_mm: 57.3
+    y_mm: 63.4
+    side: top
+    detail: "collector looks down; R30 and R32 lie 3.5 mm above it"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-ru1-ru2
+    place: "RU1 and RU2"
+    group: resistor
+    x_mm: 59.6
+    y_mm: 71.4
+    side: top
+    detail: "middle of two level parts, one above the other, 1.6 mm apart"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]
+
+  - id: place-c28
+    place: "C28"
+    group: capacitor
+    x_mm: 64.2
+    y_mm: 72.0
+    side: top
+    detail: "stands upright, between RU1, RU2 and USB-1"
+    known_by: inferred
+    reason: "Smaller part, read off the same photograph within about 0.5 mm. Its name is not printed there; it follows from package, print, copper and neighbors in the circuit."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]

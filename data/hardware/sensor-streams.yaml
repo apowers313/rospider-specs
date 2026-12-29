@@ -1,0 +1,428 @@
+about: One record per kind of reading that a sensor delivers, such as each picture stream of a camera; a sensor with only one kind has one record.
+fields:
+  sensor: {type: string, required: true, ref: "data/hardware/sensors.yaml#id", meaning: "The id of the sensor's record in data/hardware/sensors.yaml."}
+  stream: {type: string, required: true, meaning: "What is delivered, in plain words."}
+  read_through: {type: string, required: true, meaning: "The first interface a program can take it from, by exact name: a ROS topic or service, a control board command, a device file or a system file."}
+  size: {type: string, meaning: "How much one reading holds: width x height of a picture in pixels, readings per scan, or number of sound channels; n/a for a single value."}
+  format: {type: string, meaning: "How it is encoded: pixel format, number type, or sample size."}
+  unit: {type: string, meaning: "The unit of the values as delivered; n/a if they have none."}
+  no_reading_value: {type: string, label: Value for no reading, meaning: "The value that marks a missing or invalid reading, or 'none' if there is no such mark."}
+  range: {type: string, label: Range as delivered, meaning: "Lowest and highest value that is delivered. What the part's manufacturer states is in data/hardware/sensor-specifications.yaml."}
+  rate_hz: {type: number, label: Rate at the sensor (Hz), meaning: "Readings, scans, pictures or samples per second as the sensor or its board sends them, before any ROS topic. The measured rate of a topic, and whether it is there after a normal start, are in data/api/topics.yaml and not repeated here."}
+  page: {type: string, required: true, ref: page, meaning: "The page of this spec that shows the record: the same page as the sensor's own record."}
+records:
+  - id: lidar-distance
+    sensor: lidar
+    stream: Distances of one turn
+    read_through: "`/scan_raw`"
+    size: about 504 readings per turn (501 to 506 seen)
+    format: "sensor_msgs/msg/LaserScan, field ranges: 32-bit floating point"
+    unit: m
+    no_reading_value: {value: NaN, known_by: measured, evidence: ["pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw", evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt ldlidar_stl_ros2/src/demo.cpp, 'source:ldrobot-ldlidar-ros2-source src/demo.cpp function ToLaserscanMessagePublish'], note: 'a few readings were 0.0 instead, which is also below the shortest valid distance'}
+    range: 0.024 to 10.5 seen, besides the few 0.0; the message states 0.02 to 25
+    rate_hz: {value: 10, known_by: measured, evidence: ['evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan_raw, scan_time of the first message', "pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw"]}
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: [evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan_raw, "pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw", "pending: reading of 2026-12-28, runs/probe-1/events.jsonl, the distance ahead before and after walking 5 steps forward", 'source:ldrobot-ld19-data-sheet section 3.2', 'source:ldrobot-ldlidar-ros2-source src/demo.cpp function ToLaserscanMessagePublish, start_scan_time']
+    note: "The first reading points straight ahead and the angle grows counterclockwise seen from above, 0.72 degrees from one reading to the next. The lidar itself counts clockwise; its driver turns the order round. The topic `/scan` holds the same scan with everything nearer than 0.2 m replaced by minus infinity and everything beyond 15 m by plus infinity. The number of readings changes from turn to turn, so take it from each message. The time in the message is the moment it was published, after the turn was complete, not the moment of the first reading."
+
+  - id: lidar-strength
+    sensor: lidar
+    stream: Strength of the returned light, one value for each distance
+    read_through: "`/scan_raw`"
+    size: as many as there are distances
+    format: "sensor_msgs/msg/LaserScan, field intensities: 32-bit floating point holding whole numbers"
+    unit: n/a
+    no_reading_value: {value: NaN, known_by: measured, evidence: ["pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw", evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt ldlidar_stl_ros2/src/demo.cpp, 'source:ldrobot-ldlidar-ros2-source src/demo.cpp function ToLaserscanMessagePublish']}
+    range: 6 to 255 seen
+    rate_hz: {value: 10, known_by: measured, evidence: ['evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan_raw, scan_time of the first message', "pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw"]}
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: [evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan_raw, "pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw"]
+
+  - id: camera-color
+    sensor: depth-camera
+    stream: Color picture
+    read_through: "`/depth_cam/rgb/image_raw`"
+    size: 640 x 400
+    format: "sensor_msgs/msg/Image, bgr8: 8 bits each of blue, green and red, 768000 bytes"
+    unit: n/a
+    no_reading_value: "none"
+    range: 0 to 255
+    rate_hz: {value: 13.5, known_by: measured, evidence: ["pending: reading of 2026-12-28, probe-pictures-2, time stamps of the pictures"], note: 'by the time stamps, in ten seconds at rest; 10.5 to 10.6 in the recordings with walking. The data sheet of the camera states 12'}
+    page: hardware/depth-camera.md
+    known_by: measured
+    evidence: [evidence/2026-12-29-computer-and-container/ros-graph.json topic /depth_cam/rgb/image_raw, "pending: reading of 2026-12-28, recorded pictures of walks 2 and 3, their time stamps"]
+    note: A color picture and the depth picture that belongs to it carry the same time stamp. By their time stamps the pictures came 13.5 times a second in ten seconds at rest and 10.5 to 10.6 times a second during the walks of 2026-12-28; the 15 that the launch file asks for was not reached.
+
+  - id: camera-depth
+    sensor: depth-camera
+    stream: Distance picture
+    read_through: "`/depth_cam/depth/image_raw`"
+    size: 640 x 400
+    format: "sensor_msgs/msg/Image, mono16: 16-bit whole numbers, low byte first, 512000 bytes"
+    unit: {value: mm, known_by: part-datasheet, evidence: ['source:deptrum-aurora-900-sdk-guide section 4.3', 'source:deptrum-aurora-930-ros2-driver-source src/ros2_device.cc function depth_frame_publish']}
+    no_reading_value: {value: '0', known_by: inferred, evidence: ["pending: reading of 2026-12-28, recorded pictures of walks 2 and 3, depth values"], reason: About two thirds of the pixels are 0 and no other value below 489 occurs; the camera cannot measure at 0 mm.}
+    range: 489 to 4000 seen in walks 2 and 3
+    rate_hz: {value: 13.5, known_by: measured, evidence: ["pending: reading of 2026-12-28, probe-pictures-2, time stamps of the pictures"], note: 'by the time stamps, in ten seconds at rest; 10.5 to 10.6 in the recordings with walking. The data sheet of the camera states 12'}
+    page: hardware/depth-camera.md
+    known_by: measured
+    evidence: [evidence/2026-12-29-computer-and-container/ros-graph.json topic /depth_cam/depth/image_raw, "pending: reading of 2026-12-28, recorded pictures of walks 2 and 3, depth values"]
+    note: The camera lines this picture up with the color picture before it sends it (align_mode is on), so pixel for pixel it belongs to the color lens, not to the infrared lens whose values are on /depth_cam/depth/camera_info. To turn a pixel into a point use the values of /depth_cam/rgb/camera_info; the camera's own points are made that way. How well edges of the two pictures meet has not been measured.
+
+  - id: camera-infrared
+    sensor: depth-camera
+    stream: Infrared picture
+    read_through: "`/depth_cam/ir/image`"
+    size: 640 x 400
+    format: "sensor_msgs/msg/Image, mono8: 8 bits of brightness, 256000 bytes"
+    unit: n/a
+    no_reading_value: "none"
+    range: 0 to 255
+    rate_hz: {value: 13.5, known_by: measured, evidence: ["pending: reading of 2026-12-28, probe-pictures-2, time stamps of the pictures"], note: 'by the time stamps, in ten seconds at rest; 10.5 to 10.6 in the recordings with walking. The data sheet of the camera states 12'}
+    page: hardware/depth-camera.md
+    known_by: measured
+    evidence: ['evidence/2026-12-29-computer-and-container/ros-parameters.txt node /aurora/aurora, ir_enable', "pending: reading of 2026-12-28, topics.json, topic /depth_cam/ir/image", "pending: reading of 2026-12-28, recorded pictures of walks 2 and 3, their time stamps"]
+    note: "Not there after a normal start: the launch file on the examined robot switches this stream off. It was switched on for the reading of 2026-12-28."
+    conflict: The public version of the launch file (src/peripherals/launch/include/aurora930.launch.py) switches the infrared stream on.
+
+  - id: camera-points
+    sensor: depth-camera
+    stream: Colored points in space
+    read_through: "`/depth_cam/points2`"
+    size: "256000 places, as many as pixels; 8192000 bytes"
+    format: "sensor_msgs/msg/PointCloud2, 32 bytes a point: x, y, z and the color as 32-bit floating point at bytes 0, 4, 8 and 16; the color's four bytes are blue, green, red and 0"
+    unit: {value: m, known_by: part-datasheet, evidence: ['source:deptrum-aurora-930-ros2-driver-source src/ros2_device.cc function PointCloudFrameToColorRos', evidence/2026-12-29-computer-and-container/ros-graph.json topic /depth_cam/points2], note: the driver divides the camera's millimeters by 1000}
+    no_reading_value: {value: 'x, y and z all 0, in the unused places at the end of the list', known_by: inferred, evidence: ['source:deptrum-aurora-930-ros2-driver-source src/ros2_device.cc function PointCloudFrameToColorRos'], reason: 'The driver starts each message empty, skips every point without a distance and writes the others one after the other from the start, so the places at the end keep the value 0.'}
+    range: {unknown: robot-on}
+    rate_hz: {unknown: robot-on, note: 'the data sheet of the camera gives no rate for the points, and their time stamps have not been evaluated'}
+    page: hardware/depth-camera.md
+    known_by: measured
+    evidence: [evidence/2026-12-29-computer-and-container/ros-graph.json topic /depth_cam/points2, 'source:deptrum-aurora-930-ros2-driver-source src/ros2_device.cc function PointCloudFrameToColorRos', evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt src/ros2_device.cc]
+    note: By far the largest message of the robot. Points without a distance are left out and the others moved up, so the place of a point in the list does not tell its pixel. The points are measured from the color lens although the message names the frame depth_camera_link. The message says that every point is valid (is_dense), which is not so; leave out the points at 0, 0, 0.
+
+  - id: imu-acceleration
+    sensor: imu
+    stream: Acceleration, x, y, z
+    read_through: "`/ros_robot_controller/imu_raw`"
+    size: 3 values
+    format: "sensor_msgs/msg/Imu, field linear_acceleration: 64-bit floating point; 32-bit in the board's packet"
+    unit: m/s2
+    no_reading_value: {value: "none", known_by: maker-code, evidence: ['source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function get_imu']}
+    range: {value: '-39.2 to 39.2, which is +-4 g', known_by: maker-firmware, evidence: ['source:maker-control-board-firmware address 0x0800E8DE', "pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /ros_robot_controller/imu_raw"], note: 'the smallest steps in the recordings fit this range'}
+    rate_hz: {value: 114, known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_samples: 401 and 400, collected in 3.5 s"]}
+    page: hardware/imu.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, topics.json, topic /ros_robot_controller/imu_raw", 'source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py function pub_imu_data', 'source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py imu_queue and function packet_report_imu', 'source:maker-control-board-firmware address 0x0800FAB8', evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/imu_raw]
+    note: The control board sends both kinds in one packet, about 114 times a second. The topic passes on only about 45 a second at rest and 36 to 39 in the recordings with walking, because the program that reads the board looks once in 20 milliseconds or more and drops what came in between; what it takes is the first packet since its last look, not the newest. The board's own unit is g. With the control board on USB power only, on 2026-12-29, no IMU reading arrived at all. The cause is not known. By its firmware file the board sets the chip up once, when it starts, and neither checks the result nor tries again.
+
+  - id: imu-turning-rate
+    sensor: imu
+    stream: Turning rate, x, y, z
+    read_through: "`/ros_robot_controller/imu_raw`"
+    size: 3 values
+    format: "sensor_msgs/msg/Imu, field angular_velocity: 64-bit floating point; 32-bit in the board's packet"
+    unit: rad/s
+    no_reading_value: {value: "none", known_by: maker-code, evidence: ['source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function get_imu']}
+    range: {value: '-1.117 to 1.117, which is +-64 degrees per second', known_by: maker-firmware, evidence: ['source:maker-control-board-firmware address 0x0800E692', "pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /ros_robot_controller/imu_raw"], note: 'the smallest steps in the recordings fit this range'}
+    rate_hz: {value: 114, known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_samples: 401 and 400, collected in 3.5 s"]}
+    page: hardware/imu.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, topics.json, topic /ros_robot_controller/imu_raw", 'source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py function pub_imu_data']
+    note: "Same packet and same topic as the acceleration. The board's own unit is degrees per second. The chip's offset is still in these values; it is taken out in `/imu_corrected`."
+
+  - id: battery-voltage
+    sensor: battery-voltage
+    stream: Supply voltage
+    read_through: "`/ros_robot_controller/battery`"
+    size: n/a
+    format: "std_msgs/msg/UInt16: 16-bit whole number"
+    unit: mV
+    no_reading_value: {value: "none", known_by: maker-code, evidence: ['source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function get_battery']}
+    range: 10753 to 11866 seen on the battery on 2026-12-28; 3410 on USB power alone
+    rate_hz: {value: 0.95, known_by: measured, evidence: [evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery, "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, packets_per_second, system", 'source:maker-control-board-firmware address 0x0800F0D4'], note: 'by the firmware file one report every 1.05 seconds'}
+    page: hardware/sensors.md
+    known_by: measured
+    evidence: [evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery, "pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /ros_robot_controller/battery", "pending: reading of 2026-12-28, runs/probe-1/events.jsonl", 'source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function get_battery', 'source:maker-control-board-firmware address 0x0800F098']
+    note: The value falls by some tenths of a volt while the robot walks and recovers when it stops. It is smoothed on the control board, so it follows a sudden change only after about a second. A comment in the maker's library calls the unit mAh; it is mV.
+
+  - id: servo-position
+    sensor: servo-position
+    stream: Position of one servo
+    read_through: control board function 5 (bus servo), subcommand 0x05
+    size: n/a
+    format: 16-bit whole number with sign
+    unit: servo counts; 1000 counts are 240 degrees
+    no_reading_value: {value: 'none, but the third byte of the reply, after the servo ID and the subcommand, is not 0 if the reading failed', known_by: maker-code, evidence: ['source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_read_and_unpack']}
+    range: 126 to 841 seen, standing; by the servo protocol it can also be below 0
+    rate_hz: n/a
+    page: hardware/sensors.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, position", 'source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_read_position']
+    note: "Sent only when asked for, one servo at a time. The topics `/controller_manager/servo_states` and `/joint_states` do not hold this reading: they repeat the last command."
+
+  - id: servo-temperature
+    sensor: servo-temperature
+    stream: Temperature of one servo
+    read_through: control board function 5 (bus servo), subcommand 0x09
+    size: n/a
+    format: 8-bit whole number
+    unit: degrees Celsius
+    no_reading_value: {value: 'none, but the third byte of the reply, after the servo ID and the subcommand, is not 0 if the reading failed', known_by: maker-code, evidence: ['source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_read_and_unpack']}
+    range: 23 to 66 seen, standing after a walk
+    rate_hz: n/a
+    page: hardware/sensors.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, temperature_c", 'source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_read_temp']
+    note: Sent only when asked for, one servo at a time.
+
+  - id: servo-voltage
+    sensor: servo-voltage
+    stream: Supply voltage at one servo
+    read_through: control board function 5 (bus servo), subcommand 0x07
+    size: n/a
+    format: 16-bit whole number
+    unit: mV
+    no_reading_value: {value: 'none, but the third byte of the reply, after the servo ID and the subcommand, is not 0 if the reading failed', known_by: maker-code, evidence: ['source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_read_and_unpack']}
+    range: 11000 to 11422 seen, standing
+    rate_hz: n/a
+    page: hardware/sensors.md
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, voltage_mv", 'source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_read_vin']
+    note: "Sent only when asked for. Read it through the control board with the robot's programs stopped, never through ROS: the ROS request for it ends the program that drives the servos."
+
+  - id: gamepad-state
+    sensor: gamepad
+    stream: Buttons and sticks
+    read_through: "`/ros_robot_controller/joy`"
+    size: 8 axes and 16 buttons
+    format: "sensor_msgs/msg/Joy: axes as 32-bit floating point, buttons as 0 or 1"
+    unit: n/a
+    no_reading_value: {value: 'none; every value is 0 when no gamepad is in use', known_by: measured, evidence: [evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/joy, "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex"]}
+    range: {value: 'axes -1 to 1, buttons 0 or 1', known_by: maker-code, evidence: ['source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function get_gamepad']}
+    rate_hz: {value: 20, known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller: 71 and 70 packets, collected in 3.5 s"]}
+    page: hardware/sensors.md
+    known_by: measured
+    evidence: [evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/joy, 'source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function get_gamepad']
+    note: The rate is that of the reports from the control board; fewer messages leave on the topic (hardware/display-and-controls.md, Gamepad). No gamepad was used in any reading, so only the zero state has been seen. The control board's packet also tells when a stick is pressed down and when the direction pad is pushed to a corner; the maker's library does not pass these on.
+
+  - id: computer-ao-therm
+    sensor: computer-ao-therm
+    stream: Temperature
+    read_through: /sys/class/thermal/thermal_zone0/temp
+    size: n/a
+    format: whole number as text, in steps of 500
+    unit: thousandths of a degree Celsius
+    no_reading_value: {unknown: robot-on}
+    range: 31.0 to 57.0 degrees Celsius seen
+    rate_hz: n/a
+    page: hardware/sensors.md
+    known_by: measured
+    evidence: ['evidence/2026-12-29-computer-and-container/hardware-inventory.txt section "temperature, power and other kernel sensors", thermal_zone0', "pending: reading of 2026-12-28, sensors-on-the-jetson.txt", "pending: reading of 2026-12-28, jetson-sensors.csv of all six runs"]
+    note: Read the file on the computer whenever a value is wanted.
+
+  - id: computer-cpu-therm
+    sensor: computer-cpu-therm
+    stream: Temperature
+    read_through: /sys/class/thermal/thermal_zone1/temp
+    size: n/a
+    format: whole number as text, in steps of 500
+    unit: thousandths of a degree Celsius
+    no_reading_value: {unknown: robot-on}
+    range: 27.5 to 52.5 degrees Celsius seen
+    rate_hz: n/a
+    page: hardware/sensors.md
+    known_by: measured
+    evidence: ['evidence/2026-12-29-computer-and-container/hardware-inventory.txt section "temperature, power and other kernel sensors", thermal_zone1', "pending: reading of 2026-12-28, sensors-on-the-jetson.txt", "pending: reading of 2026-12-28, jetson-sensors.csv of all six runs"]
+    note: Read in the same way as AO-therm.
+
+  - id: computer-gpu-therm
+    sensor: computer-gpu-therm
+    stream: Temperature
+    read_through: /sys/class/thermal/thermal_zone2/temp
+    size: n/a
+    format: whole number as text, in steps of 500
+    unit: thousandths of a degree Celsius
+    no_reading_value: {unknown: robot-on}
+    range: 26.5 to 49.5 degrees Celsius seen
+    rate_hz: n/a
+    page: hardware/sensors.md
+    known_by: measured
+    evidence: ['evidence/2026-12-29-computer-and-container/hardware-inventory.txt section "temperature, power and other kernel sensors", thermal_zone2', "pending: reading of 2026-12-28, sensors-on-the-jetson.txt", "pending: reading of 2026-12-28, jetson-sensors.csv of all six runs"]
+    note: Read in the same way as AO-therm.
+
+  - id: computer-pll-therm
+    sensor: computer-pll-therm
+    stream: Temperature
+    read_through: /sys/class/thermal/thermal_zone3/temp
+    size: n/a
+    format: whole number as text, in steps of 500
+    unit: thousandths of a degree Celsius
+    no_reading_value: {unknown: robot-on}
+    range: 24.5 to 49.0 degrees Celsius seen
+    rate_hz: n/a
+    page: hardware/sensors.md
+    known_by: measured
+    evidence: ['evidence/2026-12-29-computer-and-container/hardware-inventory.txt section "temperature, power and other kernel sensors", thermal_zone3', "pending: reading of 2026-12-28, sensors-on-the-jetson.txt", "pending: reading of 2026-12-28, jetson-sensors.csv of all six runs"]
+    note: Read in the same way as AO-therm.
+
+  - id: computer-pmic-die
+    sensor: computer-pmic-die
+    stream: Temperature
+    read_through: /sys/class/thermal/thermal_zone4/temp
+    size: n/a
+    format: whole number as text
+    unit: thousandths of a degree Celsius
+    no_reading_value: {unknown: robot-on}
+    range: always 50.0 degrees Celsius seen
+    rate_hz: n/a
+    page: hardware/sensors.md
+    known_by: measured
+    evidence: ['evidence/2026-12-29-computer-and-container/hardware-inventory.txt section "temperature, power and other kernel sensors", thermal_zone4', "pending: reading of 2026-12-28, sensors-on-the-jetson.txt", "pending: reading of 2026-12-28, jetson-sensors.csv of all six runs"]
+    note: Read in the same way as AO-therm.
+
+  - id: computer-power-voltage
+    sensor: computer-power-monitor
+    stream: Voltage of three supplies
+    read_through: /sys/bus/i2c/drivers/ina3221x/6-0040/iio:device0/in_voltage0_input, and the same with 1 and 2
+    size: "3 values: 0 is the module's input (VDD_IN), 1 the graphics unit (VDD_GPU), 2 the processor cores (VDD_CPU)"
+    format: whole number as text
+    unit: mV
+    no_reading_value: {unknown: robot-on}
+    range: {unknown: robot-on, note: these files have not been read on the examined robot}
+    rate_hz: n/a
+    page: hardware/sensors.md
+    known_by: part-datasheet
+    evidence: ['source:nvidia-jetson-nano-power-guide section "Power Monitor Information"']
+    note: By NVIDIA's guide. That the monitor and its driver are there was seen on the examined robot. NVIDIA warns that writing to any of the files in this folder can damage the module.
+
+  - id: computer-power-current
+    sensor: computer-power-monitor
+    stream: Current of three supplies
+    read_through: /sys/bus/i2c/drivers/ina3221x/6-0040/iio:device0/in_current0_input, and the same with 1 and 2
+    size: "3 values: 0 is the module's input (VDD_IN), 1 the graphics unit (VDD_GPU), 2 the processor cores (VDD_CPU)"
+    format: whole number as text
+    unit: mA
+    no_reading_value: {unknown: robot-on}
+    range: {unknown: robot-on, note: these files have not been read on the examined robot}
+    rate_hz: n/a
+    page: hardware/sensors.md
+    known_by: part-datasheet
+    evidence: ['source:nvidia-jetson-nano-power-guide section "Power Monitor Information"']
+
+  - id: computer-power-power
+    sensor: computer-power-monitor
+    stream: Power of three supplies
+    read_through: /sys/bus/i2c/drivers/ina3221x/6-0040/iio:device0/in_power0_input, and the same with 1 and 2
+    size: "3 values: 0 is the module's input (VDD_IN), 1 the graphics unit (VDD_GPU), 2 the processor cores (VDD_CPU)"
+    format: whole number as text
+    unit: mW
+    no_reading_value: {unknown: robot-on}
+    range: {unknown: robot-on, note: these files have not been read on the examined robot}
+    rate_hz: n/a
+    page: hardware/sensors.md
+    known_by: part-datasheet
+    evidence: ['source:nvidia-jetson-nano-power-guide section "Power Monitor Information"']
+
+  - id: computer-fan-speed
+    sensor: computer-fan-speed
+    stream: Fan speed
+    read_through: /sys/devices/pwm-fan/rpm_measured
+    size: n/a
+    format: whole number as text
+    unit: turns per minute, by the name of the file
+    no_reading_value: {unknown: robot-on, note: whether 0 stands for "not measured"}
+    range: always 0 seen
+    rate_hz: n/a
+    page: hardware/sensors.md
+    known_by: measured
+    evidence: ['evidence/2026-12-29-computer-and-container/hardware-inventory.txt section "temperature, power and other kernel sensors", rpm_measured', "pending: reading of 2026-12-28, jetson-sensors.csv of all six runs"]
+
+  - id: wonderecho-pro-recording
+    sensor: wonderecho-pro-microphone
+    stream: Recorded sound
+    read_through: {value: "sound card listed as \"USB PnP Audio Device\", device 0", known_by: maker-document, evidence: ['source:maker-wonderecho-pro-introduction page 3'], note: "The card's number changes from computer to computer; find it with arecord -l."}
+    size: {value: 2 channels, known_by: maker-document, evidence: ['source:maker-wonderecho-pro-overview section 10.1.3.2'], note: as the maker's test command asks for}
+    format: 16-bit samples, low byte first
+    unit: n/a
+    no_reading_value: "none"
+    range: {unknown: robot-on}
+    rate_hz: {value: 16000, known_by: maker-document, evidence: ['source:maker-wonderecho-pro-overview section 10.1.3.2'], note: as the maker's test command asks for; other rates are not stated}
+    page: hardware/sound.md
+    known_by: maker-document
+    evidence: ['source:maker-wonderecho-pro-introduction page 3', 'source:maker-wonderecho-pro-overview section 10.1.3.2']
+    note: The box is a standard USB sound device. The figures come from the maker's test on a Raspberry Pi; the maker says that the same steps hold for its robots with a Jetson computer.
+
+  - id: wonderecho-pro-playback
+    sensor: wonderecho-pro-microphone
+    stream: Sound played by the loudspeaker of the box
+    read_through: {value: "sound card listed as \"USB PnP Audio Device\", device 0", known_by: inferred, reason: "The maker's test plays the recording back with aplay after recording it from this card.", evidence: ['source:maker-wonderecho-pro-introduction pages 3 and 4']}
+    size: {unknown: robot-on}
+    format: {unknown: robot-on}
+    unit: n/a
+    no_reading_value: n/a
+    range: {unknown: robot-on}
+    rate_hz: {unknown: robot-on}
+    page: hardware/sound.md
+    known_by: maker-document
+    evidence: ['source:maker-manual-chapter-1 section 1.8.2.6']
+
+  - id: wonderecho-pro-words
+    sensor: wonderecho-pro-microphone
+    stream: Wake word and recognized commands
+    read_through: /dev/ring_mic
+    size: n/a
+    format: "5 bytes for each word, at 115200 bit/s: AA 55 03 00 FB for the wake word, AA 55 02 00 FB for falling asleep, AA 55 00 and the number of the command and FB for a command"
+    unit: n/a
+    no_reading_value: {value: "none", known_by: maker-code, evidence: ['robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/scripts/wonder_echo_pro_node.py']}
+    range: the wake word, falling asleep, and 8 commands for moving
+    rate_hz: n/a
+    page: hardware/sound.md
+    known_by: maker-code
+    evidence: ['robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/scripts/wonder_echo_pro_node.py']
+    note: "Sent when a word is heard. When the maker's voice program runs, it publishes the word as text on `/asr_node/voice_words`; that program does not run after a normal start. Read from the code; not tried, because no voice box was connected."
+
+  - id: six-microphone-array-direction
+    sensor: six-microphone-array
+    stream: Direction of the wake word
+    read_through: "`/awake_node/angle`"
+    size: n/a
+    format: "std_msgs/msg/Int32: whole number"
+    unit: degrees
+    no_reading_value: {value: "none", known_by: maker-code, evidence: ['source:maker-code src/xf_mic_asr_offline/scripts/awake_node.py class CircleMic']}
+    range: {value: 0 to 359, known_by: maker-code, evidence: ['source:maker-code src/xf_mic_asr_offline/scripts/awake_node.py class CircleMic']}
+    rate_hz: n/a
+    page: hardware/sound.md
+    known_by: maker-code
+    evidence: ['source:maker-code src/xf_mic_asr_offline/scripts/awake_node.py class CircleMic']
+    note: "Sent once for each time the wake word is heard, together with a true on `/awake_node/awake_flag`. Only when the maker's voice program runs with the array chosen. The maker's voice walking program takes 90 as straight ahead and larger numbers as to the right; with an array it has not been tried."
+
+  - id: six-microphone-array-recording
+    sensor: six-microphone-array
+    stream: Sound after noise reduction
+    read_through: "sound device hw:CARD=XFMDPV0018,DEV=0"
+    size: 1 channel
+    format: 16-bit samples, low byte first
+    unit: n/a
+    no_reading_value: "none"
+    range: {unknown: robot-on}
+    rate_hz: 16000
+    page: hardware/sound.md
+    known_by: maker-code
+    evidence: ['source:maker-code src/xf_mic_asr_offline/include/record_param.h RECORD_DEVICE_NAME and params', 'source:maker-code src/xf_mic_asr_offline/src/voice_control.cpp SND_PCM_FORMAT_S16_LE', 'source:maker-ring-microphone-lesson page 5']
+    note: "One channel and 16 bits are what the maker's speech program asks of the sound device. It hands the recognizer the sound as 16000 samples a second, but by a slip in its code it asks the device for the lowest rate that it has, so it relies on a device that offers only 16000. It takes one channel, in which the array's own board has already joined the six microphones; whether the single microphones can be had is not known. Read from the code; the examined robot's kit does not have the array."
+
+  - id: usb-camera-color
+    sensor: usb-camera
+    stream: Color picture
+    read_through: "`/depth_cam/rgb/image_raw`"
+    size: 640 x 480
+    format: sensor_msgs/msg/Image, made from YUYV pictures
+    unit: n/a
+    no_reading_value: "none"
+    range: 0 to 255
+    rate_hz: 30
+    page: hardware/sensors.md
+    known_by: maker-code
+    evidence: ['robot:/home/ubuntu/ros2_ws/src/peripherals/launch/include/usb_cam.launch.py', 'source:maker-code src/peripherals/config/usb_cam_param.yaml']
+    note: What the maker's settings ask of the camera; the examined robot does not have it. The topic has the same name as the depth camera's, but the picture is 80 rows higher.

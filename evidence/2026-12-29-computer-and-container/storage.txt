@@ -1,0 +1,108 @@
+# Storage devices, partitions and file systems
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: lsblk -o NAME,SIZE,TYPE,FSTYPE,RO,RM,MODEL; echo; lsblk -o NAME,PARTLABEL,SIZE /dev/mmcblk0 2>&1; echo; for d in /sys/block/mmcblk*/device; do printf "%s name=%s type=%s manfid=%s oemid=%s date=%s hwrev=%s fwrev=%s\n" "$d" "$(cat $d/name)" "$(cat $d/type)" "$(cat $d/manfid)" "$(cat $d/oemid)" "$(cat $d/date)" "$(cat $d/hwrev 2>/dev/null)" "$(cat $d/fwrev 2>/dev/null)"; done; echo; df -hT /; echo; cat /etc/fstab; echo; findmnt -n -o SOURCE,TARGET,FSTYPE,OPTIONS /
+# Cleaned as CONTRIBUTING.md says.
+
+NAME           SIZE TYPE FSTYPE RO RM MODEL
+loop0           16M loop vfat    1  0
+sda            233G disk         0  1  SanDisk 3.2Gen1
+└─sda1         233G part vfat    0  1
+mmcblk0       14.7G disk         0  0
+├─mmcblk0p1     14G part ext4    0  0
+├─mmcblk0p2      1M part         0  0
+├─mmcblk0p3      6M part         0  0
+├─mmcblk0p4     80K part         0  0
+├─mmcblk0p5     64M part         0  0
+├─mmcblk0p6      1M part         0  0
+├─mmcblk0p7      6M part         0  0
+├─mmcblk0p8     80K part         0  0
+├─mmcblk0p9     64M part         0  0
+├─mmcblk0p10   192K part         0  0
+├─mmcblk0p11   256K part         0  0
+├─mmcblk0p12    63M part         0  0
+├─mmcblk0p13   512K part         0  0
+├─mmcblk0p14   256K part         0  0
+├─mmcblk0p15   256K part         0  0
+├─mmcblk0p16   300M part         0  0
+└─mmcblk0p17 185.4M part         0  0
+mmcblk0boot0     4M disk         1  0
+mmcblk0boot1     4M disk         1  0
+mmcblk0rpmb      4M disk         0  0
+mmcblk1       58.2G disk         0  0
+├─mmcblk1p1   58.2G part ext4    0  0
+├─mmcblk1p2    128K part         0  0
+├─mmcblk1p3    448K part         0  0
+├─mmcblk1p4    576K part         0  0
+├─mmcblk1p5     64K part         0  0
+├─mmcblk1p6    192K part         0  0
+├─mmcblk1p7    384K part         0  0
+├─mmcblk1p8     64K part         0  0
+├─mmcblk1p9    448K part         0  0
+├─mmcblk1p10   448K part         0  0
+├─mmcblk1p11   768K part         0  0
+├─mmcblk1p12    64K part         0  0
+├─mmcblk1p13   192K part         0  0
+└─mmcblk1p14   128K part         0  0
+zram0        495.5M disk         0  0
+zram1        495.5M disk         0  0
+zram2        495.5M disk         0  0
+zram3        495.5M disk         0  0
+
+NAME         PARTLABEL           SIZE
+mmcblk0                         14.7G
+├─mmcblk0p1  APP                  14G
+├─mmcblk0p2  DTB                   1M
+├─mmcblk0p3  TOS                   6M
+├─mmcblk0p4  EKS                  80K
+├─mmcblk0p5  LNX                  64M
+├─mmcblk0p6  DTB-1                 1M
+├─mmcblk0p7  TOS-1                 6M
+├─mmcblk0p8  EKS-1                80K
+├─mmcblk0p9  LNX-1                64M
+├─mmcblk0p10 BMP                 192K
+├─mmcblk0p11 RP4                 256K
+├─mmcblk0p12 recovery             63M
+├─mmcblk0p13 recovery-dtb        512K
+├─mmcblk0p14 kernel-bootctrl     256K
+├─mmcblk0p15 kernel-bootctrl_b   256K
+├─mmcblk0p16 RECROOTFS           300M
+└─mmcblk0p17 UDA               185.4M
+
+cat: /sys/block/mmcblk0boot0/device/name: No such file or directory
+cat: /sys/block/mmcblk0boot0/device/type: No such file or directory
+cat: /sys/block/mmcblk0boot0/device/manfid: No such file or directory
+cat: /sys/block/mmcblk0boot0/device/oemid: No such file or directory
+cat: /sys/block/mmcblk0boot0/device/date: No such file or directory
+/sys/block/mmcblk0boot0/device name= type= manfid= oemid= date= hwrev= fwrev=
+cat: /sys/block/mmcblk0boot1/device/name: No such file or directory
+cat: /sys/block/mmcblk0boot1/device/type: No such file or directory
+cat: /sys/block/mmcblk0boot1/device/manfid: No such file or directory
+cat: /sys/block/mmcblk0boot1/device/oemid: No such file or directory
+cat: /sys/block/mmcblk0boot1/device/date: No such file or directory
+/sys/block/mmcblk0boot1/device name= type= manfid= oemid= date= hwrev= fwrev=
+/sys/block/mmcblk0/device name=DG4016 type=MMC manfid=0x000045 oemid=0x0100 date=07/2025 hwrev=0x0 fwrev=0x3733313033353137
+cat: /sys/block/mmcblk0rpmb/device/name: No such file or directory
+cat: /sys/block/mmcblk0rpmb/device/type: No such file or directory
+cat: /sys/block/mmcblk0rpmb/device/manfid: No such file or directory
+cat: /sys/block/mmcblk0rpmb/device/oemid: No such file or directory
+cat: /sys/block/mmcblk0rpmb/device/date: No such file or directory
+/sys/block/mmcblk0rpmb/device name= type= manfid= oemid= date= hwrev= fwrev=
+/sys/block/mmcblk1/device name=SD type=SD manfid=0x0000bc oemid=0x4857 date=10/2025 hwrev=0x2 fwrev=0x0
+
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/mmcblk1p1 ext4   58G   50G  5.3G  91% /
+
+# /etc/fstab: static file system information.
+#
+# These are the filesystems that are always mounted on boot, you can
+# override any of these by copying the appropriate line from this file into
+# /etc/fstab and tweaking it as you see fit.  See fstab(5).
+#
+# <file system> <mount point>             <type>          <options>                               <dump> <pass>
+/dev/root            /                     ext4           defaults                                     0 1
+/swapfile swap swap defaults 0 0
+/swapfile swap swap defaults 0 0
+/swapfile swap swap defaults 0 0
+/swapfile swap swap defaults 0 0
+
+/dev/mmcblk1p1 /      ext4   rw,relatime,data=ordered

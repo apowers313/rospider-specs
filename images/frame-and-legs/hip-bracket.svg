@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 2868" width="900" height="2868" font-family="sans-serif" font-size="13">
+<title>Hip bracket: flat faces and cross-sections</title>
+<desc>Measured from the shapes in the maker's robot model (Hiwonder/ROSpider, MIT License), not from a real part. Every panel is a map of two coordinates in millimeters of the frame coxa_LF. The path data inside each panel is in millimeters.</desc>
+<rect width="900" height="2868" fill="#ffffff"/>
+<text x="14" y="24" font-size="17" font-weight="bold" fill="#111111">Hip bracket, 1.5 mm thick, coordinates of coxa_LF in mm</text>
+<text x="14" y="56" font-weight="bold" fill="#111111">Face 1: x = 23.28</text><text x="14" y="72" font-size="12" fill="#444444">right = y, up = z</text>
+<g transform="translate(199.24 253.52) scale(12.0000 -12.0000)"><path d="M 10.54 -11.55 L -10.51 -11.57 L -10.52 -9.34 L -12.75 -9.34 L -12.77 11.71 L -10.54 11.71 L -10.54 13.94 L 10.51 13.96 L 10.51 11.73 L 12.74 11.74 L 12.76 -9.32 L 10.53 -9.32 L 10.54 -11.55 Z M -6.00 1.20 A 6.00 6.00 0 1 1 6.00 1.20 A 6.00 6.00 0 1 1 -6.00 1.20 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line x1="199.2" x2="199.2" y1="80.0" y2="398.4" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<line y1="253.5" y2="253.5" x1="40.0" x2="358.4" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="46.0" y="412.4">-12.77</text><text x="352.4" y="412.4" text-anchor="end">12.76</text><text x="358.4" y="392.4">-11.57</text><text x="358.4" y="96.0">13.96</text></g>
+<text x="199.2" y="243.1" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+<text x="412" y="56" font-weight="bold" fill="#111111">Face 2: y = 19.05</text><text x="412" y="72" font-size="12" fill="#444444">right = x, up = z</text>
+<g transform="translate(89.64 226.28) scale(12.0000 -12.0000)"><path d="M 29.56 -9.36 L 29.59 11.69 L 45.11 11.67 A 10.63 10.63 0 0 0 47.78 11.32 A 10.53 10.53 0 0 0 55.58 1.13 A 10.53 10.53 0 0 0 45.05 -9.38 L 29.56 -9.36 Z M 50.85 1.14 A 1.10 1.10 0 1 1 53.05 1.14 A 1.10 1.10 0 1 1 50.85 1.14 Z M 41.10 1.15 A 3.95 3.95 0 1 1 49.00 1.15 A 3.95 3.95 0 1 1 41.10 1.15 Z M 43.96 8.05 A 1.10 1.10 0 1 1 46.16 8.05 A 1.10 1.10 0 1 1 43.96 8.05 Z M 43.94 -5.75 A 1.10 1.10 0 1 1 46.14 -5.75 A 1.10 1.10 0 1 1 43.94 -5.75 Z M 37.05 1.16 A 1.10 1.10 0 1 1 39.25 1.16 A 1.10 1.10 0 1 1 37.05 1.16 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line y1="226.3" y2="226.3" x1="438.4" x2="762.6" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="444.4" y="358.8">29.56</text><text x="756.6" y="358.8" text-anchor="end">55.58</text><text x="762.6" y="338.8">-9.38</text><text x="762.6" y="96.0">11.69</text></g>
+<text x="713.0" y="216.6" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+<text x="630.2" y="216.5" font-size="12" text-anchor="middle" fill="#8a1f1f">C</text>
+<text x="630.4" y="133.7" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+<text x="630.1" y="299.3" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+<text x="547.4" y="216.4" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+<text x="14" y="484" font-weight="bold" fill="#111111">Face 3: y = -19.05</text><text x="14" y="500" font-size="12" fill="#444444">right = x, up = z</text>
+<g transform="translate(-308.72 654.64) scale(12.0000 -12.0000)"><path d="M 29.56 -9.36 L 29.59 11.69 L 45.26 11.67 L 45.61 11.66 A 10.53 10.53 0 0 0 54.64 5.48 A 10.52 10.52 0 0 0 55.58 1.14 A 10.53 10.53 0 0 0 45.05 -9.38 L 29.56 -9.36 Z M 50.85 1.14 A 1.10 1.10 0 1 1 53.05 1.14 A 1.10 1.10 0 1 1 50.85 1.14 Z M 41.10 1.15 A 3.95 3.95 0 1 1 49.00 1.15 A 3.95 3.95 0 1 1 41.10 1.15 Z M 43.96 8.05 A 1.10 1.10 0 1 1 46.16 8.05 A 1.10 1.10 0 1 1 43.96 8.05 Z M 43.94 -5.75 A 1.10 1.10 0 1 1 46.14 -5.75 A 1.10 1.10 0 1 1 43.94 -5.75 Z M 37.05 1.16 A 1.10 1.10 0 1 1 39.25 1.16 A 1.10 1.10 0 1 1 37.05 1.16 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line y1="654.6" y2="654.6" x1="40.0" x2="364.2" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="46.0" y="787.2">29.56</text><text x="358.2" y="787.2" text-anchor="end">55.58</text><text x="364.2" y="767.2">-9.38</text><text x="364.2" y="524.4">11.69</text></g>
+<text x="314.7" y="645.0" font-size="12" text-anchor="middle" fill="#8a1f1f">D</text>
+<text x="231.9" y="644.8" font-size="12" text-anchor="middle" fill="#8a1f1f">E</text>
+<text x="232.0" y="562.0" font-size="12" text-anchor="middle" fill="#8a1f1f">D</text>
+<text x="231.8" y="727.6" font-size="12" text-anchor="middle" fill="#8a1f1f">D</text>
+<text x="149.1" y="644.7" font-size="12" text-anchor="middle" fill="#8a1f1f">D</text>
+<text x="418" y="484" font-weight="bold" fill="#111111">Face 4: z = 21.45</text><text x="418" y="500" font-size="12" fill="#444444">right = x, up = y</text>
+<g transform="translate(576.36 640.72) scale(12.0000 -12.0000)"><path d="M 14.28 10.52 L 14.27 -10.53 L -0.26 -10.52 A 10.53 10.53 0 0 0 0.01 10.53 L 14.28 10.52 Z M 5.80 -0.00 A 1.10 1.10 0 1 1 8.00 -0.00 A 1.10 1.10 0 1 1 5.80 -0.00 Z M -3.95 -0.00 A 3.95 3.95 0 1 1 3.95 -0.00 A 3.95 3.95 0 1 1 -3.95 -0.00 Z M -1.10 6.90 A 1.10 1.10 0 1 1 1.10 6.90 A 1.10 1.10 0 1 1 -1.10 6.90 Z M -1.10 -6.90 A 1.10 1.10 0 1 1 1.10 -6.90 A 1.10 1.10 0 1 1 -1.10 -6.90 Z M -8.00 0.00 A 1.10 1.10 0 1 1 -5.80 0.00 A 1.10 1.10 0 1 1 -8.00 0.00 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line x1="576.4" x2="576.4" y1="508.4" y2="773.1" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<line y1="640.7" y2="640.7" x1="444.2" x2="753.7" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="450.2" y="787.1">-10.51</text><text x="747.7" y="787.1" text-anchor="end">14.28</text><text x="753.7" y="767.1">-10.53</text><text x="753.7" y="524.4">10.53</text></g>
+<text x="659.2" y="644.7" font-size="12" text-anchor="middle" fill="#8a1f1f">F</text>
+<text x="576.4" y="644.7" font-size="12" text-anchor="middle" fill="#8a1f1f">G</text>
+<text x="576.4" y="561.9" font-size="12" text-anchor="middle" fill="#8a1f1f">F</text>
+<text x="576.4" y="727.5" font-size="12" text-anchor="middle" fill="#8a1f1f">F</text>
+<text x="493.6" y="644.7" font-size="12" text-anchor="middle" fill="#8a1f1f">F</text>
+<text x="14" y="859" font-weight="bold" fill="#111111">Face 5: z = -19.06</text><text x="14" y="875" font-size="12" fill="#444444">right = x, up = y</text>
+<g transform="translate(172.12 1015.44) scale(12.0000 -12.0000)"><path d="M 14.28 10.51 L 14.27 -10.53 L -0.00 -10.53 A 10.52 10.52 0 0 0 -10.17 2.69 A 10.52 10.52 0 0 0 -7.20 7.68 A 10.52 10.52 0 0 0 -0.00 10.52 L 14.28 10.51 Z M 5.80 -0.00 A 1.10 1.10 0 1 1 8.00 -0.00 A 1.10 1.10 0 1 1 5.80 -0.00 Z M -3.95 -0.00 A 3.95 3.95 0 1 1 3.95 -0.00 A 3.95 3.95 0 1 1 -3.95 -0.00 Z M -1.09 6.90 A 1.10 1.10 0 1 1 1.11 6.90 A 1.10 1.10 0 1 1 -1.09 6.90 Z M -1.10 -6.90 A 1.10 1.10 0 1 1 1.10 -6.90 A 1.10 1.10 0 1 1 -1.10 -6.90 Z M -8.00 0.00 A 1.10 1.10 0 1 1 -5.80 0.00 A 1.10 1.10 0 1 1 -8.00 0.00 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line x1="172.1" x2="172.1" y1="883.2" y2="1147.8" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<line y1="1015.4" y2="1015.4" x1="40.0" x2="349.5" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="46.0" y="1161.8">-10.51</text><text x="343.5" y="1161.8" text-anchor="end">14.28</text><text x="349.5" y="1141.8">-10.53</text><text x="349.5" y="899.2">10.52</text></g>
+<text x="254.9" y="1019.4" font-size="12" text-anchor="middle" fill="#8a1f1f">H</text>
+<text x="172.1" y="1019.4" font-size="12" text-anchor="middle" fill="#8a1f1f">I</text>
+<text x="172.2" y="936.6" font-size="12" text-anchor="middle" fill="#8a1f1f">H</text>
+<text x="172.1" y="1102.2" font-size="12" text-anchor="middle" fill="#8a1f1f">H</text>
+<text x="89.3" y="1019.4" font-size="12" text-anchor="middle" fill="#8a1f1f">H</text>
+<text x="403" y="859" font-weight="bold" fill="#111111">Face 6: slanted</text><text x="403" y="875" font-size="12" fill="#444444">right = y, up = (-0.706, 0.000, 0.708)</text>
+<g transform="translate(561.84 945.84) scale(12.0000 -12.0000)"><path d="M -10.53 4.71 L 10.53 4.72 L 10.53 -5.17 L -10.52 -5.18 L -10.53 4.71 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line x1="561.8" x2="561.8" y1="883.2" y2="1014.0" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<line y1="945.8" y2="945.8" x1="429.5" x2="694.2" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="435.5" y="1028.0">-10.53</text><text x="688.2" y="1028.0" text-anchor="end">10.53</text><text x="694.2" y="1008.0">-5.18</text><text x="694.2" y="899.2">4.72</text></g>
+<text x="14" y="1234" font-weight="bold" fill="#111111">Face 7: slanted</text><text x="14" y="1250" font-size="12" fill="#444444">right = (0.708, -0.000, 0.706), up = y</text>
+<g transform="translate(82.36 1390.04) scale(12.0000 -12.0000)"><path d="M 6.88 10.52 L 6.86 -10.53 L -3.03 -10.52 L -3.02 10.52 L 6.88 10.52 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line x1="82.4" x2="82.4" y1="1257.8" y2="1522.4" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<line y1="1390.0" y2="1390.0" x1="40.0" x2="170.9" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="46.0" y="1536.4">-3.03</text><text x="164.9" y="1536.4" text-anchor="end">6.88</text><text x="170.9" y="1516.4">-10.53</text><text x="170.9" y="1273.8">10.52</text></g>
+<text x="314" y="1234" font-weight="bold" fill="#111111">Face 8: slanted</text><text x="314" y="1250" font-size="12" fill="#444444">right = (0.707, 0.707, 0.002), up = z</text>
+<g transform="translate(36.16 1403.96) scale(12.0000 -12.0000)"><path d="M 34.05 11.67 L 34.02 -9.38 L 25.82 -9.37 L 25.85 11.68 L 34.05 11.67 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line y1="1404.0" y2="1404.0" x1="340.0" x2="450.8" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="346.0" y="1536.5">25.82</text><text x="444.8" y="1536.5" text-anchor="end">34.05</text><text x="450.8" y="1516.5">-9.38</text><text x="450.8" y="1273.8">11.68</text></g>
+<text x="614" y="1234" font-weight="bold" fill="#111111">Face 9: slanted</text><text x="614" y="1250" font-size="12" fill="#444444">right = (-0.707, 0.707, -0.000), up = z</text>
+<g transform="translate(1054.60 1403.96) scale(12.0000 -12.0000)"><path d="M -25.85 11.68 L -25.82 -9.37 L -34.02 -9.38 L -34.05 11.67 L -25.85 11.68 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line y1="1404.0" y2="1404.0" x1="640.0" x2="750.8" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="646.0" y="1536.5">-34.05</text><text x="744.8" y="1536.5" text-anchor="end">-25.82</text><text x="750.8" y="1516.5">-9.38</text><text x="750.8" y="1273.8">11.68</text></g>
+<text x="14" y="1609" font-weight="bold" fill="#111111">Cut at y = -4.2</text><text x="14" y="1625" font-size="12" fill="#444444">right = x, up = z</text>
+<g transform="translate(161.92 1914.04) scale(12.0000 -12.0000)"><path d="M 14.25 -20.58 L -9.66 -20.55 L -9.63 -19.05 L 14.26 -19.08 L 14.45 -19.04 L 14.61 -18.93 L 21.61 -11.94 L 21.72 -11.79 L 21.76 -11.59 L 21.77 -3.01 L 23.27 -3.02 L 23.26 -11.59 A 2.57 2.57 0 0 0 23.08 -12.42 L 22.94 -12.63 L 22.67 -13.00 L 15.67 -19.99 L 15.19 -20.30 L 15.03 -20.42 L 14.25 -20.58 Z M -9.61 22.96 L 14.30 22.93 L 15.06 22.78 L 15.71 22.34 L 22.70 15.34 L 23.13 14.70 L 23.29 13.92 L 23.28 5.38 L 21.78 5.38 L 21.79 13.92 L 21.75 14.12 L 21.64 14.28 L 14.65 21.28 L 14.49 21.39 L 14.30 21.43 L -9.61 21.46 L -9.62 22.45 L -9.61 22.96 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line x1="161.9" x2="161.9" y1="1632.5" y2="2167.0" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<line y1="1914.0" y2="1914.0" x1="40.0" x2="447.4" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="46.0" y="2181.0">-9.66</text><text x="441.4" y="2181.0" text-anchor="end">23.29</text><text x="447.4" y="2161.0">-20.58</text><text x="447.4" y="1648.5">22.96</text></g>
+<text x="14" y="2253" font-weight="bold" fill="#111111">Cut at z = 7.5</text><text x="14" y="2269" font-size="12" fill="#444444">right = x, up = y</text>
+<g transform="translate(-215.36 2529.36) scale(12.0000 -12.0000)"><path d="M 23.29 12.74 L 23.28 -12.78 L 23.32 -12.97 L 23.42 -13.13 L 29.22 -18.93 L 29.38 -19.04 L 29.57 -19.08 L 44.11 -19.08 L 44.11 -20.08 L 43.99 -20.21 L 43.84 -20.33 L 43.57 -20.58 L 29.57 -20.58 L 28.94 -20.44 L 28.81 -20.42 L 28.69 -20.36 L 28.20 -20.02 L 28.16 -19.99 L 22.36 -14.19 L 22.01 -13.65 L 21.93 -13.54 L 21.89 -13.41 L 21.78 -12.82 L 21.78 -12.77 L 21.79 12.74 L 21.92 13.37 L 21.94 13.50 L 22.01 13.62 L 22.34 14.11 L 22.38 14.15 L 28.18 19.94 L 28.72 20.30 L 28.83 20.38 L 28.95 20.42 L 29.54 20.53 L 29.59 20.53 L 43.61 20.52 L 43.88 20.27 L 44.00 20.18 L 44.14 20.02 L 44.14 19.02 L 29.59 19.03 L 29.40 18.99 L 29.24 18.88 L 23.44 13.09 L 23.33 12.93 L 23.29 12.74 Z M 53.44 19.02 L 45.98 19.02 L 45.98 20.02 L 46.08 20.13 L 46.25 20.27 L 46.53 20.52 L 53.44 20.52 L 53.44 19.02 Z M 45.99 -19.08 L 53.40 -19.09 L 53.39 -20.59 L 46.53 -20.58 L 46.26 -20.33 L 46.12 -20.22 L 45.99 -20.08 L 45.99 -19.08 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line y1="2529.4" y2="2529.4" x1="40.0" x2="431.9" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="46.0" y="2796.4">21.78</text><text x="425.9" y="2796.4" text-anchor="end">53.44</text><text x="431.9" y="2776.4">-20.59</text><text x="431.9" y="2293.0">20.53</text></g>
+</svg>

@@ -1,0 +1,123 @@
+about: One record per reading of voltage or current, taken on the examined robot at one point and in one state of the robot.
+fields:
+  name: {type: string, required: true, label: Reading, meaning: "A few words that name the reading: the point and the state."}
+  rail: {type: string, required: true, ref: "data/hardware/rails.yaml#name", meaning: "The rail it was taken on, named as in data/hardware/rails.yaml."}
+  measured_at: {type: string, required: true, label: Measured at, meaning: "Connector and pin, or 'reported by' and the part that reported it."}
+  state: {type: string, required: true, values: ["off", charging, computer-only, idle, standing, walking, arm-moving], meaning: "What the robot was doing. computer-only: the computer is supplied without the rest. idle: programs running, servos not holding. standing: servos holding the body up. No joint is ever blocked to take a reading."}
+  voltage_mv: {type: integer, label: Voltage (mV), meaning: "Typical voltage during the reading."}
+  voltage_low_mv: {type: integer, label: Lowest voltage (mV), meaning: "The lowest voltage seen during the reading."}
+  ripple_mv: {type: integer, label: Ripple (mV), meaning: "Fast change of the voltage, peak to peak, seen with an oscilloscope."}
+  current_ma: {type: integer, label: Current (mA), meaning: "Average current during the reading."}
+  current_peak_ma: {type: integer, label: Highest current (mA), meaning: "The highest current seen during the reading."}
+  instrument: {type: string, required: true, meaning: "Kind of meter, or the program that read a sensor of the robot."}
+  conditions: {type: string, required: true, meaning: "What a second person needs to repeat it: battery charge at the start, gait, floor, programs running, length of the reading."}
+records:
+  - id: vin-data-cable-only
+    name: Supply of the servos with only the data cable plugged in
+    rail: VIN
+    measured_at: reported by the control board, which measures VIN with the converter of its microcontroller
+    state: computer-only
+    voltage_mv: 3410
+    voltage_low_mv: n/a
+    ripple_mv: {unknown: robot-on}
+    current_ma: {unknown: robot-on}
+    current_peak_ma: {unknown: robot-on}
+    instrument: the control board's own measurement, not compared with a meter
+    conditions: Computer on a wall supply, control board supplied only through its data cable, the maker's programs running; one value.
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery, first_message"]
+    note: Not the battery's voltage. By the schematic, a current can flow backwards from the board's 5 V through the converter U7; that this is the cause has not been shown.
+
+  - id: vin-walk-1
+    name: Battery voltage in walk 1
+    rail: VIN
+    measured_at: reported by the control board, which measures VIN with the converter of its microcontroller
+    state: walking
+    voltage_mv: 11510
+    voltage_low_mv: 11451
+    ripple_mv: {unknown: robot-on}
+    current_ma: {unknown: robot-on}
+    current_peak_ma: {unknown: robot-on}
+    instrument: the control board's own measurement, not compared with a meter
+    conditions: "Walking straight ahead on an indoor floor: tripod gait, 49 steps of 1.0 s, stride 40 mm, step height 15 mm, 58.7 s in all; the maker's programs running and the sensors being recorded. 11672 mV just before the first step."
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, runs/walk-1, topic /ros_robot_controller/battery between the events walk_out_begin and walk_out_end"]
+    note: The control board smooths its reading over about a second, so short dips do not show. The typical voltage is the median of about 56 values. Over the whole recordings, with the turn and the way back, the lowest values were 11391 mV (walk 1), 11040 mV (walk 2) and 10753 mV (walk 3).
+
+  - id: vin-walk-2
+    name: Battery voltage in walk 2
+    rail: VIN
+    measured_at: reported by the control board, which measures VIN with the converter of its microcontroller
+    state: walking
+    voltage_mv: 11160
+    voltage_low_mv: 11103
+    ripple_mv: {unknown: robot-on}
+    current_ma: {unknown: robot-on}
+    current_peak_ma: {unknown: robot-on}
+    instrument: the control board's own measurement, not compared with a meter
+    conditions: "Walking straight ahead on an indoor floor: tripod gait, 49 steps of 1.0 s, stride 40 mm, step height 15 mm, 59.7 s in all; the maker's programs running and the sensors being recorded. 11476 mV just before the first step."
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, runs/walk-2, topic /ros_robot_controller/battery between the events walk_out_begin and walk_out_end"]
+    note: The control board smooths its reading over about a second, so short dips do not show. The typical voltage is the median of about 56 values. Over the whole recordings, with the turn and the way back, the lowest values were 11391 mV (walk 1), 11040 mV (walk 2) and 10753 mV (walk 3).
+
+  - id: vin-walk-3
+    name: Battery voltage in walk 3
+    rail: VIN
+    measured_at: reported by the control board, which measures VIN with the converter of its microcontroller
+    state: walking
+    voltage_mv: 10876
+    voltage_low_mv: 10818
+    ripple_mv: {unknown: robot-on}
+    current_ma: {unknown: robot-on}
+    current_peak_ma: {unknown: robot-on}
+    instrument: the control board's own measurement, not compared with a meter
+    conditions: "Walking straight ahead on an indoor floor: tripod gait, 49 steps of 1.0 s, stride 40 mm, step height 15 mm, 59.6 s in all; the maker's programs running and the sensors being recorded. 11130 mV just before the first step."
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, runs/walk-3, topic /ros_robot_controller/battery between the events walk_out_begin and walk_out_end"]
+    note: The control board smooths its reading over about a second, so short dips do not show. The typical voltage is the median of about 56 values. Over the whole recordings, with the turn and the way back, the lowest values were 11391 mV (walk 1), 11040 mV (walk 2) and 10753 mV (walk 3).
+
+  - id: vin-standing-after-walk-2
+    name: Battery voltage standing, after walk 2
+    rail: VIN
+    measured_at: reported by the control board, which measures VIN with the converter of its microcontroller
+    state: standing
+    voltage_mv: 11295
+    voltage_low_mv: 11294
+    ripple_mv: {unknown: robot-on}
+    current_ma: {unknown: robot-on}
+    current_peak_ma: {unknown: robot-on}
+    instrument: the control board's own measurement, not compared with a meter
+    conditions: All 24 servos holding and the robot still, about two minutes after the way back of the second walk; four values in three seconds, read from the serial line with the maker's programs stopped.
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board-after-walk-2.json, battery_mv"]
+
+  - id: vin-standing-after-walk-3
+    name: Battery voltage standing, after walk 3
+    rail: VIN
+    measured_at: reported by the control board, which measures VIN with the converter of its microcontroller
+    state: standing
+    voltage_mv: 11036
+    voltage_low_mv: 11031
+    ripple_mv: {unknown: robot-on}
+    current_ma: {unknown: robot-on}
+    current_peak_ma: {unknown: robot-on}
+    instrument: the control board's own measurement, not compared with a meter
+    conditions: All 24 servos holding and the robot still, about a minute after the way back of the third walk; three values in three seconds, read from the serial line with the maker's programs stopped.
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json, battery_mv"]
+
+  - id: vin-at-servos-standing
+    name: Voltage at the servos, standing, after walk 3
+    rail: VIN
+    measured_at: reported by the 24 servos, each at its own socket
+    state: standing
+    voltage_mv: 11069
+    voltage_low_mv: 11000
+    ripple_mv: {unknown: robot-on}
+    current_ma: {unknown: robot-on}
+    current_peak_ma: {unknown: robot-on}
+    instrument: the servos' own measurements, not compared with a meter
+    conditions: The same moment as the reading of the control board after the third walk.
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json, bus_servos, voltage_mv"]
+    note: The typical voltage is the mean of the 24 servos, which gave 11000 mV to 11178 mV.

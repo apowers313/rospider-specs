@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 850" width="900" height="850" font-family="sans-serif" font-size="13" fill="#111">
+<title>The two memory devices of the computer and what each stage of the start reads from them</title>
+<desc>Top: two bars in true proportion, the built-in memory with 14.7 GiB and the memory card with 58.2 GiB. Below, left: the partitions of the built-in memory, /dev/mmcblk0. Right: those of the memory card, /dev/mmcblk1. Middle: five stages of the start. Stage 1, the first start-up code, comes from the start-up areas boot0 and boot1 of the built-in memory. Stage 2, later start-up code, reads the hardware description from partition p2 and loads the secure system from p3. Stage 3, U-Boot, comes from p5. Stage 4, the kernel, comes from the folder /boot of the large system partition p1 of the built-in memory. Stage 5, the running system, comes from the large system partition p1 of the memory card. Only stage 5 was measured; the others are inferred or come from NVIDIA's guide. The 13 small partitions of the card are not used on this module (inferred).</desc>
+<defs>
+<marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#222"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0050b0"/></marker>
+</defs>
+<rect width="900" height="850" fill="#fff"/>
+<text x="20" y="28" font-size="16" font-weight="bold">Sizes in true proportion</text>
+<rect x="20" y="44" width="217.2" height="32" rx="0" fill="#f1f1f1" stroke="#333" stroke-width="1.2"/>
+<rect x="20" y="44" width="206.9" height="32" rx="0" fill="#dcebfa" stroke="#333" stroke-width="1.2"/>
+<text x="30" y="65">system partition, p1</text>
+<text x="249" y="65">built-in memory, 14.7 GiB; the narrow strip is all its small partitions together</text>
+<rect x="20" y="86" width="860" height="32" rx="0" fill="#dcebfa" stroke="#333" stroke-width="1.2"/>
+<text x="30" y="107">system partition, p1</text>
+<text x="870" y="107" text-anchor="end">memory card, 58.2 GiB; its small partitions are too small to show</text>
+<text x="20" y="160" font-size="16" font-weight="bold">What is read from where when the robot starts</text>
+<text x="20" y="178">(boxes not in proportion)</text>
+<text x="20" y="202" font-size="15" font-weight="bold">Built-in memory</text>
+<text x="20" y="220">/dev/mmcblk0, on the computer module</text>
+<text x="672" y="202" font-size="15" font-weight="bold">Memory card</text>
+<text x="672" y="220">/dev/mmcblk1</text>
+<text x="505" y="202" font-size="15" font-weight="bold" text-anchor="middle">Stages of the start</text>
+<text x="505" y="220" text-anchor="middle">in the order of time</text>
+<rect x="20" y="238" width="330" height="32" rx="0" fill="#dcebfa" stroke="#333" stroke-width="1.2"/>
+<text x="28" y="259" font-weight="bold">boot0, boot1</text>
+<text x="122" y="259">first start-up code</text>
+<text x="342" y="259" text-anchor="end">8 MiB</text>
+<rect x="20" y="270" width="330" height="32" rx="0" fill="#dcebfa" stroke="#333" stroke-width="1.2"/>
+<text x="28" y="291" font-weight="bold">p2  DTB</text>
+<text x="122" y="291">hardware description</text>
+<text x="342" y="291" text-anchor="end">1 MiB</text>
+<rect x="20" y="302" width="330" height="32" rx="0" fill="#dcebfa" stroke="#333" stroke-width="1.2"/>
+<text x="28" y="323" font-weight="bold">p3  TOS</text>
+<text x="122" y="323">secure system</text>
+<text x="342" y="323" text-anchor="end">6 MiB</text>
+<rect x="20" y="334" width="330" height="32" rx="0" fill="#f1f1f1" stroke="#333" stroke-width="1.2"/>
+<text x="28" y="355" font-weight="bold">p4  EKS</text>
+<text x="122" y="355">encrypted keys, optional</text>
+<text x="342" y="355" text-anchor="end">0.078 MiB</text>
+<rect x="20" y="366" width="330" height="32" rx="0" fill="#dcebfa" stroke="#333" stroke-width="1.2"/>
+<text x="28" y="387" font-weight="bold">p5  LNX</text>
+<text x="122" y="387">U-Boot</text>
+<text x="342" y="387" text-anchor="end">64 MiB</text>
+<rect x="20" y="398" width="330" height="32" rx="0" fill="#f1f1f1" stroke="#333" stroke-width="1.2"/>
+<text x="28" y="419" font-weight="bold">p6 to p9</text>
+<text x="122" y="419">spare copies of p2 to p5</text>
+<text x="342" y="419" text-anchor="end">71.078 MiB</text>
+<rect x="20" y="430" width="330" height="32" rx="0" fill="#f1f1f1" stroke="#333" stroke-width="1.2"/>
+<text x="28" y="451" font-weight="bold">p10  BMP</text>
+<text x="122" y="451">start pictures, optional</text>
+<text x="342" y="451" text-anchor="end">0.188 MiB</text>
+<rect x="20" y="462" width="330" height="32" rx="0" fill="#f1f1f1" stroke="#333" stroke-width="1.2"/>
+<text x="28" y="483" font-weight="bold">p11  RP4</text>
+<text x="122" y="483">USB controller firmware</text>
+<text x="342" y="483" text-anchor="end">0.25 MiB</text>
+<rect x="20" y="494" width="330" height="32" rx="0" fill="#f1f1f1" stroke="#333" stroke-width="1.2"/>
+<text x="28" y="515" font-weight="bold">p12 to p16</text>
+<text x="122" y="515">reserved by NVIDIA</text>
+<text x="342" y="515" text-anchor="end">364 MiB</text>
+<rect x="20" y="526" width="330" height="32" rx="0" fill="#f1f1f1" stroke="#333" stroke-width="1.2"/>
+<text x="28" y="547" font-weight="bold">p17  UDA</text>
+<text x="122" y="547">place for user data</text>
+<text x="342" y="547" text-anchor="end">185.4 MiB</text>
+<rect x="20" y="570" width="330" height="106" rx="0" fill="#dcebfa" stroke="#333" stroke-width="1.2"/>
+<text x="28" y="592" font-weight="bold">p1  APP</text>
+<text x="342" y="592" text-anchor="end">14336 MiB</text>
+<text x="28" y="612">system partition, not the running one</text>
+<text x="28" y="632">NVIDIA's release R32.7.5 (inferred)</text>
+<text x="28" y="657" font-weight="bold">folder /boot: kernel and its options</text>
+<rect x="410" y="234" width="190" height="40" rx="0" fill="#fff" stroke="#333" stroke-width="2"/>
+<circle cx="430" cy="254" r="11" fill="#222"/>
+<text x="430" y="259" font-weight="bold" text-anchor="middle" fill="#fff">1</text>
+<text x="450" y="259" font-weight="bold">First start-up code</text>
+<rect x="410" y="294" width="190" height="42" rx="0" fill="#fff" stroke="#333" stroke-width="2"/>
+<circle cx="430" cy="315" r="11" fill="#222"/>
+<text x="430" y="320" font-weight="bold" text-anchor="middle" fill="#fff">2</text>
+<text x="450" y="312" font-weight="bold">Later start-up code</text>
+<text x="450" y="329" font-size="12">reads DTB, loads TOS</text>
+<polyline points="505,274 505,293" fill="none" stroke="#222" stroke-width="2" marker-end="url(#k)"/>
+<rect x="410" y="352" width="190" height="48" rx="0" fill="#fff" stroke="#333" stroke-width="2"/>
+<circle cx="430" cy="376" r="11" fill="#222"/>
+<text x="430" y="381" font-weight="bold" text-anchor="middle" fill="#fff">3</text>
+<text x="450" y="373" font-weight="bold">U-Boot</text>
+<text x="450" y="390" font-size="12">loads the kernel</text>
+<polyline points="505,336 505,351" fill="none" stroke="#222" stroke-width="2" marker-end="url(#k)"/>
+<rect x="410" y="622" width="190" height="54" rx="0" fill="#fff" stroke="#333" stroke-width="2"/>
+<circle cx="430" cy="649" r="11" fill="#222"/>
+<text x="430" y="654" font-weight="bold" text-anchor="middle" fill="#fff">4</text>
+<text x="450" y="646" font-weight="bold">Kernel</text>
+<text x="450" y="663" font-size="12">mounts p1 of the card</text>
+<polyline points="505,400 505,621" fill="none" stroke="#222" stroke-width="2" marker-end="url(#k)"/>
+<rect x="410" y="706" width="190" height="54" rx="0" fill="#fff" stroke="#333" stroke-width="2"/>
+<circle cx="430" cy="733" r="11" fill="#222"/>
+<text x="430" y="738" font-weight="bold" text-anchor="middle" fill="#fff">5</text>
+<text x="450" y="730" font-weight="bold">Running system</text>
+<text x="450" y="747" font-size="12">systemd starts the rest</text>
+<polyline points="505,676 505,705" fill="none" stroke="#222" stroke-width="2" marker-end="url(#k)"/>
+<polyline points="350,254 409,254" fill="none" stroke="#0050b0" stroke-width="2.5" stroke-dasharray="7 4" marker-end="url(#b)"/>
+<polyline points="350,286 409,306" fill="none" stroke="#0050b0" stroke-width="2.5" stroke-dasharray="7 4" marker-end="url(#b)"/>
+<polyline points="350,318 409,322" fill="none" stroke="#0050b0" stroke-width="2.5" stroke-dasharray="7 4" marker-end="url(#b)"/>
+<polyline points="350,382 409,382" fill="none" stroke="#0050b0" stroke-width="2.5" stroke-dasharray="7 4" marker-end="url(#b)"/>
+<polyline points="350,652 409,652" fill="none" stroke="#0050b0" stroke-width="2.5" stroke-dasharray="7 4" marker-end="url(#b)"/>
+<rect x="672" y="238" width="208" height="102" rx="0" fill="#f1f1f1" stroke="#333" stroke-width="1.2"/>
+<text x="680" y="260" font-weight="bold">p2 to p14</text>
+<text x="872" y="260" text-anchor="end">3.8 MiB</text>
+<text x="680" y="280">13 small partitions: start-up</text>
+<text x="680" y="297">code for another Jetson Nano</text>
+<text x="680" y="314">module, not used here</text>
+<text x="680" y="331">(inferred)</text>
+<rect x="672" y="570" width="208" height="190" rx="0" fill="#dcebfa" stroke="#333" stroke-width="1.2"/>
+<text x="680" y="592" font-weight="bold">p1</text>
+<text x="872" y="592" text-anchor="end">59597 MiB</text>
+<text x="680" y="612" font-weight="bold">the running system, at /</text>
+<text x="680" y="634">Ubuntu 18.04</text>
+<text x="680" y="653">Docker with the container</text>
+<text x="680" y="672">the maker's scripts</text>
+<text x="680" y="691">swap file, 4096 MiB</text>
+<polyline points="672,733 601,733" fill="none" stroke="#0050b0" stroke-width="2.5" marker-end="url(#b)"/>
+<polyline points="20,792 66,792" fill="none" stroke="#0050b0" stroke-width="2.5" marker-end="url(#b)"/>
+<text x="76" y="797">read from here: measured</text>
+<polyline points="270,792 316,792" fill="none" stroke="#0050b0" stroke-width="2.5" stroke-dasharray="7 4" marker-end="url(#b)"/>
+<text x="326" y="797">read from here: inferred, or by NVIDIA's guide; not observed on the robot</text>
+<rect x="20" y="814" width="46" height="20" rx="0" fill="#dcebfa" stroke="#333" stroke-width="1.2"/>
+<text x="76" y="829">read at a numbered stage</text>
+<rect x="270" y="814" width="46" height="20" rx="0" fill="#f1f1f1" stroke="#333" stroke-width="1.2"/>
+<text x="326" y="829">a spare, unused, or no stage recorded</text>
+</svg>

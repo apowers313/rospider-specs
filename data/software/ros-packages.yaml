@@ -1,0 +1,1078 @@
+about: One record per ROS 2 package that the maker wrote or that was built from source on the robot, and per package that only the maker's public code has; packages installed ready-made are listed only in a capture. Compared on 2026-12-29 with the public files by their checksums.
+index: package
+complete: true
+require: [origin]
+fields:
+  package: {type: string, required: true, meaning: "The package's name as ROS 2 knows it."}
+  group: {type: string, required: true, values: [maker, third-party], meaning: "maker: part of the maker's own workspace. third-party: somebody else's package, built from source on the robot."}
+  made_by: {type: string, required: true, meaning: "Who wrote it: a company or project, never a person's name."}
+  purpose: {type: string, required: true, meaning: "What it does on this robot, in one sentence."}
+  contents: {type: string, values: [programs, interface-types, robot-model, settings-only, mixed], label: Holds, meaning: "What kind of thing the package holds; 'interface-types' means only message, service or action definitions."}
+  location: {type: string, required: true, meaning: "Folder of its source inside the container."}
+  build_type: {type: string, meaning: "The build type its package manifest declares."}
+  source_public: {type: string, required: true, values: ["yes", "no", partly], label: Source public, meaning: "Whether its source is published; 'partly' means some of its files are compiled only or are missing from the public copy."}
+  source_url: {type: string, label: Public source, meaning: "Link to the published source; n/a if source_public is 'no'."}
+  version: {type: string, meaning: "The version in its package manifest and, for a third-party package, the published commit or release it was compared with."}
+  commit: {type: string, label: Commit in full, meaning: "The full 40-digit commit of the public project whose files the robot has, for fetching it; an edit by the robot's maker is in changed_from_public."}
+  license_declared: {type: string, required: true, label: License as declared, meaning: "The license text in the package's own manifest, exactly as written, or 'none declared'."}
+  changed_from_public: {type: string, label: Differs from the public copy, meaning: "'no', or what is different between the copy on the robot and the published one; n/a if none is published."}
+  starts_at_boot: {type: string, values: ["yes", "no", partly], label: Runs after power-on, meaning: "Whether its programs run after a normal power-on; 'partly' means only some do."}
+  page: {type: string, label: Described on, ref: page, meaning: "The page of this spec that describes its interface; n/a for a package without one."}
+  references: {type: list, label: Documents, ref: "data/references.yaml#id", meaning: "The data sheets, manuals and other documents about it, by their ids in data/references.yaml. They say where to read more; what a value rests on goes in evidence."}
+records:
+  - id: app
+    package: "app"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "The programs behind the phone app: lidar modes, line following, ball kicking, hand signs, balancing, dances, and object tracking."
+    contents: "programs"
+    location: "/home/ubuntu/ros2_ws/src/app"
+    build_type: "ament_python"
+    source_public: "yes"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/app"
+    version: "0.0.0"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "10 of its files, 5 of them only in blank lines or comments. The others change what a hand sign is called, when the robot stops, and how object tracking stops"
+    starts_at_boot: "partly"
+    page: "api/maker-applications.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/app/package.xml", "evidence/2026-12-29-computer-and-container/ros-graph.json"]
+    note: "All but object_tracking run after a normal start."
+
+  - id: bringup
+    package: "bringup"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "Starts all of the robot's programs, and beeps and writes on the display when the time for that is over."
+    contents: "programs"
+    location: "/home/ubuntu/ros2_ws/src/bringup"
+    build_type: "ament_python"
+    source_public: "yes"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/bringup"
+    version: "0.0.0"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "one file, the program startup_check; see the note"
+    note: "On the robot startup_check waits 100 s before the beep, in the public copy 50 s. On the robot it takes the address for the display only from a network interface named wlan0, in the public copy from any whose name holds wl."
+    starts_at_boot: "yes"
+    page: "software/startup.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/bringup/package.xml", "evidence/2026-12-29-computer-and-container/ros-graph.json"]
+
+  - id: arm-kinematics
+    package: "arm_kinematics"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "Works out arm positions from a place of the gripper and back."
+    contents: "programs"
+    location: "/home/ubuntu/ros2_ws/src/driver/arm_kinematics"
+    build_type: "ament_python"
+    source_public: "partly"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/driver/arm_kinematics"
+    version: "0.0.0"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "no"
+    starts_at_boot: "yes"
+    page: "api/manipulator.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/driver/arm_kinematics/package.xml", "evidence/2026-12-29-computer-and-container/ros-graph.json"]
+    note: "Two of its files are compiled, without source."
+
+  - id: arm-kinematics-msgs
+    package: "arm_kinematics_msgs"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "Message and service types of arm_kinematics."
+    contents: "interface-types"
+    location: "/home/ubuntu/ros2_ws/src/driver/arm_kinematics_msgs"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/driver/arm_kinematics_msgs"
+    version: "0.0.0"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "no"
+    starts_at_boot: n/a
+    page: "api/ros2-message-types.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/driver/arm_kinematics_msgs/package.xml"]
+
+  - id: controller
+    package: "controller"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "Walking, body poses, single legs and stored motions; the start pose; settings of the position filter."
+    contents: "programs"
+    location: "/home/ubuntu/ros2_ws/src/driver/controller"
+    build_type: "ament_python"
+    source_public: "yes"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/driver/controller"
+    version: "0.0.0"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "no"
+    starts_at_boot: "yes"
+    page: "api/walking.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/driver/controller/package.xml", "evidence/2026-12-29-computer-and-container/ros-graph.json"]
+
+  - id: kinematics
+    package: "kinematics"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "Leg calculation, as a library for controller."
+    contents: "programs"
+    location: "/home/ubuntu/ros2_ws/src/driver/kinematics"
+    build_type: "ament_python"
+    source_public: "partly"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/driver/kinematics"
+    version: "0.0.0"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "no"
+    starts_at_boot: n/a
+    page: "api/python-libraries.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/driver/kinematics/package.xml"]
+    note: "One of its files is compiled, without source. It has no program of its own."
+
+  - id: kinematics-msgs
+    package: "kinematics_msgs"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "Message and service types for walking, legs and body poses."
+    contents: "interface-types"
+    location: "/home/ubuntu/ros2_ws/src/driver/kinematics_msgs"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/driver/kinematics_msgs"
+    version: "0.0.0"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "no"
+    starts_at_boot: n/a
+    page: "api/ros2-message-types.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/driver/kinematics_msgs/package.xml"]
+
+  - id: ros-robot-controller
+    package: "ros_robot_controller"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "Talks to the control board: servos, buzzer, light, display, battery, buttons, motion sensor, gamepad."
+    contents: "programs"
+    location: "/home/ubuntu/ros2_ws/src/driver/ros_robot_controller"
+    build_type: "ament_python"
+    source_public: "yes"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/driver/ros_robot_controller"
+    version: "0.0.0"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "no"
+    starts_at_boot: "yes"
+    page: "api/servo-control.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/driver/ros_robot_controller/package.xml", "evidence/2026-12-29-computer-and-container/ros-graph.json"]
+
+  - id: ros-robot-controller-msgs
+    package: "ros_robot_controller_msgs"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "Message and service types for the control board."
+    contents: "interface-types"
+    location: "/home/ubuntu/ros2_ws/src/driver/ros_robot_controller_msgs"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/driver/ros_robot_controller_msgs"
+    version: "0.0.0"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "no"
+    starts_at_boot: n/a
+    page: "api/ros2-message-types.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/driver/ros_robot_controller_msgs/package.xml"]
+
+  - id: sdk
+    package: "sdk"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "Small Python tools shared by the maker's programs."
+    contents: "programs"
+    location: "/home/ubuntu/ros2_ws/src/driver/sdk"
+    build_type: "ament_python"
+    source_public: "yes"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/driver/sdk"
+    version: "0.0.0"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "no"
+    starts_at_boot: n/a
+    page: "api/python-libraries.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/driver/sdk/package.xml"]
+    note: "It has no program of its own."
+
+  - id: servo-controller
+    package: "servo_controller"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "Turns joint and servo commands into orders for the control board, and plays stored motions."
+    contents: "programs"
+    location: "/home/ubuntu/ros2_ws/src/driver/servo_controller"
+    build_type: "ament_python"
+    source_public: "yes"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/driver/servo_controller"
+    version: "0.0.0"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "no"
+    starts_at_boot: "yes"
+    page: "api/servo-control.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/driver/servo_controller/package.xml", "evidence/2026-12-29-computer-and-container/ros-graph.json"]
+
+  - id: servo-controller-msgs
+    package: "servo_controller_msgs"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "Message types for servo commands and states."
+    contents: "interface-types"
+    location: "/home/ubuntu/ros2_ws/src/driver/servo_controller_msgs"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/driver/servo_controller_msgs"
+    version: "0.0.0"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "no"
+    starts_at_boot: n/a
+    page: "api/ros2-message-types.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/driver/servo_controller_msgs/package.xml"]
+
+  - id: interfaces
+    package: "interfaces"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "Message and service types shared by the phone app's programs and the examples."
+    contents: "interface-types"
+    location: "/home/ubuntu/ros2_ws/src/interfaces"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/interfaces"
+    version: "0.0.0"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "no"
+    starts_at_boot: n/a
+    page: "api/ros2-message-types.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/interfaces/package.xml"]
+
+  - id: example
+    package: "example"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "The maker's lessons: gaits, camera, hands and faces, depth camera, object detection, carrying objects."
+    contents: "programs"
+    location: "/home/ubuntu/ros2_ws/src/example"
+    build_type: "ament_python"
+    source_public: "partly"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/example"
+    version: "0.0.0"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "41 of its files, 16 of them only in line ends or blank lines. The robot has its own object detection with OpenVINO models, where the public code needs TensorRT; grips and calibrations differ too"
+    starts_at_boot: "no"
+    page: "api/maker-applications.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/example/package.xml"]
+    note: "Do not copy the public folder over the robot's: its object detection needs software that the container lacks. Its trained models come without the pictures they were trained on. Some commands it registers have no program, among them intelligent_kick and selfbalancing."
+
+  - id: large-models
+    package: "large_models"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "Speech in, language model, and speech out."
+    contents: "programs"
+    location: "/home/ubuntu/ros2_ws/src/large_models/large_models"
+    build_type: "ament_python"
+    source_public: "partly"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/large_models/large_models"
+    version: "0.0.0"
+    license_declared: "Apache-2.0"
+    changed_from_public: "Several of its files. The public code adds an offline mode, tool calling and web search, and needs one more setting, ASR_MODE"
+    starts_at_boot: "no"
+    page: "api/maker-applications.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/large_models/large_models/package.xml"]
+    note: "It needs the compiled Python package speech, which is on the robot but not in the public code."
+
+  - id: large-models-msgs
+    package: "large_models_msgs"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "Message and service types for the language model programs."
+    contents: "interface-types"
+    location: "/home/ubuntu/ros2_ws/src/large_models/large_models_msgs"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/large_models/large_models_msgs"
+    version: "0.0.0"
+    license_declared: "Apache-2.0"
+    changed_from_public: "2 files; the public code has two more types, Tools and SetTools, and two more fields in SetModel"
+    starts_at_boot: n/a
+    page: "api/ros2-message-types.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/large_models/large_models_msgs/package.xml"]
+    note: "A program built with the public types cannot talk to the robot's programs through SetModel."
+
+  - id: large-models-examples
+    package: "large_models_examples"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "Tasks by spoken command: walking, line following, tracking, navigation, carrying."
+    contents: "programs"
+    location: "/home/ubuntu/ros2_ws/src/large_models_examples"
+    build_type: "ament_python"
+    source_public: "partly"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/large_models_examples"
+    version: "0.0.0"
+    license_declared: "Apache-2.0"
+    changed_from_public: "27 of its files, 8 of them only in blank lines. The robot tracks objects with OpenCV on the main processor, the public code needs CUDA"
+    starts_at_boot: "no"
+    page: "api/maker-applications.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/large_models_examples/package.xml"]
+    note: "Its programs automatic_transport and vllm_transport_dietitianl are still written for another robot on the robot's copy; see the hazards."
+
+  - id: navigation
+    package: "navigation"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "Settings, start files and views for Nav2."
+    contents: "settings-only"
+    location: "/home/ubuntu/ros2_ws/src/navigation"
+    build_type: "ament_python"
+    source_public: "yes"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/navigation"
+    version: "0.0.0"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "6 files: settings of Nav2, made lighter for the Jetson Nano, and views"
+    starts_at_boot: "no"
+    page: "api/maker-applications.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/navigation/package.xml"]
+
+  - id: peripherals
+    package: "peripherals"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "Start files and settings for lidar, camera and motion sensor; gamepad and keyboard control."
+    contents: "mixed"
+    location: "/home/ubuntu/ros2_ws/src/peripherals"
+    build_type: "ament_python"
+    source_public: "yes"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/peripherals"
+    version: "0.0.0"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "Several of its files, about half of them without effect. Two hold calibrations; the public keyboard control walks faster (0.06 instead of 0.04 m/s); the camera start file has another name and other settings"
+    starts_at_boot: "partly"
+    page: "api/sensor-interfaces.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/peripherals/package.xml", "evidence/2026-12-29-computer-and-container/ros-graph.json"]
+    note: "Copying the public folder over the robot's would replace the calibration of the motion sensor, which is in use from power-on."
+
+  - id: rospider-description
+    package: "rospider_description"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "The robot model: shape, joints and masses."
+    contents: "robot-model"
+    location: "/home/ubuntu/ros2_ws/src/simulations/rospider_description"
+    build_type: "ament_python"
+    source_public: "yes"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/simulations/rospider_description"
+    version: "0.0.0"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "one file, only in its line ends"
+    starts_at_boot: "yes"
+    page: "hardware/mechanical.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/simulations/rospider_description/package.xml", "evidence/2026-12-29-computer-and-container/ros-graph.json"]
+    note: "Its model is read at every start by robot_state_publisher."
+
+  - id: slam
+    package: "slam"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "Settings, start files, views and stored maps for making maps."
+    contents: "mixed"
+    location: "/home/ubuntu/ros2_ws/src/slam"
+    build_type: "ament_python"
+    source_public: "yes"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/slam"
+    version: "0.0.0"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "5 files: settings of slam_toolbox and RTAB-Map, a view, and the map stored as map_01"
+    starts_at_boot: "no"
+    page: "api/maker-applications.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/slam/package.xml"]
+    note: "The folder maps holds map_01, map_011, map_03 and map_09."
+
+  - id: xf-mic-asr-offline
+    package: "xf_mic_asr_offline"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "The six-microphone array and the WonderEcho Pro: wake word, direction, and fixed spoken commands."
+    contents: "mixed"
+    location: "/home/ubuntu/ros2_ws/src/xf_mic_asr_offline"
+    build_type: "ament_cmake"
+    source_public: "partly"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/xf_mic_asr_offline"
+    version: "0.0.0"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "a few files, hardly any with an effect; and the 162 files of the built grammar in config/msc/res/asr/GrmBuilld"
+    starts_at_boot: "no"
+    page: "hardware/sound.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/xf_mic_asr_offline/package.xml"]
+    note: "startup_check.py starts it after power-on if a voice module is connected. The speech library in it, of the company iFLYTEK, comes compiled."
+
+  - id: xf-mic-asr-offline-msgs
+    package: "xf_mic_asr_offline_msgs"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "Two service types for xf_mic_asr_offline."
+    contents: "interface-types"
+    location: "/home/ubuntu/ros2_ws/src/xf_mic_asr_offline_msgs"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/xf_mic_asr_offline_msgs"
+    version: "0.0.0"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "no"
+    starts_at_boot: n/a
+    page: "api/ros2-message-types.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-package-manifests.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/xf_mic_asr_offline_msgs/package.xml"]
+
+  - id: competition
+    package: "competition"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "Programs for a contest course: narrow gap, bridge, steps, picking up and putting down marked objects."
+    contents: "mixed"
+    location: "not on the examined robot"
+    build_type: "ament_python"
+    source_public: "partly"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/competition"
+    version: "0.0.0"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "only in the public code"
+    starts_at_boot: "no"
+    page: "api/maker-applications.md"
+    references: ["maker-code"]
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/competition/package.xml", "evidence/2026-12-29-computer-and-container/workspace-packages.txt"]
+    note: "The robot's list of commands names it all the same."
+
+  - id: robot-moveit-config
+    package: "robot_moveit_config"
+    group: "maker"
+    made_by: "Hiwonder"
+    purpose: "Settings of MoveIt 2 for the arm, for use on another computer."
+    contents: "settings-only"
+    location: "not on the examined robot"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/Hiwonder/ROSpider, folder src/simulations/robot_moveit_config"
+    version: "0.3.0"
+    license_declared: "BSD"
+    changed_from_public: "only in the public code"
+    starts_at_boot: "no"
+    page: "api/maker-applications.md"
+    references: ["maker-code", "maker-simulation-package"]
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["source:maker-code src/simulations/robot_moveit_config/package.xml", "evidence/2026-12-29-computer-and-container/workspace-packages.txt"]
+    note: "The maker's download for the simulation holds it too, together with the package robot_gazebo, which is in no other place."
+
+  - id: ldlidar-stl-ros2
+    package: "ldlidar_stl_ros2"
+    group: "third-party"
+    made_by: "LDROBOT, the maker of the lidar"
+    purpose: "Driver of the lidar."
+    contents: "programs"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/ldlidar_stl_ros2"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/ldrobotSensorTeam/ldlidar_stl_ros2"
+    version: "3.0.0; its files are those of commit bf668a8 of 2023-05-08"
+    commit: "bf668a89baf722a787dadc442860dcbf33a82f5a"
+    license_declared: "MIT"
+    changed_from_public: "only the serial port in its start file launch/ld19.launch.py, /dev/ttyTHS0 instead of /dev/ttyUSB0, and a line end at the end of that file; the robot does not use the file"
+    starts_at_boot: "yes"
+    page: "api/sensor-interfaces.md"
+    references: ["ldrobot-ldlidar-ros2-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "evidence/2026-12-29-computer-and-container/ros-graph.json", "source:ldrobot-ldlidar-ros2-source"]
+    note: "The other 29 files are the same as the public ones. The robot starts the driver with the maker's own file of the same name in the package peripherals."
+
+  - id: deptrum-ros-driver-aurora930
+    package: "deptrum-ros-driver-aurora930"
+    group: "third-party"
+    made_by: "Deptrum, the maker of the depth camera"
+    purpose: "Driver of the depth camera."
+    contents: "programs"
+    location: "/home/ubuntu/third_party_ros2/aurora_ws/src/deptrum-ros-driver-aurora930-0.2.11"
+    build_type: "ament_cmake"
+    source_public: "partly"
+    source_url: "an archive of version 0.2.1001 is in a public folder of Hiwonder, see Documents"
+    version: "0.0.0 in its manifest; 0.2.11 by its folder, with the camera library 1.1.22"
+    commit: "none; an archive, see Documents"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "against the public version 0.2.1001: version numbers, the package name, release notes, compiled samples and the camera library; every source file is equal"
+    starts_at_boot: "yes"
+    page: "api/sensor-interfaces.md"
+    references: ["deptrum-aurora-930-ros2-driver-source", "deptrum-aurora-900-sdk-guide"]
+    origin: "unknown"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "evidence/2026-12-29-computer-and-container/ros-graph.json", "source:deptrum-aurora-930-ros2-driver-source"]
+    note: "It contains the camera library, which comes compiled. Compared by checksum on 2026-12-29: 117 of its 126 files equal those of version 0.2.1001. The nine others: CMakeLists.txt (revision 11 instead of 1001, library 1.1.22 instead of 1.1.19), package.xml (the name), the generated version_ros_aurora930.h, two release notes and four compiled samples."
+
+  - id: web-video-server
+    package: "web_video_server"
+    group: "third-party"
+    made_by: "Robot Web Tools"
+    purpose: "Shows picture topics in a web browser and in the phone app."
+    contents: "programs"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/web_video_server"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/RobotWebTools/web_video_server"
+    version: "1.0.0; its files are those of commit c23b907 of 2022-09-22"
+    commit: "c23b9078b614abdde9270ddd5d9f13c1fc4ad172"
+    license_declared: "BSD"
+    changed_from_public: "no"
+    starts_at_boot: "yes"
+    page: "api/network-services.md"
+    references: ["robotwebtools-web-video-server-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "evidence/2026-12-29-computer-and-container/ros-graph.json", "source:robotwebtools-web-video-server-source"]
+
+  - id: async-web-server-cpp
+    package: "async_web_server_cpp"
+    group: "third-party"
+    made_by: "Fraunhofer FKIE"
+    purpose: "The library under web_video_server."
+    contents: "programs"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/async_web_server_cpp"
+    build_type: "not given"
+    source_public: "yes"
+    source_url: "https://github.com/fkie/async_web_server_cpp"
+    version: "2.0.0; its files are those of commit a12cd9c of 2021-09-10"
+    commit: "a12cd9cec5e1906a6ba8142de73694c860c94ee7"
+    license_declared: "BSD"
+    changed_from_public: "no"
+    starts_at_boot: n/a
+    page: "api/network-services.md"
+    references: ["fkie-async-web-server-cpp-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "source:fkie-async-web-server-cpp-source"]
+    note: "It has no program of its own."
+
+  - id: imu-calib
+    package: "imu_calib"
+    group: "third-party"
+    made_by: "an independent public project; who rewrote it for ROS 2 is not established"
+    purpose: "Corrects the motion sensor's readings with a stored calibration, and measures such a calibration."
+    contents: "programs"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/imu_calib"
+    build_type: "ament_cmake"
+    source_public: "no"
+    source_url: "https://github.com/dpkoch/imu_calib is the ROS 1 original"
+    version: "0.0.0"
+    commit: "none public"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "every file: it is the original rewritten for ROS 2; who did it is not established"
+    starts_at_boot: "yes"
+    page: "api/sensor-interfaces.md"
+    references: ["dpkoch-imu-calib-source"]
+    origin: "unknown"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "evidence/2026-12-29-computer-and-container/ros-graph.json", "robot:/home/ubuntu/third_party_ros2/third_party_ws/src/imu_calib/src (inside the container)", "source:dpkoch-imu-calib-source"]
+    note: "Its program apply_calib runs after power-on; do_calib makes a new calibration and is started by hand."
+
+  - id: rf2o-laser-odometry
+    package: "rf2o_laser_odometry"
+    group: "third-party"
+    made_by: "MAPIR group, University of Malaga"
+    purpose: "Works out the robot's movement from one lidar scan to the next, for mapping and navigation."
+    contents: "programs"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/rf2o_laser_odometry"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/MAPIRlab/rf2o_laser_odometry"
+    version: "0.1.0; its files are those of commit b38c68e of 2023-04-28 but for one"
+    commit: "b38c68e46387b98845ecbfeb6660292f967a00d3"
+    license_declared: "GPL v3"
+    changed_from_public: "one file, src/CLaserOdometry2DNode.cpp: the place (x and y) and the forward speed that it publishes have the opposite sign, and so has the place in the transform that it sends on /tf; the turning is unchanged"
+    starts_at_boot: "no"
+    page: "api/sensor-interfaces.md"
+    references: ["mapir-rf2o-laser-odometry-source"]
+    origin: "off-the-shelf-modified"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "robot:/home/ubuntu/third_party_ros2/third_party_ws/src/rf2o_laser_odometry/src/CLaserOdometry2DNode.cpp (inside the container)", "source:mapir-rf2o-laser-odometry-source"]
+    note: "The sideways speed and the turning are not changed. The maker does not say why the signs were turned. The likely reason is the scan: this program takes the first reading of a scan to lie straight behind, but the robot's lidar driver puts it straight ahead; rebuild/mapping-and-navigation-setup.md works it out. The lidar itself faces forward: in recorded walks the scan moved as it does with angle 0 ahead."
+
+  - id: apriltag-msgs
+    package: "apriltag_msgs"
+    group: "third-party"
+    made_by: "an independent public project, see Documents"
+    purpose: "Message types of apriltag_ros."
+    contents: "interface-types"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/apriltag_msgs"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/christianrauch/apriltag_msgs"
+    version: "2.0.1; its files are those of commit 84bd66c of 2022-12-28"
+    commit: "84bd66c0120f340365437929d564ef390513387d"
+    license_declared: "MIT"
+    changed_from_public: "no"
+    starts_at_boot: n/a
+    page: n/a
+    references: ["christianrauch-apriltag-msgs-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "source:christianrauch-apriltag-msgs-source"]
+
+  - id: apriltag-ros
+    package: "apriltag_ros"
+    group: "third-party"
+    made_by: "an independent public project, see Documents"
+    purpose: "Finds printed AprilTags in camera pictures."
+    contents: "programs"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/apriltag_ros"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/christianrauch/apriltag_ros"
+    version: "3.1.2; its files are those of the release 3.1.2 but for one"
+    commit: "e109dea361900bdb2fd36d7ce49088eecce04196"
+    license_declared: "MIT"
+    changed_from_public: "only a settings file, cfg/tags_36h11.yaml: the tag size 0.025 m instead of 0.173 m; the lists ids, frames and sizes stand directly under ros__parameters instead of under a key tag, so the program does not find them; indents of two instead of four"
+    starts_at_boot: "no"
+    page: n/a
+    references: ["christianrauch-apriltag-ros-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "robot:/home/ubuntu/third_party_ros2/third_party_ws/src/apriltag_ros/cfg/tags_36h11.yaml (inside the container)", "source:christianrauch-apriltag-ros-source"]
+    note: "The maker's own examples do not use it; they have a detector of their own."
+
+  - id: costmap-converter
+    package: "costmap_converter"
+    group: "third-party"
+    made_by: "TU Dortmund"
+    purpose: "Turns an obstacle map into simple shapes for teb_local_planner."
+    contents: "programs"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/costmap_converter/costmap_converter"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/rst-tu-dortmund/costmap_converter"
+    version: "0.1.2; its files are those of commit 9565858 of 2020-06-22"
+    commit: "9565858432664e9cfe0b3556e1809336c4ab06d4"
+    license_declared: "BSD"
+    changed_from_public: "no"
+    starts_at_boot: "no"
+    page: n/a
+    references: ["tu-dortmund-costmap-converter-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "source:tu-dortmund-costmap-converter-source"]
+
+  - id: costmap-converter-msgs
+    package: "costmap_converter_msgs"
+    group: "third-party"
+    made_by: "TU Dortmund"
+    purpose: "Message types of costmap_converter."
+    contents: "interface-types"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/costmap_converter/costmap_converter_msgs"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/rst-tu-dortmund/costmap_converter"
+    version: "0.1.2; its files are those of commit 9565858 of 2020-06-22"
+    commit: "9565858432664e9cfe0b3556e1809336c4ab06d4"
+    license_declared: "BSD"
+    changed_from_public: "no"
+    starts_at_boot: n/a
+    page: n/a
+    references: ["tu-dortmund-costmap-converter-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "source:tu-dortmund-costmap-converter-source"]
+
+  - id: teb-local-planner
+    package: "teb_local_planner"
+    group: "third-party"
+    made_by: "TU Dortmund"
+    purpose: "Path follower that navigation uses unless it is told otherwise."
+    contents: "programs"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/teb_local_planner/teb_local_planner"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/rst-tu-dortmund/teb_local_planner"
+    version: "0.9.1; its files are those of commit 630a22e of 2022-09-12"
+    commit: "630a22e88dc9fd45be726a762edbb5b776bef231"
+    license_declared: "BSD"
+    changed_from_public: "no"
+    starts_at_boot: "no"
+    page: "api/maker-applications.md"
+    references: ["tu-dortmund-teb-local-planner-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "source:tu-dortmund-teb-local-planner-source"]
+
+  - id: teb-msgs
+    package: "teb_msgs"
+    group: "third-party"
+    made_by: "TU Dortmund"
+    purpose: "Message types of teb_local_planner."
+    contents: "interface-types"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/teb_local_planner/teb_msgs"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/rst-tu-dortmund/teb_local_planner"
+    version: "0.0.1; its files are those of commit 630a22e of 2022-09-12"
+    commit: "630a22e88dc9fd45be726a762edbb5b776bef231"
+    license_declared: "Apache License 2.0"
+    changed_from_public: "no"
+    starts_at_boot: n/a
+    page: n/a
+    references: ["tu-dortmund-teb-local-planner-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "source:tu-dortmund-teb-local-planner-source"]
+
+  - id: moveit2-tutorials
+    package: "moveit2_tutorials"
+    group: "third-party"
+    made_by: "MoveIt"
+    purpose: "Example programs for MoveIt 2 with other robots' arms."
+    contents: "programs"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/moveit2_tutorials"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/moveit/moveit2_tutorials"
+    version: "0.1.0; its files are those of commit 20be397 of 2024-02-21"
+    commit: "20be39797b17e460fda48975a0a8ee25f8ad87ac"
+    license_declared: "BSD"
+    changed_from_public: "no"
+    starts_at_boot: "no"
+    page: n/a
+    references: ["moveit2-tutorials-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "source:moveit2-tutorials-source"]
+    note: "Not needed by the robot as delivered: left over from the maker's development. Its source folder also holds the small package mtc_pick_and_place_tutorial, which is not built."
+
+  - id: moveit-task-constructor-capabilities
+    package: "moveit_task_constructor_capabilities"
+    group: "third-party"
+    made_by: "MoveIt"
+    purpose: "Lets MoveIt carry out the plans of the MoveIt Task Constructor."
+    contents: "programs"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/moveit_task_constructor/capabilities"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/moveit/moveit_task_constructor"
+    version: "0.1.3; nearly all files of the folder are those of commit 0857351 of 2024-04-14"
+    commit: "085735196ca733f086826c3df7f11b98db4d0587"
+    license_declared: "BSD"
+    changed_from_public: "no"
+    starts_at_boot: "no"
+    page: n/a
+    references: ["moveit-task-constructor-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "source:moveit-task-constructor-source"]
+    note: "Not needed by the robot as delivered: left over from the maker's development."
+
+  - id: moveit-task-constructor-core
+    package: "moveit_task_constructor_core"
+    group: "third-party"
+    made_by: "MoveIt"
+    purpose: "The MoveIt Task Constructor: plans arm movements in several stages."
+    contents: "programs"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/moveit_task_constructor/core"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/moveit/moveit_task_constructor"
+    version: "0.1.3; nearly all files of the folder are those of commit 0857351 of 2024-04-14"
+    commit: "085735196ca733f086826c3df7f11b98db4d0587"
+    license_declared: "BSD"
+    changed_from_public: "one file, src/stages/connect.cpp, differs from that commit; it is the one of the project's commit 7393752 of 2024-03-09"
+    starts_at_boot: "no"
+    page: n/a
+    references: ["moveit-task-constructor-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "source:moveit-task-constructor-source"]
+    note: "Not needed by the robot as delivered: left over from the maker's development."
+
+  - id: moveit-task-constructor-demo
+    package: "moveit_task_constructor_demo"
+    group: "third-party"
+    made_by: "MoveIt"
+    purpose: "Example programs of the MoveIt Task Constructor."
+    contents: "programs"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/moveit_task_constructor/demo"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/moveit/moveit_task_constructor"
+    version: "0.1.3; nearly all files of the folder are those of commit 0857351 of 2024-04-14"
+    commit: "085735196ca733f086826c3df7f11b98db4d0587"
+    license_declared: "BSD"
+    changed_from_public: "one file, config/mtc.rviz, differs from that commit; it is the one of the project's commit ab4bb40 of 2023-10-11"
+    starts_at_boot: "no"
+    page: n/a
+    references: ["moveit-task-constructor-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "source:moveit-task-constructor-source"]
+    note: "Not needed by the robot as delivered: left over from the maker's development."
+
+  - id: moveit-task-constructor-msgs
+    package: "moveit_task_constructor_msgs"
+    group: "third-party"
+    made_by: "MoveIt"
+    purpose: "Message types of the MoveIt Task Constructor."
+    contents: "interface-types"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/moveit_task_constructor/msgs"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/moveit/moveit_task_constructor"
+    version: "0.1.3; nearly all files of the folder are those of commit 0857351 of 2024-04-14"
+    commit: "085735196ca733f086826c3df7f11b98db4d0587"
+    license_declared: "BSD"
+    changed_from_public: "no"
+    starts_at_boot: n/a
+    page: n/a
+    references: ["moveit-task-constructor-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "source:moveit-task-constructor-source"]
+    note: "Not needed by the robot as delivered: left over from the maker's development."
+
+  - id: rviz-marker-tools
+    package: "rviz_marker_tools"
+    group: "third-party"
+    made_by: "MoveIt"
+    purpose: "Drawing helpers of the MoveIt Task Constructor."
+    contents: "programs"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/moveit_task_constructor/rviz_marker_tools"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/moveit/moveit_task_constructor"
+    version: "0.1.3; nearly all files of the folder are those of commit 0857351 of 2024-04-14"
+    commit: "085735196ca733f086826c3df7f11b98db4d0587"
+    license_declared: "BSD"
+    changed_from_public: "no"
+    starts_at_boot: "no"
+    page: n/a
+    references: ["moveit-task-constructor-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "source:moveit-task-constructor-source"]
+    note: "Not needed by the robot as delivered: left over from the maker's development."
+
+  - id: moveit-task-constructor-visualization
+    package: "moveit_task_constructor_visualization"
+    group: "third-party"
+    made_by: "MoveIt"
+    purpose: "Shows the plans of the MoveIt Task Constructor in a view (RViz)."
+    contents: "programs"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/moveit_task_constructor/visualization"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/moveit/moveit_task_constructor"
+    version: "0.1.3; nearly all files of the folder are those of commit 0857351 of 2024-04-14"
+    commit: "085735196ca733f086826c3df7f11b98db4d0587"
+    license_declared: "BSD"
+    changed_from_public: "no"
+    starts_at_boot: "no"
+    page: n/a
+    references: ["moveit-task-constructor-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "source:moveit-task-constructor-source"]
+    note: "Not needed by the robot as delivered: left over from the maker's development."
+
+  - id: sllidar-ros2
+    package: "sllidar_ros2"
+    group: "third-party"
+    made_by: "Slamtec"
+    purpose: "Driver for lidars of another company."
+    contents: "programs"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/sllidar_ros2"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/Slamtec/sllidar_ros2"
+    version: "1.0.1; its files are those of commit 32cf775 of 2023-10-31"
+    commit: "32cf77558433f746f77b34d30fecdb0dc4d0ccfd"
+    license_declared: "BSD"
+    changed_from_public: "no"
+    starts_at_boot: "no"
+    page: n/a
+    references: ["slamtec-sllidar-ros2-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "source:slamtec-sllidar-ros2-source"]
+    note: "Not needed by the robot as delivered: the ROSpider's lidar is of another make."
+
+  - id: ydlidar-ros2-driver
+    package: "ydlidar_ros2_driver"
+    group: "third-party"
+    made_by: "YDLIDAR"
+    purpose: "Driver for lidars of another company."
+    contents: "programs"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/ydlidar_ros2_driver"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/YDLIDAR/ydlidar_ros2_driver"
+    version: "1.0.1; its files are those of commit 91e86db of 2024-01-15"
+    commit: "91e86db0d0197ffa6bd28f817b2b09756beff0a6"
+    license_declared: "MIT"
+    changed_from_public: "no"
+    starts_at_boot: "no"
+    page: n/a
+    references: ["ydlidar-ros2-driver-source", "ydlidar-sdk-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "source:ydlidar-ros2-driver-source"]
+    note: "Not needed by the robot as delivered: the ROSpider's lidar is of another make. The library it needs, YDLidar-SDK, lies in /home/ubuntu/third_party_ros2/YDLidar-SDK, commit b73fe49, unchanged."
+
+  - id: ascamera-listener
+    package: "ascamera_listener"
+    group: "third-party"
+    made_by: "Angstrong, by its description and its libraries"
+    purpose: "Driver for depth cameras of another company."
+    contents: "programs"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/ascamera_listener"
+    build_type: "ament_cmake"
+    source_public: "partly"
+    source_url: "a near copy is in the maker's repository ROSOrin, see Documents"
+    version: "1.0.0"
+    commit: "none public"
+    license_declared: "GPLv2"
+    changed_from_public: {unknown: "ask-maker", note: "no publication by the camera's maker was found to compare it with"}
+    starts_at_boot: "no"
+    page: n/a
+    references: ["maker-rosorin-source"]
+    origin: "unknown"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "source:maker-rosorin-source"]
+    note: "Not needed by the robot as delivered: the ROSpider's camera is of another make. It contains compiled libraries. 51 of its 67 files are in the public copy in the maker's repository ROSOrin, compared by checksum; the 16 others are its build and package files, node and publisher source, launch files and the camera library for both processor types."
+
+  - id: orbbec-camera
+    package: "orbbec_camera"
+    group: "third-party"
+    made_by: "Orbbec"
+    purpose: "Driver for depth cameras of another company."
+    contents: "programs"
+    location: "/home/ubuntu/third_party_ros2/orbbec_ws/src/OrbbecSDK_ROS2/orbbec_camera"
+    build_type: "ament_cmake"
+    source_public: "partly"
+    source_url: "https://github.com/orbbec/OrbbecSDK_ROS2"
+    version: "1.5.7; its files are those of commit 4fdd46c of 2024-06-13 but for one"
+    commit: "4fdd46cf346a98173eddd94e2a46844faeaa109a"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "only a settings file, config/OrbbecSDKConfig_v1.0.xml: the levels LogLevel, FileLogLevel and ConsoleLogLevel are 5 (off) instead of 0, 0 and 1"
+    starts_at_boot: "no"
+    page: n/a
+    references: ["orbbec-sdk-ros2-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "robot:/home/ubuntu/third_party_ros2/orbbec_ws/src/OrbbecSDK_ROS2 (inside the container), output of git diff", "source:orbbec-sdk-ros2-source"]
+    note: "Not needed by the robot as delivered: the ROSpider's camera is of another make, and a shell does not find it, because its workspace is not on the search path. It contains the camera library compiled."
+
+  - id: orbbec-camera-msgs
+    package: "orbbec_camera_msgs"
+    group: "third-party"
+    made_by: "Orbbec"
+    purpose: "Message types of orbbec_camera."
+    contents: "interface-types"
+    location: "/home/ubuntu/third_party_ros2/orbbec_ws/src/OrbbecSDK_ROS2/orbbec_camera_msgs"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/orbbec/OrbbecSDK_ROS2"
+    version: "1.2.2; its files are those of commit 4fdd46c of 2024-06-13"
+    commit: "4fdd46cf346a98173eddd94e2a46844faeaa109a"
+    license_declared: "all copyrights reserved"
+    changed_from_public: "no"
+    starts_at_boot: n/a
+    page: n/a
+    references: ["orbbec-sdk-ros2-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "source:orbbec-sdk-ros2-source"]
+
+  - id: orbbec-description
+    package: "orbbec_description"
+    group: "third-party"
+    made_by: "Orbbec"
+    purpose: "Models of Orbbec's cameras."
+    contents: "robot-model"
+    location: "/home/ubuntu/third_party_ros2/orbbec_ws/src/OrbbecSDK_ROS2/orbbec_description"
+    build_type: "ament_cmake"
+    source_public: "yes"
+    source_url: "https://github.com/orbbec/OrbbecSDK_ROS2"
+    version: "0.0.0; its files are those of commit 4fdd46c of 2024-06-13"
+    commit: "4fdd46cf346a98173eddd94e2a46844faeaa109a"
+    license_declared: "TODO: License declaration"
+    changed_from_public: "no"
+    starts_at_boot: "no"
+    page: n/a
+    references: ["orbbec-sdk-ros2-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/third-party-manifests.txt", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt", "source:orbbec-sdk-ros2-source"]

@@ -1,0 +1,274 @@
+about: One record per device that answers on a bus or link. The only home of a bus address or a USB vendor and product ID. The servos are not repeated here; their IDs are in data/hardware/servos.yaml.
+require: [origin]
+fields:
+  device: {type: string, required: true, meaning: "What the device is, in plain words."}
+  chip: {type: string, ref: "data/hardware/chips.yaml#id", meaning: "The id of the record in data/hardware/chips.yaml of the chip that answers, which gives its part number; n/a for a device whose chip is not recorded there."}
+  board: {type: string, required: true, ref: "data/hardware/connectors.yaml#board", meaning: "The board or device that carries it, by the word used in data/hardware/connectors.yaml; n/a if it has no word there."}
+  bus: {type: string, required: true, ref: "data/hardware/buses.yaml#name", meaning: "The bus it is on, named as in data/hardware/buses.yaml."}
+  address: {type: string, required: true, meaning: "In quotes: its 7-bit I2C address like \"0x2A\", its USB vendor and product ID or its PCI vendor and device ID as four hexadecimal digits, a colon and four more, or its chip select; n/a if the link has only one device. Never a serial number or a network hardware address."}
+  address_kind: {type: string, required: true, label: Kind of address, values: [i2c-7-bit, usb-vendor-product, pci-vendor-device, chip-select], meaning: "How to read the address; n/a if it has none."}
+  address_set_by: {type: string, label: Address set by, meaning: "Whether the address is fixed in the part or chosen by a pin or a setting, and which."}
+  port_path: {type: string, label: USB port, meaning: "For a USB device, the port it is plugged into as the computer's system numbers it (bus, port and hub port), in quotes; n/a for any other device."}
+  driver: {type: string, meaning: "The driver, firmware or program that talks to it."}
+  how_to_check: {type: string, label: How to check, meaning: "The command or reading that shows the device is there."}
+  page: {type: string, ref: page, meaning: "The page of this spec that describes the device and shows the record; for a sensor its own page under hardware/, for example hardware/imu.md."}
+records:
+  - id: computer-power-management
+    device: Power management chip of the computer module
+    chip: computer-module-power-management
+    board: computer-module
+    bus: computer I2C bus 4
+    address: "0x3C"
+    address_kind: i2c-7-bit
+    address_set_by: {unknown: part-document}
+    port_path: n/a
+    driver: kernel driver max77620
+    how_to_check: "`ls /sys/bus/i2c/devices` on the computer lists 4-003c"
+    page: hardware/computer.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt line 4-003c"]
+    note: The system reserves a second address, 0x68, on this bus without a driver of its own; it probably belongs to the same chip (its clock).
+
+  - id: computer-power-monitor
+    device: Power monitor of the computer module
+    chip: computer-module-power-monitor
+    board: computer-module
+    bus: computer I2C bus 6
+    address: "0x40"
+    address_kind: i2c-7-bit
+    address_set_by: {unknown: part-document}
+    port_path: n/a
+    driver: kernel driver ina3221x
+    how_to_check: "`ls /sys/bus/i2c/devices` on the computer lists 6-0040"
+    page: hardware/computer.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt line 6-0040"]
+
+  - id: computer-identity-memory
+    device: Identity memory of the computer module
+    chip: computer-module-identity-memory
+    board: computer-module
+    bus: computer I2C bus 2
+    address: "0x50"
+    address_kind: i2c-7-bit
+    port_path: n/a
+    driver: none attached; read by the start-up firmware
+    how_to_check: {unknown: robot-on, note: "`i2cdetect -r 2`; it only reads"}
+    page: hardware/computer.md
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:nvidia-jetson-eeprom-layout section \"Configuration of Vendor-Specified MAC Addresses\""]
+    note: The address is NVIDIA's statement about the module; the bus was not probed on the robot.
+
+  - id: computer-usb-hub-2
+    device: USB hub of the computer, USB 2 half
+    chip: computer-carrier-usb-hub
+    board: computer-carrier
+    bus: computer USB 2.0 bus
+    address: 0bda:5411
+    address_kind: usb-vendor-product
+    address_set_by: fixed in the chip
+    port_path: 1-2
+    driver: kernel driver hub
+    how_to_check: "`lsusb`"
+    page: hardware/computer.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/usb-devices.txt 0bda:5411"]
+
+  - id: computer-usb-hub-3
+    device: USB hub of the computer, USB 3 half
+    chip: computer-carrier-usb-hub
+    board: computer-carrier
+    bus: computer USB 3 bus
+    address: 0bda:0411
+    address_kind: usb-vendor-product
+    address_set_by: fixed in the chip
+    port_path: 2-1
+    driver: kernel driver hub
+    how_to_check: "`lsusb`"
+    page: hardware/computer.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/usb-devices.txt 0bda:0411"]
+
+  - id: depth-camera-usb
+    device: Depth camera Aurora 930
+    chip: n/a
+    board: depth-camera
+    bus: computer USB 2.0 bus
+    address: 3251:1930
+    address_kind: usb-vendor-product
+    address_set_by: fixed in the device
+    port_path: 1-2.1
+    driver: the camera node of the maker's workspace, through usbfs; the kernel has no driver for it
+    how_to_check: "`lsusb -d 3251:1930`"
+    page: hardware/depth-camera.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/usb-devices.txt 3251:1930"]
+    note: "It is not a standard USB camera: the computer has no `/dev/video` device, and the robot reads it through the manufacturer's driver."
+
+  - id: control-board-usb-serial
+    device: USB serial chip of the control board
+    chip: control-board-usb-serial
+    board: control-board
+    bus: computer USB 2.0 bus
+    address: 1a86:55d4
+    address_kind: usb-vendor-product
+    address_set_by: fixed in the chip
+    port_path: 1-2.3
+    driver: kernel driver cdc_acm, device /dev/ttyACM0
+    how_to_check: "`lsusb -d 1a86:55d4`; `ls -l /dev/rrc`"
+    page: hardware/control-board.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/usb-devices.txt 1a86:55d4"]
+    note: The chip, and the microcontroller behind it, answered over USB while the control board had no battery power.
+
+  - id: bluetooth-radio-usb
+    device: Bluetooth half of the radio
+    chip: radio-card-wifi-bluetooth
+    board: radio-card
+    bus: computer USB 2.0 bus
+    address: 0bda:c822
+    address_kind: usb-vendor-product
+    address_set_by: fixed in the chip
+    port_path: 1-3
+    driver: kernel driver rtk_btusb
+    how_to_check: "`lsusb -d 0bda:c822`; `hciconfig`"
+    page: hardware/computer.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/usb-devices.txt 0bda:c822"]
+
+  - id: wifi-radio-pci
+    device: Wi-Fi half of the radio
+    chip: radio-card-wifi-bluetooth
+    board: radio-card
+    bus: computer PCI Express, radio
+    address: 10ec:c822
+    address_kind: pci-vendor-device
+    address_set_by: fixed in the chip
+    port_path: n/a
+    driver: kernel driver rtl88x2ce (module rtl8822ce)
+    how_to_check: "`lspci -nn`"
+    page: hardware/computer.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/pci.txt 01:00.0"]
+
+  - id: ethernet-pci
+    device: Ethernet controller of the computer module
+    chip: computer-module-ethernet
+    board: computer-module
+    bus: computer PCI Express, Ethernet
+    address: 10ec:8168
+    address_kind: pci-vendor-device
+    address_set_by: fixed in the chip
+    port_path: n/a
+    driver: kernel driver r8168, version 8.045.08-NAPI
+    how_to_check: "`lspci -nn`"
+    page: hardware/computer.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/pci.txt 02:00.0"]
+
+  - id: computer-emmc-device
+    device: Built-in storage of the computer module
+    chip: computer-module-emmc
+    board: computer-module
+    bus: computer eMMC bus
+    address: n/a
+    address_kind: n/a
+    port_path: n/a
+    driver: kernel driver sdhci-tegra
+    how_to_check: "`lsblk` shows mmcblk0"
+    page: software/storage-and-boot.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt mmcblk0"]
+
+  - id: computer-sd-card-device
+    device: Memory card from which the robot runs
+    chip: n/a
+    board: computer-carrier
+    bus: computer SD card bus
+    address: n/a
+    address_kind: n/a
+    port_path: n/a
+    driver: kernel driver sdhci-tegra
+    how_to_check: "`lsblk` shows mmcblk1"
+    page: software/storage-and-boot.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt mmcblk1"]
+    note: A card of 58.2 GiB. It reports the name SD and the manufacturer number 0xBC, which do not tell the brand.
+
+  - id: lidar-on-serial-link
+    device: Lidar
+    chip: n/a
+    board: lidar
+    bus: lidar serial link
+    address: n/a
+    address_kind: n/a
+    port_path: n/a
+    driver: the lidar driver `ldlidar_stl_ros2` in the container
+    how_to_check: in the container, `ros2 topic hz /scan_raw` shows about 10
+    page: hardware/lidar.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt serial ports, /dev/lidar", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan_raw"]
+
+  - id: control-board-imu-i2c
+    device: Motion sensor (IMU) of the control board
+    chip: control-board-imu
+    board: control-board
+    bus: control board I2C bus
+    address: "0x6A"
+    address_kind: i2c-7-bit
+    address_set_by: {value: "pin 1 of the chip (SDO/SA0), which R16 ties to 3V3", known_by: maker-schematic, evidence: ["source:maker-schematic sheet 2, U3 and R16", "source:qst-qmi8658a-data-sheet page 10"]}
+    port_path: n/a
+    driver: the control board's firmware
+    how_to_check: in the container, `ros2 topic hz /ros_robot_controller/imu_raw`
+    page: hardware/imu.md
+    origin: off-the-shelf
+    known_by: maker-firmware
+    evidence: ["source:maker-control-board-firmware address 0x0800EBBA"]
+    note: Not visible from the computer's own I2C buses. On 2026-12-29, with the control board supplied only by the data cable, no readings came; the cause is not known.
+
+  - id: control-board-display-i2c
+    device: Display of the robot
+    chip: n/a
+    board: n/a
+    bus: control board I2C bus
+    address: "0x3C"
+    address_kind: i2c-7-bit
+    address_set_by: {unknown: teardown-photo, note: the maker and type of the display module}
+    port_path: n/a
+    driver: the control board's firmware, with the public library u8g2 set up for the driver chip SSD1306
+    how_to_check: "look at it after switching on: line 3 shows the battery voltage; the board does not report whether a display is there"
+    page: hardware/display-and-controls.md
+    origin: unknown
+    known_by: maker-firmware
+    evidence: ["source:maker-control-board-firmware address 0x08007F10, 0x78, the address with the write bit", "source:maker-control-board-firmware address 0x08019539"]
+    note: The address is the one the firmware file writes to; the display itself has not been examined.
+
+  - id: gamepad-receiver-usb
+    device: Receiver of the gamepad
+    chip: n/a
+    board: n/a
+    bus: control board USB host
+    address: {unknown: robot-on, note: "plug it into a computer and run `lsusb`; the firmware file accepts only 2563:0526 and 2563:0575"}
+    address_kind: usb-vendor-product
+    address_set_by: fixed in the device
+    port_path: n/a
+    driver: the control board's firmware
+    how_to_check: in the container, `ros2 topic hz /ros_robot_controller/joy` shows about 20 with the receiver plugged in
+    page: hardware/display-and-controls.md
+    origin: unknown
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json, wireless_controller", evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/joy, "source:maker-control-board-firmware address 0x0800AED6"]
+    note: "The computer does not see it as a USB device: the control board reads it and passes the reports on. Whether the gamepad itself was on at the readings was not noted."

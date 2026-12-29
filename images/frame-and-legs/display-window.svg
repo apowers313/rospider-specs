@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 432" width="900" height="432" font-family="sans-serif" font-size="13">
+<title>Display window: flat faces and cross-sections</title>
+<desc>Measured from the shapes in the maker's robot model (Hiwonder/ROSpider, MIT License), not from a real part. Every panel is a map of two coordinates in millimeters of the frame base_link. The path data inside each panel is in millimeters.</desc>
+<rect width="900" height="432" fill="#ffffff"/>
+<text x="14" y="24" font-size="17" font-weight="bold" fill="#111111">Display window, 2 mm thick, coordinates of base_link in mm</text>
+<text x="14" y="56" font-weight="bold" fill="#111111">Face 1: x = 117.23</text><text x="14" y="72" font-size="12" fill="#444444">right = y, up = z</text>
+<g transform="translate(271.96 430.64) scale(12.0000 -12.0000)"><path d="M -16.83 28.72 L 16.83 28.72 A 2.00 2.00 0 0 0 18.77 27.20 L 18.83 26.72 L 18.83 14.80 A 2.00 2.00 0 0 0 17.32 12.86 L 16.83 12.80 L 14.00 12.80 A 2.00 2.00 0 0 1 12.02 11.06 A 4.05 4.05 0 0 0 8.00 7.54 L -8.00 7.54 A 4.05 4.05 0 0 0 -12.01 11.06 A 2.00 2.00 0 0 1 -14.00 12.80 L -16.83 12.80 A 2.00 2.00 0 0 0 -18.32 13.47 L -18.69 14.07 L -18.83 14.80 L -18.83 26.72 A 2.00 2.00 0 0 0 -18.15 28.21 L -17.56 28.58 L -16.83 28.72 Z M 5.95 11.59 A 2.05 2.05 0 1 1 10.05 11.59 A 2.05 2.05 0 1 1 5.95 11.59 Z M -10.05 11.59 A 2.05 2.05 0 1 1 -5.95 11.59 A 2.05 2.05 0 1 1 -10.05 11.59 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line x1="272.0" x2="272.0" y1="80.0" y2="346.2" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="46.0" y="360.2">-18.83</text><text x="497.9" y="360.2" text-anchor="end">18.83</text><text x="503.9" y="340.2">7.54</text><text x="503.9" y="96.0">28.72</text></g>
+<text x="368.0" y="295.6" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+<text x="176.0" y="295.6" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+</svg>

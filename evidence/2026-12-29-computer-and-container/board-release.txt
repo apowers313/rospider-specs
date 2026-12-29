@@ -1,0 +1,42 @@
+# NVIDIA system release and its packages
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: cat /etc/nv_tegra_release; echo; cat /etc/nv_boot_control.conf 2>&1; echo; dpkg-query -W "nvidia-l4t-*" 2>&1; dpkg-query -W nvidia-jetpack 2>&1
+# Cleaned as CONTRIBUTING.md says.
+
+# R32 (release), REVISION: 7.6, GCID: 38171779, BOARD: t210ref, EABI: aarch64, DATE: Tue Nov  5 07:46:14 UTC 2024
+
+TNSPEC 3448-402-0002-B.0-1-0-jetson-nano-qspi-sd-mmcblk0p1
+COMPATIBLE_SPEC 3448-300-0002--1--jetson-nano-devkit-
+TEGRA_CHIPID 0x21
+TEGRA_OTA_BOOT_DEVICE /dev/mtdblock0
+TEGRA_OTA_GPT_DEVICE /dev/mtdblock0
+
+nvidia-l4t-3d-core	32.7.6-20241104234540
+nvidia-l4t-apt-source	32.7.6-20241104234540
+nvidia-l4t-bootloader	32.7.6-20241104234540
+nvidia-l4t-camera	32.7.6-20241104234540
+nvidia-l4t-ccp-t210ref	
+nvidia-l4t-configs	32.7.6-20241104234540
+nvidia-l4t-core	32.7.6-20241104234540
+nvidia-l4t-cuda	32.7.6-20241104234540
+nvidia-l4t-firmware	32.7.6-20241104234540
+nvidia-l4t-gputools	32.7.6-20241104234540
+nvidia-l4t-graphics-demos	32.7.6-20241104234540
+nvidia-l4t-gstreamer	32.7.6-20241104234540
+nvidia-l4t-init	32.7.6-20241104234540
+nvidia-l4t-initrd	32.7.6-20241104234540
+nvidia-l4t-jetson-io	32.7.6-20241104234540
+nvidia-l4t-jetson-multimedia-api	32.7.6-20241104234540
+nvidia-l4t-kernel	4.9.337-tegra-32.7.6-20241104234540
+nvidia-l4t-kernel-dtbs	4.9.337-tegra-32.7.6-20241104234540
+nvidia-l4t-kernel-headers	4.9.337-tegra-32.7.6-20241104234540
+nvidia-l4t-libvulkan	32.7.6-20241104234540
+nvidia-l4t-multimedia	32.7.6-20241104234540
+nvidia-l4t-multimedia-utils	32.7.6-20241104234540
+nvidia-l4t-oem-config	32.7.6-20241104234540
+nvidia-l4t-tools	32.7.6-20241104234540
+nvidia-l4t-wayland	32.7.6-20241104234540
+nvidia-l4t-weston	32.7.6-20241104234540
+nvidia-l4t-x11	32.7.6-20241104234540
+nvidia-l4t-xusb-firmware	32.7.6-20241104234540
+dpkg-query: no packages found matching nvidia-jetpack

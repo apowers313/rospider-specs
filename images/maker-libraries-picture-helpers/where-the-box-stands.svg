@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 610" width="900" height="610" font-family="sans-serif" fill="#111">
+<title>What the follower orders for each place of the marked object in the picture</title>
+<desc>A camera picture of 960 by 600 pixels, seen as the camera sees it. When the middle of the object's box is 20 pixels or more above row 300 the robot walks ahead, when it is 20 pixels or more below it the robot steps back, both at 0.03 meters a second. When the middle is 25 pixels or more left of the middle column the robot turns left, when it is more than about 34 pixels right of it the robot turns right. In the crossing of the two quiet bands both speeds are 0. The object is marked at one example place, upper left, where the robot walks ahead and turns left.</desc>
+<rect width="900" height="610" fill="#fff"/>
+<text x="450" y="28" font-size="17" font-weight="bold" text-anchor="middle">The picture of 960 x 600 pixels, with the gains of vllm_track</text>
+<text x="450" y="52" font-size="14" text-anchor="middle">no turning in this column band: from 25 pixels left to about 34 pixels right of column 480</text>
+<rect x="66" y="70" width="768" height="240" fill="#e3eefa"/>
+<rect x="66" y="310" width="768" height="240" fill="#fbeadb"/>
+<rect x="66" y="294" width="768" height="32" fill="#d4d8dc"/>
+<rect x="430" y="70" width="47" height="480" fill="#d4d8dc"/>
+<rect x="430" y="294" width="47" height="32" fill="#9fd3a5"/>
+<line x1="66" y1="310" x2="834" y2="310" stroke="#555" stroke-width="1" stroke-dasharray="6 4"/>
+<line x1="450" y1="70" x2="450" y2="550" stroke="#555" stroke-width="1" stroke-dasharray="6 4"/>
+<rect x="66" y="70" width="768" height="480" fill="none" stroke="#222" stroke-width="2"/>
+<g font-size="16" text-anchor="middle">
+<text x="248" y="225">walk ahead, 0.03 m/s</text><text x="248" y="247">and turn left</text>
+<text x="655" y="180">walk ahead, 0.03 m/s</text><text x="655" y="202">and turn right</text>
+<text x="248" y="430">step back, 0.03 m/s</text><text x="248" y="452">and turn left</text>
+<text x="655" y="430">step back, 0.03 m/s</text><text x="655" y="452">and turn right</text>
+</g>
+<g font-size="14" text-anchor="middle">
+<rect x="150" y="300" width="196" height="20" fill="#d4d8dc"/><text x="248" y="315">turn left only</text>
+<rect x="557" y="300" width="196" height="20" fill="#d4d8dc"/><text x="655" y="315">turn right only</text>
+</g>
+<rect x="150" y="105" width="90" height="70" fill="none" stroke="#1a8a2a" stroke-width="3"/>
+<circle cx="195" cy="140" r="5" fill="#b8860b"/>
+<text x="250" y="126" font-size="14">the box around the object;</text>
+<text x="250" y="144" font-size="14">its middle decides</text>
+<text x="58" y="315" font-size="14" text-anchor="end">row 300</text>
+<text x="840" y="297" font-size="12">less than</text>
+<text x="840" y="313" font-size="12">20 pixels</text>
+<text x="840" y="329" font-size="12">each way</text>
+<text x="450" y="575" font-size="14" text-anchor="middle">green: both speeds are 0. The farther the middle is to the side, the faster the turn.</text>
+<text x="450" y="597" font-size="14" text-anchor="middle">Above row 300 the object counts as too far away, below it as too near.</text>
+</svg>

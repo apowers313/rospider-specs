@@ -1,0 +1,8 @@
+# Size of the container and of what was written in it since it was created
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: docker ps -s --format "{{.Names}}\t{{.Image}}\t{{.Size}}\t{{.Status}}\t{{.RunningFor}}"; echo; docker inspect rospider --format "created {{.Created}} image {{.Image}} driver {{.GraphDriver.Name}}"
+# Cleaned as CONTRIBUTING.md says.
+
+rospider	ros:humble	4.95GB (virtual 19.7GB)	Up 6 hours	2 years ago
+
+created 2024-04-18T04:03:47.037956593Z image sha256:5b15648ab6625bde01752c95d36241074c3cd6eb7b3a27bfe228894d2c894e4f driver overlay2

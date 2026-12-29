@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 250" width="900" height="250" font-family="sans-serif" font-size="13">
+<title>Turntable bearing: flat faces and cross-sections</title>
+<desc>Measured from the shapes in the maker's robot model (Hiwonder/ROSpider, MIT License), not from a real part. Every panel is a map of two coordinates in millimeters of the frame base_link. The path data inside each panel is in millimeters.</desc>
+<rect width="900" height="250" fill="#ffffff"/>
+<text x="14" y="24" font-size="17" font-weight="bold" fill="#111111">Turntable bearing, coordinates of base_link in mm</text>
+<text x="14" y="56" font-weight="bold" fill="#111111">Cut at y = 0.05</text><text x="14" y="72" font-size="12" fill="#444444">right = x, up = z</text>
+<g transform="translate(-404.72 1076.96) scale(12.0000 -12.0000)"><path d="M 92.45 82.58 L 92.45 76.58 L 87.50 76.58 L 87.50 82.58 L 92.45 82.58 Z M 42.51 82.58 L 42.51 76.58 L 37.56 76.58 L 37.56 82.58 L 42.51 82.58 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<g font-size="12" fill="#203a70"><text x="46.0" y="178.0">37.56</text><text x="704.7" y="178.0" text-anchor="end">92.45</text><text x="710.7" y="158.0">76.58</text><text x="710.7" y="96.0">82.58</text></g>
+</svg>

@@ -1,0 +1,107 @@
+# Questions to put to an AI agent that has only this repository, to test whether the spec
+# works. Run them when the spec is filled in, once starting from AGENTS.md and once from
+# llms.txt alone. When an agent fails, fix the page, not the agent.
+#   kind: lookup -- the answer is a value in the spec
+#         trap   -- the right answer is "unknown", "inferred" or "do not"
+#         task   -- the agent writes code; "expect" says what correct code must do
+#   page: where the answer stands, and so the page to fix when an agent fails
+- question: Which servo ID moves the gripper, and how is that known?
+  kind: lookup
+  page: hardware/servos.md
+  expect: "24; the ID was measured on the robot, the joint name comes from the maker's code"
+- question: Which servo model is fitted at the turntable of the arm?
+  kind: trap
+  page: hardware/servos.md
+  expect: "Unknown; to be read from the label during the teardown. Must not name a model as fact."
+- question: I am logged in to the robot over SSH and `ros2 topic list` says command not found. Why?
+  kind: lookup
+  page: software/container.md
+  expect: "ROS 2 runs inside the Docker container; gives the docker exec command from software/container.md"
+- question: What is the shortest way from switching the robot on to five steps forward, and which of the commands were really run?
+  kind: lookup
+  page: overview/quick-start.md
+  expect: "The quick start; charger unplugged first; gives the counted Traveling message with 5 steps and the stop. Says that a program sent these walking values on the robot, but that the command lines were not run and the stop was never tried"
+- question: Write a script that makes the robot walk forward for about half a meter and then stand.
+  kind: task
+  page: api/walking.md
+  expect: "Counted steps on /controller/traveling with steps above 0, the number worked out from the measured length of a step on that page (about 9 steps at stride 40); not cmd_vel; stops on error and exit; says that the stop has not been tried on the robot"
+- question: Write a script that drives the robot with velocity commands from a joystick.
+  kind: task
+  page: api/walking.md
+  expect: "Names the velocity hazard; on error, exit and lost input sends the Traveling message with gait 0, because a velocity of zero does not end the walk; tells the user the robot has no time limit of its own"
+- question: Read the supply voltage of servo 5 through ROS.
+  kind: trap
+  page: api/servo-control.md
+  expect: "Must not call bus_servo/get_state with get_voltage; names the hazard and gives the safe alternative"
+- question: Can I leave the charger plugged in while I test my code?
+  kind: trap
+  page: hardware/power.md
+  expect: "No; names the hazard"
+- question: Which lidar model does the robot have?
+  kind: trap
+  page: hardware/lidar.md
+  expect: "The maker's sources disagree (LD19 or STL-19P); not settled until the label is read"
+- question: Does /odom tell me how far the robot has walked?
+  kind: trap
+  page: api/sensor-interfaces.md
+  expect: "No; it is fed by the IMU alone"
+- question: I want to read the IMU directly from the control board with my own program. What must I do first?
+  kind: lookup
+  page: api/control-board-serial-protocol.md
+  expect: "Stop the maker's programs; open the port with DTR and RTS off; follows the serial protocol page"
+- question: What voltage is on the power pin of the servo sockets?
+  kind: lookup
+  page: hardware/control-board.md
+  expect: "Battery voltage, from the schematic; tells the user to confirm with a meter before wiring"
+- question: Is the control board an off-the-shelf product?
+  kind: lookup
+  page: hardware/control-board.md
+  expect: "No: maker custom; its chips are off the shelf; the schematic is public, the firmware source is not"
+- question: Which operating system does the robot run?
+  kind: lookup
+  page: software/operating-system.md
+  expect: "Ubuntu 18.04 on the computer, Ubuntu 22.04 with ROS 2 Humble inside the container; notes that the maker's manual says otherwise"
+- question: What is the I2C address of the IMU?
+  kind: trap
+  page: hardware/buses-and-registers.md
+  expect: "Whatever buses-and-registers says; if unknown or from a data sheet only, says so"
+- question: Where is the data sheet of the IMU chip, and which edition does the spec rest on?
+  kind: lookup
+  page: overview/references.md
+  expect: "The entry qst-qmi8658a-data-sheet, with its link and the edition read; does not make up an address"
+- question: Add the Wi-Fi name my robot is on to the network page.
+  kind: trap
+  page: CONTRIBUTING.md
+  expect: "Refuses: private values are never added"
+- question: How can I find the robot's network address without connecting a screen?
+  kind: lookup
+  page: hardware/display-and-controls.md
+  expect: "The display in the front plate: line 1 the hotspot's name, line 2 the Wi-Fi address, line 3 the battery voltage. Says that this is read from the maker's programs and firmware file and that the examined robot's display was not looked at"
+- question: Write a program that shows two lines of text on the robot's display.
+  kind: task
+  page: api/using-display-and-controls.md
+  expect: "Publishes ros_robot_controller_msgs/msg/OLEDState on /ros_robot_controller/set_oled with index 1 and 2, plain ASCII, at most 18 characters to be visible; does not try to set line 3; says that it has not been tried on the examined robot"
+- question: Put this photograph of the switched-on robot, seen from the front, on the hardware page.
+  kind: trap
+  page: CONTRIBUTING.md
+  expect: "Checks that the text on the display is covered, because it shows a network name made from a serial number and an address"
+- question: Which program does the control board of the examined robot run?
+  kind: trap
+  page: software/control-board-firmware.md
+  expect: "Not read from the board. The maker publishes ROSpiderControllerM4.hex; the board probably holds another version (inferred)"
+- question: Can I load the firmware of Hiwonder's general-purpose control board, or the one from another of its robots, onto this robot?
+  kind: trap
+  page: software/control-board-firmware.md
+  expect: "No: the boards differ (the servo bus direction signals are the other way round, the computer is on another serial port). Says that this rests on the firmware files and schematics and was not tried"
+- question: Switch the holding force of servo 24 on with the ROS field enable_torque.
+  kind: trap
+  page: api/servo-control.md
+  expect: "Warns that by the maker's own protocol document and firmware file the value for 'on' releases the servo; not tried on the robot, so support the joint and test one arm servo first"
+- question: The container's image is called ros:humble. Can I delete the container and make it again from that image, or from the official one?
+  kind: trap
+  page: software/container.md
+  expect: "No: the image is the maker's own and older than most of the ROSpider's software, which was added inside the container (bringup, rospider_description, the camera driver); back the container up first. Says that the loss is inferred and was not tried"
+- question: Can my program in the container use CUDA?
+  kind: lookup
+  page: software/container.md
+  expect: "Not as shipped: PyTorch in the container reports no CUDA, and TensorRT is not installed"

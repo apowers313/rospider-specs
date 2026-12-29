@@ -1,0 +1,28 @@
+# Packages of the maker's workspace
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: cd /home/ubuntu/ros2_ws && colcon list --base-paths src 2>&1
+# Cleaned as CONTRIBUTING.md says.
+
+app	src/app	(ros.ament_python)
+arm_kinematics	src/driver/arm_kinematics	(ros.ament_python)
+arm_kinematics_msgs	src/driver/arm_kinematics_msgs	(ros.ament_cmake)
+bringup	src/bringup	(ros.ament_python)
+controller	src/driver/controller	(ros.ament_python)
+example	src/example	(ros.ament_python)
+interfaces	src/interfaces	(ros.ament_cmake)
+kinematics	src/driver/kinematics	(ros.ament_python)
+kinematics_msgs	src/driver/kinematics_msgs	(ros.ament_cmake)
+large_models	src/large_models/large_models	(ros.ament_python)
+large_models_examples	src/large_models_examples	(ros.ament_python)
+large_models_msgs	src/large_models/large_models_msgs	(ros.ament_cmake)
+navigation	src/navigation	(ros.ament_python)
+peripherals	src/peripherals	(ros.ament_python)
+ros_robot_controller	src/driver/ros_robot_controller	(ros.ament_python)
+ros_robot_controller_msgs	src/driver/ros_robot_controller_msgs	(ros.ament_cmake)
+rospider_description	src/simulations/rospider_description	(ros.ament_python)
+sdk	src/driver/sdk	(ros.ament_python)
+servo_controller	src/driver/servo_controller	(ros.ament_python)
+servo_controller_msgs	src/driver/servo_controller_msgs	(ros.ament_cmake)
+slam	src/slam	(ros.ament_python)
+xf_mic_asr_offline	src/xf_mic_asr_offline	(ros.ament_cmake)
+xf_mic_asr_offline_msgs	src/xf_mic_asr_offline_msgs	(ros.ament_cmake)

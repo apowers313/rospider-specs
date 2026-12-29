@@ -1,0 +1,396 @@
+about: One record per memory device, partition or swap area of the computer; the origin of a partition is that of its layout and content.
+index: name
+complete: true
+require: [origin]
+fields:
+  name: {type: string, required: true, meaning: "The device or area in plain words, for example 'system partition'."}
+  kind: {type: string, required: true, values: [device, partition, swap], meaning: "device: a whole memory device. partition: one area of a device, including special start-up areas. swap: space used as extra working memory."}
+  part_of: {type: string, meaning: "The name, in this file, of the device a partition or swap area is on; n/a for a whole device."}
+  device_path: {type: string, meaning: "The short name the system gives it under /dev. Never a name that contains a serial number or a unique ID."}
+  size_mib: {type: number, label: Size (MiB), meaning: "Size in units of 1,048,576 bytes."}
+  removable: {type: boolean, meaning: "For a device: whether it can be taken out by hand without tools; n/a for a partition or swap area."}
+  partition_label: {type: string, label: Name in the partition table, meaning: "The name written in the partition table; n/a for anything that is not a partition."}
+  file_system: {type: string, meaning: "The file system type; n/a for a whole device, a swap area or raw data."}
+  mounted_at: {type: string, label: Mounted by the start at, meaning: "The folder where the kernel or /etc/fstab puts it when the computer starts, or 'not mounted' if neither does; n/a for a whole device or a swap area."}
+  holds: {type: string, required: true, meaning: "What is stored on it."}
+  boot_role: {type: string, label: Role in starting, meaning: "What it does while the computer starts; n/a if nothing is read from it then."}
+  in_backup: {type: boolean, label: In the backup, meaning: "Whether the backup procedure on software/operations.md saves it."}
+  if_lost: {type: string, label: If it is lost, meaning: "What happens if its content is damaged, and how to get it back."}
+records:
+  - id: memory-card
+    name: "memory card"
+    kind: device
+    part_of: "n/a"
+    device_path: "/dev/mmcblk1"
+    size_mib: 59597
+    removable: {unknown: teardown-photo, note: "where the card slot is on the examined unit and whether the card can be reached without tools; the system does not report the card as removable"}
+    partition_label: "n/a"
+    file_system: "n/a"
+    mounted_at: "n/a"
+    holds: "The running system: Ubuntu, Docker, the container with ROS 2, and the maker's programs."
+    boot_role: "The kernel takes its system partition from here."
+    if_lost: "The robot's programs are gone. The maker's system image, written to a card, brings back the state as sold."
+    note: "An SD card. The size is the 58.2 GiB that the system shows, turned into MiB, so it is right to about 50 MiB. The reading also shows a 16 MiB read-only file as a device (loop0); it is no memory device. Who made the card is not recorded."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt rows mmcblk1 and the device line with type SD", "pending: reading of 2026-12-29, the kernel's messages (not published)"]
+
+  - id: built-in-memory
+    name: "built-in memory"
+    kind: device
+    part_of: "n/a"
+    device_path: "/dev/mmcblk0"
+    size_mib: 15053
+    removable: false
+    partition_label: "n/a"
+    file_system: "n/a"
+    mounted_at: "n/a"
+    holds: "NVIDIA's start-up code in 16 small partitions, and a second system partition that is not the running one."
+    boot_role: {value: "The computer starts from here; the kernel then changes over to the memory card.", known_by: inferred, reason: "The module reports itself as the kind with built-in memory (P3448-0002), whose start-up code is kept there, and the settings the kernel was started with are not the ones in the settings file on the card.", evidence: ["evidence/2026-12-29-computer-and-container/board-device-tree.txt compatible", "robot:/boot/extlinux/extlinux.conf", "source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002)"]}
+    if_lost: {value: "The computer would not start, even with a good memory card. NVIDIA's flashing tool writes it again from another computer.", known_by: inferred, reason: "The start-up code of this kind of module is in the built-in memory.", evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002)"]}
+    note: "Flash memory of type eMMC on the computer module, reported as DG4016. Writing the maker's image to the card does not change it. The size is 14.7 GiB turned into MiB."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt rows mmcblk0 and the device line with type MMC"]
+
+  - id: built-in-memory-boot-areas
+    name: "start-up areas of the built-in memory"
+    kind: partition
+    part_of: "built-in memory"
+    device_path: "/dev/mmcblk0boot0 and /dev/mmcblk0boot1"
+    size_mib: 8
+    partition_label: "n/a"
+    file_system: "n/a"
+    mounted_at: "not mounted"
+    holds: {value: "NVIDIA's first start-up code.", known_by: inferred, reason: "These two areas exist on every eMMC chip for this purpose, and the partitions of the user area hold only the later stages. Their content was not read.", evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002)"]}
+    boot_role: {value: "The first program of the start is read from here.", known_by: inferred, reason: "NVIDIA's guide says that the first start-up code lies at the beginning of the start-up memory, which on this module is the built-in memory.", evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]}
+    note: "Two areas of 4 MiB each, read-only in the running system. The chip also has a protected area of 4 MiB (mmcblk0rpmb); nothing is known to use it."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt rows mmcblk0boot0, mmcblk0boot1 and mmcblk0rpmb"]
+
+  - id: card-system-partition
+    name: "system partition of the memory card"
+    kind: partition
+    part_of: "memory card"
+    device_path: "/dev/mmcblk1p1"
+    size_mib: 59597
+    partition_label: {unknown: robot-on, note: "`lsblk -o NAME,PARTLABEL /dev/mmcblk1`; in NVIDIA's image it is APP, but the maker's script that enlarged it makes the entry anew without a name"}
+    file_system: "ext4"
+    mounted_at: "/"
+    holds: "Everything of the running system: Ubuntu 18.04, NVIDIA's software, Docker with the container, the home folder with the maker's scripts, and the swap file."
+    boot_role: "The kernel mounts it as the root of the system, about 3 seconds after the kernel starts."
+    if_lost: "See the memory card."
+    note: "On 2026-12-29, 50 GiB of 58 GiB were in use (91 percent) and 5.3 GiB were free. Docker reports 19.7 GB for the container with its image, 4.95 GB of it in the container's own layer. The container's folder /tmp is not emptied at a restart and held 27,883 small files launch_params_*, which each start of a ROS launch file adds to. The partition fills the card except for about 4 MiB."
+    origin: off-the-shelf-modified
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt /dev/mmcblk1p1", "pending: reading of 2026-12-29, the kernel's messages (not published)", "evidence/2026-12-29-computer-and-container/container-size.txt", "pending: reading of 2026-12-29, the list of files changed in the container (not published)"]
+
+  - id: card-start-up-partitions
+    name: "13 small partitions of the memory card"
+    kind: partition
+    part_of: "memory card"
+    device_path: "/dev/mmcblk1p2 to /dev/mmcblk1p14"
+    size_mib: 3.8
+    partition_label: {value: "in the order p2 to p14: TBC, RP1, EBT, WB0, BPF, BPF-DTB, FX, TOS, DTB, LNX, EKS, BMP, RP4", known_by: inferred, reason: "Read from NVIDIA's card image of JetPack 4.6.1, whose partitions have the same number, order and sizes; the names on the card itself were not printed.", evidence: ["source:nvidia-jetpack-461-card-image section \"partition table\"", "evidence/2026-12-29-computer-and-container/storage.txt rows mmcblk1p2 to mmcblk1p14"]}
+    file_system: "n/a"
+    mounted_at: "not mounted"
+    holds: {value: "NVIDIA's start-up code for the other Jetson Nano module, the one of the developer kit, which has no built-in memory.", known_by: inferred, reason: "Number, order and all sizes agree with NVIDIA's card image of JetPack 4.6.1 for the module P3448-0000.", evidence: ["evidence/2026-12-29-computer-and-container/storage.txt rows mmcblk1p2 to mmcblk1p14", "source:nvidia-jetpack-461-card-image section \"partition table\""]}
+    boot_role: {value: "None on this module.", known_by: inferred, reason: "This module is the P3448-0002, which starts from its built-in memory.", evidence: ["evidence/2026-12-29-computer-and-container/board-device-tree.txt compatible", "source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002)"]}
+    if_lost: {unknown: not-findable, note: "expected to change nothing on this module; it was not tried"}
+    note: "Sizes in KiB from p2 to p14: 128, 448, 576, 64, 192, 384, 64, 448, 448, 768, 64, 192, 128. The size given is their sum."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt rows mmcblk1p2 to mmcblk1p14"]
+
+  - id: built-in-app
+    name: "system partition of the built-in memory"
+    kind: partition
+    part_of: "built-in memory"
+    device_path: "/dev/mmcblk0p1"
+    size_mib: 14336
+    partition_label: "APP"
+    file_system: "ext4"
+    mounted_at: "not mounted"
+    holds: {value: "A system of NVIDIA's release R32.7.5, whose kernel is the one that runs.", known_by: inferred, reason: "The running kernel names the same build computer and the same second of building as the kernel in NVIDIA's package 32.7.5-20240611161210, and the start-up code loads the kernel from this partition. The folders in it were not listed.", evidence: ["evidence/2026-12-29-computer-and-container/kernel.txt /proc/version", "source:nvidia-jetson-linux-r3275-package section \"kernel file\""]}
+    boot_role: {value: "The start-up code reads the kernel and its start-up settings from this partition's /boot folder.", known_by: inferred, reason: "The kernel runs with settings that are not in the settings file on the card (it was told to use the card as root, the card's file names the built-in memory). The kernel in use was built on 2024-06-11, the kernel file on the card is dated 2024-11-05. By NVIDIA's guide the start-up code loads the kernel from the /boot folder of the system partition.", evidence: ["robot:/boot/extlinux/extlinux.conf", "evidence/2026-12-29-computer-and-container/kernel.txt", "pending: reading of 2026-12-29, the kernel's messages (not published)", "source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002)"]}
+    if_lost: {unknown: saved-files, note: "compare its /boot folder with the settings the kernel was started with"}
+    note: "Not the running system. If you open it on the desktop, it appears as a drive of its own. An edit in it does not change the robot's programs."
+    origin: unknown
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt /dev/mmcblk0p1"]
+
+  - id: built-in-dtb
+    name: "built-in memory, DTB"
+    kind: partition
+    part_of: "built-in memory"
+    device_path: "/dev/mmcblk0p2"
+    size_mib: 1
+    partition_label: "DTB"
+    file_system: "n/a"
+    mounted_at: "not mounted"
+    holds: {value: "The kernel's description of the hardware (device tree).", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition"]}
+    boot_role: {value: "Read by the start-up code.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition", "source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]}
+    note: "For this partition and the 15 after it: name and size are measured and agree with NVIDIA's standard layout; what each holds is NVIDIA's description, not a reading of the content."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt mmcblk0p2"]
+
+  - id: built-in-tos
+    name: "built-in memory, TOS"
+    kind: partition
+    part_of: "built-in memory"
+    device_path: "/dev/mmcblk0p3"
+    size_mib: 6
+    partition_label: "TOS"
+    file_system: "n/a"
+    mounted_at: "not mounted"
+    holds: {value: "The secure operating system that runs beside Linux.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition"]}
+    boot_role: {value: "Loaded by the start-up code before Linux.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition", "source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]}
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt mmcblk0p3"]
+
+  - id: built-in-eks
+    name: "built-in memory, EKS"
+    kind: partition
+    part_of: "built-in memory"
+    device_path: "/dev/mmcblk0p4"
+    size_mib: 0.078
+    partition_label: "EKS"
+    file_system: "n/a"
+    mounted_at: "not mounted"
+    holds: {value: "Place for encrypted keys; NVIDIA calls it optional.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition"]}
+    boot_role: {value: "Optional.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition", "source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]}
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt mmcblk0p4"]
+
+  - id: built-in-lnx
+    name: "built-in memory, LNX"
+    kind: partition
+    part_of: "built-in memory"
+    device_path: "/dev/mmcblk0p5"
+    size_mib: 64
+    partition_label: "LNX"
+    file_system: "n/a"
+    mounted_at: "not mounted"
+    holds: {value: "U-Boot, the last start-up program, which loads the kernel.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition"]}
+    boot_role: {value: "Started by the start-up code before it.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition", "source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]}
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt mmcblk0p5"]
+
+  - id: "built-in-dtb-1"
+    name: "built-in memory, DTB-1"
+    kind: partition
+    part_of: "built-in memory"
+    device_path: "/dev/mmcblk0p6"
+    size_mib: 1
+    partition_label: "DTB-1"
+    file_system: "n/a"
+    mounted_at: "not mounted"
+    holds: {value: "Second copy of DTB.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition"]}
+    boot_role: {value: "Spare copy.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition", "source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]}
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt mmcblk0p6"]
+
+  - id: "built-in-tos-1"
+    name: "built-in memory, TOS-1"
+    kind: partition
+    part_of: "built-in memory"
+    device_path: "/dev/mmcblk0p7"
+    size_mib: 6
+    partition_label: "TOS-1"
+    file_system: "n/a"
+    mounted_at: "not mounted"
+    holds: {value: "Second copy of TOS.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition"]}
+    boot_role: {value: "Spare copy.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition", "source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]}
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt mmcblk0p7"]
+
+  - id: "built-in-eks-1"
+    name: "built-in memory, EKS-1"
+    kind: partition
+    part_of: "built-in memory"
+    device_path: "/dev/mmcblk0p8"
+    size_mib: 0.078
+    partition_label: "EKS-1"
+    file_system: "n/a"
+    mounted_at: "not mounted"
+    holds: {value: "Second copy of EKS.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition"]}
+    boot_role: {value: "Spare copy.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition", "source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]}
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt mmcblk0p8"]
+
+  - id: "built-in-lnx-1"
+    name: "built-in memory, LNX-1"
+    kind: partition
+    part_of: "built-in memory"
+    device_path: "/dev/mmcblk0p9"
+    size_mib: 64
+    partition_label: "LNX-1"
+    file_system: "n/a"
+    mounted_at: "not mounted"
+    holds: {value: "Second copy of U-Boot.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition"]}
+    boot_role: {value: "Spare copy.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition", "source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]}
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt mmcblk0p9"]
+
+  - id: built-in-bmp
+    name: "built-in memory, BMP"
+    kind: partition
+    part_of: "built-in memory"
+    device_path: "/dev/mmcblk0p10"
+    size_mib: 0.188
+    partition_label: "BMP"
+    file_system: "n/a"
+    mounted_at: "not mounted"
+    holds: {value: "Pictures shown on the screen during the start; NVIDIA calls it optional.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition"]}
+    boot_role: {value: "Pictures only.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition", "source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]}
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt mmcblk0p10"]
+
+  - id: "built-in-rp4"
+    name: "built-in memory, RP4"
+    kind: partition
+    part_of: "built-in memory"
+    device_path: "/dev/mmcblk0p11"
+    size_mib: 0.25
+    partition_label: "RP4"
+    file_system: "n/a"
+    mounted_at: "not mounted"
+    holds: {value: "Firmware of the computer's USB controller.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition"]}
+    boot_role: {value: "Needed for USB.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition", "source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]}
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt mmcblk0p11"]
+
+  - id: built-in-recovery
+    name: "built-in memory, recovery"
+    kind: partition
+    part_of: "built-in memory"
+    device_path: "/dev/mmcblk0p12"
+    size_mib: 63
+    partition_label: recovery
+    file_system: "n/a"
+    mounted_at: "not mounted"
+    holds: {value: "Reserved by NVIDIA for later use.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition"]}
+    boot_role: {value: "None.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition", "source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]}
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt mmcblk0p12"]
+
+  - id: built-in-recovery-dtb
+    name: "built-in memory, recovery-dtb"
+    kind: partition
+    part_of: "built-in memory"
+    device_path: "/dev/mmcblk0p13"
+    size_mib: 0.5
+    partition_label: recovery-dtb
+    file_system: "n/a"
+    mounted_at: "not mounted"
+    holds: {value: "Reserved by NVIDIA for later use.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition"]}
+    boot_role: {value: "None.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition", "source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]}
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt mmcblk0p13"]
+
+  - id: built-in-kernel-bootctrl
+    name: "built-in memory, kernel-bootctrl"
+    kind: partition
+    part_of: "built-in memory"
+    device_path: "/dev/mmcblk0p14"
+    size_mib: 0.25
+    partition_label: kernel-bootctrl
+    file_system: "n/a"
+    mounted_at: "not mounted"
+    holds: {value: "Reserved by NVIDIA for later use.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition"]}
+    boot_role: {value: "None.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition", "source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]}
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt mmcblk0p14"]
+
+  - id: built-in-kernel-bootctrl-b
+    name: "built-in memory, kernel-bootctrl_b"
+    kind: partition
+    part_of: "built-in memory"
+    device_path: "/dev/mmcblk0p15"
+    size_mib: 0.25
+    partition_label: "kernel-bootctrl_b"
+    file_system: "n/a"
+    mounted_at: "not mounted"
+    holds: {value: "Reserved by NVIDIA for later use.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition"]}
+    boot_role: {value: "None.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition", "source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]}
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt mmcblk0p15"]
+
+  - id: built-in-recrootfs
+    name: "built-in memory, RECROOTFS"
+    kind: partition
+    part_of: "built-in memory"
+    device_path: "/dev/mmcblk0p16"
+    size_mib: 300
+    partition_label: "RECROOTFS"
+    file_system: "n/a"
+    mounted_at: "not mounted"
+    holds: {value: "Reserved by NVIDIA for later use.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition"]}
+    boot_role: {value: "None.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition", "source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]}
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt mmcblk0p16"]
+
+  - id: built-in-uda
+    name: "built-in memory, UDA"
+    kind: partition
+    part_of: "built-in memory"
+    device_path: "/dev/mmcblk0p17"
+    size_mib: 185.4
+    partition_label: "UDA"
+    file_system: {unknown: saved-files, note: "the reading shows no file system on it"}
+    mounted_at: "not mounted"
+    holds: {value: "Place for user data; it takes the rest of the memory.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition"]}
+    boot_role: {value: "None.", known_by: part-datasheet, evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002), the row of this partition", "source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]}
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt mmcblk0p17"]
+
+  - id: swap-file
+    name: "swap file"
+    kind: swap
+    part_of: "memory card"
+    device_path: "/swapfile"
+    size_mib: 4096
+    removable: "n/a"
+    partition_label: "n/a"
+    file_system: "n/a"
+    mounted_at: "n/a"
+    holds: "Memory pages that do not fit in the working memory, after the compressed swap is full."
+    boot_role: "n/a"
+    note: "A file on the system partition, not a partition. None of it was in use at the reading. The file /etc/fstab lists it four times; the system uses it once."
+    origin: unknown
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/memory.txt NAME /swapfile", "evidence/2026-12-29-computer-and-container/storage.txt /swapfile"]
+
+  - id: compressed-swap
+    name: "compressed swap in working memory"
+    kind: swap
+    part_of: "n/a"
+    device_path: "/dev/zram0 to /dev/zram3"
+    size_mib: 1982
+    removable: "n/a"
+    partition_label: "n/a"
+    file_system: "n/a"
+    mounted_at: "n/a"
+    holds: "Memory pages in compressed form (method lzo). It lies in the working memory itself, not on a memory device."
+    boot_role: "n/a"
+    note: "Four areas of 495.5 MiB, made at every start by nvzramconfig.service. They have priority 5 and the swap file -1, so these are filled first. The size is the most they can hold before compression."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/memory.txt /dev/zram0 to /dev/zram3", "robot:/etc/systemd/system/nvzramconfig.service"]

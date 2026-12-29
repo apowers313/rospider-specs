@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" font-family="sans-serif" fill="#222">
+<title>One packet of the servo bus, byte by byte</title>
+<desc>Eight byte boxes in a row: 55 55, the header; 01, the ID of the servo; 05, the length; 1C, the command; F4 01, the parameters, here the position 500 in two bytes, lowest byte first; and E8, the checksum. A bracket shows that the checksum covers bytes 2 to 6, from the ID to the last parameter, but not the header. Below, the checksum is worked out: the five bytes add up to 0x117, the lowest byte is 0x17, and with every bit inverted it is 0xE8.</desc>
+<rect width="900" height="420" fill="#fff"/>
+<text x="450" y="30" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">Servo 1 answers on the servo bus: it is at position 500</text>
+<path d="M 271 102 V 90 H 755 V 102" fill="none" stroke="#0b4f8a" stroke-width="3"/>
+<text x="513" y="80" font-size="16" text-anchor="middle" fill="#0b4f8a" font-weight="bold">the checksum covers these 5 bytes</text>
+<text x="62" y="121" font-size="13" text-anchor="end" fill="#222">byte</text>
+<rect x="72" y="130" width="98" height="56" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="121" y="166.64" font-size="24" text-anchor="middle" fill="#222" font-weight="bold">55</text>
+<text x="121" y="121" font-size="13" text-anchor="middle" fill="#222">0</text>
+<rect x="170" y="130" width="98" height="56" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="219" y="166.64" font-size="24" text-anchor="middle" fill="#222" font-weight="bold">55</text>
+<text x="219" y="121" font-size="13" text-anchor="middle" fill="#222">1</text>
+<rect x="268" y="130" width="98" height="56" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="317" y="166.64" font-size="24" text-anchor="middle" fill="#222" font-weight="bold">01</text>
+<text x="317" y="121" font-size="13" text-anchor="middle" fill="#222">2</text>
+<rect x="366" y="130" width="98" height="56" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="415" y="166.64" font-size="24" text-anchor="middle" fill="#222" font-weight="bold">05</text>
+<text x="415" y="121" font-size="13" text-anchor="middle" fill="#222">3</text>
+<rect x="464" y="130" width="98" height="56" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="513" y="166.64" font-size="24" text-anchor="middle" fill="#222" font-weight="bold">1C</text>
+<text x="513" y="121" font-size="13" text-anchor="middle" fill="#222">4</text>
+<rect x="562" y="130" width="98" height="56" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="611" y="166.64" font-size="24" text-anchor="middle" fill="#222" font-weight="bold">F4</text>
+<text x="611" y="121" font-size="13" text-anchor="middle" fill="#222">5</text>
+<rect x="660" y="130" width="98" height="56" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="709" y="166.64" font-size="24" text-anchor="middle" fill="#222" font-weight="bold">01</text>
+<text x="709" y="121" font-size="13" text-anchor="middle" fill="#222">6</text>
+<rect x="758" y="130" width="98" height="56" fill="#ffe9a8" stroke="#222" stroke-width="2"/>
+<text x="807" y="166.64" font-size="24" text-anchor="middle" fill="#222" font-weight="bold">E8</text>
+<text x="807" y="121" font-size="13" text-anchor="middle" fill="#222">7</text>
+<path d="M 77 192 V 199 H 263 V 192 M 170 199 V 207" fill="none" stroke="#222" stroke-width="2"/>
+<text x="170" y="224" font-size="15" text-anchor="middle" fill="#222" font-weight="bold">header</text>
+<text x="170" y="243" font-size="14" text-anchor="middle" fill="#222">2 bytes</text>
+<text x="170" y="262" font-size="14" text-anchor="middle" fill="#222">always 55 55</text>
+<path d="M 273 192 V 199 H 361 V 192 M 317 199 V 207" fill="none" stroke="#222" stroke-width="2"/>
+<text x="317" y="224" font-size="15" text-anchor="middle" fill="#222" font-weight="bold">id</text>
+<text x="317" y="243" font-size="14" text-anchor="middle" fill="#222">1 byte</text>
+<text x="317" y="262" font-size="14" text-anchor="middle" fill="#222">servo 1</text>
+<path d="M 371 192 V 199 H 459 V 192 M 415 199 V 207" fill="none" stroke="#222" stroke-width="2"/>
+<text x="415" y="224" font-size="15" text-anchor="middle" fill="#222" font-weight="bold">length</text>
+<text x="415" y="243" font-size="14" text-anchor="middle" fill="#222">1 byte</text>
+<text x="415" y="262" font-size="14" text-anchor="middle" fill="#222">2 parameter</text>
+<text x="415" y="281" font-size="14" text-anchor="middle" fill="#222">bytes + 3</text>
+<path d="M 469 192 V 199 H 557 V 192 M 513 199 V 207" fill="none" stroke="#222" stroke-width="2"/>
+<text x="513" y="224" font-size="15" text-anchor="middle" fill="#222" font-weight="bold">command</text>
+<text x="513" y="243" font-size="14" text-anchor="middle" fill="#222">1 byte</text>
+<text x="513" y="262" font-size="14" text-anchor="middle" fill="#222">1C: read the</text>
+<text x="513" y="281" font-size="14" text-anchor="middle" fill="#222">position</text>
+<path d="M 567 192 V 199 H 753 V 192 M 660 199 V 207" fill="none" stroke="#222" stroke-width="2"/>
+<text x="660" y="224" font-size="15" text-anchor="middle" fill="#222" font-weight="bold">parameters</text>
+<text x="660" y="243" font-size="14" text-anchor="middle" fill="#222">length - 3 bytes, here 2:</text>
+<text x="660" y="262" font-size="14" text-anchor="middle" fill="#222">the position, lowest byte first</text>
+<text x="660" y="281" font-size="14" text-anchor="middle" fill="#222">0x01F4 = 500 counts</text>
+<path d="M 763 192 V 199 H 851 V 192 M 807 199 V 207" fill="none" stroke="#222" stroke-width="2"/>
+<text x="807" y="224" font-size="15" text-anchor="middle" fill="#222" font-weight="bold">checksum</text>
+<text x="807" y="243" font-size="14" text-anchor="middle" fill="#222">1 byte</text>
+<text x="450" y="330" font-size="15" text-anchor="middle" fill="#0b4f8a" font-weight="bold">How E8 comes about</text>
+<text x="450" y="353" font-size="15" text-anchor="middle" fill="#0b4f8a">01 + 05 + 1C + F4 + 01 = 117; its lowest byte is 17; with every bit inverted, E8</text>
+<text x="450" y="400" font-size="14" text-anchor="middle" fill="#222">Values in the boxes and in the sum are hexadecimal. A worked example, not captured on the robot.</text>
+</svg>

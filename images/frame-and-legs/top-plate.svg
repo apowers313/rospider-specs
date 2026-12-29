@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 738" width="900" height="738" font-family="sans-serif" font-size="13">
+<title>Top plate as the robot model draws it: flat faces and cross-sections</title>
+<desc>Measured from the shapes in the maker's robot model (Hiwonder/ROSpider, MIT License), not from a real part. Every panel is a map of two coordinates in millimeters of the frame base_link. The path data inside each panel is in millimeters.</desc>
+<rect width="900" height="738" fill="#ffffff"/>
+<text x="14" y="24" font-size="17" font-weight="bold" fill="#111111">Top plate as the robot model draws it, 1.5 mm thick, coordinates of base_link in mm</text>
+<text x="14" y="56" font-weight="bold" fill="#111111">Face 1: z = 94.23</text><text x="14" y="72" font-size="12" fill="#444444">right = x, up = y</text>
+<g transform="translate(585.83 366.03) scale(5.7312 -5.7312)"><path d="M -94.19 -39.17 L -94.19 39.17 A 3.00 3.00 0 0 0 -91.19 42.17 L -57.33 42.17 A 3.00 3.00 0 0 1 -54.78 43.59 L -52.40 47.44 A 3.00 3.00 0 0 0 -49.85 48.86 L -27.83 48.86 A 3.00 3.00 0 0 0 -25.27 47.44 L -22.90 43.59 A 3.00 3.00 0 0 1 -20.35 42.17 L 6.31 42.17 L 7.43 41.96 L 8.38 41.35 L 22.13 28.23 L 22.59 27.57 L 22.75 26.78 L 22.75 21.07 L 22.75 -26.77 L 22.59 -27.56 L 22.13 -28.22 L 8.38 -41.34 L 7.43 -41.96 L 6.31 -42.17 L -20.35 -42.17 A 3.00 3.00 0 0 1 -22.90 -43.59 L -25.27 -47.43 A 3.00 3.00 0 0 0 -27.83 -48.85 L -49.85 -48.85 A 3.00 3.00 0 0 0 -52.40 -47.43 L -54.78 -43.59 A 3.00 3.00 0 0 1 -57.33 -42.17 L -91.19 -42.17 A 3.00 3.00 0 0 0 -94.19 -39.17 Z M 17.02 -25.50 A 1.60 1.60 0 1 1 20.22 -25.50 A 1.60 1.60 0 1 1 17.02 -25.50 Z M 17.02 25.50 A 1.60 1.60 0 1 1 20.22 25.50 A 1.60 1.60 0 1 1 17.02 25.50 Z M 8.59 -24.06 A 1.70 1.70 0 1 1 11.99 -24.06 A 1.70 1.70 0 1 1 8.59 -24.06 Z M 8.59 24.07 A 1.70 1.70 0 1 1 11.99 24.07 A 1.70 1.70 0 1 1 8.59 24.07 Z M -3.09 -7.08 A 1.15 1.15 0 1 1 -0.79 -7.08 A 1.15 1.15 0 1 1 -3.09 -7.08 Z M -3.09 23.09 A 1.15 1.15 0 1 1 -0.79 23.09 A 1.15 1.15 0 1 1 -3.09 23.09 Z M -3.09 -23.08 A 1.15 1.15 0 1 1 -0.79 -23.08 A 1.15 1.15 0 1 1 -3.09 -23.08 Z M -3.09 7.09 A 1.15 1.15 0 1 1 -0.79 7.09 A 1.15 1.15 0 1 1 -3.09 7.09 Z M -4.95 -18.66 L -4.95 18.66 A 4.56 4.56 0 0 1 -6.78 22.31 A 4.56 4.56 0 0 1 -14.07 18.66 L -14.07 -18.66 A 4.56 4.56 0 0 1 -4.95 -18.66 Z M -64.61 -18.66 L -64.61 18.66 A 4.56 4.56 0 0 1 -66.44 22.31 A 4.56 4.56 0 0 1 -73.03 21.07 L -73.04 21.07 L -73.70 19.17 L -73.72 18.66 L -73.72 -18.66 A 4.56 4.56 0 1 1 -64.61 -18.66 Z M -83.09 7.09 A 1.15 1.15 0 1 1 -80.79 7.09 A 1.15 1.15 0 1 1 -83.09 7.09 Z M -83.09 23.09 A 1.15 1.15 0 1 1 -80.79 23.09 A 1.15 1.15 0 1 1 -83.09 23.09 Z M -83.09 -23.08 A 1.15 1.15 0 1 1 -80.79 -23.08 A 1.15 1.15 0 1 1 -83.09 -23.08 Z M -83.09 -7.08 A 1.15 1.15 0 1 1 -80.79 -7.08 A 1.15 1.15 0 1 1 -83.09 -7.08 Z M -91.04 39.04 A 1.60 1.60 0 1 1 -87.84 39.04 A 1.60 1.60 0 1 1 -91.04 39.04 Z M -91.04 -39.04 A 1.60 1.60 0 1 1 -87.84 -39.04 A 1.60 1.60 0 1 1 -91.04 -39.04 Z M -91.39 -24.00 A 1.70 1.70 0 1 1 -87.99 -24.00 A 1.70 1.70 0 1 1 -91.39 -24.00 Z M -91.39 24.00 A 1.70 1.70 0 1 1 -87.99 24.00 A 1.70 1.70 0 1 1 -91.39 24.00 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.192"/></g>
+<line x1="585.8" x2="585.8" y1="80.0" y2="652.0" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<line y1="366.0" y2="366.0" x1="40.0" x2="722.2" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="46.0" y="666.0">-94.19</text><text x="716.2" y="666.0" text-anchor="end">22.75</text><text x="722.2" y="646.0">-48.85</text><text x="722.2" y="96.0">48.86</text></g>
+<text x="692.5" y="516.2" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+<text x="692.5" y="223.9" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+<text x="644.8" y="507.9" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+<text x="644.8" y="232.1" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+<text x="582.8" y="399.5" font-size="12" fill="#8a1f1f">C</text>
+<text x="582.8" y="226.6" font-size="12" fill="#8a1f1f">C</text>
+<text x="582.8" y="491.2" font-size="12" fill="#8a1f1f">C</text>
+<text x="582.8" y="318.3" font-size="12" fill="#8a1f1f">C</text>
+<text x="531.3" y="370.0" font-size="12" text-anchor="middle" fill="#8a1f1f">D</text>
+<text x="189.4" y="370.0" font-size="12" text-anchor="middle" fill="#8a1f1f">D</text>
+<text x="124.3" y="318.3" font-size="12" fill="#8a1f1f">C</text>
+<text x="124.3" y="226.6" font-size="12" fill="#8a1f1f">C</text>
+<text x="124.3" y="491.2" font-size="12" fill="#8a1f1f">C</text>
+<text x="124.3" y="399.5" font-size="12" fill="#8a1f1f">C</text>
+<text x="73.2" y="146.3" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+<text x="73.2" y="593.8" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+<text x="71.8" y="507.6" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+<text x="71.8" y="232.5" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+</svg>

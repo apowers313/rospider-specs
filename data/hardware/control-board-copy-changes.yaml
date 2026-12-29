@@ -1,0 +1,133 @@
+about: "One record per net that differs between the maker's control board and the copy that this spec recommends. Start from data/hardware/control-board-nets.yaml, take away the contacts under leaves, add those under joins, and you have the complete net list of the copy. A part with two alike ends stands without a pin, on each of its two nets. Not built or tried."
+complete: true
+fields:
+  net: {type: string, required: true, meaning: "The name of the net. Names that data/hardware/control-board-nets.yaml does not hold are new nets of the copy; open is the list of contacts joined to nothing."}
+  joins: {type: list, required: true, meaning: "Contacts that the net has in the copy and not in the original."}
+  leaves: {type: list, required: true, meaning: "Contacts that the net has in the original and not in the copy."}
+  serves: {type: string, required: true, meaning: "Which of the proposed changes the row belongs to."}
+records:
+  - id: copy-net-battery-in
+    net: "battery-in"
+    joins: ["J8.1", "Q101.5", "Q101.6", "Q101.7", "Q101.8"]
+    leaves: []
+    serves: "guard against reversed poles; a new net"
+    known_by: inferred
+    reason: "Proposal of this spec, worked out from the drawing. Not built."
+    evidence: ["source:maker-schematic sheet 2, power input"]
+
+  - id: copy-net-battery
+    net: "battery"
+    joins: ["Q101.1", "Q101.2", "Q101.3", "D103.K", "Q102.1", "Q102.2", "Q102.3", "D105.K", "R104"]
+    leaves: ["J8.1", "S1.common A", "S1.common B"]
+    serves: "guard against reversed poles and power switch; DC-IN.1 stays here"
+    known_by: inferred
+    reason: "Proposal of this spec, worked out from the drawing. Not built."
+    evidence: ["source:maker-schematic sheet 2, power input"]
+
+  - id: copy-net-q101-gate
+    net: "q101-gate"
+    joins: ["Q101.4", "D103.A", "R103"]
+    leaves: []
+    serves: "guard against reversed poles; a new net"
+    known_by: inferred
+    reason: "Proposal of this spec, worked out from the drawing. Not built."
+    evidence: ["source:maker-schematic sheet 2, power input"]
+
+  - id: copy-net-q102-gate
+    net: "q102-gate"
+    joins: ["Q102.4", "D105.A", "R104", "R105"]
+    leaves: []
+    serves: "power switch; a new net"
+    known_by: inferred
+    reason: "Proposal of this spec, worked out from the drawing. Not built."
+    evidence: ["source:maker-schematic sheet 2, power input"]
+
+  - id: copy-net-s1-common
+    net: "s1-common"
+    joins: ["S1.common A", "S1.common B", "R105"]
+    leaves: []
+    serves: "power switch; a new net"
+    known_by: inferred
+    reason: "Proposal of this spec, worked out from the drawing. Not built."
+    evidence: ["source:maker-schematic sheet 2, power input"]
+
+  - id: copy-net-vin
+    net: "VIN"
+    joins: ["Q102.5", "Q102.6", "Q102.7", "Q102.8", "D102.K", "C103"]
+    leaves: ["S1.closed A", "S1.closed B"]
+    serves: "power switch, clamp and second input capacitor of U6"
+    known_by: inferred
+    reason: "Proposal of this spec, worked out from the drawing. Not built."
+    evidence: ["source:maker-schematic sheet 2, power input"]
+
+  - id: copy-net-usb-1-5v
+    net: "usb-1-5v"
+    joins: ["U101.1", "USB-1.1", "C28"]
+    leaves: []
+    serves: "current limit of USB-1; a new net"
+    known_by: inferred
+    reason: "Proposal of this spec, worked out from the drawing. Not built."
+    evidence: ["source:maker-schematic sheet 2, USB host circuit"]
+
+  - id: copy-net-5v
+    net: "5V"
+    joins: ["U101.4", "U101.5", "C102", "D101.K"]
+    leaves: ["USB-1.1", "C28"]
+    serves: "current limit of USB-1, and the diode across the buzzer"
+    known_by: inferred
+    reason: "Proposal of this spec, worked out from the drawing. Not built."
+    evidence: ["source:maker-schematic sheet 2, USB host circuit", "source:maker-schematic sheet 2, buzzer circuit"]
+
+  - id: copy-net-q3-collector
+    net: "q3-collector"
+    joins: ["D101.A"]
+    leaves: []
+    serves: "diode across the buzzer"
+    known_by: inferred
+    reason: "Proposal of this spec, worked out from the drawing. Not built."
+    evidence: ["source:maker-schematic sheet 2, buzzer circuit"]
+
+  - id: copy-net-tx-con
+    net: "TX_CON"
+    joins: ["R101"]
+    leaves: []
+    serves: "quiet servo wire during a restart"
+    known_by: inferred
+    reason: "Proposal of this spec, worked out from the drawing. Not built."
+    evidence: ["source:maker-schematic sheet 2, servo bus circuit"]
+
+  - id: copy-net-rx-con
+    net: "RX_CON"
+    joins: ["R102"]
+    leaves: []
+    serves: "quiet servo wire during a restart"
+    known_by: inferred
+    reason: "Proposal of this spec, worked out from the drawing. Not built."
+    evidence: ["source:maker-schematic sheet 2, servo bus circuit"]
+
+  - id: copy-net-u2-supply
+    net: "u2-supply"
+    joins: ["C101"]
+    leaves: []
+    serves: "steady supply of U2"
+    known_by: inferred
+    reason: "Proposal of this spec, worked out from the drawing. Not built."
+    evidence: ["source:maker-schematic sheet 2, servo bus circuit"]
+
+  - id: copy-net-gnd
+    net: "GND"
+    joins: ["S1.closed A", "S1.closed B", "R103", "D102.A", "C103", "U101.2", "C102", "C101", "R101", "R102", "U2.9", "U2.10", "U2.12", "U2.13"]
+    leaves: []
+    serves: "all changes that need ground"
+    known_by: inferred
+    reason: "Proposal of this spec, worked out from the drawing. Not built."
+    evidence: ["source:maker-schematic sheet 2, supply and ground symbols"]
+
+  - id: copy-net-open
+    net: "open"
+    joins: ["U101.3"]
+    leaves: ["U2.9", "U2.10", "U2.12", "U2.13"]
+    serves: "contacts joined to nothing"
+    known_by: inferred
+    reason: "Proposal of this spec, worked out from the drawing. Not built."
+    evidence: ["source:maker-schematic sheet 2, servo bus circuit"]

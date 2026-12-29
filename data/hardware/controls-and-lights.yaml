@@ -1,0 +1,299 @@
+about: "One record per button, switch, jumper, light, buzzer or display on any board of the robot. The board list is the same in chips.yaml, connectors.yaml, pins.yaml and controls-and-lights.yaml; add a new board to all four."
+index: name
+require: [origin]
+fields:
+  name: {type: string, required: true, meaning: "What it is, in plain words that say which one."}
+  board: {type: string, required: true, values: [control-board, computer-module, computer-carrier, expansion-board, radio-card, lidar, depth-camera, sound-device, servo, battery, charger], meaning: "The board or device it is mounted on, or is plugged into."}
+  kind: {type: string, required: true, values: [button, switch, jumper, light, buzzer, display], meaning: "What sort of thing it is."}
+  callout: {type: integer, label: No. in picture, meaning: "The number that marks it in the annotated photograph of its side of the board."}
+  printed_label: {type: string, label: Printed on the board, meaning: "Its printed name and any other text printed beside it, exactly as printed, separated by ' / '. Never a serial number, network name or network address; write 'serial label, covered' instead."}
+  color: {type: string, meaning: "Color of the light or display; n/a for the others."}
+  what_it_does: {type: string, required: true, meaning: "For a button or switch: what happens, for each way of pressing it and how long; say so if it can move the robot, switch something off or delete something. For a jumper: what each position does and the position as found. For a light, buzzer or display: what each state or pattern means. Never a network name, network address or serial number that a display shows."}
+  controlled_by: {type: string, meaning: "What reads or drives it: the circuit alone, the control board's firmware, or a named program on the computer."}
+  connected_to: {type: string, meaning: "The chip pin, connector pin or supply rail it is wired to."}
+  active_level: {type: string, values: [high, low], meaning: "The level at which a light is on or a button counts as pressed; n/a for the others."}
+  own_program_can_use: {type: boolean, label: Usable by your program, meaning: "Whether a program of your own can read or drive it; the page column says where that is explained."}
+  page: {type: string, ref: page, meaning: "The page of this spec that explains how to use it; n/a if a program cannot."}
+records:
+  - id: expansion-board-key1
+    name: Button KEY1 of the expansion board
+    board: expansion-board
+    kind: button
+    printed_label: {value: "KEY1", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2"]}
+    color: n/a
+    what_it_does: {value: "Held for about a tenth of a second: the control board beeps (1900 Hz, 0.2 s), the network choice made in the phone app ends and the robot sets its network up anew by the settings file `wifi_conf.py`: as shipped its own hotspot, or your network if you set `WIFI_MODE` to 2 there. A connection over Wi-Fi is lost. It does not move the robot.", known_by: maker-code, evidence: ["robot:/home/ubuntu/wifi_manager/button_scan.py"]}
+    controlled_by: the maker's program `button_scan.py` on the computer, service `button_scan`
+    connected_to: {value: "pin 22 of the computer's header (BCM 25, gpio13)", known_by: inferred, reason: "The program names BCM 25 and the system has gpio13 in use; the header pin follows from NVIDIA's table for its own carrier board.", evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt gpio13", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]}
+    active_level: low
+    own_program_can_use: {value: true, known_by: maker-code, evidence: ["source:maker-code src/driver/sdk/sdk/button.py get_button_status"], note: "stop the service button_scan first, or a press also ends the network choice made in the phone app"}
+    page: hardware/expansion-board.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/wifi_manager/button_scan.py", "robot:systemctl list-units, on the computer, button_scan.service", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt gpio13"]
+    note: Read from the program; not pressed on the examined robot. The manual says to hold KEY1 until the light flashes.
+
+  - id: expansion-board-key2
+    name: Button KEY2 of the expansion board
+    board: expansion-board
+    kind: button
+    printed_label: {value: "KEY2", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the light"]}
+    color: n/a
+    what_it_does: {value: "Held for about one and a half seconds: the control board beeps (2500 Hz, 0.5 s) and the computer halts its system. A shorter press does nothing. No command goes to the servos. Whether the computer also switches its supply off has not been tried.", known_by: maker-code, evidence: ["robot:/home/ubuntu/wifi_manager/button_scan.py"]}
+    controlled_by: the maker's program `button_scan.py` on the computer, service `button_scan`
+    connected_to: {value: "pin 7 of the computer's header (BCM 4, gpio216)", known_by: inferred, reason: "The program names BCM 4 and the system has gpio216 in use; the header pin follows from NVIDIA's table for its own carrier board.", evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt gpio216", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]}
+    active_level: low
+    own_program_can_use: {value: true, known_by: maker-code, evidence: ["source:maker-code src/driver/sdk/sdk/button.py get_button_status"], note: "stop the service button_scan first, or a long press also halts the computer"}
+    page: hardware/expansion-board.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/wifi_manager/button_scan.py", "robot:systemctl list-units, on the computer, button_scan.service", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt gpio216"]
+    note: Read from the program; not pressed on the examined robot.
+
+  - id: expansion-board-led1
+    name: Light LED1 of the expansion board
+    board: expansion-board
+    kind: light
+    printed_label: {value: "LED1", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2"]}
+    color: {value: blue, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2"]}
+    what_it_does: {value: "Shows the state of the Wi-Fi. Half a second on, half a second off: the robot runs its own hotspot. Fast flicker (about ten times a second): it is joining a network. On without a break: it has joined one. One second on, one second off: the service has just started.", known_by: maker-code, evidence: ["robot:/home/ubuntu/wifi_manager/wifi.py"]}
+    controlled_by: the maker's program `wifi.py` on the computer, service `wifi`
+    connected_to: {value: "pin 18 of the computer's header (BCM 24, gpio15)", known_by: inferred, reason: "The program names BCM 24 and the system has gpio15 in use; the header pin follows from NVIDIA's table for its own carrier board.", evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt gpio15", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]}
+    active_level: low
+    own_program_can_use: {value: true, known_by: maker-code, evidence: ["source:maker-code src/driver/sdk/sdk/led.py on and off"], note: "while the service wifi runs, it sets the light again a hundred times a second"}
+    page: hardware/expansion-board.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/wifi_manager/wifi.py", "robot:systemctl list-units, on the computer, wifi.service", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt gpio15"]
+    note: The patterns are read from the program. On 2026-12-29 the robot had joined a network and the pin was low, which is the lit state.
+
+  - id: control-board-power-switch
+    name: Power switch S1 of the control board
+    board: control-board
+    kind: switch
+    printed_label: {value: "ON at the end toward the robot's front, OFF at the end toward the rear", known_by: inferred, reason: "The print can just be made out in the maker's drawing. A photograph of a running robot shows the knob at the front end.", evidence: ["source:maker-control-board-installation-guide page 3", "source:maker-manual-chapter-1 page 38, photograph of a Jetson robot switched on"]}
+    color: n/a
+    what_it_does: "Connects the battery to everything: the servos, the board's own 5 V and the supply of the computer. Switched off, the servos lose their holding force, so a standing robot drops, and the computer stops without shutting down."
+    controlled_by: the circuit alone
+    connected_to: between J8 pin 1 and VIN
+    active_level: n/a
+    own_program_can_use: false
+    page: n/a
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, S1", "source:maker-manual-chapter-1 section 1.2.2.4"]
+    note: "Also with the switch off, the battery input and the charger jack stay live, and with the data cable plugged in the computer's USB port keeps the board's logic running. The manual places the switch on the right side of the robot. It is a slide switch, type SK22F12/G5 in the drawing, with its two contacts wired side by side. The current it is made for is not known: a dimension drawing of a switch of that name gives none. The manual prints one and the same picture, with the knob at the rear, both where it asks for OFF and where it asks for ON (pages 34 and 37), so do not go by that picture; go by the lights PWR1 and PWR2."
+
+  - id: control-board-rst
+    name: Button RST of the control board
+    board: control-board
+    kind: button
+    printed_label: {unknown: teardown-photo, note: "two buttons beside the power switch; their print cannot be read in the maker's photograph"}
+    color: n/a
+    what_it_does: Restarts the control board's program. Meanwhile nobody commands the servos, so support the robot first. Texts on the display and the state of the light LED1 are lost.
+    controlled_by: the circuit alone
+    connected_to: reset pin of U1, to ground
+    active_level: low
+    own_program_can_use: false
+    page: n/a
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, RST"]
+
+  - id: control-board-boot
+    name: Button BOOT of the control board
+    board: control-board
+    kind: button
+    printed_label: {unknown: teardown-photo, note: "two buttons beside the power switch; their print cannot be read in the maker's photograph"}
+    color: n/a
+    what_it_does: "Held while the board restarts: the microcontroller starts the program loader of its manufacturer instead of the maker's program, and nobody commands the servos. Pressed at any other time it does nothing."
+    controlled_by: the circuit alone
+    connected_to: BOOT0 pin of U1, to 3V3 through R35 (10 kohm)
+    active_level: high
+    own_program_can_use: false
+    page: n/a
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, BOOT, R35 and R6", "source:st-stm32-boot-mode-application-note"]
+    note: Not tried on the examined robot.
+
+  - id: control-board-k1
+    name: Button K1 of the control board
+    board: control-board
+    kind: button
+    printed_label: {value: K1, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    color: n/a
+    what_it_does: {value: "Each press, release, click, double click, triple click and long press (1.5 s) is reported to the computer. On a click the board also beeps once (2000 Hz, 0.05 s). Nothing else happens: no servo moves and nothing is switched off. It is button 1 on the ROS topic.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800F42E", "source:maker-control-board-firmware address 0x0800F390", "source:maker-control-board-firmware address 0x0800F484"]}
+    controlled_by: the control board's firmware
+    connected_to: "between PE1 of U1 and ground; R20 (10 kohm) pulls the pin up to 3V3"
+    active_level: low
+    own_program_can_use: {value: true, known_by: maker-code, evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py get_button"]}
+    page: api/using-display-and-controls.md
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, K1"]
+    note: "The robot's driver passes on only the press and the click. Read from the maker's published firmware file; not tried on the examined robot. The examined board probably runs another version than the published file (inferred). Not the button KEY1 of the expansion board."
+
+  - id: control-board-k2
+    name: Button K2 of the control board
+    board: control-board
+    kind: button
+    printed_label: {value: K2, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    color: n/a
+    what_it_does: {value: "Each press, release, click, double click, triple click and long press (1.5 s) is reported to the computer. On a click the board also beeps once (2000 Hz, 0.05 s). Nothing else happens: no servo moves and nothing is switched off. It is button 2 on the ROS topic.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800F444", "source:maker-control-board-firmware address 0x0800F390", "source:maker-control-board-firmware address 0x0800F484"]}
+    controlled_by: the control board's firmware
+    connected_to: "between PE0 of U1 and ground; R19 (10 kohm) pulls the pin up to 3V3"
+    active_level: low
+    own_program_can_use: {value: true, known_by: maker-code, evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py get_button"]}
+    page: api/using-display-and-controls.md
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, K2"]
+    note: The robot's driver passes on only the press and the click. Read from the maker's published firmware file; not tried on the examined robot. The examined board probably runs another version than the published file (inferred). Not the button KEY2 of the expansion board, which halts the computer.
+
+  - id: control-board-pwr1
+    name: Light PWR1 of the control board
+    board: control-board
+    kind: light
+    printed_label: {value: PWR1, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    color: {value: red, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the lights"]}
+    what_it_does: On while the supply for the computer (5V5A) is there.
+    controlled_by: the circuit alone
+    connected_to: 5V5A through R17 (3.3 kohm)
+    active_level: high
+    own_program_can_use: false
+    page: n/a
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PWR1"]
+
+  - id: control-board-pwr2
+    name: Light PWR2 of the control board
+    board: control-board
+    kind: light
+    printed_label: {value: PWR2, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    color: {value: red, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the lights"]}
+    what_it_does: On while the board's 3.3 V is there, also when only the data cable supplies the board.
+    controlled_by: the circuit alone
+    connected_to: 3V3 through R22 (1 kohm)
+    active_level: high
+    own_program_can_use: false
+    page: n/a
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PWR2"]
+
+  - id: control-board-led1
+    name: Light LED1 of the control board
+    board: control-board
+    kind: light
+    printed_label: {value: LED1, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    color: {value: blue, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.2.2"]}
+    what_it_does: {value: "Free for programs. After power-on it is on without a break and stays so until the computer sends the first command for the light; the maker's programs send none. On and off times go in steps of 30 ms.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080087EC", "source:maker-control-board-firmware address 0x0800FB70", "source:maker-control-board-firmware address 0x0801146C"]}
+    controlled_by: the control board's firmware, on command of the computer
+    connected_to: "between 3V3 (through R29, 1 kohm) and PD9 of U1"
+    active_level: low
+    own_program_can_use: {value: true, known_by: maker-code, evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py set_led"]}
+    page: api/using-display-and-controls.md
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, LED1"]
+    note: The manual says that a blue light of the control board is on after power-on; its photograph shows one lit in the row of three beside the battery terminal. Read from the maker's published firmware file; not tried on the examined robot. The examined board probably runs another version than the published file (inferred). That file reads the times of a light command one byte later than the maker's library writes them, so with it the light would not follow the times you send. Not the light LED1 of the expansion board.
+
+  - id: control-board-led2
+    name: Light LED2 of the control board
+    board: control-board
+    kind: light
+    printed_label: {value: LED2, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    color: {unknown: robot-on, note: "it does not light with the maker's firmware file"}
+    what_it_does: {value: "Stays dark: the firmware file never sets up its pin and accepts light number 1 only.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08008884, only PD9 is set up", "source:maker-control-board-firmware address 0x0801147A"]}
+    controlled_by: nothing
+    connected_to: "between 3V3 (through R40, 1 kohm) and PD10 of U1"
+    active_level: low
+    own_program_can_use: false
+    page: n/a
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, LED2"]
+
+  - id: control-board-led3
+    name: Light LED3 of the control board
+    board: control-board
+    kind: light
+    printed_label: {value: LED3, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    color: {unknown: robot-on, note: "it does not light with the maker's firmware file"}
+    what_it_does: {value: "Stays dark: the firmware file never sets up its pin and accepts light number 1 only.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08008884, only PD9 is set up", "source:maker-control-board-firmware address 0x0801147A"]}
+    controlled_by: nothing
+    connected_to: "between 3V3 (through R41, 1 kohm) and PD11 of U1"
+    active_level: low
+    own_program_can_use: false
+    page: n/a
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, LED3"]
+
+  - id: control-board-buzzer
+    name: Buzzer of the control board
+    board: control-board
+    kind: buzzer
+    printed_label: {value: BUZZER, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    color: n/a
+    what_it_does: {value: "Sounds on command of the computer, at a pitch of your choice. By itself it sounds in two cases: for 0.05 s at 2000 Hz at each click of K1 or K2, and five times (0.8 s on, 0.2 s off, 1900 Hz) when the battery has been below 9.6 V for about ten seconds, again about every ten seconds while it stays low.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080112A8", "source:maker-control-board-firmware address 0x0800F3BE", "source:maker-control-board-firmware address 0x0800F16E"]}
+    controlled_by: the control board's firmware
+    connected_to: PA8 of U1 through the transistor Q3; supplied from 5V
+    active_level: n/a
+    own_program_can_use: {value: true, known_by: maker-code, evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py set_buzzer"]}
+    page: api/using-display-and-controls.md
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, BUZ1 and Q3", "source:huaneng-mlt-8530-data-sheet page 2"]
+    note: Type MLT-8530, loudest at about 2700 Hz by its data sheet. The alarm switches nothing off; it is silent below 4.9 V, so that it does not sound when only the data cable supplies the board. Read from the maker's published firmware file; not tried on the examined robot. The examined board probably runs another version than the published file (inferred).
+
+  - id: control-board-display
+    name: Display of the robot (OLED)
+    board: control-board
+    kind: display
+    printed_label: n/a
+    color: {value: blue, known_by: inferred, reason: "The display module that the maker sells, whose board has the size drawn in the robot model, is blue.", evidence: ["source:maker-oled-module-manual"]}
+    what_it_does: {value: "Three lines of text. Lines 1 and 2 show what the computer sent last; the maker's programs write the name of the robot's own Wi-Fi hotspot and its network address there. Line 3 is written by the control board: the battery voltage.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080106A0", "source:maker-control-board-firmware address 0x080114B0", "source:maker-control-board-firmware address 0x080198AB"]}
+    controlled_by: the control board's firmware, on command of the computer
+    connected_to: {value: P02 of the control board, known_by: inferred, reason: "The firmware file writes to the display on PB10 and PB11, and P02 is the only header on these pins.", evidence: ["source:maker-schematic sheet 2, P02", "source:maker-control-board-firmware address 0x08007F10"]}
+    active_level: n/a
+    own_program_can_use: {value: true, known_by: maker-code, evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py set_oled_text"]}
+    page: api/using-display-and-controls.md
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.8.1", "source:maker-manual-chapter-2 section 2.10"]
+    note: The firmware file is written for a display of 128 x 32 dots with the driver chip SSD1306 (address 0x08019539). It redraws every half second. It keeps 24 bytes for a line and does not check the length, so never send more than 23 plain characters. In the maker's pictures the display sits behind a window in the front plate, between the front legs; it is in no packing list, and the examined robot's display has not been looked at. A photograph of it shows private data.
+
+  - id: charger-light
+    name: Light of the charger
+    board: charger
+    kind: light
+    printed_label: n/a
+    color: red or green
+    what_it_does: Red while charging, green when the battery is full.
+    controlled_by: the charger alone
+    connected_to: inside the charger
+    active_level: n/a
+    own_program_can_use: false
+    page: n/a
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.3.1.1", "source:maker-manual-chapter-1 section 1.3.1.2"]
+
+  - id: servo-light
+    name: Light in each bus servo
+    board: servo
+    kind: light
+    printed_label: n/a
+    color: {unknown: robot-on}
+    what_it_does: Can be switched on and off, and can flash when the servo is too hot, gets a voltage outside its limits or is blocked; which of the three make it flash is a setting stored in the servo.
+    controlled_by: {value: "the servo; the control board's firmware file has no command for it", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0801175E, the list of servo commands"]}
+    connected_to: inside the servo
+    active_level: n/a
+    own_program_can_use: false
+    page: n/a
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-servo-bus-protocol pages 9 and 10, commands 33 to 36"]
+    note: The maker's document numbers the state 0 as on and 1 as off.

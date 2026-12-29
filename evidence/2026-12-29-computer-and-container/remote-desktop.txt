@@ -1,0 +1,13 @@
+# Remote desktop software installed
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: dpkg-query -W nomachine x11vnc vino "tigervnc*" xrdp 2>&1
+# Cleaned as CONTRIBUTING.md says.
+
+dpkg-query: no packages found matching x11vnc
+dpkg-query: no packages found matching xrdp
+nomachine	7.17.1-3
+tigervnc-common	1.7.0+dfsg-8ubuntu2
+tigervnc-server	
+tigervnc-standalone-server	1.7.0+dfsg-8ubuntu2
+tigervnc-viewer	1.7.0+dfsg-8ubuntu2
+vino	3.22.0-3ubuntu1.2

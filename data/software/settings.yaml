@@ -1,0 +1,1414 @@
+about: One record per switch, environment variable or settings file that changes how the robot is set up. Anything that is a ROS 2 parameter is in data/api/parameters.yaml instead; what is set inside a sensor is in data/hardware/sensor-settings.yaml.
+index: name
+require: [origin]
+fields:
+  name: {type: string, required: true, label: Setting, meaning: "The variable or key exactly as spelled; for a whole settings file, its file name. Never enter a setting that holds a key, a token or an account."}
+  kind: {type: string, required: true, values: [switch, environment-variable, file-entry, settings-file], meaning: "switch: a choice in the maker's own settings file. environment-variable: set for programs by any other start-up file. file-entry: one key in another settings file. settings-file: the record describes a file as a whole."}
+  subject: {type: string, required: true, values: [robot-parts, ros, network, sound-and-voice, other], meaning: "What it is about; the network page shows the ones marked network."}
+  set_in: {type: string, required: true, meaning: "Full path of the file that sets it, and whether that is on the computer or in the container."}
+  shipped_value: {type: string, label: Value as shipped, meaning: "The value on the robot as shipped. For a password or a network name, and on the record of a whole file, write n/a."}
+  value_in_download: {type: string, label: "Value in Hiwonder's download", meaning: "For a switch in .typerc: the value in the file of that name which the maker's download folder offers for a simulation computer (V1.1.0 of 2025-11-25). It is older than the file on the examined robot."}
+  allowed_values: {type: string, meaning: "The values its readers accept and what each selects."}
+  value_if_missing: {type: string, label: If it is missing, meaning: "What its readers do when it is not set."}
+  read_by: {type: string, required: true, meaning: "The programs, scripts or start-up files that read it."}
+  effect: {type: string, required: true, meaning: "What changes on the robot."}
+  other_copies: {type: string, meaning: "Other places that set the same thing, or 'none'."}
+  which_copy_wins: {type: string, meaning: "Which place takes effect when several set it, and why; n/a if there is only one copy."}
+  takes_effect: {type: string, meaning: "What must be started again before a change is used."}
+  manual_says: {type: string, label: "In Hiwonder's manual", meaning: "What the maker's manual tells a user to do with this setting, with the chapter and page. If the field is missing, no such instruction was found."}
+  survives_new_container: {type: string, values: ["yes", "no"], label: Survives a new container, meaning: "On the record of a whole file: whether a change to it is still there after the container is made again; n/a if the file is on the computer."}
+records:
+  - id: version
+    name: "VERSION"
+    kind: switch
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/.typerc in the container"
+    shipped_value: "|V1.1.0|App_ROS2_1.0|2026-02-06|"
+    allowed_values: "n/a"
+    value_if_missing: {value: "The maker's settings program does not open.", known_by: maker-code, evidence: ["robot:/home/ubuntu/software/tool/main.py"]}
+    read_by: "the maker's settings program, which shows it; every new shell prints it"
+    effect: {value: "Nothing on the robot. It names the release of the maker's software: version, app version and date.", known_by: maker-code, evidence: ["robot:/home/ubuntu/software/tool/main.py"]}
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "start the robot's programs again; a shell that is already open keeps the old value"
+    survives_new_container: "n/a"
+    note: "Compare this line first when your robot behaves differently from this spec, and compare the date in it: V1.1.0 alone does not name one release, because files of 2025-11-25 and of 2026-02-06 both say it."
+    value_in_download: {value: "|V1.1.0|App_ROS2_1.0|2025-11-25|", known_by: maker-code, evidence: ["source:maker-simulation-settings-file line 4"]}
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/.typerc inside the container", "pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)", "robot:/home/ubuntu/software/tool/main.py"]
+
+  - id: lidar-type
+    name: "LIDAR_TYPE"
+    kind: switch
+    subject: robot-parts
+    set_in: "/home/ubuntu/ros2_ws/.typerc in the container"
+    shipped_value: "LD19"
+    allowed_values: "LD19; the comment in the file also names MS200, but the settings program offers only LD19"
+    value_if_missing: {value: "The maker's settings program does not open.", known_by: maker-code, evidence: ["robot:/home/ubuntu/software/tool/main.py"]}
+    read_by: "the maker's settings program and the text that a new shell prints; no ROS 2 program or launch file"
+    effect: {value: "Nothing: the lidar's launch file always starts the LD19 driver, whatever this says.", known_by: maker-code, evidence: ["robot:/home/ubuntu/software/tool/main.py", "robot:/home/ubuntu/ros2_ws/src/peripherals/launch/lidar.launch.py"]}
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "start the robot's programs again; a shell that is already open keeps the old value"
+    survives_new_container: "n/a"
+    value_in_download: {value: "LD19", known_by: maker-code, evidence: ["source:maker-simulation-settings-file line 7"]}
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/.typerc inside the container", "pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)", "robot:/home/ubuntu/software/tool/main.py", "robot:/home/ubuntu/ros2_ws/src/peripherals/launch/lidar.launch.py"]
+
+  - id: depth-camera-type
+    name: "DEPTH_CAMERA_TYPE"
+    kind: switch
+    subject: robot-parts
+    set_in: "/home/ubuntu/ros2_ws/.typerc in the container"
+    shipped_value: aurora
+    allowed_values: "aurora: the depth camera of this kit. usb_cam, or any other word: a USB camera, started from /dev/video0"
+    value_if_missing: {value: "The program stops with an error at its start, because it asks for the variable without a fallback.", known_by: maker-code, evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/launch/depth_camera.launch.py"]}
+    read_by: "depth_camera.launch.py; among the programs intelligent_kick, automatic_pick, vllm_track and color_detect_node; the maker's settings program"
+    effect: {value: "Which camera program starts.", known_by: maker-code, evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/launch/depth_camera.launch.py"]}
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "start the robot's programs again; a shell that is already open keeps the old value"
+    survives_new_container: "n/a"
+    note: "With usb_cam there are no depth and no infrared pictures."
+    value_in_download: {value: "aurora", known_by: maker-code, evidence: ["source:maker-simulation-settings-file line 10"]}
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/.typerc inside the container", "pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)", "robot:/home/ubuntu/ros2_ws/src/peripherals/launch/depth_camera.launch.py", "robot:/home/ubuntu/software/tool/main.py"]
+
+  - id: machine-type
+    name: "MACHINE_TYPE"
+    kind: switch
+    subject: robot-parts
+    set_in: "/home/ubuntu/ros2_ws/.typerc in the container"
+    shipped_value: "ROSpider"
+    allowed_values: "ROSpider"
+    value_if_missing: {value: "The programs that read it stop with an error at their start, except the launch file of the color tracking example; none of them runs after a normal start.", known_by: maker-code, evidence: ["robot:/home/ubuntu/ros2_ws/src/driver/controller/controller/odom_publisher_node.py"]}
+    read_by: "odom_publisher_node.py (not started by default), the robot's copy of automatic_transport.py of the package large_models_examples, color_track_node.launch.py, the maker's settings program"
+    effect: {value: "Little on this robot: the settings program offers no other value.", known_by: maker-code, evidence: ["robot:/home/ubuntu/ros2_ws/src/driver/controller/controller/odom_publisher_node.py", "robot:/home/ubuntu/software/tool/main.py"]}
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "start the robot's programs again; a shell that is already open keeps the old value"
+    survives_new_container: "n/a"
+    value_in_download: {value: "ROSPider", known_by: maker-code, evidence: ["source:maker-simulation-settings-file line 13"]}
+    note: "The spelling in Hiwonder's download has a capital P. The settings program knows only the spelling ROSpider and would stop with an error on the other one (inferred from its code, not tried)."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/.typerc inside the container", "pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)", "robot:/home/ubuntu/ros2_ws/src/driver/controller/controller/odom_publisher_node.py", "robot:/home/ubuntu/software/tool/main.py"]
+
+  - id: host
+    name: "HOST"
+    kind: switch
+    subject: ros
+    set_in: "/home/ubuntu/ros2_ws/.typerc in the container"
+    shipped_value: "/"
+    allowed_values: "/; a name such as robot_1 was meant for several robots in one ROS domain, but should not work"
+    value_if_missing: {value: "The launch files that read it stop with an error.", known_by: maker-code, evidence: ["robot:/home/ubuntu/ros2_ws/src/slam/launch/slam.launch.py"]}
+    read_by: "the launch files for map making and navigation, those of the examples that carry objects, and most of those of the large-model examples"
+    effect: {value: "A name was meant to become the prefix of map making and navigation. The launch files join the names wrongly, so with any value but / navigation should not start and mapping should not work. The start at power-on does not read it.", known_by: inferred, reason: "Worked out from the launch files and the rules of ROS 2's launch system; no start with a name was tried.", evidence: ["robot:/home/ubuntu/ros2_ws/src/slam/launch/slam.launch.py", "robot:/home/ubuntu/ros2_ws/src/navigation/launch/navigation.launch.py"]}
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "start the robot's programs again; a shell that is already open keeps the old value"
+    survives_new_container: "n/a"
+    value_in_download: {value: "/", known_by: maker-code, evidence: ["source:maker-simulation-settings-file line 16"]}
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/.typerc inside the container", "pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)", "robot:/home/ubuntu/ros2_ws/src/slam/launch/slam.launch.py", "robot:/home/ubuntu/ros2_ws/src/navigation/launch/navigation.launch.py"]
+
+  - id: master
+    name: "MASTER"
+    kind: switch
+    subject: ros
+    set_in: "/home/ubuntu/ros2_ws/.typerc in the container"
+    shipped_value: "/"
+    allowed_values: "/; the name of a leading robot was meant for several that work together, but changes nothing"
+    value_if_missing: {value: "The launch files that read it stop with an error.", known_by: maker-code, evidence: ["robot:/home/ubuntu/ros2_ws/src/slam/launch/slam.launch.py"]}
+    read_by: "the same launch files as HOST"
+    effect: {value: "It was meant to name the leading robot when several share a map. It only makes the name of one frame, which no program uses.", known_by: maker-code, evidence: ["robot:/home/ubuntu/ros2_ws/src/slam/launch/slam.launch.py", "robot:/home/ubuntu/ros2_ws/src/slam/launch/include/robot.launch.py"]}
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "start the robot's programs again; a shell that is already open keeps the old value"
+    survives_new_container: "n/a"
+    value_in_download: {value: "/", known_by: maker-code, evidence: ["source:maker-simulation-settings-file line 17"]}
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/.typerc inside the container", "pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)", "robot:/home/ubuntu/ros2_ws/src/slam/launch/slam.launch.py"]
+
+  - id: asr-language
+    name: "ASR_LANGUAGE"
+    kind: switch
+    subject: sound-and-voice
+    set_in: "/home/ubuntu/ros2_ws/.typerc in the container"
+    shipped_value: "English"
+    allowed_values: "Chinese, English"
+    value_if_missing: {value: "The program stops with an error at its start, because it asks for the variable without a fallback.", known_by: maker-code, evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/launch/mic_init.launch.py"]}
+    read_by: "the voice control and large-model programs, mic_init.launch.py, the maker's settings program"
+    effect: {value: "The language of the wake words, the spoken commands and the answers. Most programs look for the word Chinese only, so any other word acts as English.", known_by: maker-code, evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/launch/mic_init.launch.py", "source:maker-code src/large_models/large_models/large_models/agent_process.py ASR_LANGUAGE", "robot:/home/ubuntu/software/tool/main.py"]}
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "start the robot's programs again; a shell that is already open keeps the old value"
+    survives_new_container: "n/a"
+    value_in_download: {value: "Chinese", known_by: maker-code, evidence: ["source:maker-simulation-settings-file line 20"]}
+    manual_says: {value: "Chapter 9, section 9.2: for the six-microphone array choose the language in the program Tool, press Save, Apply and Quit, then restart the robot. The voice module WonderEcho Pro needs other firmware for another language.", known_by: maker-document, evidence: ["source:maker-manual-chapter-9 section 9.2"]}
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/.typerc inside the container", "pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)", "robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/launch/mic_init.launch.py", "source:maker-code src/large_models/large_models/large_models/agent_process.py ASR_LANGUAGE", "robot:/home/ubuntu/software/tool/main.py"]
+
+  - id: asr-mode
+    name: "ASR_MODE"
+    kind: switch
+    subject: sound-and-voice
+    set_in: "not set on the examined robot; Hiwonder's newer public code expects it in /home/ubuntu/ros2_ws/.typerc in the container"
+    shipped_value: "not set"
+    value_in_download: {value: "online", known_by: maker-code, evidence: ["source:maker-simulation-settings-file line 23"]}
+    allowed_values: {value: "online, offline", known_by: maker-code, evidence: ["source:maker-simulation-settings-file line 22"]}
+    value_if_missing: {value: "Nothing changes with the programs on the examined robot. The large-model programs of Hiwonder's public code stop with an error at their start.", known_by: maker-code, evidence: ["robot:/home/ubuntu/ros2_ws/src (no program names ASR_MODE)", "source:maker-code src/large_models/large_models/large_models/agent_process.py ASR_MODE", "source:maker-code src/large_models/large_models/large_models/tts_node.py ASR_MODE", "source:maker-code src/large_models/large_models/launch/vocal_detect.launch.py ASR_MODE"]}
+    read_by: "nothing on the examined robot; the large-model packages of Hiwonder's public code"
+    effect: {value: "In the public code: whether speech is handled by services on the internet or on the robot.", known_by: maker-code, evidence: ["source:maker-code src/large_models/large_models/large_models/tts_node.py ASR_MODE", "source:maker-code src/large_models/large_models/launch/vocal_detect.launch.py ASR_MODE"]}
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "start the robot's programs again; a shell that is already open keeps the old value"
+    survives_new_container: "n/a"
+    note: "If you copy the public large-model packages onto the robot, add this switch too."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/.typerc inside the container", "pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)"]
+
+  - id: mic-type
+    name: "MIC_TYPE"
+    kind: switch
+    subject: sound-and-voice
+    set_in: "/home/ubuntu/ros2_ws/.typerc in the container"
+    shipped_value: xf
+    allowed_values: "xf: the six-microphone ring. WonderEchoPro, or any other word: the maker's voice module WonderEcho Pro"
+    value_if_missing: {value: "The program stops with an error at its start, because it asks for the variable without a fallback.", known_by: maker-code, evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/launch/mic_init.launch.py"]}
+    read_by: "mic_init.launch.py, vocal_detect.launch.py, the maker's settings program"
+    effect: {value: "Which program listens to the voice module. It has no effect while no voice module is connected.", known_by: maker-code, evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/launch/mic_init.launch.py", "robot:/home/ubuntu/ros2_ws/src/large_models/large_models/launch/vocal_detect.launch.py", "robot:/home/ubuntu/software/tool/main.py"]}
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "start the robot's programs again; a shell that is already open keeps the old value"
+    survives_new_container: "n/a"
+    note: "No voice module was connected on 2026-12-29."
+    value_in_download: {value: "xf", known_by: maker-code, evidence: ["source:maker-simulation-settings-file line 26"]}
+    manual_says: {value: "Chapter 11, pages 50 and 51: choose the type that fits your hardware in the program Tool, then press Save, Apply and Quit.", known_by: maker-document, evidence: ["source:maker-manual-chapter-11 pages 50 and 51"]}
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/.typerc inside the container", "pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)", "robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/launch/mic_init.launch.py", "robot:/home/ubuntu/ros2_ws/src/large_models/large_models/launch/vocal_detect.launch.py", "robot:/home/ubuntu/software/tool/main.py"]
+
+  - id: need-compile
+    name: "need_compile"
+    kind: switch
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/.typerc in the container"
+    shipped_value: "False"
+    allowed_values: "True: launch files take other launch files and settings from the built workspace (install). Any other word: from its source folder (src)"
+    value_if_missing: {value: "Nearly every launch file of the maker stops with an error, so nothing starts.", known_by: maker-code, evidence: ["robot:/home/ubuntu/ros2_ws/src/bringup/launch/bringup.launch.py"]}
+    read_by: "nearly every launch file of the maker"
+    effect: {value: "With False a change to a launch file or a settings file under src is used at the next start, without building the workspace.", known_by: maker-code, evidence: ["robot:/home/ubuntu/ros2_ws/src/bringup/launch/bringup.launch.py"]}
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "start the robot's programs again; a shell that is already open keeps the old value"
+    survives_new_container: "n/a"
+    note: "The programs themselves come from the built workspace in both cases."
+    value_in_download: {value: "False", known_by: maker-code, evidence: ["source:maker-simulation-settings-file line 28"]}
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/.typerc inside the container", "pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)", "robot:/home/ubuntu/ros2_ws/src/bringup/launch/bringup.launch.py"]
+
+  - id: ros-domain-id
+    name: "ROS_DOMAIN_ID"
+    kind: switch
+    subject: ros
+    set_in: "/home/ubuntu/ros2_ws/.typerc in the container"
+    shipped_value: "14"
+    allowed_values: "0 to 232; the documentation of ROS 2 advises 0 to 101"
+    value_if_missing: {value: "The domain number is 0. A program then sees none of the robot's topics, and no error is shown.", known_by: inferred, reason: "0 is the default of ROS 2, and programs in different domains do not find each other.", evidence: ["source:ros2-humble-documentation topic \"The ROS_DOMAIN_ID\"", "pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)"]}
+    read_by: "every ROS 2 program, through its messaging library"
+    effect: "Only programs with the same number see each other. A computer beside the robot needs 14 too."
+    other_copies: "none in use; the same file holds a line with 42 that is switched off"
+    which_copy_wins: "n/a"
+    takes_effect: "start the robot's programs again; a shell that is already open keeps the old value"
+    survives_new_container: "n/a"
+    value_in_download: {value: "12", known_by: maker-code, evidence: ["source:maker-simulation-settings-file line 30"]}
+    manual_says: {value: "Chapter 10, section 10.2.3: set the number on the simulation computer to the one that a terminal of the robot prints. The number 10 in its example is not the robot's.", known_by: maker-document, evidence: ["source:maker-manual-chapter-10 section 10.2.3"]}
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/.typerc inside the container", "pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)"]
+
+  - id: cyclonedds-uri
+    name: "CYCLONEDDS_URI"
+    kind: switch
+    subject: ros
+    set_in: "/home/ubuntu/ros2_ws/.typerc in the container"
+    shipped_value: "file:///etc/cyclonedds/config.xml"
+    allowed_values: "the address of a settings file"
+    value_if_missing: "Nothing changes on this robot."
+    read_by: "the messaging library Cyclone DDS, if it is in use"
+    effect: "Nothing as shipped, because the robot's programs use the other library, Fast DDS."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "start the robot's programs again; a shell that is already open keeps the old value"
+    survives_new_container: "n/a"
+    value_in_download: {value: "file:///etc/cyclonedds/config.xml", known_by: maker-code, evidence: ["source:maker-simulation-settings-file line 33"]}
+    note: "The line that would choose Cyclone DDS (RMW_IMPLEMENTATION) stands in the same file and is switched off."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/.typerc inside the container", "pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)", "pending: reading of 2026-12-29, the container's list of running programs with their command lines (not published)"]
+
+  - id: rmw-implementation
+    name: "RMW_IMPLEMENTATION"
+    kind: environment-variable
+    subject: ros
+    set_in: "not set; the maker's file .typerc in the container has a line for it that is switched off"
+    shipped_value: "not set"
+    allowed_values: "rmw_fastrtps_cpp (Fast DDS), rmw_cyclonedds_cpp (Cyclone DDS); both are installed"
+    value_if_missing: "ROS 2 uses Fast DDS. This is the state as shipped."
+    read_by: "every ROS 2 program"
+    effect: "Which messaging library ROS 2 uses. Use the same one on both sides."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the programs again"
+    survives_new_container: "n/a"
+    note: "The settings file for Cyclone DDS that the robot holds limits it to the computer itself. If you switch to Cyclone DDS and leave that file as it is, programs on other computers should no longer see the robot's (inferred, not tried)."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)", "robot:/home/ubuntu/ros2_ws/.typerc inside the container", "pending: reading of 2026-12-29, the container's list of running programs with their command lines (not published)", "evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-rmw-fastrtps-cpp and ros-humble-rmw-cyclonedds-cpp", "robot:/etc/cyclonedds/config.xml inside the container"]
+
+  - id: ros-localhost-only
+    name: "ROS_LOCALHOST_ONLY"
+    kind: environment-variable
+    subject: ros
+    set_in: {value: "ROS 2's own set-up files under /opt/ros/humble in the container", known_by: inferred, reason: "None of the maker's set-up files sets it, nor do the settings of the container; ROS 2's set-up is the only other thing a shell reads.", evidence: ["robot:/home/ubuntu/ros2_ws/.robotrc inside the container", "robot:/home/ubuntu/ros2_ws/.zshrc inside the container", "robot:/etc/environment inside the container"]}
+    shipped_value: "0"
+    allowed_values: "0: programs on other computers are seen. 1: only programs on this computer"
+    value_if_missing: {value: "The same as 0.", known_by: inferred, reason: "By the documentation ROS 2 is not limited to one computer unless this is set.", evidence: ["source:ros2-humble-documentation topic \"The ROS_LOCALHOST_ONLY variable\""]}
+    read_by: "every ROS 2 program"
+    effect: "With 1, ROS programs on another computer no longer see the robot's."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the programs again"
+    survives_new_container: "n/a"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)", "robot:/home/ubuntu/ros2_ws/.typerc inside the container"]
+
+  - id: fastrtps-default-profiles-file
+    name: "FASTRTPS_DEFAULT_PROFILES_FILE"
+    kind: environment-variable
+    subject: ros
+    set_in: "not set"
+    shipped_value: "not set"
+    allowed_values: "the path of a Fast DDS settings file"
+    value_if_missing: "Fast DDS uses its built-in values, among them a shared-memory block of about 0.5 MB. This is the state as shipped."
+    read_by: "every ROS 2 program that uses Fast DDS"
+    effect: "Lets you give the messaging library a settings file, for example with a larger shared-memory block for camera pictures."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the program again"
+    survives_new_container: "n/a"
+    note: "The cure for camera pictures that stop arriving uses it (software/operations.md)."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)", "source:eprosima-fast-dds-shared-memory-documentation section \"Shared Memory Transport\", default of segment_size"]
+
+  - id: pulse-server
+    name: "PULSE_SERVER"
+    kind: environment-variable
+    subject: sound-and-voice
+    set_in: "the settings of the container itself, given when it was made; seen with docker inspect rospider"
+    shipped_value: "unix:/run/user/1000/pulse/native"
+    allowed_values: "n/a"
+    value_if_missing: {value: "Programs in the container have no way to the loudspeaker through PulseAudio.", known_by: inferred, reason: "The container starts no PulseAudio of its own.", evidence: ["pending: reading of 2026-12-29, the container's list of running programs with their command lines (not published)"]}
+    read_by: "every program in the container that plays or records through PulseAudio"
+    effect: "Sends the container's sound to the PulseAudio of the computer's desktop session."
+    other_copies: {value: "the same line in /etc/environment in the container", known_by: measured, evidence: ["robot:/etc/environment inside the container"]}
+    which_copy_wins: {value: "The settings of the container.", known_by: inferred, reason: "The other file is read at a login, and a shell opened with docker exec is not one. Both hold the same value.", evidence: ["robot:/etc/environment inside the container"]}
+    takes_effect: "making the container again"
+    survives_new_container: "n/a"
+    note: "It works only while the computer's desktop session runs (inferred)."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-29, set-up of the container (not published)", "pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)"]
+
+  - id: audiodriver
+    name: "AUDIODRIVER"
+    kind: environment-variable
+    subject: sound-and-voice
+    set_in: "/home/ubuntu/ros2_ws/.robotrc in the container"
+    shipped_value: alsa
+    allowed_values: "n/a"
+    value_if_missing: {unknown: robot-on}
+    read_by: "the sound program sox (play, rec)"
+    effect: {value: "Makes sox use the sound system ALSA.", known_by: inferred, reason: "The programs of sox are the ones known to read this variable; no program of the maker reads it.", evidence: ["pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)"]}
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "opening a new shell"
+    survives_new_container: "n/a"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)", "robot:/home/ubuntu/ros2_ws/.robotrc inside the container"]
+
+  - id: display
+    name: "DISPLAY"
+    kind: environment-variable
+    subject: other
+    set_in: "the settings of the container itself, given when it was made; seen with docker inspect rospider"
+    shipped_value: ":0"
+    allowed_values: "n/a"
+    value_if_missing: {value: "Programs with a window do not start in the container.", known_by: inferred, reason: "They cannot find the screen without it.", evidence: ["pending: reading of 2026-12-29, set-up of the container (not published)"]}
+    read_by: "every program with a window in the container, such as rviz2"
+    effect: "Shows the windows of the container's programs on the computer's desktop."
+    other_copies: {value: "the same line in /etc/environment in the container", known_by: measured, evidence: ["robot:/etc/environment inside the container"]}
+    which_copy_wins: {value: "The settings of the container.", known_by: inferred, reason: "The other file is read at a login, and a shell opened with docker exec is not one. Both hold the same value.", evidence: ["robot:/etc/environment inside the container"]}
+    takes_effect: "making the container again"
+    survives_new_container: "n/a"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-29, set-up of the container (not published)", "pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)"]
+
+  - id: libgl-always-software
+    name: "LIBGL_ALWAYS_SOFTWARE"
+    kind: environment-variable
+    subject: other
+    set_in: "the settings of the container itself, given when it was made; seen with docker inspect rospider"
+    shipped_value: "1"
+    allowed_values: "1: 3-D pictures are computed by the processor. Not set: by the graphics processor, if the container can reach one"
+    value_if_missing: {unknown: robot-on}
+    read_by: "every program in the container that draws 3-D pictures, such as rviz2"
+    effect: {value: "rviz2 draws with the main processor, which takes time from the robot's programs.", known_by: inferred, reason: "That is the meaning of this setting in the Mesa graphics library; the load was not measured.", evidence: ["pending: reading of 2026-12-29, set-up of the container (not published)"]}
+    other_copies: {value: "the same line in /etc/environment in the container", known_by: measured, evidence: ["robot:/etc/environment inside the container"]}
+    which_copy_wins: {value: "The settings of the container.", known_by: inferred, reason: "The other file is read at a login, and a shell opened with docker exec is not one. Both hold the same value.", evidence: ["robot:/etc/environment inside the container"]}
+    takes_effect: "making the container again"
+    survives_new_container: "n/a"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-29, set-up of the container (not published)", "pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)"]
+
+  - id: cuda-home
+    name: "CUDA_HOME"
+    kind: environment-variable
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/.robotrc in the container"
+    shipped_value: "/usr/local/cuda"
+    allowed_values: "n/a"
+    value_if_missing: "Nothing changes."
+    read_by: "programs that use NVIDIA's CUDA"
+    effect: "Nothing: the folder it names does not exist in the container, and no CUDA is installed there. The same file also puts that folder's bin at the front of the search path for programs and its lib64 at the front of the one for libraries, before the ROS workspaces are added in front of them."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "opening a new shell"
+    survives_new_container: "n/a"
+    note: "A folder /usr/local/cuda-10.2 exists in the container but holds nothing."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)", "evidence/2026-12-29-computer-and-container/container-optional-software.txt /usr/local/cuda-10.2", "robot:/home/ubuntu/ros2_ws/.robotrc inside the container"]
+
+  - id: rosdistro-index-url
+    name: "ROSDISTRO_INDEX_URL"
+    kind: environment-variable
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/.robotrc in the container"
+    shipped_value: "https://mirrors.tuna.tsinghua.edu.cn/rosdistro/index-v4.yaml, a copy of ROS's package index at Tsinghua University"
+    allowed_values: "the address of a package index"
+    value_if_missing: "The official index is used."
+    read_by: "the tools rosdep and rosdistro"
+    effect: "rosdep looks up package names in that copy instead of the official index."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "opening a new shell"
+    survives_new_container: "n/a"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)", "robot:/home/ubuntu/ros2_ws/.robotrc inside the container"]
+
+  - id: typerc
+    name: ".typerc"
+    kind: settings-file
+    subject: robot-parts
+    set_in: "/home/ubuntu/ros2_ws/.typerc in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "A new shell reports the missing file and has none of the switches, and the robot's programs do not start: the first launch file asks for need_compile and stops with an error.", known_by: maker-code, evidence: ["robot:/home/ubuntu/ros2_ws/.robotrc inside the container", "source:maker-code src/bringup/launch/bringup.launch.py, function launch_setup"]}
+    read_by: "the workspace's .robotrc, which every new zsh shell of the container reads; the maker's settings program, which also writes it"
+    effect: "Holds the maker's switches. A shell that reads it also prints them."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "start the robot's programs again; a shell that is already open keeps the old value"
+    survives_new_container: "no"
+    note: "In the state as shipped it is dated 2026-03-11. Hiwonder's download folder offers a file of the same name for a simulation computer. It is older and differs in the date of the version, in MACHINE_TYPE (spelled ROSPider), ASR_LANGUAGE (Chinese) and ROS_DOMAIN_ID (12), and it has one switch more, ASR_MODE. Do not copy it over the robot's file. A simulation computer that uses it unchanged sees none of the robot's topics, because the domain numbers differ (inferred). An older file .bktyperc lies in the home folder of the computer; nothing was found that reads it."
+    manual_says: {value: "Chapter 5, pages 2 and 4: copy the robot's file to the simulation computer and let its .bashrc read it. Chapter 10, section 10.2.1: do the same with the file from the download folder.", known_by: maker-document, evidence: ["source:maker-manual-chapter-5 pages 2 and 4", "source:maker-manual-chapter-10 section 10.2.1"]}
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/.typerc inside the container", "robot:/home/ubuntu/software/tool/main.py", "robot:/home/ubuntu/ros2_ws/.robotrc inside the container", "source:maker-simulation-settings-file lines 4 to 33"]
+
+  - id: container-zshrc
+    name: ".zshrc (home folder)"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/.zshrc in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: "A shell has no ROS commands and none of the switches."
+    read_by: "zsh, when a shell is opened; start_node.sh, before it starts the launch file"
+    effect: "Reads the workspace's .zshrc, then sets up the command completion of ros2 and colcon."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "opening a new shell"
+    survives_new_container: "no"
+    note: "Only zsh is set up for ROS. The container's .bashrc has no line for ROS, so a bash shell does not know the command ros2."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/.zshrc inside the container", "robot:/home/ubuntu/.bashrc inside the container"]
+
+  - id: workspace-zshrc
+    name: ".zshrc (workspace)"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/.zshrc in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: "A shell has no ROS commands and none of the switches."
+    read_by: "the .zshrc of the home folder"
+    effect: "Reads .robotrc, which does the set-up for ROS. For itself it sets the look of the prompt, command completion, a few short commands (vi and vim start neovim) and the Chinese text input."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "opening a new shell"
+    survives_new_container: "no"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/.zshrc inside the container", "robot:/home/ubuntu/.zshrc inside the container", "pending: reading of 2026-12-29, environment of a shell opened in the container as the start script opens it (not published)"]
+
+  - id: robotrc
+    name: ".robotrc"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/.robotrc in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: "A shell has no ROS commands and none of the switches."
+    read_by: "the workspace's .zshrc"
+    effect: "Does the set-up for ROS, in this order: reads the switches in .typerc; sets AUDIODRIVER, CUDA_HOME and ROSDISTRO_INDEX_URL; then makes ROS 2, the maker's workspace, the workspace of third-party packages and the workspace of the camera driver known to the shell. If two of them hold a package of the same name, the one read later wins."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "opening a new shell; for the robot's programs, starting them again"
+    survives_new_container: "no"
+    note: "It does not read the third-party workspace with the Orbbec camera driver (orbbec_ws), so ros2 run does not find those packages."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/.robotrc inside the container", "robot:/home/ubuntu/ros2_ws/.zshrc inside the container", "evidence/2026-12-29-computer-and-container/third-party-workspaces.txt orbbec_ws"]
+
+  - id: virtualrc
+    name: ".virtualrc"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/.virtualrc in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: "Nothing changes on this robot."
+    read_by: "nothing that was found on the robot"
+    effect: "None on the robot. It would read .typerc, set need_compile to False and make ROS 2 Galactic and the maker's workspace known to a shell; the container has ROS 2 Humble and no Galactic."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "n/a"
+    survives_new_container: "no"
+    note: "By its name it is meant for a virtual machine (inferred). Hiwonder's manual does not mention it."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/.virtualrc inside the container", "evidence/2026-12-29-computer-and-container/container-optional-software.txt /opt/ros"]
+
+  - id: wifi-conf
+    name: "wifi_conf.py"
+    kind: settings-file
+    subject: network
+    set_in: "/home/ubuntu/wifi_manager/wifi_conf.py on the computer"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: "The robot opens its hotspot."
+    read_by: "wifi.py"
+    effect: "Holds the choice between hotspot and your network, and the names of both."
+    other_copies: "a network chosen in the phone app"
+    which_copy_wins: {value: "A network chosen in the phone app takes precedence until KEY1 is pressed.", known_by: maker-code, evidence: ["robot:/home/ubuntu/wifi_manager/wifi.py", "robot:/home/ubuntu/wifi_manager/button_scan.py"]}
+    takes_effect: "sudo systemctl restart wifi.service; this ends a login over Wi-Fi"
+    survives_new_container: "n/a"
+    note: "While a network chosen in the phone app is in use, a change in this file has no effect. After the first button of the expansion board (KEY1) was pressed this file decides: with WIFI_MODE 2 here, the robot joins your network again and does not open its hotspot (inferred from the code, not tried)."
+    manual_says: {value: "Chapter 1, section 1.4.2.2: edit this file and restart wifi.service to join your network or to go back to the hotspot. Do not use the network settings of the desktop.", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.4.2.2"]}
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/wifi_manager/wifi.py", "robot:/home/ubuntu/wifi_manager/wifi_conf.py", "robot:/home/ubuntu/wifi_manager/button_scan.py"]
+
+  - id: lab-config
+    name: "lab_config.yaml"
+    kind: settings-file
+    subject: robot-parts
+    set_in: "/home/ubuntu/software/lab_tool/lab_config.yaml on the computer and, through the shared folder, in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "The programs that look for colors end with an error at their start, among them /line_following and /intelligent_kick, which start at power-on. The program lab_tool writes a new file when it does not find one, with other limits and without yellow; automatic_transport uses limits of its own.", known_by: inferred, evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/line_following.py", "robot:/home/ubuntu/ros2_ws/src/app/app/intelligent_kick.py", "robot:/home/ubuntu/software/lab_tool/main.py, createConfig", "robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/transport_dietitianl/automatic_transport.py"], reason: "The programs open the file at their start without handling the error; read from the code, not tried."}
+    read_by: "the maker's programs that look for colors; lab_tool writes it"
+    effect: "Holds, for each color name, the lowest and highest value of L, A and B (0 to 255) that count as that color. There are two lists: Stereo for the depth camera and Mono for a single camera."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the program again"
+    survives_new_container: "yes"
+    note: "Change the list Stereo on a robot with the depth camera: most of the maker's programs always read that one, and color_detect_node reads it when DEPTH_CAMERA_TYPE is aurora. The program lab_tool opens with the list Mono on this robot, so switch it with its camera button first (read from its code, not tried)."
+    manual_says: {value: "Chapter 6, section 6.1: change the values with LAB_TOOL when the light changes, and press Save.", known_by: maker-document, evidence: ["source:maker-manual-chapter-6 section 6.1"]}
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/software/lab_tool/lab_config.yaml", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/object_classification.py", "robot:/home/ubuntu/software/lab_tool/main.py", "robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_detect_node.py"]
+
+  - id: plane-distance
+    name: "plane_distance.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/example/config/plane_distance.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "The program starts all the same: ROS prints a warning that the path is not a file and leaves the settings out. The first comparison with the missing number then ends the thread that commands the walk, so the robot stands.", known_by: inferred, evidence: ["source:ros2-launch-ros-source launch_ros/launch_ros/actions/node.py", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/prevent_falling_node.py"], reason: "Read from the code of launch_ros and of the program; not tried."}
+    read_by: "prevent_falling.launch.py"
+    effect: "The distance from the depth camera to the floor, in meters, that counts as flat ground. Where the measured distance differs from it by more than 0.04 m the robot turns away."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the program again"
+    manual_says: {value: "Chapter 8, page 26: start the fall prevention once with debug:=true at first use and at every new place.", known_by: maker-document, evidence: ["source:maker-manual-chapter-8 page 26"]}
+    survives_new_container: "no"
+    note: "On the examined robot it holds 0.32. Started with debug:=true the program measures the distance and uses it until it ends, but stores it in another file, src/example/example/config/plane_distance.yaml, which nothing reads (one with 0.303 is there). So start it with debug:=true every time, or enter the measured number here by hand (read from the code, not tried). Hiwonder's public code stores it in the right place."
+    conflict: "Hiwonder's manual says that later starts at the same place, without debug:=true, keep the calibration."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/plane_distance.yaml", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/prevent_falling_node.py", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/prevent_falling.launch.py", "robot:/home/ubuntu/ros2_ws/src/example/example/config/plane_distance.yaml", "source:maker-code src/example/example/rgbd_example/include/prevent_falling_node.py save_yaml_data", "source:maker-manual-chapter-8 page 26"]
+
+
+  - id: bridge-plane-distance
+    name: "bridge_plane_distance.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/example/config/bridge_plane_distance.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "The program starts all the same: ROS prints a warning that the path is not a file and leaves the settings out. The first comparison with the missing number then ends the thread that commands the walk, so the robot stands.", known_by: inferred, evidence: ["source:ros2-launch-ros-source launch_ros/launch_ros/actions/node.py", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/cross_bridge_node.py"], reason: "Read from the code of launch_ros and of the program; not tried."}
+    read_by: "cross_bridge.launch.py"
+    effect: "The distance from the depth camera to the bridge, in meters, by which the bridge crossing program tells the bridge from the drop beside it."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the program again"
+    manual_says: {value: "Chapter 8, page 30: start the bridge crossing once with debug:=true at first use and at every new place.", known_by: maker-document, evidence: ["source:maker-manual-chapter-8 page 30"]}
+    survives_new_container: "no"
+    note: "On the examined robot it holds 0.412. Started with debug:=true the program measures the distance in the middle of the picture and uses it until it ends, but would store it in src/example/example/config, where nothing reads it. So start it with debug:=true every time, or enter the measured number here by hand (read from the code, not tried)."
+    conflict: "Hiwonder's manual says that later starts at the same place, without debug:=true, use the stored calibration."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/bridge_plane_distance.yaml", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/cross_bridge_node.py", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/cross_bridge.launch.py", "source:maker-manual-chapter-8 page 30"]
+
+
+  - id: object-classification-plane-distance
+    name: "object_classification_plane_distance.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/example/config/object_classification_plane_distance.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "The program starts all the same: ROS prints a warning that the path is not a file and leaves the settings out. The arm goes to its pose, and the first calculation with the missing number fails.", known_by: inferred, evidence: ["source:ros2-launch-ros-source launch_ros/launch_ros/actions/node.py", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/object_classification.py", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/object_volume_measurement.py"], reason: "Read from the code of launch_ros and of the programs; not tried."}
+    read_by: "object_classification.launch.py and object_volume_measurement.launch.py"
+    effect: "The distance from the depth camera to the ground under the objects, in millimeters. Whatever is nearer than this by more than 10 mm counts as an object."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the program again"
+    manual_says: {value: "Chapter 8, pages 41 and 47: start both programs with debug:=true.", known_by: maker-document, evidence: ["source:maker-manual-chapter-8 pages 41 and 47"]}
+    survives_new_container: "no"
+    note: "On the examined robot it holds 227. Sorting by shape, started with debug:=true, writes it, but uses the new number only at its next start. The volume program writes its own measurement to another file, object_volume_measurement_plane_distance.yaml, which no launch file reads; so start that program with debug:=true every time."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/object_classification_plane_distance.yaml", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/object_classification.py", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/object_classification.launch.py", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/object_volume_measurement.py", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/object_volume_measurement.launch.py"]
+
+
+  - id: garbage-classification-roi
+    name: "garbage_classification_roi.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/example/config/garbage_classification_roi.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "pixels of the camera picture; x_min below x_max, y_min below y_max"
+    value_if_missing: {value: "The program ends with an error at its start, because it asks for the region by name.", known_by: inferred, evidence: ["source:ros2-launch-ros-source launch_ros/launch_ros/actions/node.py", "robot:/home/ubuntu/ros2_ws/src/example/example/garbage_classification/garbage_classification.py"], reason: "Read from the code; not tried."}
+    read_by: "garbage_classification.launch.py"
+    effect: "The box in the picture, under roi: x_min, x_max, y_min and y_max. A waste card is gripped only if the middle of its box lies inside."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the program again"
+    survives_new_container: "no"
+    note: "On the examined robot it holds x 367 to 397 and y 211 to 241. Started with debug:=true the program first shows with the arm where the block must lie, then writes the box anew, 15 pixels to each side of the card it sees."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/garbage_classification_roi.yaml", "robot:/home/ubuntu/ros2_ws/src/example/example/garbage_classification/garbage_classification.py, function main"]
+
+  - id: automatic-pick-roi
+    name: "automatic_pick_roi.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/example/config/automatic_pick_roi.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "The program starts all the same: ROS prints a warning that the path is not a file and leaves the settings out. The order to pick or place then fails, because the program asks for the first of two missing numbers. llm_control uses 292, 370 and 305, 325 instead.", known_by: inferred, evidence: ["source:ros2-launch-ros-source launch_ros/launch_ros/actions/node.py", "robot:/home/ubuntu/ros2_ws/src/example/example/navigation_transport/automatic_pick.py", "robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/function_calling/llm_control.py"], reason: "Read from the code of launch_ros and of the programs; not tried."}
+    read_by: "automatic_pick.launch.py and intelligent_pick.launch.py of the package example; automatic_pick.launch.py and the program llm_control of the package large_models_examples, from that package's own file"
+    effect: "The place in the camera picture, in pixels, at which an object must lie before the arm takes it or puts it down. The program walks the robot until the object is there."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the program again"
+    manual_says: {value: "Chapter 8, page 18: start automatic_pick.launch.py with debug:=pick, and put the block between the jaws when the arm has come down. Chapter 11, page 106: the same for the voice program, also with debug:=place.", known_by: maker-document, evidence: ["source:maker-manual-chapter-8 page 18", "source:maker-manual-chapter-11 page 106"]}
+    survives_new_container: "no"
+    note: "Two files of this name: this one, and one in src/large_models_examples/config. Each package reads only its own; a calibration made with one program changes it for the other programs of the same package. Values on the examined robot (x, y): to take 332, 318 and to put down 352, 227 in this file; 329, 313 and 356, 204 in the other. If the grip still misses, the manual sends you to the program itself, automatic_pick.py, to change the X, Y and Z offsets there (chapter 8, page 24)."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/automatic_pick_roi.yaml", "robot:/home/ubuntu/ros2_ws/src/large_models_examples/config/automatic_pick_roi.yaml", "robot:/home/ubuntu/ros2_ws/src/example/example/navigation_transport/automatic_pick.py", "robot:/home/ubuntu/ros2_ws/src/example/example/intelligent_transport/intelligent_pick.launch.py", "robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/function_calling/llm_control.py", "source:maker-manual-chapter-8 page 24"]
+
+
+  - id: call-bnf
+    name: "call.bnf"
+    kind: settings-file
+    subject: sound-and-voice
+    set_in: "/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/config/call.bnf in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "The program voice_control starts, but no order is ever recognized.", known_by: maker-code, evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/src/voice_control.cpp, function init_asr_params", "source:maker-code src/xf_mic_asr_offline/lib/x64/liboffline_record_lib.so, function build_grammar"]}
+    read_by: "the offline speech recognition for the six-microphone array, in the package xf_mic_asr_offline"
+    effect: "Lists the spoken commands, in Chinese and English, that the offline recognition can understand."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: {value: "at the next start of the program voice_control, which reads the file and builds the recognition from it each time", known_by: maker-code, evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/src/voice_control.cpp, function init_asr_params", "source:maker-code src/xf_mic_asr_offline/lib/x64/liboffline_record_lib.so, function initial_asr_paramers"]}
+    manual_says: {value: "The lesson on the array names this file as the place of the commands (section 6.1.2).", known_by: maker-document, evidence: ["source:maker-ring-microphone-lesson page 54"]}
+    survives_new_container: "no"
+    note: "A phrase in it does something only if a program waits for it. The walking program voice_control_move acts on go forward, go backward, turn left, turn right, move left, move right, dance and come here, but not on stop, which is in the list too."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/config/call.bnf", "robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/include/user_interface.h", "robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/scripts/voice_control_move.py"]
+
+  - id: extlinux
+    name: "extlinux.conf"
+    kind: settings-file
+    subject: other
+    set_in: "/boot/extlinux/extlinux.conf on the computer"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {unknown: not-findable, note: "a wrong or missing file can keep the computer from starting; not tried"}
+    read_by: "the start-up program U-Boot"
+    effect: "Names the kernel file and the kernel's options. The card's copy has NVIDIA's stock entry primary (/boot/Image, /boot/initrd, system partition /dev/mmcblk0p1, messages also to the serial port ttyS0, a wait of 3 s), which is not what the robot runs with; the line it runs with is on rebuild/computer-system-image.md. A second entry, made by NVIDIA's tool for the pins of the 40-pin header, is not the default."
+    other_copies: {value: "one in the folder /boot of the built-in memory's system partition", known_by: inferred, reason: "The kernel was started with options that the card's copy does not hold.", evidence: ["pending: reading of 2026-12-29, the kernel's messages (not published)", "robot:/boot/extlinux/extlinux.conf"]}
+    which_copy_wins: {value: "The one of the built-in memory.", known_by: inferred, reason: "The kernel's options are not those of the card's copy.", evidence: ["pending: reading of 2026-12-29, the kernel's messages (not published)", "robot:/boot/extlinux/extlinux.conf"]}
+    takes_effect: "restarting the computer"
+    survives_new_container: "n/a"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:/boot/extlinux/extlinux.conf", "pending: reading of 2026-12-29, the kernel's messages (not published)"]
+
+  - id: nvpmodel-conf
+    name: "nvpmodel.conf"
+    kind: settings-file
+    subject: other
+    set_in: "/etc/nvpmodel.conf on the computer"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {unknown: part-document}
+    read_by: "nvpmodel.service, and the command nvpmodel"
+    effect: "Defines the power modes MAXN (number 0) and 5W (number 1) and which of them is set at the start."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "the next start, or the command nvpmodel"
+    survives_new_container: "n/a"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/power-mode.txt", "robot:/etc/systemd/system/nvpmodel.service"]
+
+  - id: docker-daemon
+    name: "daemon.json"
+    kind: settings-file
+    subject: other
+    set_in: "/etc/docker/daemon.json on the computer"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: "Docker uses its built-in settings."
+    read_by: "Docker"
+    effect: "Makes NVIDIA's container runtime known to Docker under the name nvidia. The robot's container does not use it."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "restarting Docker, which ends the container's programs"
+    survives_new_container: "n/a"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:/etc/docker/daemon.json", "pending: reading of 2026-12-29, set-up of the container (not published)"]
+
+  - id: cyclonedds-config
+    name: "config.xml"
+    kind: settings-file
+    subject: ros
+    set_in: "/etc/cyclonedds/config.xml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: "Nothing changes on this robot."
+    read_by: "Cyclone DDS, through CYCLONEDDS_URI"
+    effect: "None as shipped, because the robot's programs do not use this messaging library. In use it would limit Cyclone DDS to the computer itself: only the network interface lo, no multicast, only localhost as a partner. It also allows up to 30 programs to be numbered by themselves and asks for a receive buffer of at least 16 MB."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the programs again"
+    survives_new_container: "no"
+    note: "A companion file, /etc/sysctl.d/10-cyclone-max.conf in the container, was added with it. The settings use the old form of version 0.7 and before (NetworkInterfaceAddress, MinimumSocketReceiveBufferSize), while Cyclone DDS 0.10.4 is installed; whether that version still takes them was not tried."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/etc/cyclonedds/config.xml inside the container", "pending: reading of 2026-12-29, the container's list of running programs with their command lines (not published)"]
+
+  - id: container-sources-list
+    name: "sources.list"
+    kind: settings-file
+    subject: other
+    set_in: "/etc/apt/sources.list in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: "apt finds no Ubuntu packages."
+    read_by: "the package tool apt in the container"
+    effect: "Where the container gets Ubuntu's packages from."
+    other_copies: "files in /etc/apt/sources.list.d for ROS 2 (ros2.list), Gazebo and Node.js (nodesource.list)"
+    which_copy_wins: "All are used together."
+    takes_effect: "the next time apt reads its package lists (apt update)"
+    survives_new_container: "no"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-package-sources.txt"]
+
+  - id: deptrum-rules
+    name: "99-deptrum-libusb.rules"
+    kind: settings-file
+    subject: robot-parts
+    set_in: "/etc/udev/rules.d/99-deptrum-libusb.rules on the computer"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "A program without administrator rights cannot open the camera.", known_by: inferred, reason: "The rule only widens the rights to the device.", evidence: ["robot:/etc/udev/rules.d/99-deptrum-libusb.rules"]}
+    read_by: udev
+    effect: "Lets programs without administrator rights open the depth camera on USB. It gives the camera no name. A file of this name comes with the camera maker's driver."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "plugging the camera in again"
+    survives_new_container: "n/a"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:/etc/udev/rules.d/99-deptrum-libusb.rules", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt 99-deptrum-libusb.rules"]
+
+  - id: odrive-rules
+    name: "91-odrive.rules"
+    kind: settings-file
+    subject: other
+    set_in: "/etc/udev/rules.d/91-odrive.rules on the computer"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: "Nothing changes on this robot."
+    read_by: udev
+    effect: "Gives all programs access to ODrive motor controllers and to STM32 chips in their USB bootloader. The robot has no ODrive."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "plugging the device in again"
+    survives_new_container: "n/a"
+    origin: unknown
+    known_by: measured
+    evidence: ["robot:/etc/udev/rules.d/91-odrive.rules"]
+
+  - id: fstab
+    name: fstab
+    kind: settings-file
+    subject: other
+    set_in: "/etc/fstab on the computer"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {unknown: not-findable, note: "not tried"}
+    read_by: "systemd, at the start"
+    effect: "Names the system partition and the swap file. The line for the swap file is there four times; the swap file is used once."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "restarting the computer"
+    survives_new_container: "n/a"
+    origin: off-the-shelf-modified
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt /swapfile", "evidence/2026-12-29-computer-and-container/memory.txt /swapfile"]
+
+  - id: localtime
+    name: localtime
+    kind: settings-file
+    subject: other
+    set_in: "/etc/localtime on the computer"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: "UTC is used."
+    read_by: "every program on the computer"
+    effect: "The time zone. It is Hong Kong on the examined unit (8 hours ahead of UTC), while the container uses UTC, so times in the logs of the two differ by 8 hours."
+    other_copies: "the container has its own"
+    which_copy_wins: "Each system uses its own."
+    takes_effect: "at once for programs started afterward"
+    survives_new_container: "n/a"
+    note: "This is the time zone as shipped."
+    origin: unknown
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/operating-system.txt Time zone", "pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)", "pending: reading of 2026-12-29, the container's list of running programs with their command lines (not published)"]
+
+  - id: wifi-mode
+    name: "WIFI_MODE"
+    kind: file-entry
+    subject: network
+    set_in: "/home/ubuntu/wifi_manager/wifi_conf.py on the computer"
+    shipped_value: "1"
+    allowed_values: "1: the robot's own hotspot. 2: join your network. Any other number: an error in the log, then the hotspot"
+    value_if_missing: "1, the hotspot"
+    read_by: "wifi.py"
+    effect: "Whether the robot opens a hotspot or joins your network."
+    other_copies: "a network chosen in the phone app"
+    which_copy_wins: {value: "A network chosen in the phone app takes precedence until KEY1 is pressed.", known_by: maker-code, evidence: ["robot:/home/ubuntu/wifi_manager/wifi.py", "robot:/home/ubuntu/wifi_manager/button_scan.py"]}
+    takes_effect: "sudo systemctl restart wifi.service; this ends a login over Wi-Fi"
+    survives_new_container: "n/a"
+    note: "A comment in the program also describes a mode 3, a hotspot that shares the wired connection; there is no code for it."
+    manual_says: {value: "Chapter 1, section 1.4.2.2: 1 for the hotspot, 2 for your network.", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.4.2.2"]}
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/wifi_manager/wifi_conf.py", "robot:/home/ubuntu/wifi_manager/wifi.py"]
+
+  - id: wifi-sta-ssid
+    name: "WIFI_STA_SSID"
+    kind: file-entry
+    subject: network
+    set_in: "/home/ubuntu/wifi_manager/wifi_conf.py on the computer"
+    shipped_value: "n/a"
+    allowed_values: "the name of your network"
+    value_if_missing: "Joining fails, then the hotspot opens."
+    read_by: "wifi.py"
+    effect: "The network that mode 2 joins."
+    other_copies: "a network chosen in the phone app"
+    which_copy_wins: {value: "A network chosen in the phone app takes precedence until KEY1 is pressed.", known_by: maker-code, evidence: ["robot:/home/ubuntu/wifi_manager/wifi.py", "robot:/home/ubuntu/wifi_manager/button_scan.py"]}
+    takes_effect: "sudo systemctl restart wifi.service; this ends a login over Wi-Fi"
+    survives_new_container: "n/a"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/wifi_manager/wifi_conf.py", "robot:/home/ubuntu/wifi_manager/wifi.py"]
+
+  - id: wifi-ap-ssid
+    name: "WIFI_AP_SSID"
+    kind: file-entry
+    subject: network
+    set_in: "built into wifi.py; may be set in /home/ubuntu/wifi_manager/wifi_conf.py on the computer"
+    shipped_value: "WN- and 8 characters of the computer's serial number"
+    allowed_values: "text; keep the beginning WN-, by which the maker's manual names the hotspot"
+    value_if_missing: "The value as shipped is formed."
+    read_by: "wifi.py"
+    effect: "The name of the robot's hotspot."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "sudo systemctl restart wifi.service; this ends a login over Wi-Fi"
+    survives_new_container: "n/a"
+    note: "The display on the robot shows the name formed from the serial number even if another one is set here."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/wifi_manager/wifi_conf.py", "robot:/home/ubuntu/wifi_manager/wifi.py"]
+
+  - id: wifi-ap-gateway
+    name: "WIFI_AP_GATEWAY"
+    kind: file-entry
+    subject: network
+    set_in: "built into wifi.py; may be set in /home/ubuntu/wifi_manager/wifi_conf.py on the computer"
+    shipped_value: "192.168.149.1"
+    allowed_values: "an IPv4 address; the network has 254 places (/24)"
+    value_if_missing: "The value as shipped is used."
+    read_by: "wifi.py"
+    effect: "The robot's address in its own hotspot."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "sudo systemctl restart wifi.service; this ends a login over Wi-Fi"
+    survives_new_container: "n/a"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/wifi_manager/wifi_conf.py", "robot:/home/ubuntu/wifi_manager/wifi.py"]
+
+  - id: wifi-timeout
+    name: "WIFI_TIMEOUT"
+    kind: file-entry
+    subject: network
+    set_in: "built into wifi.py; may be set in /home/ubuntu/wifi_manager/wifi_conf.py on the computer"
+    shipped_value: "15"
+    allowed_values: "whole seconds"
+    value_if_missing: "The value as shipped is used."
+    read_by: "wifi.py"
+    effect: "How long mode 2 waits for the link after it asked to join, before the hotspot opens instead."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "sudo systemctl restart wifi.service; this ends a login over Wi-Fi"
+    survives_new_container: "n/a"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/wifi_manager/wifi_conf.py", "robot:/home/ubuntu/wifi_manager/wifi.py"]
+
+  - id: wifi-led
+    name: "WIFI_LED"
+    kind: file-entry
+    subject: network
+    set_in: "built into wifi.py; may be set in /home/ubuntu/wifi_manager/wifi_conf.py on the computer"
+    shipped_value: "True"
+    allowed_values: "True, False"
+    value_if_missing: "The value as shipped is used."
+    read_by: "wifi.py"
+    effect: "With False the program leaves the blue network light alone."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "sudo systemctl restart wifi.service; this ends a login over Wi-Fi"
+    survives_new_container: "n/a"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/wifi_manager/wifi_conf.py", "robot:/home/ubuntu/wifi_manager/wifi.py"]
+
+  - id: wifi-channel
+    name: "WIFI_CHANNEL and WIFI_FREQ_BAND"
+    kind: file-entry
+    subject: network
+    set_in: "built into wifi.py; may be set in /home/ubuntu/wifi_manager/wifi_conf.py on the computer"
+    shipped_value: "36, and a (the 5 GHz band)"
+    allowed_values: "n/a"
+    value_if_missing: "Nothing changes."
+    read_by: "nothing: the line of wifi.py that would use them is switched off"
+    effect: "None. NetworkManager chooses the band and channel of the hotspot."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "sudo systemctl restart wifi.service; this ends a login over Wi-Fi"
+    survives_new_container: "n/a"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/wifi_manager/wifi.py"]
+
+  - id: yolo-class-names
+    name: "CLASSES_NAMES_DEFAULT"
+    kind: file-entry
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_detect_demo.py in the container"
+    shipped_value: "an empty list"
+    allowed_values: "a list of names, in the order of the classes in your model"
+    value_if_missing: "The program stops with an error."
+    read_by: "yolo_detect_demo.py"
+    effect: "The names shown for what your own detection model finds. It is used only if the name of the model holds none of the words yolo, best_garbage and best_traffic; for those the program has lists of its own."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: {value: "starting the program again; the workspace need not be built", known_by: inferred, reason: "The maker built the workspace with links to the source folder, so the programs run from there.", evidence: ["robot:/home/ubuntu/ros2_ws/command inside the container", "robot:/home/ubuntu/ros2_ws/install/example/lib/python3.10/site-packages/example.egg-link inside the container"]}
+    manual_says: {value: "Chapter 7, page 27: copy your trained model best.pt to ~/third_party_ros2/yolo, enter your class names here, then start yolo_detect_demo.launch.py with model_name:=best.", known_by: maker-document, evidence: ["source:maker-manual-chapter-7 page 27"]}
+    survives_new_container: "n/a"
+    note: "Hiwonder's public code has another edition of this program without this list."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_detect_demo.py", "source:maker-code src/example/example/yolo_detect/yolo_detect_demo.py (the list is missing)"]
+
+  - id: position-dict
+    name: "position_dict"
+    kind: file-entry
+    subject: other
+    set_in: "vllm_navigation.py, navigation_transport/vllm_navigation_transport.py, transport_dietitianl/vllm_transport_dietitianl.py and function_calling/llm_control.py, all under /home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples in the container"
+    shipped_value: "example places such as kitchen, zoo and home, with places from the maker's own map"
+    allowed_values: "a name, then five numbers: x and y in meters, roll, pitch and yaw in degrees, measured from the start point of the map"
+    value_if_missing: "The program stops with an error."
+    read_by: "the four programs, which each have their own list"
+    effect: "Where the robot walks when a spoken order names a place. With the values as shipped it walks to places that mean nothing on your map."
+    other_copies: "the first three programs have two lists each, one for ASR_LANGUAGE Chinese and one for any other language; llm_control has one list with names in both languages"
+    which_copy_wins: "The list for the language that is set; in llm_control the only list."
+    takes_effect: {value: "starting the program again; the workspace need not be built", known_by: inferred, reason: "The maker built the workspace with links to the source folder, so the programs run from there.", evidence: ["robot:/home/ubuntu/ros2_ws/command inside the container", "robot:/home/ubuntu/ros2_ws/install/large_models_examples/lib/python3.10/site-packages/large-models-examples.egg-link inside the container"]}
+    manual_says: {value: "Chapter 11, pages 98 and 108: set a goal with 2D Goal Pose in the viewer, read its position in the terminal, and enter it here behind the name.", known_by: maker-document, evidence: ["source:maker-manual-chapter-11 pages 98 and 108"]}
+    survives_new_container: "n/a"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/vllm_navigation.py", "robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/navigation_transport/vllm_navigation_transport.py", "robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/transport_dietitianl/vllm_transport_dietitianl.py", "robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/function_calling/llm_control.py"]
+
+  - id: servo-controller-settings
+    name: "servo_controller.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/driver/servo_controller/config/servo_controller.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "The program starts all the same: ROS prints a warning that the path is not a file and leaves the settings out. The servo program then has no joints and most likely ends with an error, so no servo moves.", known_by: inferred, evidence: ["source:ros2-launch-ros-source launch_ros/launch_ros/actions/node.py"], reason: "Read from the code of launch_ros; not tried."}
+    read_by: "servo_controller.launch.py, for the nodes /controller_manager and /servo_manager"
+    effect: "Says which servo turns which joint, in which direction, and which joints belong to the three trajectory actions. Every key is on rebuild/servo-program.md."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "start the robot's programs again"
+    survives_new_container: "no"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/driver/servo_controller/config/servo_controller.yaml", "robot:/home/ubuntu/ros2_ws/src/driver/servo_controller/launch/servo_controller.launch.py"]
+
+  - id: init-pose-settings
+    name: "init_pose.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/driver/controller/config/init_pose.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "The launch file stops with an error when it makes its copy of the file, so the robot's programs do not start.", known_by: inferred, evidence: ["robot:/home/ubuntu/ros2_ws/src/driver/controller/launch/init_pose.launch.py"], reason: "The launch file reads the file itself to put other names in; read from the code, not tried."}
+    read_by: "init_pose.launch.py"
+    effect: "Chooses the pose that the robot takes once at the start. bringup.launch.py replaces the stored motion 01 in it by init. Every key is on rebuild/stored-motion-files.md."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "start the robot's programs again"
+    survives_new_container: "no"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/driver/controller/config/init_pose.yaml", "robot:/home/ubuntu/ros2_ws/src/driver/controller/launch/init_pose.launch.py"]
+
+  - id: ekf-settings
+    name: "ekf.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/driver/controller/config/ekf.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "The launch file stops with an error when it makes its copy of the file, so the robot's programs do not start.", known_by: inferred, evidence: ["robot:/home/ubuntu/ros2_ws/src/driver/controller/launch/controller.launch.py"], reason: "The launch file reads the file itself to put other names in; read from the code, not tried."}
+    read_by: "controller.launch.py, for the node /ekf_filter_node"
+    effect: "Sets the filter that makes /odom from the lidar odometry and the motion sensor. Every key is on rebuild/launch-tree.md."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "start the robot's programs again"
+    survives_new_container: "no"
+    note: "The four frame names in the file begin with namespace/. The launch file takes that text out, or puts the robot's name in its place."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/driver/controller/config/ekf.yaml", "robot:/home/ubuntu/ros2_ws/src/driver/controller/launch/controller.launch.py"]
+
+  - id: calibrate-params
+    name: "calibrate_params.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/driver/controller/config/calibrate_params.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "Nothing changes, because the program that would read it is not started.", known_by: inferred, evidence: ["robot:/home/ubuntu/ros2_ws/src/driver/controller/launch/odom_publisher.launch.py"], reason: "Read from the launch file."}
+    read_by: "odom_publisher.launch.py names it for the program odom_publisher, which it does not start"
+    effect: "None on this robot. Its two factors are meant to correct the distance and the turning that are worked out from the commands."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the program again"
+    survives_new_container: "no"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/driver/controller/config/calibrate_params.yaml", "robot:/home/ubuntu/ros2_ws/src/driver/controller/launch/odom_publisher.launch.py"]
+
+  - id: lidar-filter-settings
+    name: "lidar_filters_config.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/peripherals/config/lidar_filters_config.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "The program starts all the same: ROS prints a warning that the path is not a file and leaves the settings out. The chain is then without a filter and passes every scan on unchanged, so /scan also holds the readings nearer than 0.2 m.", known_by: inferred, evidence: ["source:ros2-launch-ros-source launch_ros/launch_ros/actions/node.py", "source:ros-filters-source include/filters/filter_chain.hpp", "robot:/home/ubuntu/ros2_ws/src/peripherals/launch/lidar.launch.py"], reason: "Read from the code of the launch system and of the filter chain; not tried."}
+    read_by: "lidar.launch.py, for the node /scan_to_scan_filter_chain"
+    effect: "Holds one active filter, which replaces distances from 0.2 m downward by minus infinity and from 15 m upward by plus infinity. The keys are on api/ros2-parameters.md."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "start the robot's programs again"
+    survives_new_container: "no"
+    note: "The file also holds three filters that are switched off with a #: one by angle, one that would bring every scan to 455 readings, and one that would cut out a box around the body. The maker's public file has only the last of them."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/config/lidar_filters_config.yaml", "robot:/home/ubuntu/ros2_ws/src/peripherals/launch/lidar.launch.py"]
+
+  - id: imu-calib-settings
+    name: "imu_calib.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/peripherals/config/imu_calib.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "The node /imu_calib reports that the calibration could not be loaded and ends. Nothing arrives on /imu_corrected and /imu.", known_by: inferred, evidence: ["robot:/home/ubuntu/third_party_ros2/third_party_ws/src/imu_calib/src/apply_calib.cpp"], reason: "Read from the program's source; not tried."}
+    read_by: "imu_filter.launch.py, for the node /imu_calib"
+    effect: "Corrects the acceleration of the motion sensor. Layout and formula are on rebuild/small-devices-integration.md."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "start the robot's programs again"
+    survives_new_container: "no"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/config/imu_calib.yaml", "robot:/home/ubuntu/ros2_ws/src/peripherals/launch/imu_filter.launch.py"]
+
+  - id: usb-cam-settings
+    name: "usb_cam_param.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/peripherals/config/usb_cam_param.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "The program starts all the same: ROS prints a warning that the path is not a file and uses the driver's defaults. Device, size and rate are the same, so pictures still come. But the frame is called default_cam, the brightness is set to 50, and all lens values are zero.", known_by: inferred, evidence: ["source:ros2-launch-ros-source launch_ros/launch_ros/actions/node.py", "source:ros-usb-cam-source src/ros2/usb_cam_node.cpp"], reason: "Read from the code of the launch system and of the driver; not tried."}
+    read_by: "usb_cam.launch.py, which starts only when DEPTH_CAMERA_TYPE is not aurora"
+    effect: "Sets device, size, rate and picture controls of a USB camera. The keys are on hardware/sensors.md."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the program again"
+    survives_new_container: "no"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/config/usb_cam_param.yaml", "robot:/home/ubuntu/ros2_ws/src/peripherals/launch/include/usb_cam.launch.py"]
+
+  - id: camera-info-settings
+    name: "camera_info.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/peripherals/config/camera_info.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "The driver warns that it did not find the calibration file and sends pictures all the same. Its lens message then holds only the size of the picture, and all lens values are zero.", known_by: inferred, evidence: ["source:ros-usb-cam-source src/ros2/usb_cam_node.cpp"], reason: "Read from the driver's code; not tried."}
+    read_by: "usb_cam, through camera_info_url, from the built workspace"
+    effect: "Holds the lens values of a USB camera. The depth camera does not use it."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the program again"
+    survives_new_container: "no"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/config/camera_info.yaml", "robot:/home/ubuntu/ros2_ws/src/peripherals/config/usb_cam_param.yaml"]
+
+  - id: roi-settings
+    name: "roi.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/example/config/roi.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "The program ends with an error at its start, because it asks for the regions by name.", known_by: inferred, evidence: ["source:ros2-launch-ros-source launch_ros/launch_ros/actions/node.py", "robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_detect_node.py"], reason: "Read from the code; not tried."}
+    read_by: "color_detect_node.launch.py"
+    effect: "The parts of the picture in which color_detect looks for lines, round and angular things."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the program again"
+    survives_new_container: "no"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/roi.yaml", "robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/color_detect_node.launch.py"]
+
+  - id: color-sorting-roi
+    name: "color_sorting_roi.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/example/config/color_sorting_roi.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "Nothing changes: nothing reads it.", known_by: inferred, evidence: ["robot:/home/ubuntu/ros2_ws/src/example"], reason: "No program or launch file in the workspace names the file."}
+    read_by: "nothing"
+    effect: "None: no program of the workspace names it."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the program again"
+    survives_new_container: "no"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/color_sorting_roi.yaml"]
+
+  - id: line-clean-roi
+    name: "line_follow_clean_roi.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/example/config/line_follow_clean_roi.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "Nothing changes: nothing reads it.", known_by: inferred, evidence: ["robot:/home/ubuntu/ros2_ws/src/example"], reason: "No program or launch file in the workspace names the file."}
+    read_by: "nothing"
+    effect: "None: no program of the workspace names it."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the program again"
+    survives_new_container: "no"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/line_follow_clean_roi.yaml"]
+
+  - id: volume-plane-distance
+    name: "object_volume_measurement_plane_distance.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/example/config/object_volume_measurement_plane_distance.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "Nothing changes: nothing reads it.", known_by: inferred, evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/object_volume_measurement.launch.py"], reason: "No program or launch file in the workspace names the file."}
+    read_by: "nothing; the volume example only writes it"
+    effect: "None as shipped. It is meant to hold the distance to the ground for the volume example, whose launch file names the file of the sorting example instead."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the program again"
+    survives_new_container: "no"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/config/object_volume_measurement_plane_distance.yaml", "robot:/home/ubuntu/ros2_ws/src/example/example/rgbd_example/include/object_volume_measurement.py"]
+
+  - id: automatic-transport-roi
+    name: "automatic_transport_roi.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/large_models_examples/config/automatic_transport_roi.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "The program starts all the same: ROS prints a warning that the path is not a file and leaves the settings out. The order to pick or place then fails.", known_by: inferred, evidence: ["source:ros2-launch-ros-source launch_ros/launch_ros/actions/node.py"], reason: "Read from the code; not tried."}
+    read_by: "automatic_transport.launch.py"
+    effect: "The places in the picture for taking and putting down a basket. The program that reads it is written for the servo numbers of another robot; do not start it on a ROSpider."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the program again"
+    survives_new_container: "no"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models_examples/config/automatic_transport_roi.yaml", "robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/transport_dietitianl/automatic_transport.py"]
+
+  - id: slam-settings
+    name: "slam.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/slam/config/slam.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "The launch file stops with an error when it makes its copy of the file, so no map is made.", known_by: inferred, evidence: ["robot:/home/ubuntu/ros2_ws/src/slam/launch/include/slam_base.launch.py"], reason: "The launch file reads the file itself to put other names in; read from the code, not tried."}
+    read_by: "slam_base.launch.py, for slam_toolbox"
+    effect: "Sets how a map is made from the scans. The keys are on rebuild/mapping-and-navigation-setup.md."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the program again"
+    survives_new_container: "no"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/slam/config/slam.yaml", "robot:/home/ubuntu/ros2_ws/src/slam/launch/include/slam_base.launch.py"]
+
+  - id: nav2-settings
+    name: "nav2_params.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/navigation/config/nav2_params.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "Navigation does not start: the launch system opens the file itself when it loads the programs into their shared process, and stops with an error. Everything that the same launch file had started ends with it.", known_by: inferred, evidence: ["source:ros2-launch-ros-source launch_ros/launch_ros/utilities/to_parameters_list.py", "robot:/home/ubuntu/ros2_ws/src/navigation/launch/include/localization.launch.py"], reason: "Read from the code of the launch system; not tried."}
+    read_by: "the launch files for navigation"
+    effect: "Sets localization, the two cost maps, planner, behaviors and speed limits of the navigation programs. The keys are on rebuild/mapping-and-navigation-setup.md."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the program again"
+    survives_new_container: "no"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/navigation/config/nav2_params.yaml", "robot:/home/ubuntu/ros2_ws/src/navigation/launch/include/bringup.launch.py"]
+
+  - id: nav2-teb-settings
+    name: "nav2_controller_teb.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/navigation/config/nav2_controller_teb.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "Navigation does not start, as without nav2_params.yaml.", known_by: inferred, evidence: ["source:ros2-launch-ros-source launch_ros/launch_ros/utilities/to_parameters_list.py", "robot:/home/ubuntu/ros2_ws/src/navigation/launch/include/navigation_base.launch.py"], reason: "Read from the code of the launch system; not tried."}
+    read_by: "navigation_base.launch.py, while its argument use_teb is true (the default)"
+    effect: "Sets the path follower TEB. The keys are on rebuild/mapping-and-navigation-setup.md."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the program again"
+    survives_new_container: "no"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/navigation/config/nav2_controller_teb.yaml", "robot:/home/ubuntu/ros2_ws/src/navigation/launch/include/navigation_base.launch.py"]
+
+  - id: nav2-dwb-settings
+    name: "nav2_controller_dwb.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/navigation/config/nav2_controller_dwb.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "With use_teb:=false navigation does not start, as without nav2_params.yaml. Otherwise nothing changes.", known_by: inferred, evidence: ["source:ros2-launch-ros-source launch_ros/launch_ros/utilities/to_parameters_list.py", "robot:/home/ubuntu/ros2_ws/src/navigation/launch/include/navigation_base.launch.py"], reason: "Read from the code of the launch system; not tried."}
+    read_by: "navigation_base.launch.py, when its argument use_teb is anything but true"
+    effect: "Sets the path follower DWB. The keys are on rebuild/mapping-and-navigation-setup.md."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the program again"
+    survives_new_container: "no"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/navigation/config/nav2_controller_dwb.yaml", "robot:/home/ubuntu/ros2_ws/src/navigation/launch/include/navigation_base.launch.py"]
+
+  - id: mapping-rules
+    name: "mapping_rules.yaml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/interfaces/mapping_rules.yaml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "The package interfaces does not build, because its CMakeLists.txt installs the file. Take that line and the one in package.xml out and nothing is missed.", known_by: inferred, evidence: ["robot:/home/ubuntu/ros2_ws/src/interfaces/CMakeLists.txt", "robot:/home/ubuntu/ros2_ws/src/interfaces/package.xml"], reason: "CMake stops when a file to be installed is not there; not tried."}
+    read_by: "nothing on the robot; the ROS program ros1_bridge would, when it is built"
+    effect: "Pairs five message types with those of the same names in the ROS 1 package hiwonder_interfaces: ObjectInfo, ObjectsInfo, Points, PixelPosition and Point2D."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "building the package again"
+    survives_new_container: "no"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/interfaces/mapping_rules.yaml", "robot:/home/ubuntu/ros2_ws/src/interfaces/package.xml", "robot:/home/ubuntu/ros2_ws/src/interfaces/CMakeLists.txt"]
+
+  - id: custom-csrt
+    name: "custom_csrt.xml"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/custom_csrt.xml in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "Nothing changes: nothing reads it.", known_by: inferred, evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/custom_csrt.xml"], reason: "No program or launch file in the workspace names the file."}
+    read_by: "nothing"
+    effect: "None: no program of the workspace names it. Its seven settings are those of OpenCV's MedianFlow tracker, whatever the file name says."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the program again"
+    survives_new_container: "no"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/custom_csrt.xml"]
+
+  - id: leg-joint-module
+    name: "config.py (leg joints)"
+    kind: settings-file
+    subject: robot-parts
+    set_in: "/home/ubuntu/ros2_ws/src/driver/kinematics/kinematics/config.py in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "The walking program ends at its import, so no leg moves.", known_by: inferred, evidence: ["robot:/home/ubuntu/ros2_ws/src/driver/kinematics/kinematics/x_joint_control.py", "robot:/home/ubuntu/ros2_ws/src/driver/controller/controller/step_controller.py"], reason: "The module that sends the leg counts imports the file; not tried."}
+    read_by: "the package kinematics, and through it the walking program"
+    effect: "A Python module, not a YAML file. Says for each leg joint which servo turns it, its center, its counts and angle from end to end, its direction and a correction angle, which is 0 for all. Every value is on rebuild/walking-program-leg-geometry.md."
+    other_copies: "the servo numbers and centers stand also in servo_controller.yaml, for the servo program"
+    which_copy_wins: "none; each program uses its own"
+    takes_effect: "starting the robot's programs again"
+    survives_new_container: "no"
+    note: "The file also holds two joints of a head, 19 and 20, which this robot does not have."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/driver/kinematics/kinematics/config.py, SERVOS"]
+
+  - id: large-model-module
+    name: "config.py (language models)"
+    kind: settings-file
+    subject: sound-and-voice
+    set_in: "/home/ubuntu/ros2_ws/src/large_models/large_models/large_models/config.py in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "Every program that uses a language model ends at its import. The normal start uses none of them.", known_by: inferred, evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models/large_models/large_models/agent_process.py"], reason: "The programs import all names of the file at their beginning; not tried."}
+    read_by: "the programs of the packages large_models and large_models_examples"
+    effect: "A Python module, not a YAML file. Chooses, by ASR_LANGUAGE, the services, models and voices for language, pictures and speech, and holds the paths of the spoken replies. Every name is on rebuild/maker-libraries-voice-helpers.md."
+    other_copies: "the demonstrations in /home/ubuntu/large_models have a file of the same name of their own"
+    which_copy_wins: "none; each group of programs uses its own"
+    takes_effect: "starting the program again"
+    survives_new_container: "no"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/large_models/large_models/large_models/config.py"]
+
+  - id: picture-collector-settings
+    name: "config.ini"
+    kind: settings-file
+    subject: other
+    set_in: "/home/ubuntu/software/collect_picture/config.ini on the computer and, through the shared folder, in the container"
+    shipped_value: "n/a"
+    allowed_values: "n/a"
+    value_if_missing: {value: "The three fields of the window are empty at the start; the program writes a new file when you store.", known_by: inferred, evidence: ["robot:/home/ubuntu/software/collect_picture/main.py"], reason: "Qt's settings reader gives no value for a key that is not there; not tried."}
+    read_by: "the maker's picture collector, which also writes it"
+    effect: "Holds size and folder of the training pictures. The keys are on rebuild/file-formats.md."
+    other_copies: none
+    which_copy_wins: "n/a"
+    takes_effect: "starting the program again"
+    survives_new_container: "yes"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/software/collect_picture/config.ini", "robot:/home/ubuntu/software/collect_picture/main.py"]

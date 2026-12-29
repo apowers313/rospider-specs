@@ -1,0 +1,542 @@
+about: "One record per connector, socket, header, screw terminal or card slot on any board of the robot. The board list is the same in chips.yaml, connectors.yaml, pins.yaml and controls-and-lights.yaml; add a new board to all four."
+require: [origin]
+fields:
+  designator: {type: string, required: true, meaning: "The name printed on the board for the connector. Names repeat from board to board, so the record's id starts with the board's name. If nothing is printed, a short description of the place."}
+  board: {type: string, required: true, values: [control-board, computer-module, computer-carrier, expansion-board, radio-card, lidar, depth-camera, sound-device, servo, battery, charger], meaning: "The board or device the connector is mounted on."}
+  side: {type: string, values: [top, bottom], meaning: "The side of the board, as named in the photographs of that board."}
+  callout: {type: integer, label: No. in picture, meaning: "The number that marks the connector in the annotated photograph of its side of the board."}
+  printed_label: {type: string, meaning: "Other text printed beside it, such as its purpose or the names of its pins, exactly as printed. Never a serial number, network name or network address; write 'serial label, covered' instead."}
+  purpose: {type: string, required: true, meaning: "What the connector is for, in plain words."}
+  plugged_in: {type: string, label: What plugs in, meaning: "The cable or device found plugged in on the examined robot, or 'nothing'. The cable itself is described on the wiring page. Never a serial number, network name or network address; write 'serial label, covered' instead."}
+  family: {type: string, meaning: "Connector family and series, with 'or compatible'. Named only if pitch, latch and housing shape all agree; otherwise 'series not established'."}
+  pitch_mm: {type: number, label: Pitch (mm), meaning: "Distance between neighboring pins: first pin to last pin of a row, divided by the number of pins in the row minus one."}
+  pin_count: {type: integer, label: Pins, meaning: "Number of pins or contacts."}
+  latch: {type: string, values: [latch, friction, screw, none], label: Held by, meaning: "What holds the plug: a latch that must be pressed, friction ribs, a screw, or nothing more than the contacts."}
+  pin_1_mark: {type: string, label: Where pin 1 is, meaning: "Where pin 1 is, in words that work without the picture, naming a printed mark or a fixed neighbor on the board and the side it is viewed from."}
+  mates_with: {type: string, label: Plug that fits, meaning: "The plug housing that fits, to order or make a cable."}
+  pin_table: {type: string, required: true, ref: "data/hardware/pins.yaml#connector", meaning: "The name under which its pins are listed in data/hardware/pins.yaml; n/a if they are not listed. Sockets shown to have the same pins share one name, so their pins are entered once."}
+records:
+  - id: computer-carrier-header
+    designator: 40-pin header
+    board: computer-carrier
+    purpose: Signal and supply pins for added boards.
+    plugged_in: the expansion board
+    pin_count: 40
+    printed_label: {unknown: teardown-photo}
+    pin_1_mark: {unknown: teardown-photo}
+    pin_table: computer-header
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.2.1.1", "source:maker-manual-chapter-1 section 1.2.2.1, figure of the Jetson Nano"]
+
+  - id: computer-carrier-supply
+    designator: round supply socket (barrel jack)
+    board: computer-carrier
+    purpose: 5 V supply of the computer.
+    plugged_in: {unknown: teardown-photo, note: "by the manual, the cable from the control board's 5 V output"}
+    printed_label: {unknown: teardown-photo}
+    pin_count: 2
+    mates_with: {unknown: teardown-measure, note: "inner and outer diameter of the plug"}
+    pin_table: computer-supply-input
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.1, figure of the Jetson Nano", "source:maker-manual-chapter-1 section 1.2.2.4", "source:maker-manual-chapter-1 section 1.1.2", "source:nvidia-jetson-nano-module-data-sheet table 28"]
+    note: "HAZARD: Plug nothing but a 5 V supply into it, never the battery charger. The charger gives 12.6 V on a similar round plug (5.5 mm outer diameter), and NVIDIA states 5.5 V as the most the computer module survives. Drawn in the maker's manual; the examined board has not been compared with the drawing. NVIDIA's own board takes a plug of 5.5 mm outer and 2.1 mm inner diameter; that is not established for this one. At the reading of 2026-12-29 a wall supply fed the computer instead of the control board."
+
+  - id: computer-carrier-usb-upper-left
+    designator: USB socket, upper left
+    board: computer-carrier
+    purpose: USB device; by the manual the depth camera.
+    plugged_in: {value: "the depth camera", known_by: inferred, reason: "The camera answers on port 1 of the hub, and the manual assigns it this socket.", evidence: ["evidence/2026-12-29-computer-and-container/usb-devices.txt 3251:1930", "source:maker-manual-chapter-1 section 1.2.1.2"]}
+    pin_table: n/a
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.2.1.2", "source:maker-manual-chapter-1 section 1.2.2.1, figure of the Jetson Nano"]
+    note: Which socket is which port of the hub follows from the manual's wiring; it has not been traced.
+
+  - id: computer-carrier-usb-upper-right
+    designator: USB socket, upper right
+    board: computer-carrier
+    purpose: USB device; by the manual the control board's data cable.
+    plugged_in: {value: "the control board", known_by: inferred, reason: "The control board answers on port 3 of the hub, and the manual assigns it this socket.", evidence: ["evidence/2026-12-29-computer-and-container/usb-devices.txt 1a86:55d4", "source:maker-manual-chapter-1 section 1.2.1.2"]}
+    pin_table: n/a
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.2.1.2", "source:maker-manual-chapter-1 section 1.2.2.1, figure of the Jetson Nano"]
+    note: Which socket is which port of the hub follows from the manual's wiring; it has not been traced.
+
+  - id: computer-carrier-usb-lower-left
+    designator: USB socket, lower left
+    board: computer-carrier
+    purpose: Free for your own devices.
+    plugged_in: {value: "nothing that belongs to the robot", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/usb-devices.txt"]}
+    pin_table: n/a
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.1, figure of the Jetson Nano"]
+
+  - id: computer-carrier-usb-lower-right
+    designator: USB socket, lower right
+    board: computer-carrier
+    purpose: The microphone array or the voice box of the kits that have one.
+    plugged_in: {value: "nothing that belongs to the robot", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/usb-devices.txt"]}
+    pin_table: n/a
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.2.1.2", "source:maker-manual-chapter-1 section 1.2.2.1, figure of the Jetson Nano"]
+    note: No voice device answered on USB on 2026-12-29.
+
+  - id: computer-carrier-display
+    designator: HDMI and DisplayPort sockets
+    board: computer-carrier
+    purpose: A monitor.
+    plugged_in: {value: nothing, known_by: measured, evidence: ["pending: kernel messages of the computer read on 2026-12-29, hpd 0"], note: "no HDMI monitor was detected when the computer started"}
+    pin_table: n/a
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.1, figure of the Jetson Nano"]
+    note: Drawn in the maker's manual; the examined board has not been compared with the drawing.
+
+  - id: computer-carrier-ethernet
+    designator: Ethernet socket
+    board: computer-carrier
+    purpose: Wired network, device `eth0`.
+    plugged_in: {value: nothing, known_by: measured, evidence: ["pending: network state read on 2026-12-29, eth0 without a carrier signal"]}
+    pin_table: n/a
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.1, figure of the Jetson Nano"]
+    note: In the manual's figure of the Jetson Nano, the number that its list calls the Ethernet port points at the small USB socket beside it.
+
+  - id: computer-carrier-usb-device
+    designator: small USB socket
+    board: computer-carrier
+    purpose: Connects the computer to another computer, to which it appears as a network device and a serial port.
+    plugged_in: {value: nothing, known_by: measured, evidence: ["pending: kernel messages of the computer read on 2026-12-29, tegra-xudc-new, vbus state 0"]}
+    family: {unknown: teardown-photo, note: "the manual draws a Micro-USB socket and writes of a Type-C port"}
+    pin_table: n/a
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.1, figure of the Jetson Nano", "source:maker-manual-chapter-1 section 1.3.2.2", "evidence/2026-12-29-computer-and-container/network-hardware.txt usb0 and rndis0"]
+    note: "Whether it is a Micro-USB or a Type-C socket is open: the manual draws the one and writes of the other."
+
+  - id: computer-carrier-sd-slot
+    designator: memory card slot
+    board: computer-carrier
+    purpose: Holds the memory card from which the robot runs.
+    plugged_in: a card of 58.2 GiB
+    family: {value: "slot for a microSD card", known_by: inferred, reason: "The card's edge is about 11 mm wide on the photograph, the width of a microSD card.", evidence: ["pending: photograph of the examined robot from its left side, 2026-12-27"]}
+    side: {value: top, known_by: seen, evidence: ["pending: photograph of the examined robot from its left side, 2026-12-27"], note: "at the edge toward the robot's left, below the overhanging module; the card goes in from the left"}
+    pin_table: n/a
+    origin: unknown
+    known_by: inferred
+    reason: The system sees the module's built-in storage and a card at the same time. NVIDIA's staff say that a module with built-in storage has no card slot, so the slot must be on the carrier board.
+    evidence: ["pending: kernel messages of the computer read on 2026-12-29, mmc1 on sdhci-tegra.2 beside mmc0 on sdhci-tegra.3", "source:nvidia-developer-kit-identification-post"]
+    conflict: Hiwonder's installation guide for the control board (page 1) shows the slot on the computer module, under the heat sink. That is the other module type; the examined module has built-in storage instead.
+
+  - id: computer-carrier-module-socket
+    designator: socket of the computer module
+    board: computer-carrier
+    purpose: Holds the computer module.
+    plugged_in: the computer module
+    family: SO-DIMM edge socket with 260 contacts
+    pin_count: 260
+    pin_table: n/a
+    origin: unknown
+    known_by: part-datasheet
+    evidence: ["source:nvidia-jetson-nano-module-data-sheet section 3.0"]
+
+  - id: computer-carrier-radio-slot
+    designator: slot of the radio card
+    board: computer-carrier
+    purpose: PCI Express and USB for the radio.
+    plugged_in: the radio
+    family: {unknown: teardown-photo}
+    pin_table: n/a
+    origin: unknown
+    known_by: inferred
+    reason: NVIDIA's own carrier has an M.2 Key E slot with PCI Express and USB, the two buses on which the radio answers here. Whether this carrier has a slot has not been seen.
+    evidence: ["evidence/2026-12-29-computer-and-container/pci.txt 01:00.0", "evidence/2026-12-29-computer-and-container/usb-devices.txt 0bda:c822", "source:nvidia-jetson-nano-developer-kit-user-guide page 3"]
+
+  - id: computer-carrier-camera-sockets
+    designator: camera ribbon sockets (2)
+    board: computer-carrier
+    purpose: Cameras with a ribbon cable (CSI). The robot does not use them.
+    plugged_in: {value: nothing, known_by: measured, evidence: ["pending: kernel messages of the computer read on 2026-12-29, imx219"], note: "the system looked for an IMX219 camera on both and got no answer"}
+    pin_table: n/a
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.1, figure of the Jetson Nano"]
+    note: Drawn in the maker's manual; the examined board has not been compared with the drawing.
+
+  - id: computer-module-edge
+    designator: edge contacts of the module
+    board: computer-module
+    purpose: All supplies and signals between the module and its carrier board.
+    plugged_in: the carrier board
+    family: SO-DIMM, 260 contacts
+    pin_count: 260
+    pin_table: computer-module-edge
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:nvidia-jetson-nano-module-data-sheet section 3.0"]
+
+  - id: expansion-board-header-socket
+    designator: socket for the computer's header
+    board: expansion-board
+    purpose: Joins the board to the computer's 40-pin header.
+    plugged_in: the computer's 40-pin header
+    pin_count: 40
+    pin_table: n/a
+    origin: maker-custom
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.2.1.1"]
+    note: Which of the 40 contacts the board uses, passes on or leaves open has not been measured.
+
+  - id: expansion-board-lidar
+    designator: lidar socket
+    board: expansion-board
+    printed_label: {value: "5V / GND / RX / TX", known_by: inferred, reason: "Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.", evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]}
+    purpose: Supply and serial data of the lidar.
+    plugged_in: {value: "a white plug with four black wires; by the manual the lidar's cable", known_by: seen, evidence: ["pending: photograph of the examined robot from its left side, 2026-12-27"]}
+    family: {value: "ZH, 1.5 mm (JST), or compatible, upright", known_by: inferred, reason: "Worked out from the maker's photograph of the board JetsonAdapter V1.0, with the header's contacts as the ruler. The housing looks like that of the family; no print of a maker was read.", evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]}
+    pitch_mm: {value: 1.5, known_by: inferred, reason: "Worked out from the maker's photograph of the board JetsonAdapter V1.0, with the header's contacts as the ruler. The housing looks like that of the family; no print of a maker was read.", evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]}
+    pin_count: {value: 4, known_by: inferred, reason: "Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.", evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]}
+    pin_table: expansion-board-lidar
+    origin: maker-custom
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.8.2.1"]
+    note: "The small cream-colored socket. An empty place for a larger socket, P1, lies beside it with the same four names, which were read on the examined robot too (photograph of 2026-12-27); on the maker's photograph the plug's edge hides the last name of the small one. The holes of P1 are 2.54 mm apart, and its square one, by custom pin 1, is 5V."
+
+  - id: expansion-board-i2c
+    designator: third and fourth white socket (two I2C sockets)
+    board: expansion-board
+    printed_label: {value: SCL / SDA / GND / 5V, known_by: inferred, reason: "Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.", evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]}
+    purpose: I2C for added devices.
+    plugged_in: {value: nothing that answers, known_by: measured, evidence: [evidence/2026-12-29-computer-and-container/hardware-inventory.txt probe of the header buses]}
+    family: {value: "XH, 2.5 mm (JST), or compatible, upright", known_by: inferred, reason: "Worked out from the maker's photograph of the board JetsonAdapter V1.0, with the header's contacts as the ruler. The housing looks like that of the family; no print of a maker was read.", evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]}
+    pitch_mm: {value: 2.5, known_by: inferred, reason: "Worked out from the maker's photograph of the board JetsonAdapter V1.0, with the header's contacts as the ruler. The housing looks like that of the family; no print of a maker was read.", evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]}
+    pin_count: {value: 4, known_by: inferred, reason: "Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.", evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]}
+    pin_table: expansion-board-i2c
+    origin: maker-custom
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.8.2.1", "source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board", "source:nvidia-jetson-nano-module-data-sheet table 28"]
+    note: Counted along the long edge from the end away from the buttons. Which I2C bus of the computer they are on is not established. The sockets offer 5 V, but NVIDIA allows at most 3.63 V on such signal pins of the computer module, so do not connect a part that pulls SCL or SDA up to 5 V.
+
+  - id: expansion-board-gpio
+    designator: first white socket (signal pins)
+    board: expansion-board
+    printed_label: {value: IO20 / IO26 / GND / 5V, known_by: inferred, reason: "Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.", evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]}
+    purpose: Two single signal pins for added devices.
+    plugged_in: {unknown: teardown-photo}
+    family: {value: "XH, 2.5 mm (JST), or compatible, upright", known_by: inferred, reason: "Worked out from the maker's photograph of the board JetsonAdapter V1.0, with the header's contacts as the ruler. The housing looks like that of the family; no print of a maker was read.", evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]}
+    pitch_mm: {value: 2.5, known_by: inferred, reason: "Worked out from the maker's photograph of the board JetsonAdapter V1.0, with the header's contacts as the ruler. The housing looks like that of the family; no print of a maker was read.", evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]}
+    pin_count: {value: 4, known_by: inferred, reason: "Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.", evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]}
+    pin_table: expansion-board-io-1
+    origin: maker-custom
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.8.2.1", "source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]
+    note: Counted along the long edge from the end away from the buttons.
+
+  - id: lidar-connector
+    designator: lidar socket
+    board: lidar
+    purpose: Supply, data and motor control of the lidar.
+    plugged_in: {unknown: teardown-photo}
+    family: ZH series, 1.5 mm (named ZH1.5T-4P)
+    pitch_mm: 1.5
+    pin_count: 4
+    latch: {unknown: teardown-photo}
+    pin_1_mark: {value: "At the left end, looking into the socket with the lidar upright.", known_by: part-datasheet, evidence: ["source:ldrobot-stl-19p-data-sheet section 5.3", "source:maker-manual-chapter-1 section 1.8.2.4, page 99"]}
+    pin_table: lidar-connector
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:ldrobot-ld19-development-manual section 2"]
+    note: From the manual of the LD19. The STL-19P has the same socket with the same pins in the same order. The label of the examined lidar has not been read.
+
+  - id: depth-camera-connector
+    designator: USB socket of the camera
+    board: depth-camera
+    purpose: Supply and USB 2.0 data of the camera.
+    plugged_in: {unknown: teardown-photo}
+    family: {unknown: teardown-photo, note: "the data sheet says only USB 2.0 wafer connector; its photograph shows a white plug with six wires"}
+    pitch_mm: {value: 1.25, known_by: inferred, reason: "The contacts of the socket are drawn 1.25 mm apart in the robot model's shape of the camera. Measure before ordering a plug.", evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/depth_cam_link.STL"]}
+    pin_count: 6
+    latch: {unknown: teardown-photo}
+    pin_1_mark: Seen from the front of the camera with the socket on the lower edge, pin 1 is at the left end of the socket.
+    pin_table: depth-camera-connector
+    origin: off-the-shelf
+    known_by: part-datasheet
+    evidence: ["source:deptrum-aurora-930-data-sheet section 5"]
+
+  - id: control-board-j8
+    designator: J8
+    board: control-board
+    side: {value: top, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    printed_label: {value: "- / +", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    purpose: Battery input.
+    plugged_in: {value: the battery, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4"]}
+    family: screw terminal, series not established
+    pitch_mm: {value: 5.08, known_by: inferred, reason: "Worked out from the maker's photograph with the contacts of the chips as the ruler. The screws are 5.1 mm apart there.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    pin_count: 2
+    latch: screw
+    pin_1_mark: {value: "The terminal marked +, the one next to the charger jack.", known_by: inferred, reason: "Pin 1 carries the battery's plus in the drawing, and the photograph shows the plus sign at that terminal.", evidence: ["source:maker-schematic sheet 2, J8", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    pin_table: control-board-battery-input
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, J8", "source:maker-manual-chapter-1 section 1.2.2.4"]
+    note: The drawing shows no fuse and no protection against a battery connected the wrong way round. The contacts carry battery voltage at all times, also with the power switch off.
+
+  - id: control-board-dc-in
+    designator: DC-IN
+    board: control-board
+    side: {value: top, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    printed_label: {value: DC-IN, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    purpose: Charger jack, joined to the battery input ahead of the power switch.
+    plugged_in: {value: "the 12.6 V charger, only while charging", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.3.1.2"]}
+    family: round jack, series not established
+    pin_count: 3
+    latch: {unknown: teardown-photo}
+    pin_1_mark: {value: The center pin of the jack., known_by: inferred, reason: "The drawing's symbol shows pin 1 as the center pin; the part has not been measured.", evidence: ["source:maker-schematic sheet 2, DC-IN"]}
+    mates_with: {value: plug of 5.5 mm outer and 2.5 mm inner diameter, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.1.2"]}
+    pin_table: control-board-charger-jack
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, DC-IN", "source:maker-manual-chapter-1 section 1.2.2.4"]
+    note: "Nothing is drawn between this jack and the battery: no fuse, diode or charging chip. So the jack carries battery voltage at all times, also with nothing plugged in and the power switch off. Keep metal out of it."
+
+  - id: control-board-servo-sockets
+    designator: P1 to P10
+    board: control-board
+    side: {unknown: teardown-photo, note: "four on the top, and the other six on the bottom, by the solder joints in the maker's photograph"}
+    printed_label: {value: "- / + / S (at the four sockets on the top)", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    purpose: "Ten servo sockets, all wired in parallel: battery voltage and the servo bus."
+    plugged_in: {unknown: teardown-photo, note: "one on the top takes the cable of the arm, by the manual"}
+    family: {value: "PH, 2.0 mm (JST) or compatible, upright, for the four on the top; 5264, 2.5 mm (Molex) or compatible for the six underneath", known_by: inferred, reason: "In the maker's photograph the contacts of the four white sockets are 2.0 mm apart, and the solder joints of the six underneath 2.5 mm. The kit holds spare servo cables of just these two kinds, and the leg servos take 5264.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-manual-chapter-1 section 1.1.2"]}
+    pitch_mm: {unknown: teardown-measure, note: "by the maker's photograph 2.0 at the four on the top and 2.5 at the six underneath"}
+    pin_count: 3
+    latch: {unknown: teardown-photo}
+    pin_1_mark: {value: "The contact at the printed minus sign. At the four on the top it is the left one, looking into the socket with the wide gap of its wall up.", known_by: inferred, reason: "Pin 1 is ground in the drawing, and the signs beside the sockets read minus, plus, S. In the photograph the gap is toward the board's edge with the USB sockets.", evidence: ["source:maker-schematic sheet 2, P1 to P10", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    pin_table: control-board-servo-sockets
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, P1 to P10"]
+    note: "The manual also names two of these sockets as the supply of a Jetson Orin computer. They carry the full battery voltage; a Jetson Nano takes 5 V and must never be connected to them. P1 to P6 are most likely the six underneath and P7 to P10 the four on the top, because the drawing uses one symbol for the first six and another for the last four (inferred)."
+
+  - id: control-board-5v5a-out
+    designator: 5V5A-OUT
+    board: control-board
+    side: {value: top, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    printed_label: {value: "5V5A OUT", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    purpose: Supply of the computer, 5 V.
+    plugged_in: {unknown: teardown-photo, note: "by the manual, the cable to the supply socket of the Jetson Nano; on 2026-12-29 a wall supply fed the computer instead"}
+    family: USB-C socket, 16 contacts
+    pin_count: 16
+    latch: {unknown: teardown-photo}
+    pin_1_mark: n/a
+    mates_with: USB-C plug
+    pin_table: control-board-computer-supply
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, 5V5A-OUT", "source:maker-manual-chapter-1 section 1.2.2.4"]
+    note: Live whenever the power switch is on, also with nothing plugged in; no program can switch it. It looks like the data socket beside it, so read the print. By the drawing the control chip U4 could raise the voltage above 5 V if a device asks for it over USB Power Delivery (only if the resistor R56, drawn without a value, is fitted); whether it does has not been tried. Plug in nothing but the cable of the computer.
+
+  - id: control-board-uart
+    designator: UART
+    board: control-board
+    side: {value: top, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    printed_label: {value: UART, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    purpose: Data link to the computer, a USB serial port. It also feeds the board's logic from the computer's USB port.
+    plugged_in: {value: the data cable to the computer, known_by: inferred, reason: The USB serial chip behind this socket answered to the computer., evidence: ["evidence/2026-12-29-computer-and-container/usb-devices.txt 1a86:55d4", "source:maker-schematic sheet 1, UART and U12"]}
+    family: USB-C socket, 16 contacts
+    pin_count: 16
+    latch: {unknown: teardown-photo}
+    pin_1_mark: n/a
+    mates_with: USB-C plug
+    pin_table: control-board-computer-data
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART", "source:maker-manual-chapter-1 section 1.2.2.4"]
+    note: In the robot it is the front one of the two USB-C sockets, by the manual.
+
+  - id: control-board-usb-host
+    designator: USB-1
+    board: control-board
+    side: {value: top, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    printed_label: {value: USB-OTG, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    purpose: Socket for the receiver of the gamepad. The microcontroller is the USB host.
+    plugged_in: {value: the receiver of the gamepad, known_by: inferred, reason: "The board sent gamepad reports on both days, which it does only with a receiver plugged in; the socket was not looked at.", evidence: ["pending: reading of 2026-12-28, control-board.json, wireless_controller", evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/joy]}
+    family: USB-A socket
+    pin_count: 4
+    latch: {unknown: teardown-photo}
+    pin_1_mark: n/a
+    mates_with: USB-A plug
+    pin_table: control-board-usb-host
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, USB-1", "source:maker-manual-chapter-1 section 1.2.2.4"]
+    note: "The maker's firmware file serves only receivers with the USB numbers 2563:0526 and 2563:0575 (address 0x0800AED6). Its 5 V has no fuse and no current limit of its own in the drawing."
+
+  - id: control-board-p01
+    designator: P01
+    board: control-board
+    side: {value: bottom, known_by: inferred, reason: "The maker's photograph of the top shows two rows of four solder joints and no housings. P01 is the left row, with the power switch at the left, because the copper tracks of the other row lead to the microcontroller pins of P02.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    printed_label: {value: SCL / SDA / GND / 5V, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    purpose: Second I2C bus, with 5 V. Not used by the maker's firmware file.
+    plugged_in: {unknown: teardown-photo}
+    family: {value: "four contacts in a row, series not established", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    pitch_mm: {unknown: teardown-measure, note: "2.5 or 2.54, by the maker's photograph"}
+    pin_count: 4
+    latch: {unknown: teardown-photo}
+    pin_1_mark: {value: The contact marked 5V., known_by: inferred, reason: "Pin 1 is 5 V in the drawing, and both headers print 5V at one end.", evidence: ["source:maker-schematic sheet 2, P01", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    pin_table: control-board-i2c-p01
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, P01"]
+    note: "A display or sensor plugged in here is not served: the firmware file sets up neither PB6 nor PB7."
+
+  - id: control-board-p02
+    designator: P02
+    board: control-board
+    side: {value: bottom, known_by: inferred, reason: "The maker's photograph of the top shows two rows of four solder joints and no housings. P02 is the right row, with the power switch at the left: two copper tracks lead from its SCL and SDA joints to pins 47 and 48 of the microcontroller.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    printed_label: {value: SCL / SDA / GND / 5V, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    purpose: I2C bus shared with the motion sensor, with 5 V; the bus on which the firmware writes to the display.
+    plugged_in: {value: the display, known_by: inferred, reason: "The manual connects the display to the control board by I2C, the firmware file writes to it on PB10 and PB11, and P02 is the only header on these pins. Neither header has been looked at.", evidence: ["source:maker-schematic sheet 2, P02", "source:maker-control-board-firmware address 0x08007F10", "source:maker-manual-chapter-1 section 1.8.1"]}
+    family: {value: "four contacts in a row, series not established", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    pitch_mm: {unknown: teardown-measure, note: "2.5 or 2.54, by the maker's photograph"}
+    pin_count: 4
+    latch: {unknown: teardown-photo}
+    pin_1_mark: {value: The contact marked 5V., known_by: inferred, reason: "Pin 1 is 5 V in the drawing, and both headers print 5V at one end.", evidence: ["source:maker-schematic sheet 2, P02", "source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    pin_table: control-board-i2c-p02
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, P02"]
+
+  - id: control-board-j1
+    designator: J1
+    board: control-board
+    purpose: Debug header of the microcontroller (SWD).
+    plugged_in: {value: "nothing; four empty holes", known_by: inferred, reason: "The maker's photograph shows four holes in a row without pins below the microcontroller, the only place that fits this header.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    family: {value: "row of holes, no connector fitted", known_by: inferred, reason: "The maker's photograph shows four holes in a row without pins below the microcontroller, the only place that fits this header.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    pitch_mm: {value: 2.0, known_by: inferred, reason: "Worked out from the maker's photograph with the contacts of the chips as the ruler.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    pin_count: 4
+    pin_1_mark: {value: "The hole with the square pad, at the right end with the power switch at the left.", known_by: inferred, reason: "A square pad marks contact 1 at the board's other connectors, and in the photograph one of the four pads is square.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    pin_table: control-board-debug-header
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, J1"]
+    note: It has no reset contact; the button RST does that.
+
+  - id: battery-lead-connector
+    designator: plug between the battery and the robot
+    board: battery
+    purpose: Joins the battery to the robot's wiring.
+    plugged_in: its mating connector in the robot, behind the bottom cover
+    family: {unknown: teardown-photo, note: "in the maker's wiring video a small black two-way plug in the line, held by a clip; it looks like the JST SM kind with 2.5 mm, but no print can be read"}
+    pin_count: {value: 2, known_by: maker-document, evidence: ["source:maker-assembly-videos video 3, 2:34 to 2:38"]}
+    latch: {value: latch, known_by: inferred, reason: "The shape of the closed plug shows a clip on one side.", evidence: ["source:maker-assembly-videos video 3, 2:38"]}
+    pin_1_mark: {value: "no mark seen; the plus wire is red and the ground wire black on both halves", known_by: maker-document, evidence: ["source:maker-assembly-videos video 3, 2:34 to 2:38"]}
+    mates_with: {unknown: teardown-photo}
+    pin_table: n/a
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.3.1", "source:maker-manual-chapter-1 section 1.3.1.2"]
+    note: Apart for transport; by the manual it must be joined before the first charge, after taking off the cover held by two screws.
+
+  - id: battery-second-lead
+    designator: round socket on the second lead of the pack
+    board: battery
+    purpose: "Lets a charger be joined to the pack outside the robot (inferred from its shape). The robot does not use it."
+    plugged_in: "nothing; it is tucked into the battery bay beside the pack"
+    family: {unknown: teardown-photo, note: "a black round in-line socket or plug on a black round cable"}
+    pin_count: 2
+    pin_1_mark: {unknown: teardown-measure}
+    pin_table: n/a
+    origin: unknown
+    known_by: inferred
+    reason: "Seen on the pack in the maker's wiring video; whether the pack of the examined robot has it is not known."
+    evidence: ["source:maker-assembly-videos video 3, 2:34 to 2:40"]
+    note: "HAZARD: Treat it as live. By its place on the pack it is joined to the cells at all times. Cap it, so that nothing metal can bridge it in the closed bay."
+
+  - id: charger-plug
+    designator: round plug of the charger
+    board: charger
+    purpose: Charges the battery through the charger jack of the control board.
+    plugged_in: DC-IN on the control board, only while charging
+    family: round plug, 5.5 mm outer and 2.5 mm inner diameter
+    pin_count: 2
+    mates_with: DC-IN on the control board
+    pin_table: n/a
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2", "source:maker-manual-chapter-1 section 1.3.1.2"]
+    note: By the control board's schematic the center contact is plus.
+
+  - id: expansion-board-gpio-2
+    designator: second white socket (signal pins)
+    board: expansion-board
+    printed_label: IO6 / IO10 / GND / 5V
+    purpose: Two single signal pins for added devices.
+    plugged_in: {unknown: teardown-photo}
+    family: {value: "XH, 2.5 mm (JST), or compatible, upright", known_by: inferred, reason: "Worked out from the maker's photograph of the board JetsonAdapter V1.0, with the header's contacts as the ruler. The housing looks like that of the family; no print of a maker was read.", evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]}
+    pitch_mm: {value: 2.5, known_by: inferred, reason: "Worked out from the maker's photograph of the board JetsonAdapter V1.0, with the header's contacts as the ruler. The housing looks like that of the family; no print of a maker was read.", evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]}
+    pin_count: 4
+    pin_table: expansion-board-io-2
+    origin: maker-custom
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]
+    note: Counted along the long edge from the end away from the buttons.
+
+  - id: expansion-board-j1
+    designator: J1
+    board: expansion-board
+    printed_label: GND / 5V / GND / 3.3V
+    purpose: Supply pins for small added parts.
+    plugged_in: {unknown: teardown-photo}
+    family: 2 x 2 pin header
+    pin_count: 4
+    pin_table: expansion-board-supply-pins
+    origin: maker-custom
+    known_by: inferred
+    reason: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]
+
+  - id: servo-hx-35h-socket
+    designator: HX-35H, two alike
+    board: servo
+    purpose: "Supply and servo bus; one takes the cable from the board or the servo before, the other leads on."
+    family: "5264 (Molex) or compatible"
+    pitch_mm: {value: 2.5, known_by: part-datasheet, evidence: ["source:molex-5264-product-specification page 1"]}
+    pin_count: 3
+    pin_1_mark: "The left contact, looking into the socket with its two slanted corners up. Seen from the back with the shaft at the top, the corners are up, so pin 1 is the left contact of each socket."
+    pin_table: servo-hx-35h-socket
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-hx-35h-user-manual pages 3 and 5"]
+
+  - id: servo-hts-20h-socket
+    designator: HTS-20H, three alike
+    board: servo
+    purpose: "Supply and servo bus; any of the three takes the incoming cable, the others lead on."
+    family: "PH, 2.0 mm (JST) or compatible"
+    pitch_mm: 2.0
+    pin_count: 3
+    pin_1_mark: "The left contact, looking into the socket with the wide gap of its wall up. With the driven shaft up the gap is up."
+    pin_table: servo-hts-20h-socket
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-hts-20h-user-manual pages 3, 4 and 6", "source:maker-servo-wire-specification page 1"]
+
+  - id: servo-hx-12h-socket
+    designator: HX-12H, two alike
+    board: servo
+    purpose: "Supply and servo bus; one takes the incoming cable, the other leads on."
+    family: {value: "PH, 2.0 mm (JST) or compatible", known_by: inferred, reason: "The sockets drawn in the maker's 3-D model of this servo are 8.0 mm wide, like those of the HTS-20H, which are PH; those of the HX-35H, which are 5264, are 9.5 mm wide. The photograph in the manual shows the square mouth with a wide gap in one wall that PH sockets have, not the slanted corners of a 5264. The shop page says PH2.0, the text of the manual 5264.", evidence: ["source:maker-hx-12h-3d-model", "source:maker-hx-12h-product-page", "source:maker-hx-12h-user-manual pages 2 and 6"]}
+    pitch_mm: {unknown: teardown-measure, note: "2.0 if the socket is PH, 2.5 if it is 5264"}
+    pin_count: 3
+    pin_1_mark: "The left contact, looking into the socket with the wide gap of its wall up, as at the HTS-20H. In the maker's photograph, from the back with the shaft at the top, both gaps are down, so pin 1 is the right contact. The picture marks only the left socket."
+    pin_table: servo-hx-12h-socket
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-hx-12h-user-manual page 2"]

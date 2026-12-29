@@ -1,0 +1,342 @@
+about: One record per supply rail -- all the points of the robot that are joined to one supply voltage. Design values only; readings are in data/hardware/power-measurements.yaml.
+index: name
+fields:
+  name: {type: string, required: true, label: Rail, meaning: "The rail's name, as printed or drawn by the maker where there is one. Every other file uses this name."}
+  board: {type: string, meaning: "The board on which the rail is made, by the word used for it in data/hardware/connectors.yaml. It lets a page show the rails of one board."}
+  nominal_mv: {type: integer, required: true, label: Nominal (mV), meaning: "The voltage it is meant to have."}
+  source_part: {type: string, required: true, label: Made by part, meaning: "The part that makes the rail: the battery, or the converter by its designator and part number."}
+  fed_from: {type: string, label: Fed from, ref: "data/hardware/rails.yaml#name", meaning: "The rail that the source part draws from; n/a for the battery."}
+  feeds: {type: list, meaning: "The connectors through which it leaves the board and the rails that are made from it. Which rail feeds a chip is in data/hardware/chips.yaml."}
+  current_limit_ma: {type: integer, label: Current limit (mA), meaning: "The most current the rail can give before a part's limit is reached."}
+  limit_set_by: {type: string, label: Limit set by, meaning: "The part or statement that the current limit comes from."}
+  protection: {type: string, meaning: "Fuse, current limit, reverse-polarity or over-voltage protection on the rail, or 'none found' if it was looked for."}
+  switched: {type: boolean, label: Off with the switch, meaning: "True if the power switch turns the rail off."}
+  measure_at: {type: string, label: Measure at, meaning: "Where to put a meter: connector and pin, or test point, and where the ground lead goes."}
+records:
+  - id: computer-vdd-ac-bat
+    name: vdd-ac-bat
+    board: {unknown: teardown-measure, note: on the module or on the carrier board}
+    nominal_mv: 5000
+    source_part: {value: "the supply plugged into the computer; in normal use the 5 V output of the control board", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4"], note: "a wall supply at the reading of 2026-12-29"}
+    fed_from: {value: 5V5A, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4"]}
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.1 name=vdd-ac-bat"]
+    note: The names of the computer's rails are those the system uses. Their voltages are what the system reports; none was taken with a meter.
+
+  - id: computer-vdd-5v0-sys
+    name: vdd-5v0-sys
+    board: {unknown: teardown-measure, note: "on the module or on the carrier board"}
+    nominal_mv: 5000
+    source_part: {unknown: teardown-photo, note: "the system knows the rail but not the part that makes it"}
+    feeds: [vdd-5v0-hdmi, vdd-fan, vdd-usb-vbus, vdd-3v3-sys]
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.2 name=vdd-5v0-sys", "pending: kernel messages of the computer read on 2026-12-29, vdd-5v0-sys"]
+
+  - id: computer-vdd-5v0-hdmi
+    name: vdd-5v0-hdmi
+    board: {unknown: teardown-measure, note: "on the module or on the carrier board"}
+    nominal_mv: 5000
+    source_part: {unknown: teardown-photo, note: "the system knows the rail but not the part that makes it"}
+    fed_from: vdd-5v0-sys
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.3 name=vdd-5v0-hdmi", "pending: kernel messages of the computer read on 2026-12-29, vdd-5v0-hdmi"]
+
+  - id: computer-vdd-1v8-sys
+    name: vdd-1v8-sys
+    board: {unknown: teardown-measure, note: "on the module or on the carrier board"}
+    nominal_mv: 1800
+    source_part: {unknown: teardown-photo, note: "the system knows the rail but not the part that makes it"}
+    fed_from: vdd-3v3-sys
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.4 name=vdd-1v8-sys", "pending: kernel messages of the computer read on 2026-12-29, vdd-1v8-sys"]
+
+  - id: computer-vdd-fan
+    name: vdd-fan
+    board: {unknown: teardown-measure, note: "on the module or on the carrier board"}
+    nominal_mv: 5000
+    source_part: {unknown: teardown-photo, note: "the system knows the rail but not the part that makes it"}
+    fed_from: vdd-5v0-sys
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.5 name=vdd-fan", "pending: kernel messages of the computer read on 2026-12-29, vdd-fan"]
+    note: Supply of a cooling fan. Whether the examined robot has one has not been seen; the system measured a speed of 0.
+
+  - id: computer-vdd-usb-vbus
+    name: vdd-usb-vbus
+    board: {unknown: teardown-measure, note: "on the module or on the carrier board"}
+    nominal_mv: 5000
+    source_part: {unknown: teardown-photo, note: "the system knows the rail but not the part that makes it"}
+    fed_from: vdd-5v0-sys
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.6 name=vdd-usb-vbus", "pending: kernel messages of the computer read on 2026-12-29, vdd-usb-vbus"]
+
+  - id: computer-vdd-usb-vbus2
+    name: vdd-usb-vbus2
+    board: {unknown: teardown-measure, note: "on the module or on the carrier board"}
+    nominal_mv: 5000
+    source_part: {unknown: teardown-photo, note: "the system knows the rail but not the part that makes it"}
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.7 name=vdd-usb-vbus2", "pending: kernel messages of the computer read on 2026-12-29, vdd-usb-vbus2"]
+    note: Supply of USB devices, by its name. The system names vdd-3v3-sys as its supply. A higher voltage cannot come from a lower one without a converter, so this is probably only the order of switching.
+
+  - id: computer-vdd-core
+    name: vdd-core
+    board: computer-module
+    nominal_mv: 1075
+    source_part: {value: "MAX77620, the module's power management chip", known_by: inferred, reason: "The system announces this rail while it starts the driver of that chip, together with the chip's own outputs.", evidence: ["pending: kernel messages of the computer read on 2026-12-29, lines 0.566 to 0.612"]}
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.8 name=vdd-core", "pending: kernel messages of the computer read on 2026-12-29, vdd-core"]
+    note: Set by the system between 600 mV and 1162 mV as the load demands; 1075 mV is the system's nominal value. It was 900 mV at the reading.
+
+  - id: computer-vdd-ddr-1v1
+    name: vdd-ddr-1v1
+    board: computer-module
+    nominal_mv: 1150
+    source_part: {value: "MAX77620, the module's power management chip", known_by: inferred, reason: "The system announces this rail while it starts the driver of that chip, together with the chip's own outputs.", evidence: ["pending: kernel messages of the computer read on 2026-12-29, lines 0.566 to 0.612"]}
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.9 name=vdd-ddr-1v1"]
+    note: Supply of the working memory, by its name.
+
+  - id: computer-vdd-pre-reg-1v35
+    name: vdd-pre-reg-1v35
+    board: computer-module
+    nominal_mv: 1350
+    source_part: {value: "MAX77620, the module's power management chip", known_by: inferred, reason: "The system announces this rail while it starts the driver of that chip, together with the chip's own outputs.", evidence: ["pending: kernel messages of the computer read on 2026-12-29, lines 0.566 to 0.612"]}
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.10 name=vdd-pre-reg-1v35"]
+
+  - id: computer-vdd-1v8
+    name: vdd-1v8
+    board: computer-module
+    nominal_mv: 1800
+    source_part: {value: "MAX77620, the module's power management chip", known_by: inferred, reason: "The system announces this rail while it starts the driver of that chip, together with the chip's own outputs.", evidence: ["pending: kernel messages of the computer read on 2026-12-29, lines 0.566 to 0.612"]}
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.11 name=vdd-1v8"]
+
+  - id: computer-avdd-sys-1v2
+    name: avdd-sys-1v2
+    board: computer-module
+    nominal_mv: 1200
+    source_part: {value: "MAX77620, the module's power management chip", known_by: inferred, reason: "The system announces this rail while it starts the driver of that chip, together with the chip's own outputs.", evidence: ["pending: kernel messages of the computer read on 2026-12-29, lines 0.566 to 0.612"]}
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.12 name=avdd-sys-1v2"]
+
+  - id: computer-vdd-pex-1v0
+    name: vdd-pex-1v0
+    board: computer-module
+    nominal_mv: 1050
+    source_part: {value: "MAX77620, the module's power management chip", known_by: inferred, reason: "The system announces this rail while it starts the driver of that chip, together with the chip's own outputs.", evidence: ["pending: kernel messages of the computer read on 2026-12-29, lines 0.566 to 0.612"]}
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.13 name=vdd-pex-1v0"]
+
+  - id: computer-vddio-sdmmc-ap
+    name: vddio-sdmmc-ap
+    board: computer-module
+    nominal_mv: 3300
+    source_part: {value: "MAX77620, the module's power management chip", known_by: inferred, reason: "The system announces this rail while it starts the driver of that chip, together with the chip's own outputs.", evidence: ["pending: kernel messages of the computer read on 2026-12-29, lines 0.566 to 0.612"]}
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.14 name=vddio-sdmmc-ap", "pending: kernel messages of the computer read on 2026-12-29, vddio-sdmmc-ap"]
+    note: Can be set from 1800 mV to 3300 mV. Switched off at the reading.
+
+  - id: computer-max77620-ldo3
+    name: max77620-ldo3
+    board: computer-module
+    nominal_mv: 3100
+    source_part: {value: "MAX77620, the module's power management chip", known_by: inferred, reason: "The system announces this rail while it starts the driver of that chip, together with the chip's own outputs.", evidence: ["pending: kernel messages of the computer read on 2026-12-29, lines 0.566 to 0.612"]}
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.15 name=max77620-ldo3"]
+
+  - id: computer-vdd-rtc
+    name: vdd-rtc
+    board: computer-module
+    nominal_mv: 1000
+    source_part: {value: "MAX77620, the module's power management chip", known_by: inferred, reason: "The system announces this rail while it starts the driver of that chip, together with the chip's own outputs.", evidence: ["pending: kernel messages of the computer read on 2026-12-29, lines 0.566 to 0.612"]}
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.16 name=vdd-rtc", "pending: kernel messages of the computer read on 2026-12-29, vdd-rtc"]
+    note: Can be set from 850 mV to 1100 mV; 1000 mV was read.
+
+  - id: computer-max77620-ldo5
+    name: max77620-ldo5
+    board: computer-module
+    nominal_mv: 3100
+    source_part: {value: "MAX77620, the module's power management chip", known_by: inferred, reason: "The system announces this rail while it starts the driver of that chip, together with the chip's own outputs.", evidence: ["pending: kernel messages of the computer read on 2026-12-29, lines 0.566 to 0.612"]}
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.17 name=max77620-ldo5"]
+
+  - id: computer-vddio-sdmmc3-ap
+    name: vddio-sdmmc3-ap
+    board: computer-module
+    nominal_mv: 1800
+    source_part: {value: "MAX77620, the module's power management chip", known_by: inferred, reason: "The system announces this rail while it starts the driver of that chip, together with the chip's own outputs.", evidence: ["pending: kernel messages of the computer read on 2026-12-29, lines 0.566 to 0.612"]}
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.18 name=vddio-sdmmc3-ap", "pending: kernel messages of the computer read on 2026-12-29, vddio-sdmmc3-ap"]
+    note: Supply of the memory card's signals. Can be set from 1800 mV to 3300 mV; 1800 mV is the value for the fast mode in which the card runs.
+
+  - id: computer-avdd-1v05-pll
+    name: avdd-1v05-pll
+    board: computer-module
+    nominal_mv: 1050
+    source_part: {value: "MAX77620, the module's power management chip", known_by: inferred, reason: "The system announces this rail while it starts the driver of that chip, together with the chip's own outputs.", evidence: ["pending: kernel messages of the computer read on 2026-12-29, lines 0.566 to 0.612"]}
+    feeds: [avdd-io-edp-1v05]
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.19 name=avdd-1v05-pll", "pending: kernel messages of the computer read on 2026-12-29, avdd-1v05-pll"]
+
+  - id: computer-avdd-io-hdmi-dp
+    name: avdd-io-hdmi-dp
+    board: computer-module
+    nominal_mv: 1050
+    source_part: {value: "MAX77620, the module's power management chip", known_by: inferred, reason: "The system announces this rail while it starts the driver of that chip, together with the chip's own outputs.", evidence: ["pending: kernel messages of the computer read on 2026-12-29, lines 0.566 to 0.612"]}
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.20 name=avdd-io-hdmi-dp"]
+
+  - id: computer-vdd-3v3-sys
+    name: vdd-3v3-sys
+    board: {unknown: teardown-measure, note: "on the module or on the carrier board"}
+    nominal_mv: 3300
+    source_part: {unknown: teardown-photo, note: "the system knows the rail but not the part that makes it"}
+    fed_from: vdd-5v0-sys
+    feeds: [vdd-1v8-sys, vdd-3v3-sd]
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.21 name=vdd-3v3-sys", "pending: kernel messages of the computer read on 2026-12-29, vdd-3v3-sys"]
+
+  - id: computer-vdd-3v3-sd
+    name: vdd-3v3-sd
+    board: {unknown: teardown-measure, note: "on the module or on the carrier board"}
+    nominal_mv: 3300
+    source_part: {unknown: teardown-photo, note: "the system knows the rail but not the part that makes it"}
+    fed_from: vdd-3v3-sys
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.22 name=vdd-3v3-sd", "pending: kernel messages of the computer read on 2026-12-29, vdd-3v3-sd"]
+    note: Supply of a memory card, by its name. The system lists it as switched off although it was running from the card, so this carrier board seems to feed the card in another way.
+
+  - id: computer-avdd-io-edp-1v05
+    name: avdd-io-edp-1v05
+    board: {unknown: teardown-measure, note: "on the module or on the carrier board"}
+    nominal_mv: 1050
+    source_part: {unknown: teardown-photo, note: "the system knows the rail but not the part that makes it"}
+    fed_from: avdd-1v05-pll
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.23 name=avdd-io-edp-1v05", "pending: kernel messages of the computer read on 2026-12-29, avdd-io-edp-1v05"]
+    note: Switched off at the reading.
+
+  - id: computer-vdd-usb-hub-en
+    name: vdd-usb-hub-en
+    board: {unknown: teardown-measure, note: "on the module or on the carrier board"}
+    nominal_mv: 5000
+    source_part: {unknown: teardown-photo, note: "the system knows the rail but not the part that makes it"}
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.24 name=vdd-usb-hub-en", "pending: kernel messages of the computer read on 2026-12-29, vdd-usb-hub-en"]
+    note: Switches the USB hub on, by its name. The system names vdd-1v8-sys as its supply. A higher voltage cannot come from a lower one without a converter, so this is probably only the order of switching.
+
+  - id: computer-vdd-cpu
+    name: vdd-cpu
+    board: computer-module
+    nominal_mv: 1168
+    source_part: {unknown: teardown-photo, note: "a converter set by a pulse signal of the processor; the chip does not show in software"}
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.25 name=vdd-cpu", "pending: kernel messages of the computer read on 2026-12-29, vdd-cpu"]
+    note: Supply of the processor cores, set by the system between 708 mV and 1322 mV as the load demands; 1168 mV is the system's nominal value.
+
+  - id: computer-vdd-gpu
+    name: vdd-gpu
+    board: computer-module
+    nominal_mv: 1068
+    source_part: {unknown: teardown-photo, note: "a converter set by a pulse signal of the processor; the chip does not show in software"}
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.26 name=vdd-gpu", "pending: kernel messages of the computer read on 2026-12-29, vdd-gpu"]
+    note: Supply of the graphics processor, set by the system between 708 mV and 1323 mV as the load demands; 1068 mV is the system's nominal value.
+
+  - id: control-board-battery
+    name: battery input
+    board: control-board
+    nominal_mv: {value: 11100, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.8.1", "source:maker-product-page"]}
+    source_part: the battery
+    fed_from: n/a
+    feeds: [J8, DC-IN, VIN]
+    current_limit_ma: {unknown: teardown-photo, note: the label of the battery}
+    limit_set_by: {unknown: teardown-photo, note: the label of the battery}
+    protection: "none found on the board: no fuse and nothing against reversed polarity"
+    switched: false
+    measure_at: the screw of J8 marked +; ground lead on J8 pin 2
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, J8, DC-IN and S1"]
+    note: The drawing gives this supply no name. A full battery and the charger are at about 12.6 V. The charger jack is joined to it directly, so it is live at all times.
+
+  - id: control-board-vin
+    name: VIN
+    board: control-board
+    nominal_mv: {value: 11100, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.8.1", "source:maker-product-page"]}
+    source_part: the battery through the power switch S1
+    fed_from: battery input
+    feeds: [P1 to P10, "5V5A", "5V"]
+    current_limit_ma: {unknown: teardown-photo, note: the type and rating printed on S1}
+    limit_set_by: the switch S1
+    protection: "none found: no fuse, only capacitors"
+    switched: true
+    measure_at: middle contact of a servo socket; ground lead on J8 pin 2
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, S1 and VIN"]
+    note: "The supply of all servos. It follows the battery. With only the data cable plugged in, it is not at zero: the control board reported 3.41 V on 2026-12-29. Pull the data cable as well before you work on the servo wiring."
+
+  - id: control-board-5v5a
+    name: 5V5A
+    board: control-board
+    nominal_mv: {value: 5000, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4"]}
+    source_part: U6, SY8370-CU
+    fed_from: VIN
+    feeds: ["5V5A-OUT", light PWR1]
+    current_limit_ma: {value: 11000, known_by: part-datasheet, evidence: ["source:silergy-sy8370-product-page section \"Parameters\""]}
+    limit_set_by: the converter U6, by its manufacturer's page; the name 5V5A suggests that the maker plans with 5 A
+    protection: {value: "U6 limits the current; after a short circuit it switches itself off and stays off. To bring it back, support the body and the arm, turn the power switch off, pull the data cable, then switch on again", known_by: inferred, reason: "The manufacturer's page lists shut-offs that last. The schematic feeds the converter and its enable input from VIN, so VIN has to go down to end one; with only the data cable plugged in, about 3.4 V were reported there. Not tried.", evidence: ["source:silergy-sy8370-product-page section \"Features\"", "source:maker-schematic sheet 2, U6, R48 and R49", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery, first_message"]}
+    switched: true
+    measure_at: the plus end of the capacitor C1; ground lead on J8 pin 2
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, U6", "source:maker-schematic sheet 1, PP1 and 5V5A-OUT"]
+    note: The supply of the computer; also named VBUS in the drawing, because the link PP1 joins the two. The resistors R52 (100 kohm) and R53 (13 kohm) with the converter's reference of 0.6 V give about 5.2 V. No program can switch it.
+
+  - id: control-board-5v
+    name: 5V
+    board: control-board
+    nominal_mv: 5000
+    source_part: U7, RT8289GSP; or the computer's USB port through the diode D3
+    fed_from: VIN
+    feeds: [USB-1, P01, P02, "3V3", buzzer]
+    current_limit_ma: {value: 5000, known_by: part-datasheet, evidence: ["source:richtek-rt8289-data-sheet page 1"]}
+    limit_set_by: the converter U7, on battery power only; with only the data cable plugged in, the computer's USB port and the diode D3 allow far less
+    protection: {value: "U7 limits the current and stops when too hot; the sockets have no fuse of their own", known_by: part-datasheet, evidence: ["source:richtek-rt8289-data-sheet page 1"]}
+    switched: false
+    measure_at: the contact marked 5V of P01 or P02; ground lead on J8 pin 2
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, U7", "source:maker-schematic sheet 1, D3"]
+    note: The board's own 5 V, not the supply of the computer. The resistors R31 (10 kohm) and R28 (3.16 kohm) with the converter's reference of 1.222 V give about 5.1 V. It goes off with the switch only if the data cable is pulled too.
+
+  - id: control-board-3v3
+    name: 3V3
+    board: control-board
+    nominal_mv: 3300
+    source_part: U11, RT9013-33GB
+    fed_from: 5V
+    feeds: [J1, VDDA]
+    current_limit_ma: {value: 500, known_by: part-datasheet, evidence: ["source:richtek-rt9013-data-sheet page 1"]}
+    limit_set_by: the regulator U11
+    protection: F1 (a fuse that resets itself) and D8 (clamps spikes)
+    switched: false
+    measure_at: hole 1 of J1; ground lead on J8 pin 2
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, U11, F1 and D8"]
+    note: Supply of the microcontroller, the motion sensor, the servo bus chip and the lights. It goes off with the switch only if the data cable is pulled too.
+
+  - id: control-board-vdda
+    name: VDDA
+    board: control-board
+    nominal_mv: 3300
+    source_part: 3V3 through the filter coil L1
+    fed_from: 3V3
+    feeds: n/a
+    current_limit_ma: n/a
+    limit_set_by: n/a
+    protection: n/a
+    switched: false
+    measure_at: {unknown: teardown-photo}
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, L1 and VDDA"]
+    note: Filtered supply of the analog part of the microcontroller, which measures the battery voltage.

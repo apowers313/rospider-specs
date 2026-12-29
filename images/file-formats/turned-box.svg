@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" font-family="sans-serif">
+<title>A turned box in a picture, with its middle, width, height, angle and the order of its corners</title>
+<desc>The picture's upper left corner is the origin; x points to the right and y down. The box has its middle at cx, cy, the width w and the height h. A growing angle turns it clockwise. Before turning, corner 1 lies at the upper left, 2 at the upper right, 3 at the lower right and 4 at the lower left of the middle.</desc>
+<defs>
+<marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker>
+<marker id="turn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b02020"/></marker>
+</defs>
+<rect width="900" height="460" fill="#fff"/>
+<rect x="50" y="50" width="600" height="380" fill="#f6f6f6" stroke="#777" stroke-width="1.5"/>
+<text x="638" y="418" font-size="14" text-anchor="end" fill="#444">edge of the picture</text>
+<line x1="50" y1="50" x2="170" y2="50" stroke="#111" stroke-width="2.5" marker-end="url(#tip)"/>
+<line x1="50" y1="50" x2="50" y2="170" stroke="#111" stroke-width="2.5" marker-end="url(#tip)"/>
+<text x="180" y="42" font-size="16" fill="#111" font-weight="bold">x</text>
+<text x="30" y="176" font-size="16" fill="#111" font-weight="bold">y</text>
+<text x="42" y="40" font-size="14" text-anchor="middle" fill="#111">0, 0</text>
+<path d="M360.8,122.2 L573.8,271.4 L499.2,377.8 L286.2,228.6 z" fill="#dbe8f6" stroke="#1b4f8a" stroke-width="2.5"/>
+<line x1="430" y1="250" x2="645" y2="250" stroke="#555" stroke-width="1.5" stroke-dasharray="6 5"/>
+<line x1="430" y1="250" x2="606" y2="373.3" stroke="#555" stroke-width="1.5" stroke-dasharray="6 5"/>
+<path d="M630,250 A200,200 0 0 1 593.8,364.8" fill="none" stroke="#b02020" stroke-width="2.5" marker-end="url(#turn)"/>
+<text x="612" y="320" font-size="16" text-anchor="end" fill="#b02020" font-weight="bold">angle</text>
+<circle cx="430" cy="250" r="5" fill="#111"/>
+<text x="420" y="270" font-size="15" text-anchor="end" fill="#111">cx, cy</text>
+<text x="482" y="182" font-size="17" fill="#1b4f8a" font-weight="bold">w</text>
+<text x="298" y="168" font-size="17" fill="#1b4f8a" font-weight="bold">h</text>
+<g fill="#1b4f8a">
+<circle cx="360.8" cy="122.2" r="13"/><circle cx="573.8" cy="271.4" r="13"/><circle cx="499.2" cy="377.8" r="13"/><circle cx="286.2" cy="228.6" r="13"/>
+</g>
+<g font-size="15" font-weight="bold" fill="#fff" text-anchor="middle">
+<text x="360.8" y="127.5">1</text><text x="573.8" y="276.7">2</text><text x="499.2" y="383.1">3</text><text x="286.2" y="233.9">4</text>
+</g>
+<g font-size="15" fill="#111">
+<text x="676" y="90" font-weight="bold">Corner before turning,</text>
+<text x="676" y="110" font-weight="bold">from the middle (u, v)</text>
+<text x="676" y="142">1: -w/2, -h/2</text>
+<text x="676" y="166">2: w/2, -h/2</text>
+<text x="676" y="190">3: w/2, h/2</text>
+<text x="676" y="214">4: -w/2, h/2</text>
+<text x="676" y="262" font-weight="bold">Angle</text>
+<text x="676" y="286">in radians, clockwise,</text>
+<text x="676" y="308">from 0 up to pi</text>
+</g>
+</svg>

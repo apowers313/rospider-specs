@@ -1,0 +1,500 @@
+about: One record per script that starts, stops or checks something on the robot, and per example program of the author's own in examples/. Launch files are in data/api/launch-files.yaml, and the maker's ready-made programs that a user starts are in data/api/applications.yaml.
+index: name
+complete: true
+require: [origin]
+fields:
+  name: {type: string, required: true, meaning: "The file's name."}
+  group: {type: string, required: true, values: [start-up, helper, example], meaning: "start-up: run by the robot itself when it starts. helper: run by hand, or by another program, to stop, restart, check or set up something. example: written by the author of this spec and kept in examples/."}
+  path: {type: string, required: true, meaning: "The file's full path on the robot; for an example, its path in this repository. A file on the robot is described here, not copied."}
+  runs_on: {type: string, required: true, values: [computer, container, another-computer], meaning: "Where it runs. computer means the computer's own system, outside the container."}
+  started_by: {type: string, required: true, meaning: "What starts it: a systemd unit, another script or program by its exact name, or 'by hand'."}
+  purpose: {type: string, required: true, meaning: "What it is for, in one sentence."}
+  what_it_does: {type: string, meaning: "Its steps in a few words; the details and the fixed waiting times are in the note."}
+  stops_or_changes: {type: string, label: What it stops or changes, meaning: "Programs it ends, and settings or files it changes, or 'nothing'."}
+  manual_says: {type: string, label: "In Hiwonder's manual", meaning: "What the maker's manual tells a user to do with it, with the chapter and page. If the field is missing, no such instruction was found."}
+  moves_robot: {type: boolean, required: true, label: Can move the robot, meaning: "True if using it can make any joint move or let any joint go limp, directly or by starting or commanding something that does."}
+  hazards: {type: list, ref: "data/hazards.yaml#id", meaning: "Ids of the records in data/hazards.yaml that apply to using this. Read them before you use it."}
+  page: {type: string, required: true, ref: page, meaning: "The page of this spec that describes how it is used."}
+records:
+  - id: start-node
+    name: "start_node.sh"
+    group: start-up
+    path: "/home/ubuntu/software/start_node.sh"
+    runs_on: computer
+    started_by: "start_app_node.service"
+    purpose: "Starts the robot's programs at power-on."
+    what_it_does: "Restarts Docker and the container, then starts bringup.launch.py in the container."
+    stops_or_changes: "Ends the container and everything in it, then starts it again. Changes no file."
+    moves_robot: true
+    hazards: [launch-file-moves-robot]
+    page: "software/startup.md"
+    note: "In order: it lets programs in the container draw on the desktop's screen; waits 5 s; restarts Docker, and the container with it; waits 10 s; then runs, in the container, a shell that reads ~/.zshrc and starts the launch file. It stays running as long as that launch does. Read on the robot and seen running. Not in Hiwonder's public code. The unit in the public code starts the launch file directly instead."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/software/start_node.sh", "pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)"]
+
+  - id: wifi-py
+    name: "wifi.py"
+    group: start-up
+    path: "/home/ubuntu/wifi_manager/wifi.py"
+    runs_on: computer
+    started_by: "wifi.service"
+    purpose: "Opens the robot's hotspot or joins your network, and drives the blue network light."
+    what_it_does: "Reads the network settings, then makes the hotspot (mode 1) or joins your network (mode 2)."
+    stops_or_changes: "In both modes deletes the network connections stored by NetworkManager and makes a new one. Writes /home/ubuntu/wifi_manager/wifi.log."
+    moves_robot: false
+    hazards: "n/a"
+    page: "software/network.md"
+    note: "Mode 1: a hotspot at the address 192.168.149.1. Mode 2: it removes the network connection in use, tries up to 4 times, 5 s apart, to join the network named in the settings, then waits up to 15 s for the link; if that fails it opens the hotspot. The light flashes slowly (0.5 s on, 0.5 s off) for the hotspot, fast (0.05 s) while joining, and is steady when joined. If the hotspot is not up after 20 s it restarts NetworkManager and begins again. The first line writes one hardware register of the computer (0x0243d010); what that is for on this computer is not established. Not in Hiwonder's public code."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/wifi_manager/wifi.py"]
+
+  - id: button-scan-py
+    name: "button_scan.py"
+    group: start-up
+    path: "/home/ubuntu/wifi_manager/button_scan.py"
+    runs_on: computer
+    started_by: "button_scan.service"
+    purpose: "Watches the two buttons of the expansion board."
+    what_it_does: "KEY1 sets the network up anew by the settings file, which as shipped gives the robot's own hotspot; KEY2 halts the computer. Each beeps once."
+    stops_or_changes: "KEY1: the network choice of the phone app, and the network connection. KEY2: ends the whole system of the computer."
+    moves_robot: false
+    hazards: [serial-port-reset-lines]
+    page: "hardware/expansion-board.md"
+    note: "It opens the serial port of the control board, then watches both buttons. KEY1 (GPIO 25), held for about 0.1 s: one beep (1900 Hz, 0.2 s), then it ends the choice of a network that was made in the phone app and sets the network up anew. KEY2 (GPIO 4), held for about 1.5 s: one beep (2500 Hz, 0.5 s), then it halts the computer; the control board and the servos should keep their power, because only the switch on the control board cuts it (inferred). Each acts once for each press, however long it is held. While KEY1 is down, KEY2 is not looked at. The GPIO numbers are those of the chip (BCM numbering), not the positions on the header. KEY1 leads back to the hotspot only if WIFI_MODE in /home/ubuntu/wifi_manager/wifi_conf.py is 1, as shipped; if you set 2 there, the robot joins your network again (inferred from the code). The program opens /dev/rrc for its beeps while the robot's driver has the same port open; it switches the lines RTS and DTR off first. If the control board is missing on USB, the program ends at its start and is started again every 5 s, so neither button works (inferred from the code). None of this was tried by pressing. Not in Hiwonder's public code."
+    conflict: "Hiwonder's manual says to press and hold KEY1 until the blue light flashes; by the code a press of about 0.1 s is enough."
+    manual_says: {value: "Chapter 1, page 46: hold KEY1 until the blue light flashes to go back to the hotspot. KEY2 is not described there.", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 page 46"]}
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/wifi_manager/button_scan.py", "robot:/home/ubuntu/wifi_manager/ros_robot_controller_sdk.py class Board", "source:maker-manual-chapter-1 section 1.3.3.4", "robot:/home/ubuntu/wifi_manager/wifi.py", "robot:/etc/systemd/system/button_scan.service"]
+
+  - id: find-device-py
+    name: "find_device.py"
+    group: start-up
+    path: "/home/ubuntu/wifi_manager/find_device.py"
+    runs_on: computer
+    started_by: "find_device.service"
+    purpose: "Lets the maker's phone app find the robot."
+    what_it_does: "Its part of the maker's phone app support."
+    stops_or_changes: nothing
+    moves_robot: false
+    hazards: "n/a"
+    page: "software/network.md"
+    note: "Not in Hiwonder's public code."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/wifi_manager/find_device.py"]
+
+  - id: remote-py
+    name: "remote.py"
+    group: start-up
+    path: "/home/ubuntu/wifi_manager/remote.py"
+    runs_on: computer
+    started_by: "remote.service"
+    purpose: "Lets the phone app choose the robot's network."
+    what_it_does: "Its part of the maker's Wi-Fi set-up, beside wifi.py."
+    stops_or_changes: "The network connection, when a network is chosen in the app."
+    moves_robot: false
+    hazards: "n/a"
+    page: "software/network.md"
+    note: "Not in Hiwonder's public code."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/wifi_manager/remote.py"]
+
+  - id: expand-rootfs-sh
+    name: ".expand_rootfs.sh"
+    group: start-up
+    path: "/home/ubuntu/software/.expand_rootfs.sh"
+    runs_on: computer
+    started_by: "expand_rootfs.service, at the first start of a freshly written image"
+    purpose: "Makes the system partition fill the memory card."
+    what_it_does: "Makes the first partition as large as the card allows, disables its own service and restarts the computer."
+    stops_or_changes: "The partition table of the memory card, the service expand_rootfs.service, and a restart of the computer."
+    moves_robot: false
+    hazards: "n/a"
+    page: "software/storage-and-boot.md"
+    note: "It waits 5 s; picks the card's device name by the kind of computer module; deletes the first partition's entry and enters it again at the same start with the largest size, then enlarges the file system; repeats up to 20 times, with 2 s between, until df shows more than 29 GiB. It disables its unit and restarts the computer also when all 20 tries failed, as they do on a card whose file system comes out at 29 GiB or less, for example on some cards of 32 GB. Tools: gdisk, parted, fdisk, resize2fs. Do not run it by hand: it rewrites the partition table of the running system. It has already run on the examined robot (inferred: the service is disabled and the partition fills the card). Not in Hiwonder's public code."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/software/.expand_rootfs.sh"]
+
+  - id: display-sh
+    name: ".display.sh"
+    group: start-up
+    path: "/home/ubuntu/.display.sh"
+    runs_on: computer
+    started_by: "the desktop, when its session starts (/home/ubuntu/.config/autostart/bash.desktop)"
+    purpose: "Gives the desktop a picture of 1920 x 1080 when no screen is connected."
+    what_it_does: {value: "Counts the active monitors, waits 2 s, and only if there are none sets the frame buffer to 1920 x 1080 with xrandr --fb.", known_by: inferred, reason: "The file on the robot was not read. It has the name and the exact size, 152 bytes, of a script in the maker's public code for another robot, whose content this is.", evidence: ["source:maker-jetrover-code-ros1 ros_ws/.display.sh", "robot:/home/ubuntu/.display.sh, its size of 152 bytes"]}
+    stops_or_changes: {value: "The size of the desktop's picture, until the desktop session ends.", known_by: inferred, reason: "From the same public script.", evidence: ["source:maker-jetrover-code-ros1 ros_ws/.display.sh"]}
+    moves_robot: {value: false, known_by: inferred, reason: "Its starter describes it as setting the screen.", evidence: ["robot:/home/ubuntu/.config/autostart/bash.desktop"]}
+    hazards: "n/a"
+    page: "software/startup.md"
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/.config/autostart/bash.desktop"]
+
+  - id: startup-check-py
+    name: "startup_check.py"
+    group: start-up
+    path: "/home/ubuntu/ros2_ws/src/bringup/bringup/startup_check.py"
+    runs_on: container
+    started_by: "the launch file bringup.launch.py, as the program startup_check"
+    purpose: "Beeps once when the start should be over, and starts voice control if a voice module is connected."
+    what_it_does: "Starts voice control if a voice module is there; after 100 s beeps once and writes the hotspot's name and the robot's address on the display."
+    stops_or_changes: "The two lines of text on the display."
+    moves_robot: {value: true, known_by: inferred, reason: "The voice control that it starts when a voice module is connected can make the robot walk; without the module it moves nothing.", evidence: ["robot:/home/ubuntu/ros2_ws/src/bringup/bringup/startup_check.py", "source:maker-code src/xf_mic_asr_offline/launch/startup_test.launch.py"]}
+    hazards: "n/a"
+    page: "software/startup.md"
+    note: "At once: if the device /dev/ring_mic exists, it starts the launch file startup_test.launch.py of the package xf_mic_asr_offline. After a wait of 100 s: one beep (1900 Hz, 0.2 s); then on line 1 of the display SSID: and the name of the robot's hotspot, and 0.2 s later on line 2 IP: and the robot's wireless address, or 0.0.0.0 if it has none. Then it ends. The beep comes after a fixed time; it does not test whether the other programs run. The same two lines were already written by oled_show.py, so text of your own on the display is overwritten here. The name is always that of the robot's own hotspot, also when the robot has joined another network. A photograph of the display shows part of the computer's serial number and its address."
+    conflict: "In Hiwonder's public code the same program waits 50 s, not 100 s."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/bringup/bringup/startup_check.py"]
+
+  - id: oled-show-py
+    name: "oled_show.py"
+    group: start-up
+    path: "/home/ubuntu/ros2_ws/src/driver/controller/controller/oled_show.py"
+    runs_on: container
+    started_by: "the launch file controller.launch.py, as the program oled_show; bringup.launch.py includes that file at power-on"
+    purpose: "Writes the robot's hotspot name and address on the display."
+    what_it_does: "When the servo program is ready, writes SSID: and the hotspot's name on line 1 and IP: and the robot's address on line 2."
+    stops_or_changes: "The two lines of text on the display."
+    moves_robot: false
+    hazards: "n/a"
+    page: "software/startup.md"
+    note: "It waits until the service /controller_manager/init_finish exists. The second line follows 0.2 s after the first and holds the robot's wireless address, or 0.0.0.0 if it has none. Then it ends. It writes once and does not follow a later change of the address; startup_check.py writes both lines again about 100 s after the start. Every launch file that includes controller.launch.py runs it again, and so overwrites the display. The hotspot's name is made from the computer's serial number. That it ran and ended was seen on 2026-12-28; the display itself was not looked at."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/controller/oled_show.py", "source:maker-code src/driver/controller/launch/controller.launch.py oled_show_node", "pending: reading of 2026-12-28, maker-programs-restarted.log, oled_show has finished cleanly"]
+
+  - id: stop-ros
+    name: ".stop_ros.sh"
+    group: helper
+    path: "/home/ubuntu/.stop_ros.sh"
+    runs_on: container
+    started_by: "by hand; also by slam.sh and navigation.sh"
+    purpose: "Ends the robot's programs."
+    what_it_does: "Lists all programs in the container and ends, at once and without letting them close down, each one that has the letters ros anywhere in its command line."
+    stops_or_changes: "All ROS 2 programs, and any other program that matches, itself included. The container goes on running. Changes no file."
+    moves_robot: {value: false, known_by: measured, evidence: ["pending: two readings of all servos through the control board on 2026-12-28"]}
+    hazards: [servos-go-limp]
+    page: "software/operations.md"
+    note: "Run on 2026-12-28 with the robot standing still: the servos kept their holding force. What happens when it is run while the robot walks was not tried. To bring the robot's programs back, type sudo systemctl restart start_app_node.service on the computer, or restart the robot. HAZARD: with either one the legs and the arm move to the start pose, so put the robot on the floor or on a support first. Not in Hiwonder's public code."
+    manual_says: {value: "Chapter 1, page 89, and before nearly every example: run it before a program of your own. The manual calls this stopping the auto-start services, but the script changes no service, so the robot's programs are back after the next start.", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 page 89", "source:maker-manual-chapter-6 page 2"]}
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/.stop_ros.sh inside the container", "pending: reading of 2026-12-28, the script was run and the programs ended"]
+
+  - id: slam-sh
+    name: "slam.sh"
+    group: helper
+    path: "/home/ubuntu/software/slam.sh"
+    runs_on: computer
+    started_by: "the desktop icon SLAM"
+    purpose: "Starts map making with a view and keyboard control."
+    what_it_does: "Ends the robot's programs, then starts mapping, a view, the map saver and keyboard control, each in a tab of one window."
+    stops_or_changes: "Ends the robot's programs first. Saving the map writes map_01 in the workspace and replaces the map of that name."
+    moves_robot: true
+    hazards: [servos-go-limp, launch-file-moves-robot]
+    page: "software/operations.md"
+    note: "The window is one of gnome-terminal with six tabs. In the container it runs .stop_ros.sh; after 3 s it starts the launch file slam.launch.py; after 9 s the viewer rviz2 and the program that saves the map; after 12 s the keyboard control. The waits run in the container and begin in each tab when its shell has read ~/.zshrc, not at the end of the stop script, so a waiting tab whose shell is already in the process list can be ended by the stop script too (inferred). The robot's own programs do not come back when the window is closed."
+    conflict: "Hiwonder's public code has a script of the same name (src/bringup/scripts/slam.sh) that stops start_app_node.service instead and uses no container."
+    manual_says: {value: "Chapter 1, section 1.5.1.2: double-click the icon, drive the robot with the gamepad or the keyboard, save the map with a button in the window, then press Ctrl+C in all terminal windows.", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.5.1.2"]}
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/software/slam.sh", "robot:/home/ubuntu/ros2_ws/src/slam/slam/map_save.py"]
+
+  - id: navigation-sh
+    name: "navigation.sh"
+    group: helper
+    path: "/home/ubuntu/software/navigation.sh"
+    runs_on: computer
+    started_by: "the desktop icon Navigation"
+    purpose: "Starts navigation on the stored map map_01, with a view."
+    what_it_does: "Ends the robot's programs, then starts navigation and a view, each in a tab of one window."
+    stops_or_changes: "Ends the robot's programs first."
+    moves_robot: true
+    hazards: [servos-go-limp, launch-file-moves-robot]
+    page: "software/operations.md"
+    note: "The window is one of gnome-terminal. In the container it runs .stop_ros.sh; after 3 s it starts the launch file navigation.launch.py with the map map_01; after 14 s the viewer rviz2, in which a goal can be set. The first of its four tabs is meant only to read ~/.zshrc and has no job; in the file as read, the closing escaped quotation mark of that tab's inner command is missing, so this tab should end at once with a message about an unmatched quotation mark, while the other three are written correctly (inferred). Whether the script works was not tried."
+    conflict: "Hiwonder's public code has a script of the same name (src/bringup/scripts/navigation.sh) that stops start_app_node.service instead and uses no container."
+    manual_says: {value: "Chapter 1, section 1.5.2.1: put the robot near the place where the mapping began, double-click the icon, then set a goal with 2D Goal Pose.", known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.5.2.1"]}
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/software/navigation.sh"]
+
+  - id: tool-sh
+    name: "tool.sh"
+    group: helper
+    path: "/home/ubuntu/software/tool/tool.sh"
+    runs_on: computer
+    started_by: "the desktop icon Tool"
+    purpose: "Opens the maker's settings program, which edits the switches in .typerc."
+    what_it_does: "Starts /home/ubuntu/software/tool/main.py in the container."
+    stops_or_changes: "When saved: the types of camera, lidar, robot and microphone and the voice language in /home/ubuntu/ros2_ws/.typerc."
+    moves_robot: {value: true, known_by: inferred, reason: "Its button Apply asks to restart the service that starts the robot's programs, and that start moves the joints.", evidence: ["robot:/home/ubuntu/software/tool/main.py"]}
+    hazards: [launch-file-moves-robot]
+    page: "software/configuration.md"
+    note: "It runs the program as the account ubuntu, after ~/.zshrc. The window also shows the version of the maker's software, the operating system, free disk space and memory, the hotspot's name and the robot's addresses. Save writes the choices; Apply writes them if you have not saved yet, then asks to restart start_app_node.service and find_device.service. Apply calls systemctl, but the program runs in the container, which has no systemd of its own and does not share the computer's; so by the code the restart probably does not happen (inferred, not tried). If nothing restarts, run the restart command on the computer."
+    manual_says: {value: "Chapter 11, pages 50 and 51: choose the microphone type, press Save, Apply and Quit. Chapter 9, section 9.2: the same for the language, then restart the robot.", known_by: maker-document, evidence: ["source:maker-manual-chapter-11 pages 50 and 51", "source:maker-manual-chapter-9 section 9.2"]}
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/software/tool/tool.sh", "robot:/home/ubuntu/software/tool/main.py"]
+
+  - id: actionset-editor-sh
+    name: "actionset_editor.sh"
+    group: helper
+    path: "/home/ubuntu/software/actionset_editor/actionset_editor.sh"
+    runs_on: computer
+    started_by: "the desktop icon ROSpider"
+    purpose: "Opens the maker's program for making, changing and playing stored motions."
+    what_it_does: "Starts the program /home/ubuntu/software/actionset_editor/main.py in the container. That program opens the control board's serial port itself."
+    stops_or_changes: "The robot's driver stops receiving while the window is open. Can move and release every servo, store servo offsets, and write or delete stored motions."
+    moves_robot: true
+    hazards: [servos-go-limp, serial-port-reset-lines]
+    page: "software/operations.md"
+    manual_says: {value: "Chapter 2, page 40: double-click the icon, or type cd software/actionset_editor && python3 main.py. Chapter 8, section 8.1.2: correct the offsets of the servos with it.", known_by: maker-document, evidence: ["source:maker-manual-chapter-2 page 40", "source:maker-manual-chapter-8 section 8.1.2"]}
+    note: "If the robot's driver runs, the program tells it to stop receiving about 5 s before the window opens: until the window is closed with Yes, ROS gets no gamepad, button, motion sensor or battery messages. If the program is killed or crashes, reception stays off."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/software/actionset_editor/actionset_editor.sh", "robot:/home/ubuntu/software/actionset_editor/servo_controller.py", "robot:/home/ubuntu/software/actionset_editor/main.py"]
+
+  - id: servo-tool-sh
+    name: "servo_tool.sh"
+    group: helper
+    path: "/home/ubuntu/software/servo_tool/servo_tool.sh"
+    runs_on: computer
+    started_by: "by hand"
+    purpose: "Opens the maker's program for setting up single servos."
+    what_it_does: "Starts the program /home/ubuntu/software/servo_tool/main.py in the container. That program opens the control board's serial port itself."
+    stops_or_changes: "The robot's driver stops receiving while the window is open. Can move a servo and change its ID, offset, position limits, voltage limits and temperature limit."
+    moves_robot: true
+    hazards: [servos-go-limp, serial-port-reset-lines, servo-id-write-reaches-all]
+    page: "software/operations.md"
+    note: "First a notice waits for OK. Then, if the robot's driver runs, the program tells it to stop receiving, about 5 s before the window opens: until the window is closed with Yes or its quit button, ROS gets no gamepad, button, motion sensor or battery messages. If the program is killed or crashes, reception stays off. A wrong ID or limit stays in the servo after power-off. The button Default writes to every connected servo at once."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/software/servo_tool/servo_tool.sh", "robot:/home/ubuntu/software/servo_tool/servo_controller.py", "robot:/home/ubuntu/software/servo_tool/main.py"]
+
+  - id: lab-tool-sh
+    name: "lab_tool.sh"
+    group: helper
+    path: "/home/ubuntu/software/lab_tool/lab_tool.sh"
+    runs_on: container
+    started_by: "by hand"
+    purpose: "Opens the maker's program for setting the color limits that the color recognition uses."
+    what_it_does: "Starts /home/ubuntu/software/lab_tool/main.py. If the camera's picture topics are not there, that program starts the camera's launch file itself and ends it again when it closes."
+    stops_or_changes: "/home/ubuntu/software/lab_tool/lab_config.yaml when saved."
+    moves_robot: false
+    hazards: "n/a"
+    page: "software/operations.md"
+    note: "It does not enter the container by itself, but needs ROS 2, so it has to be started in a shell in the container. Its own icon file names a folder that does not exist on this robot (/home/hiwonder)."
+    manual_says: {value: "Chapter 6, pages 2 and 3: stop the robot's programs, start the camera with ros2 launch peripherals depth_camera.launch.py, then type python3 ~/software/lab_tool/main.py in a second terminal.", known_by: maker-document, evidence: ["source:maker-manual-chapter-6 pages 2 and 3"]}
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/software/lab_tool/lab_tool.sh", "robot:/home/ubuntu/software/lab_tool/main.py"]
+
+  - id: collect-picture-sh
+    name: "collect_picture.sh"
+    group: helper
+    path: "/home/ubuntu/software/collect_picture/collect_picture.sh"
+    runs_on: container
+    started_by: "by hand"
+    purpose: "Opens the maker's program for saving camera pictures, for training a detector."
+    what_it_does: "Starts /home/ubuntu/software/collect_picture/main.py."
+    stops_or_changes: "Writes, and on request deletes, pictures in the folder JPEGImages inside a folder that you choose."
+    moves_robot: false
+    hazards: "n/a"
+    page: "software/operations.md"
+    note: "The folder was set to /home/ubuntu/my_data on the examined robot. While the program is open, other programs that show pictures with OpenCV may fail; only its exit button undoes that. It does not enter the container by itself, but needs ROS 2, so it has to be started in a shell in the container. Its own icon file names a folder that does not exist on this robot (/home/hiwonder)."
+    manual_says: {value: "Chapter 7, page 22: start the camera with ros2 launch peripherals depth_camera.launch.py, then type cd ~/software/collect_picture && python3 main.py.", known_by: maker-document, evidence: ["source:maker-manual-chapter-7 page 22"]}
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/software/collect_picture/collect_picture.sh", "robot:/home/ubuntu/software/collect_picture/main.py", "robot:/home/ubuntu/software/collect_picture/config.ini"]
+
+  - id: wifi-install-sh
+    name: "install.sh"
+    group: helper
+    path: "/home/ubuntu/wifi_manager/install.sh"
+    runs_on: computer
+    started_by: "by hand"
+    purpose: "Installs the maker's four network and button services."
+    what_it_does: "Copies the unit files of its folder to /etc/systemd/system, enables wifi, find_device, remote and button_scan, and starts them."
+    stops_or_changes: "Those four units; the network connection is set up anew."
+    moves_robot: false
+    hazards: "n/a"
+    page: "software/systemd-services.md"
+    note: "It copies with administrator rights, has systemd read its unit files again, enables the four units and starts them (start, not restart). It takes the unit files from the folder in which it is called, so change to its own folder first. Already done on the robot as shipped."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/wifi_manager/install.sh"]
+
+  - id: create-udev-rules-sh
+    name: "create_udev_rules.sh"
+    group: helper
+    path: "/home/ubuntu/ros2_ws/src/peripherals/scripts/create_udev_rules.sh"
+    runs_on: {value: computer, known_by: inferred, reason: "It writes to /etc/udev/rules.d and restarts the service udev; both take effect only outside the container.", evidence: ["source:maker-code src/peripherals/scripts/create_udev_rules.sh"]}
+    started_by: "by hand"
+    purpose: "Installs the maker's rules for stable device names."
+    what_it_does: "Copies all rule files of its folder to /etc/udev/rules.d and restarts udev."
+    stops_or_changes: "Rule files of the same names in /etc/udev/rules.d."
+    moves_robot: false
+    hazards: "n/a"
+    page: "software/configuration.md"
+    note: "It copies from the folder in which it is called, not from its own, then calls sudo service udev reload and sudo service udev restart. Do not run it on this robot without need: the lidar rule and the microphone rule beside it differ from the installed ones. Its lidar rule expects a USB adapter, so /dev/lidar would be missing afterward. A second copy in src/driver/ros_robot_controller/scripts installs another control board rule, one that does not make /dev/rrc."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/peripherals/scripts/create_udev_rules.sh"]
+
+  - id: set-default-device-sh
+    name: ".set_default_device.sh"
+    group: helper
+    path: "/home/ubuntu/ros2_ws/.set_default_device.sh"
+    runs_on: container
+    started_by: "nothing that was found; by hand"
+    purpose: "Meant to make a connected USB sound device the one that programs play to and record from."
+    what_it_does: "Chooses a USB sound device as PulseAudio's standard output, at 80 percent volume, and an input."
+    stops_or_changes: "PulseAudio's standard output, its volume and the standard input, for the desktop session."
+    moves_robot: false
+    hazards: "n/a"
+    page: "rebuild/helper-scripts-spare-files.md"
+    note: "It asks PulseAudio for its devices. Output: the first one in whose listing the word usb is followed by the words audio device. Input: a device with XFM-DP in its name (the six-microphone array) comes first, else the first input whose name holds the digit 0; the listening sides of outputs (names with .monitor) are left out. That second test is meant to find a USB audio device, but its pattern is written in a way that awk reads differently, so it can choose another input. It prints what it chose, or that it found none. That XFM-DP is the six-microphone array is inferred: the maker's recording program for the array asks for a sound card named XFMDPV0018. No USB sound device was connected on 2026-12-29."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/.set_default_device.sh inside the container", "source:maker-code src/xf_mic_asr_offline/include/record_param.h RECORD_DEVICE_NAME"]
+
+  - id: update-sh
+    name: ".update.sh"
+    group: helper
+    path: "/home/ubuntu/ros2_ws/.update.sh"
+    runs_on: container
+    started_by: "nothing that was found; by hand"
+    purpose: {value: "Upgrades every Ubuntu package and clears apt's store of downloads.", known_by: inferred, reason: "The file on the robot was not read. It has the name and the exact size, 131 bytes, of a script in the maker's public code for another robot, whose content this is.", evidence: ["source:maker-jetrover-code-ros2 ros2_ws/.update.sh", "robot:/home/ubuntu/ros2_ws/.update.sh inside the container, its size of 131 bytes"]}
+    what_it_does: {value: "Runs apt-get update, upgrade, autoremove, autoclean and clean, each with the option -y, which answers apt's questions with yes.", known_by: inferred, reason: "From the same public script.", evidence: ["source:maker-jetrover-code-ros2 ros2_ws/.update.sh"]}
+    stops_or_changes: {value: "Every package of the container for which a newer version is offered.", known_by: inferred, reason: "From the same public script.", evidence: ["source:maker-jetrover-code-ros2 ros2_ws/.update.sh"]}
+    moves_robot: {value: false, known_by: inferred, reason: "From the same public script.", evidence: ["source:maker-jetrover-code-ros2 ros2_ws/.update.sh"]}
+    hazards: "n/a"
+    page: "rebuild/helper-scripts-spare-files.md"
+    note: "Do not run it: the versions of ROS 2 and of the maker's compiled packages in the container fit each other, and an upgrade of all packages can break that."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/.update.sh inside the container"]
+
+  - id: workspace-expand-rootfs-sh
+    name: ".expand_rootfs.sh"
+    group: helper
+    path: "/home/ubuntu/ros2_ws/.expand_rootfs.sh"
+    runs_on: container
+    started_by: "nothing on the robot: the unit expand_rootfs.service calls the copy in /home/ubuntu/software; the unit of that name in src/bringup/scripts, which is not installed, would call this one"
+    purpose: {value: "By its name the same as the script of that name in /home/ubuntu/software: it makes the system partition fill the memory card.", known_by: inferred, reason: "Only its name, its size and its date are on record.", evidence: ["robot:/home/ubuntu/ros2_ws/.expand_rootfs.sh inside the container, its size of 1652 bytes"]}
+    what_it_does: {unknown: robot-on, note: "print the file; it has 1652 bytes, 160 fewer than the one in use"}
+    stops_or_changes: {unknown: robot-on, note: "print the file; it has 1652 bytes, 160 fewer than the one in use"}
+    moves_robot: {unknown: robot-on, note: "print the file; it has 1652 bytes, 160 fewer than the one in use"}
+    hazards: {unknown: robot-on, note: "print the file; it has 1652 bytes, 160 fewer than the one in use"}
+    page: "rebuild/helper-scripts-spare-files.md"
+    note: "By its name an older copy of the script of the same name in /home/ubuntu/software, which is the one the service uses. A rebuild does not need it."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/.expand_rootfs.sh inside the container"]
+
+  - id: command-file
+    name: "command"
+    group: helper
+    path: "/home/ubuntu/ros2_ws/command"
+    runs_on: container
+    started_by: "nothing; lines are copied from it by hand"
+    purpose: "The maker's list of the commands that build the workspace and start each program, to copy from."
+    what_it_does: "Nothing by itself: it is a text file of 9577 bytes without the right to be run, with headings in Chinese."
+    stops_or_changes: nothing
+    moves_robot: true
+    hazards: [launch-file-moves-robot]
+    page: "rebuild/helper-scripts-spare-files.md"
+    note: "Never run it as a script: its lines would stop the robot's programs, build the workspace and then start one program after the other, most of which move the robot. Two of its lines name launch files that the robot does not have: competition.launch.py of the package competition, and intelligent_kick.launch.py of the package example."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/command inside the container", "evidence/2026-12-29-computer-and-container/workspace-launch-files.txt"]
+
+  - id: bringup-slam-sh
+    name: "slam.sh (edition without a container)"
+    group: helper
+    path: "/home/ubuntu/ros2_ws/src/bringup/scripts/slam.sh"
+    runs_on: {value: computer, known_by: inferred, reason: "It stops a unit of systemd and opens a terminal window, neither of which the container has.", evidence: ["source:maker-code src/bringup/scripts/slam.sh"]}
+    started_by: "nothing on this robot; by hand, or by slam.desktop in the same folder"
+    purpose: "Starts map making on a robot whose ROS 2 runs without a container; it does not work on this one."
+    what_it_does: "Stops start_app_node.service, then starts mapping, and after 10 s the keyboard control, a view and the map saver, each in a tab."
+    stops_or_changes: "The service that starts the robot's programs."
+    moves_robot: true
+    hazards: [servos-go-limp, launch-file-moves-robot]
+    page: "rebuild/helper-scripts-spare-files.md"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/bringup/scripts/slam.sh"]
+
+  - id: bringup-navigation-sh
+    name: "navigation.sh (edition without a container)"
+    group: helper
+    path: "/home/ubuntu/ros2_ws/src/bringup/scripts/navigation.sh"
+    runs_on: {value: computer, known_by: inferred, reason: "It stops a unit of systemd and opens a terminal window, neither of which the container has.", evidence: ["source:maker-code src/bringup/scripts/navigation.sh"]}
+    started_by: "nothing on this robot; by hand, or by navigation.desktop in the same folder"
+    purpose: "Starts navigation on a robot whose ROS 2 runs without a container; it does not work on this one."
+    what_it_does: "Stops start_app_node.service and after 10 s opens a view; at the same time it starts navigation on the map map_01 in a second tab, without waiting for the stop."
+    stops_or_changes: "The service that starts the robot's programs."
+    moves_robot: true
+    hazards: [servos-go-limp, launch-file-moves-robot]
+    page: "rebuild/helper-scripts-spare-files.md"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/bringup/scripts/navigation.sh"]
+
+  - id: driver-create-udev-rules-sh
+    name: "create_udev_rules.sh (driver's folder)"
+    group: helper
+    path: "/home/ubuntu/ros2_ws/src/driver/ros_robot_controller/scripts/create_udev_rules.sh"
+    runs_on: {value: computer, known_by: inferred, reason: "It writes to /etc/udev/rules.d and restarts the service udev; both take effect only outside the container.", evidence: ["robot:/home/ubuntu/ros2_ws/src/driver/ros_robot_controller/scripts/create_udev_rules.sh"]}
+    started_by: "by hand"
+    purpose: "The same script as the one of that name in src/peripherals/scripts, beside another rule for the control board."
+    what_it_does: "Copies the rule files of the folder in which it is called to /etc/udev/rules.d and restarts udev."
+    stops_or_changes: "/etc/udev/rules.d/99-ttyACM0.rules: the installed rule would be replaced by one that does not make the name /dev/rrc."
+    moves_robot: false
+    hazards: "n/a"
+    page: "rebuild/helper-scripts.md"
+    note: "Do not run it on this robot: without /dev/rrc the robot's driver does not find the control board at the next start."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/driver/ros_robot_controller/scripts/create_udev_rules.sh", "robot:/home/ubuntu/ros2_ws/src/driver/ros_robot_controller/scripts/99-ttyACM0.rules"]
+
+  - id: ui2py
+    name: "ui2py"
+    group: helper
+    path: "/home/ubuntu/software/<tool>/ui2py, in actionset_editor, collect_picture, lab_tool, servo_tool and tool"
+    runs_on: {value: container, known_by: inferred, reason: "The windows made from it run in the container.", evidence: ["robot:/home/ubuntu/software/tool/ui2py"]}
+    started_by: "by hand, after a change to a tool's window"
+    purpose: "Turns the drawing of a tool's window into Python."
+    what_it_does: "One command: pyuic5 writes ui.py from ui.ui; in actionset_editor Ui.py from Ui.ui."
+    stops_or_changes: "ui.py (Ui.py) in the folder in which it is called; changes made there by hand are lost."
+    moves_robot: false
+    hazards: "n/a"
+    page: "rebuild/helper-scripts.md"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/software/tool/ui2py", "robot:/home/ubuntu/software/actionset_editor/ui2py"]
+
+  - id: qrc2py
+    name: "qrc2py"
+    group: helper
+    path: "/home/ubuntu/software/<tool>/qrc2py, in the same five folders"
+    runs_on: {value: container, known_by: inferred, reason: "The windows made from it run in the container.", evidence: ["robot:/home/ubuntu/software/tool/qrc2py"]}
+    started_by: "by hand, after a change to a tool's pictures"
+    purpose: "Packs the pictures of a tool's window into Python."
+    what_it_does: "One command: pyrcc5 writes resource_rc.py from resource.qrc."
+    stops_or_changes: "resource_rc.py in the folder in which it is called."
+    moves_robot: false
+    hazards: "n/a"
+    page: "rebuild/helper-scripts.md"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/software/tool/qrc2py"]

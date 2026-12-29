@@ -1,0 +1,16 @@
+# Timers
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: systemctl list-timers --all --no-pager
+# Cleaned as CONTRIBUTING.md says.
+
+NEXT                         LEFT          LAST                         PASSED       UNIT                         ACTIVATES
+Tue 2026-12-29 09:01:33 HKT  45min left    Tue 2026-12-29 08:02:38 HKT  13min ago    anacron.timer                anacron.service
+Tue 2026-12-29 10:39:30 HKT  2h 23min left Tue 2026-12-29 02:54:40 HKT  5h 21min ago motd-news.timer              motd-news.service
+Tue 2026-12-29 18:21:50 HKT  10h left      Tue 2026-12-29 06:00:45 HKT  2h 15min ago apt-daily.timer              apt-daily.service
+Wed 2026-12-30 05:36:23 HKT  21h left      Tue 2026-12-29 05:36:23 HKT  2h 39min ago systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+Wed 2026-12-30 06:08:47 HKT  21h left      Tue 2026-12-29 06:29:25 HKT  1h 46min ago apt-daily-upgrade.timer      apt-daily-upgrade.service
+Mon 2027-01-04 00:00:00 HKT  5 days left   Mon 2026-12-28 09:27:59 HKT  22h ago      fstrim.timer                 fstrim.service
+n/a                          n/a           n/a                          n/a          snapd.snap-repair.timer      snapd.snap-repair.service
+n/a                          n/a           n/a                          n/a          ua-timer.timer               ua-timer.service
+
+8 timers listed.

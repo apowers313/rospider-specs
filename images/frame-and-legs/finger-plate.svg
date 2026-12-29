@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 659" width="900" height="659" font-family="sans-serif" font-size="13">
+<title>Finger plate: flat faces and cross-sections</title>
+<desc>Measured from the shapes in the maker's robot model (Hiwonder/ROSpider, MIT License), not from a real part. Every panel is a map of two coordinates in millimeters of the frame l_out_link. The path data inside each panel is in millimeters.</desc>
+<rect width="900" height="659" fill="#ffffff"/>
+<text x="14" y="24" font-size="17" font-weight="bold" fill="#111111">Finger plate, 3 mm thick, coordinates of l_out_link in mm</text>
+<text x="14" y="56" font-weight="bold" fill="#111111">Face 1: x = 3.00</text><text x="14" y="72" font-size="12" fill="#444444">right = y, up = z</text>
+<g transform="translate(82.00 279.68) scale(12.0000 -12.0000)"><path d="M 4.38 -20.90 L -2.82 -1.03 A 2.99 2.99 0 0 0 -3.00 -0.04 A 3.00 3.00 0 0 0 -2.60 1.49 A 3.03 3.03 0 0 1 -2.10 3.16 L -2.10 12.72 A 3.42 3.42 0 0 0 4.74 12.72 L 4.74 3.93 A 10.00 10.00 0 0 1 5.11 1.24 L 5.33 0.55 L 5.71 -0.37 L 13.51 -16.83 A 5.00 5.00 0 1 0 4.38 -20.90 Z M 7.40 -18.98 A 1.60 1.60 0 1 1 10.60 -18.98 A 1.60 1.60 0 1 1 7.40 -18.98 Z M 0.32 8.18 A 1.00 1.00 0 1 1 2.32 8.18 A 1.00 1.00 0 1 1 0.32 8.18 Z M 0.32 12.72 A 1.00 1.00 0 1 1 2.32 12.72 A 1.00 1.00 0 1 1 0.32 12.72 Z M -1.60 0.00 A 1.60 1.60 0 1 1 1.60 0.00 A 1.60 1.60 0 1 1 -1.60 0.00 Z" fill="#dde3ea" fill-rule="evenodd" stroke="#1a1a1a" stroke-width="0.092"/></g>
+<line x1="82.0" x2="82.0" y1="80.0" y2="573.3" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<line y1="279.7" y2="279.7" x1="40.0" x2="255.6" stroke="#b03030" stroke-width="0.7" stroke-dasharray="8 3 2 3"/>
+<g font-size="12" fill="#203a70"><text x="46.0" y="587.3">-3.00</text><text x="249.6" y="587.3" text-anchor="end">13.97</text><text x="255.6" y="567.3">-23.97</text><text x="255.6" y="96.0">16.14</text></g>
+<text x="190.0" y="511.4" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+<text x="97.8" y="185.5" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+<text x="97.8" y="131.0" font-size="12" text-anchor="middle" fill="#8a1f1f">B</text>
+<text x="82.0" y="283.7" font-size="12" text-anchor="middle" fill="#8a1f1f">A</text>
+</svg>

@@ -1,0 +1,595 @@
+about: One record per thing that has to be bought, made or written to build the robot from nothing, with what a replacement must keep.
+complete: false
+require: [origin]
+fields:
+  part: {type: string, required: true, meaning: "What it is, in plain words."}
+  group: {type: string, required: true, values: [boards, servos, sensors, power, mechanics, cables, fasteners, accessories, programs], meaning: "Which table of the bill of materials it belongs to."}
+  quantity: {type: string, required: true, meaning: "How many one robot needs, for the kit that was examined unless the note says otherwise."}
+  get_by: {type: string, required: true, label: Get it by, values: [buying, making, writing, buying or making, buying or writing], meaning: "buying: a catalog product. making: no such product exists, or the maker does not sell it alone. writing: a program."}
+  specification: {type: string, required: true, meaning: "What to order or make: type, size, rating."}
+  must_keep: {type: string, required: true, label: What a replacement must keep, meaning: "The properties that the rest of the robot depends on. Anything else may differ."}
+  page: {type: string, required: true, ref: page, meaning: "The page that describes the part."}
+records:
+  - id: control-board
+    part: Control board
+    group: boards
+    quantity: "1"
+    get_by: making
+    specification: "Board of 99.5 x 77 mm with parts on both faces (the number of copper layers is not known), an STM32F407VET6, a QMI8658 motion sensor, a CH9102F USB serial chip, two step-down converters and ten servo sockets, after the maker's schematic V1.0."
+    must_keep: "The serial packets at 1000000 baud, the USB numbers 1a86:55d4, the direction of the motion sensor's axes in the robot, battery voltage on the servo sockets and 5 V with at least 5 A for the computer."
+    page: hardware/control-board.md
+    note: "The maker publishes the schematic, but no board layout and no list of parts. This spec's own list to order from is at the end of the page rebuild/control-board-nets-and-parts.md. Whether the maker sells the board alone has not been asked."
+    origin: maker-custom
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheets 1 and 2"]
+
+  - id: computer-module
+    part: Computer module
+    group: boards
+    quantity: "1"
+    get_by: buying
+    specification: "NVIDIA Jetson Nano P3448-0002, 4 GB memory, 16 GB built-in storage, with its heat sink."
+    must_keep: "A 64-bit ARM processor, because the container and its closed libraries are built for it; 4 GB of memory; the 40-pin header functions of the carrier."
+    page: hardware/computer.md
+    note: "The maker's installation pictures show NVIDIA's developer kit instead, whose card slot is on the module. A robot of that kind was not examined. Make sure that a heat sink made for this module comes with it, because a module can be sold bare. The one in the maker's assembly pictures is black, has fins along its length and stays below the top plate; its type and height are not known. Measure yours before you make the posts: module, carrier, heat sink and their posts share 36.7 mm between black plate and top plate, and the top plate is cut open above the heat sink. Whether a fan sits on the original is not known either: the assembly pictures show the heat sink bare, another drawing in the manual shows a fan. Begin without one and watch the temperatures."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/board-release.txt TNSPEC", "evidence/2026-12-29-computer-and-container/memory.txt"]
+
+  - id: computer-carrier
+    part: Carrier board under the computer module
+    group: boards
+    quantity: "1"
+    get_by: buying
+    specification: "Carrier for the Jetson Nano module in the outline of NVIDIA's P3449-B01, with a 40-pin header, four USB sockets, a round 5 V socket, a slot for a radio card and, for the module with built-in storage, a memory card slot of its own."
+    must_keep: "The 40-pin header with serial port, I2C and signal pins in NVIDIA's places; the card slot on the controller SDMMC3, if the robot is to run from a card as the original does; a USB socket for the camera and one for the control board."
+    page: hardware/computer.md
+    note: "The one on the examined robot has not been identified. A carrier of the same description is sold by Waveshare under the name JETSON-NANO-DEV-KIT; nothing shows that the robot has that one. Whatever you choose, read its round socket (size and polarity), its hole pattern and its detect pin of the card slot from its own documents before you make the supply cable, the black plate and the device tree. The black plate of the original is drilled for a hole pattern of 86.0 x 58.0 mm."
+    origin: unknown
+    known_by: inferred
+    reason: "The running system uses a card slot on the module's third card controller, which leads to the carrier, while NVIDIA's own carrier has no slot."
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt rows mmcblk0 and mmcblk1", "source:waveshare-jetson-nano-dev-kit-documentation"]
+
+  - id: expansion-board
+    part: Expansion board on the 40-pin header
+    group: boards
+    quantity: "1"
+    get_by: making
+    specification: "Small board with a 40-way socket, two push buttons on header pins 22 and 7, a light on pin 18, all three active low, and a four-way socket with 5 V, ground, RX and TX for the lidar."
+    must_keep: "Those five signal pins and their levels. The four white sockets for added devices can be left out."
+    page: hardware/expansion-board.md
+    note: "No schematic of it is public. The maker uses the same board, printed JetsonAdapter V1.0, on other robots. For your own, any small P-channel MOSFET for logic levels drives the light, and a 40-way socket 8.5 mm high, pushed home, puts the board's underside about 11 mm over the computer's carrier board; in the maker's side view the original stands about 14 mm over it, not pushed fully home (inferred). Both heights work. The spacers follow the one you choose."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/wifi_manager/button_scan.py, the pin numbers", "robot:/home/ubuntu/wifi_manager/wifi.py, the pin of the light"]
+
+  - id: radio-card
+    part: Wi-Fi and Bluetooth card
+    group: boards
+    quantity: "1"
+    get_by: buying
+    specification: "Card with the chip Realtek RTL8822CE for an M.2 Key E slot, with two antennas."
+    must_keep: "A chip that the kernel 4.9 of the computer has a driver for and that can open a hotspot. The band is your choice."
+    page: hardware/computer.md
+    note: "Any card with this chip will do; which one the robot has, and the plugs of its antennas, have not been seen. Buy card, leads and antennas together, so that their plugs fit."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/pci.txt 01:00.0"]
+
+  - id: memory-card
+    part: Memory card
+    group: boards
+    quantity: "1"
+    get_by: buying
+    specification: "SD or microSD card, 64 GB, to fit the slot of the carrier."
+    must_keep: "At least 64 GB: about 50 GiB are in use on the examined robot."
+    page: software/storage-and-boot.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt row mmcblk1"]
+
+  - id: servo-hx-35h
+    part: Bus servo HX-35H
+    group: servos
+    quantity: "19"
+    get_by: buying
+    specification: "Hiwonder HX-35H: 9 to 12.6 V, 3.43 N m at stall, shafts at the front and at the back, two 5264 sockets. For all 18 leg joints and servo 20 of the arm."
+    must_keep: "The bus protocol at 115200 baud, 1000 counts over 240 degrees, the sense of rotation, the housing and its screw holes."
+    page: hardware/servos.md
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "The maker names the three models for the robot; which one sits where follows from the housings in its robot model. No label on the examined robot has been read."
+    evidence: ["source:maker-manual-chapter-1 section 1.8.2.7", "source:maker-code src/simulations/rospider_description/meshes", "source:maker-hx-35h-3d-model"]
+
+  - id: servo-hts-20h
+    part: Bus servo HTS-20H
+    group: servos
+    quantity: "1"
+    get_by: buying
+    specification: "Hiwonder HTS-20H: 9 to 12.6 V, 1.96 N m at stall, one shaft, ears for screws, PH2.0 sockets. For servo 19 under the arm's turntable."
+    must_keep: "As the HX-35H, and the ears by which it is fixed in the body."
+    page: hardware/servos.md
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "The one housing of this shape in the maker's robot model sits under the turntable. No label has been read."
+    evidence: ["source:maker-manual-chapter-1 section 1.8.2.7", "source:maker-hts-20h-3d-model"]
+
+  - id: servo-hx-12h
+    part: Bus servo HX-12H
+    group: servos
+    quantity: "4"
+    get_by: buying
+    specification: "Hiwonder HX-12H, the version for 9 to 12.6 V: 1.18 N m at stall, shafts at the front and at the back. For servos 21 to 24 of the arm."
+    must_keep: "As the HX-35H. Ask for the supply voltage before ordering: the shop page describes a version for 6 to 8.4 V, which this robot would destroy."
+    page: hardware/servos.md
+    note: "Its sockets are 5264 by the manual and PH2.0 by the shop page. Look at the servo that you got before you order the last four cables of the arm."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Housings of this size in the maker's robot model, and the other temperature limit and voltage steps that servos 21 to 24 reported."
+    evidence: ["source:maker-manual-chapter-1 section 1.8.2.7", "source:maker-hx-12h-3d-model", "pending: reading of 2026-12-28, control-board.json, bus_servos"]
+
+  - id: servo-horns
+    part: Servo horns
+    group: servos
+    quantity: "45, by the robot model"
+    get_by: buying
+    specification: "Round horns, 19 to 20 mm across, with screw holes on a circle of 14 mm: one on the driven shaft of each servo, one on the free shaft of each HX-35H and of servos 21 and 22. The sizes are in the note."
+    must_keep: "The spline of the servo, the hole circle and the thickness, which sets the width of the brackets."
+    page: hardware/servos.md
+    note: "Diameter and thickness in the robot model. Hips and servo 20: 19.0 x 5.5 mm driven, 20.0 x 5.8 mm free. Upper and lower legs: 19.5 x 5.0 mm driven, 19.5 x 3.5 mm free. Servos 21 and 22: 19.0 x 5.5 mm driven, 19.4 x 4.5 mm free. Servos 19, 23 and 24: one driven horn. Counted in the maker's meshes: 12 at the hips, 24 at the other leg joints, 9 in the arm and gripper. The 24 thin ones of the upper and lower legs are in no shop package that was found: turn them, or use the horns that come with the HX-35H and make the leg forks as wide as one servo with both horns measures. That is 39.0 to 41.0 mm by three figures that do not agree, in place of 38.1 mm; see rebuild/servo-setup.md. The horn of servo 19 must be ordered apart from its servo: article 21100041 on the product page of the HTS-20H, one horn with four holes and five screws."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Read as separate round bodies in the meshes of the maker's robot model; the article number stands in the data of the product page."
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes", "source:maker-hts-20h-product-page"]
+
+  - id: lidar
+    part: Lidar
+    group: sensors
+    quantity: "1"
+    get_by: buying
+    specification: "LDROBOT LD19 by the maker's manual, STL-19P by its product page; the scans of the examined robot fit the STL-19P better. Order one whose housing has no ears for screws: the four holes of the deck fit no other."
+    must_keep: "The 47-byte packets at 230400 baud, 3.3 V signals, about 10 turns a second, and a housing of 38.6 x 38.6 mm without ears."
+    page: hardware/lidar.md
+    note: "Without ears are known the LD19, for which no order number was found, so ask the seller, and LDROBOT's LD06, whose shape the maker's robot model draws. The LD06 runs with the same driver and the same settings; the driver's product name can stay LDLiDAR_LD19. If the seller has no STL-19P without ears, order the LD06, the one that is sold by its name. Which one the examined robot carries has not been read off its label."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-manual section 1.8.2.4", "source:maker-product-page section \"Specifications\""]
+
+  - id: depth-camera
+    part: Depth camera with its bracket
+    group: sensors
+    quantity: "1"
+    get_by: buying
+    specification: "Deptrum Aurora 930, sold by Hiwonder as Aurora930 Pro; the bracket is the maker's."
+    must_keep: "The USB numbers 3251:1930, because the closed driver library looks for them, and the two screw holes in the rear, 45.0 mm apart, to which the bracket is fastened."
+    page: hardware/depth-camera.md
+    note: "The Starter kit has a color camera without depth instead."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/usb-devices.txt product Aurora 930"]
+
+  - id: display
+    part: Display
+    group: sensors
+    quantity: "1"
+    get_by: buying
+    specification: "OLED module of 128 x 32 dots with an SSD1306 chip, I2C, address 0x3C, supply 5 V. The maker's own has the order number 21090039."
+    must_keep: "Chip type, size and address, unless the firmware is written for another. Its I2C lines must not pull up to 5 V."
+    page: hardware/display-and-controls.md
+    origin: unknown
+    known_by: inferred
+    reason: "The published firmware file starts a display of this kind, and the maker sells one of the size drawn in its robot model; the module itself has not been looked at."
+    evidence: ["source:maker-control-board-firmware address 0x08019538", "source:maker-oled-module-product-page"]
+
+  - id: battery
+    part: Battery pack
+    group: power
+    quantity: "1"
+    get_by: buying
+    specification: "Three lithium cells in a row, 11.1 V, able to give 15 A without a break by the data sheet of the cells and to be charged with 2 A, up to about 3500 mAh in round cells, with its plug fitted and a protection circuit that watches every single cell, stops an overcharge, trips at 20 to 30 A and cuts off at 7.5 to 8.4 V; most simply three round cells of 18 mm diameter side by side."
+    must_keep: "At most 12.6 V when full; at most 71 x 63 x 27 mm without leads and plug, the room under the body's bottom cover."
+    page: hardware/power.md
+    note: "The maker states 6000 mAh and 10 A; a pack of that capacity made of round cells does not go into the room, a flat one might. The protection circuit and its limits are this spec's advice: the control board has no fuse, and the 15 A fuse in the battery lead ends a lasting overload that the pack lets pass. The pack in the maker's wiring video is labeled 3500 mAh, 5C, has three round cells and measures about 70 x 57 x 19 mm; its plug is described on rebuild/wiring-harness.md."
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-product-page section \"Specifications\"", "source:maker-forum-topic-348"]
+
+  - id: charger
+    part: Charger
+    group: power
+    quantity: "1"
+    get_by: buying
+    specification: "Lithium charger for three cells, 12.6 V, 2 A, round plug 5.5 x 2.5 mm, plus in the middle."
+    must_keep: "All of it, and the charger must end the charge by itself: nothing on the control board does."
+    page: hardware/power.md
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: body
+    part: Body
+    group: mechanics
+    quantity: "1"
+    get_by: making
+    specification: "Shell of anodized aluminum sheet, 223 x 167 x 119 mm, that holds six hip servos, the turntable servo, the boards, the battery and the lidar, with a top plate and a bottom cover."
+    must_keep: "The places of the seven servo axes and of the lidar; room for the stack of boards and for the battery."
+    page: hardware/mechanical.md
+    note: "The maker publishes only the surface meshes of its robot model, no drawing of a plate."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: leg-parts
+    part: Leg brackets
+    group: mechanics
+    quantity: "6 sets of 3"
+    get_by: making
+    specification: "Hip bracket, upper leg and lower leg with foot, of aluminum sheet; every sheet part is the same on all six legs, only the servo turns its driven side to the front."
+    must_keep: "45.0, 77.1 and 124.6 mm between the axes and to the foot tip, and the right angle between the two leg servos at count 500."
+    page: hardware/mechanical.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro"]
+
+  - id: arm-parts
+    part: Arm brackets, turntable and gripper
+    group: mechanics
+    quantity: "1 set"
+    get_by: making
+    specification: "Turntable, four links and a gripper with two geared jaws; a bracket on the last link before the wrist carries the camera."
+    must_keep: "43.0, 80.0, 80.6 and 49.6 mm between the axes, and a gripper that is 2 to 3 cm open at count 500."
+    page: hardware/mechanical.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/arm.urdf.xacro", "source:maker-manual-chapter-8 section 8.1.1"]
+
+  - id: sheet-metal
+    part: Sheet metal for all plates and brackets
+    group: mechanics
+    quantity: "about 0.3 square meters of 1.5 mm; 0.02 of 1.0 mm; 0.01 each of 2.0 and 3.0 mm"
+    get_by: buying
+    specification: "Aluminum that can be bent, for 33 kinds of sheet part, 74 pieces in all; the 3.0 mm for the links of the gripper. The pieces are listed one by one on the pages with their drawings."
+    must_keep: "The thickness, because the forks are measured between the inner faces and the screws are short."
+    page: rebuild/frame-and-legs.md
+    note: "The areas include waste and are estimated from the drawings. The maker names an anodized aluminum alloy, but not which."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Thickness and number of the parts read in the meshes of the maker's robot model."
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes"]
+
+  - id: turntable-bearing
+    part: Ball bearing of the turntable
+    group: mechanics
+    quantity: "1"
+    get_by: buying
+    specification: "Thin ball bearing, 45 mm inside, 55 mm outside, 6 mm high; this size is sold under the number 6709."
+    must_keep: "All three sizes. It carries the whole arm."
+    page: rebuild/frame-body-parts.md
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Drawn as a body of its own in the maker's robot model; the number follows from the size and was not read on the part."
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: leg-rivets
+    part: Push rivets of the upper leg covers
+    group: mechanics
+    quantity: "24"
+    get_by: buying
+    specification: "For holes of 3.2 mm and 3.0 mm of metal, head about 6 mm; four on each leg."
+    must_keep: "The hole size. Screws with nuts serve as well if they clear the servo."
+    page: rebuild/frame-leg-parts.md
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Drawn as separate bodies of two parts each in the maker's robot model."
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]
+
+  - id: foot-domes
+    part: Foot tips
+    group: mechanics
+    quantity: "6"
+    get_by: buying or making
+    specification: "Half balls of rubber, 18 mm in diameter, one on each foot."
+    must_keep: "The height, which is part of the 124.6 mm from the knee axis to the tip, and grip: the walk depends on it."
+    page: rebuild/frame-leg-parts.md
+    note: "The maker states no material, and how the tip is fastened is not known. A half ball of rubber with an M3 screw molded into its back fits the drawn hole of 3.6 mm (a proposal). Judge the rubber by its result: the robot must go 56 to 57 mm with a step of the setting stride 40 on a hard floor, as on rebuild/acceptance-tests.md."
+    origin: unknown
+    known_by: inferred
+    reason: "Shape and size from the maker's robot model."
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL"]
+
+  - id: finger-tips
+    part: Finger tips of the gripper
+    group: mechanics
+    quantity: "2"
+    get_by: making
+    specification: "Toothed jaws of 9.0 x 11.7 x 21.5 mm, solid, with a pocket for the two finger plates and two cross holes of 2 mm; left and right are the same part."
+    must_keep: "The pocket and the face that touches the object, which sets the gap between the jaws."
+    page: rebuild/frame-arm-parts.md
+    note: "The material is not known. A flexible plastic from a 3-D printer will do (a proposal)."
+    origin: unknown
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/gripper/l_out_link.STL"]
+
+  - id: board-plates
+    part: Black plate under the computer, and antenna plate
+    group: mechanics
+    quantity: "1 each"
+    get_by: making
+    specification: "Plate of about 94 x 76 mm with two windows and two hole patterns of 86.0 x 58.0 mm; narrow strip with two M2.5 holes 58 mm apart for the antennas."
+    must_keep: "Both hole patterns, room for the plugs of the control board below, and no metal around the antennas."
+    page: rebuild/frame-body-parts.md
+    note: "The robot model lacks both. The sizes were read off pictures, within 2 to 3 mm. The thickness of the black plate is not known: take 2 mm (a proposal), and count it in the height of the stack. The shape of the strip cannot be seen, so make it to fit your antennas."
+    origin: maker-custom
+    known_by: maker-document
+    evidence: ["source:maker-control-board-installation-guide page 3", "source:maker-manual-chapter-1 page 10"]
+
+  - id: servo-19-posts
+    part: Posts under the turntable servo
+    group: fasteners
+    quantity: "4"
+    get_by: buying or making
+    specification: "Posts 19.6 mm high for the holes of 4.3 mm in the deck; the ears of servo 19, with open slots 4.5 mm wide, lie on them. In the maker's pictures they are six-sided brass standoffs with silver screws from above."
+    must_keep: "The height, which sets the turntable's place: too high a post lifts the inner ring of the bearing and strains it. And the width: the two rear posts stand in the cut of the control board's front edge, so they may be 6 mm wide at most, with a flat side toward the board."
+    page: rebuild/frame-body-parts.md
+    note: "The gap in the robot model is 19.9 mm, but there the horn of servo 19 reaches 0.3 mm into the turntable disc, which no real part can do. So the posts are 0.3 mm shorter (worked out, not tried); measure your horn on its servo first. From the middle of each rear post to the edge of the control board are 3.3 to 3.5 mm, worked out from places that are good to about 1 mm. The usual six-sided M4 post, 7 mm across its flats, would touch the board. Six-sided M3 posts of 5.5 mm, with washers over the holes, stay clear (a proposal); on a board of your own you can also make the cut deeper."
+    origin: unknown
+    known_by: inferred
+    reason: "The robot model leaves a gap between the deck and the ears of the servo, over four holes, and draws nothing in it."
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: display-fixing
+    part: Window and screws of the display
+    group: fasteners
+    quantity: "1 window, 2 spacers, 2 screws, 2 nuts"
+    get_by: buying or making
+    specification: "Clear plate 37.7 x 21.2 x 2 mm, two spacers 2 mm thick and 6 mm wide, two M4 x 12 screws with nuts."
+    must_keep: "The two holes, 16 mm apart, that front panel, window and display share. The spacers must clear the display's glass."
+    note: "The robot model draws the spacers 7 mm wide, but such a one overlaps the drawn glass by 0.2 mm. The length of the screws follows from the drawn stack of 10.5 mm."
+    page: rebuild/small-devices-integration.md
+    origin: unknown
+    known_by: inferred
+    reason: "Shapes and holes in the maker's robot model; M4 follows from the holes of 4.1 mm and the size of the nuts."
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: servo-cables
+    part: Servo cables
+    group: cables
+    quantity: "24"
+    get_by: buying
+    specification: "Three wires, straight; plugs 5264 at the HX-35H and PH2.0 at the HTS-20H; 160 and 200 mm are the lengths of the maker's spares."
+    must_keep: "Ground, supply, signal in this order at both ends, and a wire that carries 3 A for each stalled servo behind it."
+    page: hardware/wiring.md
+    note: "24, because every servo has exactly one cable that comes from the board or from the servo before it. AWG 22 between two 5264 plugs is this spec's advice, since their maker allows 3 A with it; a cable with a PH2.0 plug takes AWG 24 at most. Which plug the HX-12H and the sockets of the control board have, and the original lengths, have not been read."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "The number follows from one bus with a chain; the plugs and lengths are those the maker names for its servos and spare cables."
+    evidence: ["source:maker-schematic sheet 2, servo sockets", "source:maker-servo-wire-specification page 1", "source:molex-5264-product-specification page 2", "source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: computer-supply-cable
+    part: Supply cable of the computer
+    group: cables
+    quantity: "1"
+    get_by: buying or making
+    specification: "USB-C plug to a round plug for the carrier's 5 V socket, both angled, 250 mm. NVIDIA's carrier takes 5.5 x 2.1 mm, plus in the middle."
+    must_keep: "5 A; no chip in the USB-C plug that asks for a higher voltage; the polarity of the carrier in use, measured at its socket before the cable is made or plugged in."
+    page: hardware/wiring.md
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-control-board-installation-guide page 3", "source:nvidia-jetson-nano-developer-kit-user-guide page 3"]
+
+  - id: control-board-data-cable
+    part: Data cable of the control board
+    group: cables
+    quantity: "1"
+    get_by: buying
+    specification: "USB-A to USB-C, USB 2.0, with data lines, both plugs angled, about 220 mm long; the original has a ferrite sleeve near the USB-A plug."
+    must_keep: "Data lines; many charging cables have none."
+    page: hardware/wiring.md
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-control-board-installation-guide page 3"]
+
+  - id: camera-cable
+    part: Cable of the depth camera
+    group: cables
+    quantity: "1"
+    get_by: buying
+    specification: "USB-A to the camera's socket, 550 mm, soft enough to follow the arm."
+    must_keep: "The length: it has to reach the camera in every pose of the arm."
+    page: hardware/depth-camera.md
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2"]
+
+  - id: lidar-cable
+    part: Cable of the lidar
+    group: cables
+    quantity: "1"
+    get_by: buying or making
+    specification: "Four-way ZH plug, 1.5 mm, at the lidar, and by its shape the same at the expansion board; 250 mm (advice); 5 V, ground and data are needed."
+    must_keep: "Go by the names of the contacts, not their order: the two sockets are not laid out alike. The lidar's Tx goes to the contact that leads to pin 10 of the computer's header."
+    page: hardware/lidar.md
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual section 1.8.2.4"]
+
+  - id: display-cable
+    part: Cable of the display
+    group: cables
+    quantity: "1"
+    get_by: buying or making
+    specification: "Four wires: 5 V, ground, SDA, SCL; 200 to 250 mm."
+    must_keep: "It ends in the header P02, the one whose bus the firmware uses."
+    page: hardware/display-and-controls.md
+    note: "The maker's display module is sold with a four-wire cable that has the same white plug at both ends. Its length is not stated, so check that it reaches."
+    origin: unknown
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, P02"]
+
+  - id: battery-lead
+    part: Battery lead
+    group: cables
+    quantity: "1"
+    get_by: making
+    specification: "Red and black wire from a plug for the pack to the screw terminal J8 of the control board; add a fuse of 15 A near the pack."
+    must_keep: "Red to the screw next to the charger jack (plus); a wire for 15 A or more, AWG 16 or thicker."
+    page: hardware/wiring.md
+    note: "The fuse and the gauge are this spec's advice, and a fuse that blows makes the robot drop; no fuse was found in the original's drawing, and its wire has not been measured."
+    origin: unknown
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.3.2.2, photograph of the lights"]
+
+  - id: harness-small-parts
+    part: Small parts for the cables
+    group: cables
+    quantity: "1 set"
+    get_by: buying
+    specification: "One pair of plugs for the battery, two contacts, keyed, for 15 A or more; one fuse of 15 A, for example a mini blade fuse, with an in-line holder, for 32 V or more; two ferrules for J8; edge guard or sleeve for wires that pass sheet metal; two or more cable ties 2.5 mm wide."
+    must_keep: "The rating of 15 A of plugs, holder and wire. The plug need not fit an original pack."
+    page: rebuild/wiring-harness.md
+    note: "All but the ties are this spec's advice. The plug of the maker's pack is a small black one with a clip that was not identified."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "The fuse is this spec's addition, and the ratings follow from it; ties are seen on the arm in the maker's videos."
+    evidence: ["source:maker-assembly-videos video 2 at 0:12 to 0:40", "source:maker-schematic sheet 2, power input"]
+
+  - id: screws-named
+    part: Screws named by the maker
+    group: fasteners
+    quantity: "12 M3 x 6, 4 M2.5, 2 for the bottom cover"
+    get_by: buying
+    specification: "Black M3 x 6: four for the top plate, four for the arm, four for the camera and its bracket. M2.5 screws: two for the computer, two for the antenna plate. The size of the bottom cover's two is not named."
+    must_keep: "The thread and the length, so that no screw reaches a board or a battery cell."
+    page: hardware/mechanical.md
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.2.1"]
+
+  - id: standoffs-named
+    part: Standoffs named by the maker
+    group: fasteners
+    quantity: "2"
+    get_by: buying
+    specification: "M2.5 standoffs of copper alloy with one threaded end. They hold the rear edge of the computer, 58 mm apart, and carry the antenna plate."
+    must_keep: "The thread, which goes through the holes of the computer's carrier board, and enough height for the antenna plate to clear the parts below it."
+    page: hardware/mechanical.md
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.2.1.1", "source:maker-control-board-installation-guide pages 3 and 4"]
+
+  - id: standoffs-between-boards
+    part: Standoffs between the boards
+    group: fasteners
+    quantity: "4 short, 4 long, 4 short"
+    get_by: buying
+    specification: "From below: four of about 6 mm between deck and control board; four of about 18 mm, six-sided and of brass, between deck and black plate; four of about 8 mm between that plate and the computer."
+    must_keep: "The stack from the deck to the top plate stays under 57.7 mm, and the plugs of the control board have room. The two front long ones pass through a hole of 7.3 mm and a cut-out of the control board, so they may be 6 mm wide at most from corner to corner."
+    page: rebuild/frame-body-parts.md
+    note: "The long ones were read off a picture whose camera was computed, within about 2 mm, the short ones under the computer within 4 mm. The gap under the control board of the examined robot is 5 to 7 mm. Upright sockets with their plugs do not fit into it, so lay out your own boards with their plugs before you order. Threads are proposals by the holes: M3 under the control board (3.2 mm), M2.5 for the long ones (2.7 mm in the deck) and under the computer. In the picture screws hold the long ones from above the plate and nuts hold the short ones from below it. So the short ones under the computer need a stud at their lower end. Their screws and nuts are in the table by size below."
+    origin: off-the-shelf
+    known_by: inferred
+    reason: "Counted in the maker's pictures of the open robot, which show the heads, the brass and the holes; the length is the height of the plate over the deck, 21 mm, less a plate of 2 to 3 mm."
+    evidence: ["source:maker-control-board-installation-guide page 3", "source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: screws-of-servos
+    part: Screws of servos, horns, legs and body
+    group: fasteners
+    quantity: {value: "about 540, by the holes of the robot model", known_by: inferred, reason: "Each hole that two parts of the maker's robot model share was counted as one screw. Kind and number on a real robot are not known.", evidence: ["source:maker-code src/simulations/rospider_description/meshes"]}
+    get_by: buying
+    specification: "By the servo maker's drawings: M3 x 6 in the shaft of each horn, M2 in the horn's circle and M2 self-tapping screws in the servo housings. An order by size is in the table below this one."
+    must_keep: "The length: a longer screw in a servo housing can reach the gears."
+    page: rebuild/frame-screws-and-fits.md
+    note: "The joints one by one are on rebuild/frame-and-legs.md, the lengths on rebuild/frame-screws-and-fits.md. Thread and length are proposals there, not readings."
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-hx-35h-product-page the picture of horns and screws"]
+
+  - id: frame-nuts
+    part: Nuts of the frame
+    group: fasteners
+    quantity: "46 to press in, 26 loose, 7 that lock"
+    get_by: buying
+    specification: "M3 nuts for the joints of the frame in which sheet lies on sheet: pressed ones where the place is out of reach afterwards, loose ones elsewhere, and lock nuts for the pins of the gripper."
+    must_keep: "Room: a loose nut must not touch a servo, a cable or the bearing. A pressed nut must allow a hole only 2.9 to 3.75 mm from the edge of the sheet, and in the arm box covers a sheet of 1.0 mm; if it does not, take plain nuts and glue them in."
+    page: rebuild/frame-screws-and-fits.md
+    note: "Two sheets of 1.5 mm hold too few turns of thread, so without nuts most of these joints do not hold. What holds the thread on the original is not known. The nuts of the display, the lidar, the camera and the black plate come in addition; they are in the table of small parts below."
+    origin: unknown
+    known_by: inferred
+    reason: "Counted from the proposals for each joint. To press in: panels 24, box covers 16, top plate 4, battery cover 2. Loose: arm tower top 4, clamp ring 4, turntable discs 4, gripper plate 4, back wall 2, forks 8. The other joints are tapped."
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes"]
+
+  - id: gamepad
+    part: Wireless gamepad with its receiver
+    group: accessories
+    quantity: "1"
+    get_by: buying
+    specification: "Gamepad whose USB receiver reports 2563:0526 or 2563:0575 (hexadecimal)."
+    must_keep: "One of these two USB numbers and its report format, or a firmware that accepts another receiver. The robot walks without a gamepad."
+    page: hardware/display-and-controls.md
+    note: "It takes two AAA cells, by the print on the cells in the maker's picture. They are in no packing list. The maker's shop sells a gamepad of this shape with a USB receiver, order number 21090170; that its receiver fits has not been checked."
+    origin: unknown
+    known_by: maker-firmware
+    evidence: ["source:maker-control-board-firmware address 0x0800AED6", "source:maker-manual-chapter-1 page 56", "source:maker-ps2-gamepad-product-page"]
+
+  - id: wonderecho-pro
+    part: WonderEcho Pro voice box
+    group: accessories
+    quantity: "1 in the Advanced kit, otherwise none"
+    get_by: buying
+    specification: "The maker's own USB voice box, with a cable of 280 mm and four M4 x 10 screws. The Ultimate kit has a ring of six microphones instead, with four M4 x 16."
+    must_keep: "Leave it out of the first robot: with it, every start also starts voice control."
+    page: hardware/sound.md
+    origin: off-the-shelf
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.1.2", "source:maker-manual-chapter-1 page 26"]
+
+  - id: firmware
+    part: Program of the control board
+    group: programs
+    quantity: "1"
+    get_by: writing
+    specification: "Firmware for the STM32F407 that serves the serial packets, the servo bus, the motion sensor, the display, buttons, buzzer, light, gamepad and battery."
+    must_keep: "The byte layout of the maker's Python library. The maker's published file reads move commands in another layout and must not be used."
+    page: software/control-board-firmware.md
+    origin: maker-custom
+    known_by: inferred
+    reason: "The examined board carries out the library's packets, while the published file would misread them."
+    evidence: ["source:maker-control-board-firmware address 0x080117DE", "pending: reading of 2026-12-28, control-board.json"]
+
+  - id: computer-system
+    part: System of the computer
+    group: programs
+    quantity: "1"
+    get_by: buying or writing
+    specification: "NVIDIA's Jetson Linux R32.7.6 (Ubuntu 18.04) with Docker, the device rules, the start service and the maker's scripts."
+    must_keep: "The device names /dev/rrc and /dev/lidar, the shared folders, sound and a desktop for the programs with windows, and the start order."
+    page: software/operating-system.md
+    note: "NVIDIA's system is free to download. The maker's finished image is sent to its customers only and may not be passed on."
+    origin: off-the-shelf-modified
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/operating-system.txt", "source:maker-system-image-notice"]
+
+  - id: container-image
+    part: Container image
+    group: programs
+    quantity: "1"
+    get_by: writing
+    specification: "Ubuntu 22.04 with ROS 2 Humble from the official image, 1786 further packages, Python packages, and the third-party workspaces built from source."
+    must_keep: "The versions that programs depend on, the account ubuntu, the folders under /home/ubuntu and the shell set-up."
+    page: software/container.md
+    origin: maker-custom
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt"]
+
+  - id: robot-programs
+    part: The robot's ROS 2 programs
+    group: programs
+    quantity: "the maker's workspace"
+    get_by: buying or writing
+    specification: "Driver of the control board, servo program, walking program, arm program, start-up, app modes, examples. Most of it is public under the MIT license, except three compiled libraries whose source the maker does not give."
+    must_keep: "Names, types and units of every topic, service and parameter."
+    page: software/ros2-workspace.md
+    note: "Here buying stands for taking the maker's public code, which costs nothing."
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code LICENSE", "source:maker-forum-topic-542"]

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="sans-serif">
+<title>The sector that the lidar program looks at, with the distances of the follow mode</title>
+<desc>Seen from above, the front of the robot at the top. With the settings after enter the sector is 90 degrees wide, 45 to each side of straight ahead. The left half is made of the first n readings of a scan, the right half of the last n. Arcs stand at the threshold T, 0.6 m, at half of it, 0.3 m, and at 0.2 m. In the follow mode the robot walks ahead for a thing between 0.6 and 0.3 m, walks back for one between 0.3 and 0.2 m, and does not see one nearer than 0.2 m. It does not turn for a thing within 15 degrees of straight ahead. The example thing stands at 0.5 m, 30 degrees to the left, which is its bearing b.</desc>
+<rect width="900" height="560" fill="#fff"/>
+<text x="450" y="28" font-size="18" text-anchor="middle" fill="#111" font-weight="bold">The sector, seen from above, with the settings after enter</text>
+<path d="M330,500 L75.4,245.4 A360,360 0 0 1 584.6,245.4 z" fill="#dbe8f6"/>
+<path d="M330,500 L202.7,372.7 A180,180 0 0 1 457.3,372.7 z" fill="#f8e3c4"/>
+<path d="M330,500 L245.1,415.1 A120,120 0 0 1 414.9,415.1 z" fill="#d4d4d4"/>
+<line x1="330" y1="500" x2="26" y2="196" stroke="#111" stroke-width="2.5"/>
+<line x1="330" y1="500" x2="634" y2="196" stroke="#111" stroke-width="2.5"/>
+<line x1="330" y1="500" x2="330" y2="86" stroke="#111" stroke-width="1.5"/>
+<line x1="330" y1="500" x2="218.7" y2="84.7" stroke="#555" stroke-width="1.5" stroke-dasharray="6 5"/>
+<line x1="330" y1="500" x2="441.3" y2="84.7" stroke="#555" stroke-width="1.5" stroke-dasharray="6 5"/>
+<path d="M75.4,245.4 A360,360 0 0 1 584.6,245.4" fill="none" stroke="#1b4f8a" stroke-width="2.5"/>
+<path d="M202.7,372.7 A180,180 0 0 1 457.3,372.7" fill="none" stroke="#a85a00" stroke-width="2.5"/>
+<path d="M245.1,415.1 A120,120 0 0 1 414.9,415.1" fill="none" stroke="#333" stroke-width="2.5"/>
+<line x1="330" y1="500" x2="180" y2="240.2" stroke="#b02020" stroke-width="2"/>
+<path d="M330,270 A230,230 0 0 0 215,300.8" fill="none" stroke="#b02020" stroke-width="2"/>
+<circle cx="180" cy="240.2" r="9" fill="#b02020"/>
+<text x="168" y="222" font-size="13" text-anchor="middle" fill="#b02020" font-weight="bold">a thing at 0.5 m</text>
+<text x="272" y="266" font-size="15" text-anchor="middle" fill="#b02020" font-weight="bold" stroke="#dbe8f6" stroke-width="4" paint-order="stroke">b = 30 deg</text>
+<text x="330" y="78" font-size="14" text-anchor="middle" fill="#111">straight ahead: reading 0</text>
+<text x="128" y="118" font-size="14" text-anchor="middle" fill="#111" font-weight="bold">left half: r[0]</text>
+<text x="128" y="136" font-size="14" text-anchor="middle" fill="#111" font-weight="bold">to r[n - 1]</text>
+<text x="532" y="118" font-size="14" text-anchor="middle" fill="#111" font-weight="bold">right half: the</text>
+<text x="532" y="136" font-size="14" text-anchor="middle" fill="#111" font-weight="bold">last n readings</text>
+<text x="330" y="176" font-size="13" text-anchor="middle" fill="#111" stroke="#dbe8f6" stroke-width="5" paint-order="stroke">no turn within</text>
+<text x="330" y="193" font-size="13" text-anchor="middle" fill="#111" stroke="#dbe8f6" stroke-width="5" paint-order="stroke">15 degrees to</text>
+<text x="330" y="210" font-size="13" text-anchor="middle" fill="#111" stroke="#dbe8f6" stroke-width="5" paint-order="stroke">either side</text>
+<text x="474" y="270" font-size="14" text-anchor="middle" fill="#1b4f8a" font-weight="bold">follow: walks ahead</text>
+<text x="400" y="376" font-size="14" text-anchor="middle" fill="#a85a00" font-weight="bold" stroke="#f8e3c4" stroke-width="4" paint-order="stroke">back</text>
+<text x="646" y="196" font-size="14" fill="#111">edge: 45 degrees to the right</text>
+<text x="20" y="188" font-size="14" fill="#111" text-anchor="start">45 degrees</text>
+<text x="594" y="250" font-size="14" fill="#1b4f8a" font-weight="bold">T = 0.6 m: what is farther does not</text>
+<text x="594" y="268" font-size="14" fill="#1b4f8a" font-weight="bold">count</text>
+<text x="470" y="378" font-size="14" fill="#a85a00" font-weight="bold">T / 2 = 0.3 m: the distance that follow keeps</text>
+<text x="428" y="420" font-size="14" fill="#333" font-weight="bold">0.2 m: what is nearer is not seen</text>
+<circle cx="330" cy="500" r="11" fill="#111"/>
+<text x="330" y="534" font-size="14" text-anchor="middle" fill="#111" font-weight="bold">lidar on the robot</text>
+</svg>

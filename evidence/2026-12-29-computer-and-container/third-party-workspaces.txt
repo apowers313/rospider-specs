@@ -1,0 +1,203 @@
+# Workspaces of third-party ROS 2 packages in the container
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: for ws in ~/third_party_ros2/*; do echo "## $ws"; ls "$ws"; ls "$ws/src" 2>/dev/null | sed "s/^/   src: /"; done; echo; find ~/third_party_ros2 -maxdepth 6 -name package.xml 2>/dev/null | sort
+# Cleaned as CONTRIBUTING.md says.
+
+## /home/ubuntu/third_party_ros2/YDLidar-SDK
+CMakeLists.txt
+Doxyfile
+LICENSE.txt
+README.md
+README.pdf
+build
+cmake
+core
+csharp
+doc
+examples
+python
+setup.py
+src
+startup
+test
+ydlidar_config.h.in
+   src: CMakeLists.txt
+   src: CYdLidar.cpp
+   src: CYdLidar.h
+   src: ETLidarDriver.cpp
+   src: ETLidarDriver.h
+   src: GSLidarDriver.cpp
+   src: GSLidarDriver.h
+   src: SDMLidarDriver.cpp
+   src: SDMLidarDriver.h
+   src: YDlidarDriver.cpp
+   src: YDlidarDriver.h
+   src: filters
+   src: ydlidar_sdk.cpp
+   src: ydlidar_sdk.h
+## /home/ubuntu/third_party_ros2/aurora_ws
+build
+install
+log
+src
+   src: deptrum-ros-driver-aurora930-0.2.11
+## /home/ubuntu/third_party_ros2/data
+Annotations
+ImageSets
+JPEGImages
+JPEGImages.cache
+README.txt
+__pycache__
+classes.names
+converter_obb.py
+create_folders.py
+create_training_directories.py
+data.yaml
+delate.py
+dota_to_txt.py
+images
+labels
+roxml_to_dota.py
+runs
+split_data.py
+trans_xml.py
+val_dota
+val_original
+xml2yolo.py
+yolo11n.pt
+yolo11s-obb.pt
+yolov8_train.py
+yolov8n-obb.pt
+yolov8s-obb.pt
+## /home/ubuntu/third_party_ros2/neovim
+BACKERS.md
+BSDmakefile
+CMakeLists.txt
+CMakePresets.json
+CONTRIBUTING.md
+LICENSE.txt
+MAINTAIN.md
+Makefile
+README.md
+build
+cmake
+cmake.config
+cmake.deps
+cmake.packaging
+contrib
+runtime
+scripts
+src
+test
+   src: bit.c
+   src: bit.h
+   src: cjson
+   src: clint.py
+   src: coverity-model.c
+   src: klib
+   src: man
+   src: mpack
+   src: nlua0.c
+   src: nvim
+   src: termkey
+   src: uncrustify.cfg
+   src: unicode
+   src: xdiff
+## /home/ubuntu/third_party_ros2/orbbec_ws
+build
+install
+log
+src
+   src: OrbbecSDK_ROS2
+## /home/ubuntu/third_party_ros2/third_party_ws
+build
+install
+log
+src
+   src: apriltag_msgs
+   src: apriltag_ros
+   src: ascamera_listener
+   src: async_web_server_cpp
+   src: build
+   src: costmap_converter
+   src: imu_calib
+   src: install
+   src: ldlidar_stl_ros2
+   src: log
+   src: moveit2_tutorials
+   src: moveit_task_constructor
+   src: rf2o_laser_odometry
+   src: sllidar_ros2
+   src: teb_local_planner
+   src: web_video_server
+   src: ydlidar_ros2_driver
+## /home/ubuntu/third_party_ros2/yolo
+320_size
+640_size
+README.md
+best.pt
+best_garbage_11.pt
+best_garbage_26.pt
+best_garbage_640.pt
+best_traffic_11.pt
+best_traffic_26.pt
+detect.py
+detect_openvino.py
+export.py
+train.py
+video_detect.py
+xml2yolo.py
+xml2yolo_obb.py
+yolo26n.pt
+yolo26s.pt
+
+/home/ubuntu/third_party_ros2/aurora_ws/install/deptrum-ros-driver-aurora930/share/deptrum-ros-driver-aurora930/package.xml
+/home/ubuntu/third_party_ros2/aurora_ws/src/deptrum-ros-driver-aurora930-0.2.11/package.xml
+/home/ubuntu/third_party_ros2/orbbec_ws/install/orbbec_camera/share/orbbec_camera/package.xml
+/home/ubuntu/third_party_ros2/orbbec_ws/install/orbbec_camera_msgs/share/orbbec_camera_msgs/package.xml
+/home/ubuntu/third_party_ros2/orbbec_ws/install/orbbec_description/share/orbbec_description/package.xml
+/home/ubuntu/third_party_ros2/orbbec_ws/src/OrbbecSDK_ROS2/orbbec_camera/package.xml
+/home/ubuntu/third_party_ros2/orbbec_ws/src/OrbbecSDK_ROS2/orbbec_camera_msgs/package.xml
+/home/ubuntu/third_party_ros2/orbbec_ws/src/OrbbecSDK_ROS2/orbbec_description/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/install/apriltag_msgs/share/apriltag_msgs/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/install/apriltag_ros/share/apriltag_ros/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/install/ascamera_listener/share/ascamera_listener/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/install/async_web_server_cpp/share/async_web_server_cpp/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/install/costmap_converter/share/costmap_converter/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/install/costmap_converter_msgs/share/costmap_converter_msgs/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/install/imu_calib/share/imu_calib/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/install/ldlidar_stl_ros2/share/ldlidar_stl_ros2/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/install/moveit2_tutorials/share/moveit2_tutorials/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/install/moveit_task_constructor_capabilities/share/moveit_task_constructor_capabilities/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/install/moveit_task_constructor_core/share/moveit_task_constructor_core/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/install/moveit_task_constructor_demo/share/moveit_task_constructor_demo/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/install/moveit_task_constructor_msgs/share/moveit_task_constructor_msgs/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/install/moveit_task_constructor_visualization/share/moveit_task_constructor_visualization/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/install/rf2o_laser_odometry/share/rf2o_laser_odometry/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/install/rviz_marker_tools/share/rviz_marker_tools/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/install/sllidar_ros2/share/sllidar_ros2/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/install/teb_local_planner/share/teb_local_planner/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/install/teb_msgs/share/teb_msgs/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/install/web_video_server/share/web_video_server/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/install/ydlidar_ros2_driver/share/ydlidar_ros2_driver/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/src/apriltag_msgs/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/src/apriltag_ros/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/src/ascamera_listener/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/src/async_web_server_cpp/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/src/costmap_converter/costmap_converter/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/src/costmap_converter/costmap_converter_msgs/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/src/imu_calib/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/src/ldlidar_stl_ros2/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/src/moveit2_tutorials/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/src/moveit_task_constructor/capabilities/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/src/moveit_task_constructor/core/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/src/moveit_task_constructor/demo/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/src/moveit_task_constructor/msgs/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/src/moveit_task_constructor/rviz_marker_tools/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/src/moveit_task_constructor/visualization/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/src/rf2o_laser_odometry/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/src/sllidar_ros2/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/src/teb_local_planner/teb_local_planner/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/src/teb_local_planner/teb_msgs/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/src/web_video_server/package.xml
+/home/ubuntu/third_party_ros2/third_party_ws/src/ydlidar_ros2_driver/package.xml

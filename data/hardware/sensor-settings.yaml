@@ -1,0 +1,366 @@
+about: One record per setting made inside a sensor or in firmware, per scale factor in a program, and per calibration file. It holds no speed, framing, signal level or device path of a link (data/hardware/buses.yaml), no ROS 2 parameter (data/api/parameters.yaml), none of the maker's settings files and switches (data/software/settings.yaml) and no raw register value (data/hardware/registers.yaml).
+fields:
+  sensor: {type: string, required: true, ref: "data/hardware/sensors.yaml#id", meaning: "The id of the sensor's record in data/hardware/sensors.yaml."}
+  setting: {type: string, required: true, meaning: "The setting's exact name in the program or document that defines it; plain words if it has no name there."}
+  kind: {type: string, required: true, values: [inside-sensor, firmware, scale-factor, fixed-in-program, calibration-file], meaning: "inside-sensor: stored or set in the sensor itself. firmware: fixed in the control board's firmware. scale-factor: a number by which a program changes the readings. fixed-in-program: any other step or number written into a program that no parameter changes. calibration-file: a file of corrections."}
+  value: {type: string, required: true, label: Value as shipped, meaning: "The value on the robot as sold. For a calibration that belongs to one unit, what it corrects, never that unit's values. Never a key, an account identifier or a serial number."}
+  unit: {type: string, meaning: "The unit of the value; n/a if there is none."}
+  part_default: {type: string, label: Default without it, meaning: "What applies if the robot does not set it."}
+  effect: {type: string, required: true, meaning: "What it changes in the readings."}
+  set_in: {type: string, meaning: "The file, firmware or part that holds the value. Never a path that contains a serial number."}
+  applied_by: {type: string, meaning: "The program, firmware or chip that applies the value."}
+  takes_effect: {type: string, values: [at-once, driver-restart, robot-restart, firmware-only], meaning: "When a change takes effect; firmware-only means it cannot be changed from the computer."}
+  one_unit_only: {type: boolean, required: true, label: For one unit only, meaning: "True for a calibration that belongs to one robot and must not be copied to another."}
+  page: {type: string, required: true, ref: page, meaning: "The page of this spec that shows the record: the same page as the sensor's own record."}
+records:
+  - id: lidar-turning-speed
+    sensor: lidar
+    setting: Turning speed
+    kind: inside-sensor
+    value: '10'
+    unit: turns per second
+    part_default: {value: 10 while the control pin of the lidar is grounded, known_by: part-datasheet, evidence: ['source:ldrobot-ld19-data-sheet section 3.1']}
+    effect: Sets how many scans arrive in a second and how close together their readings lie.
+    set_in: {unknown: teardown-measure, note: whether the control pin of the lidar is grounded or driven}
+    applied_by: the lidar
+    takes_effect: {unknown: teardown-measure}
+    one_unit_only: false
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: ['evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan_raw, scan_time of the first message']
+    note: The lidar takes no commands over its serial line, so its speed can only be changed through the control pin.
+
+  - id: lidar-distance-scale
+    sensor: lidar
+    setting: Millimeters to meters
+    kind: scale-factor
+    value: '0.001'
+    unit: m per mm
+    part_default: n/a
+    effect: The lidar sends whole millimeters; the driver publishes meters.
+    set_in: src/demo.cpp of the lidar driver
+    applied_by: "the lidar driver, node `/LD19`"
+    takes_effect: driver-restart
+    one_unit_only: false
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: [evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt ldlidar_stl_ros2/src/demo.cpp, 'source:ldrobot-ldlidar-ros2-source src/demo.cpp function ToLaserscanMessagePublish']
+    note: The driver's source file on the examined robot is identical to its manufacturer's public one.
+
+  - id: lidar-stated-range
+    sensor: lidar
+    setting: range_min and range_max in the scan message
+    kind: fixed-in-program
+    value: 0.02 and 25
+    unit: m
+    part_default: n/a
+    effect: The message states these limits for every lidar the driver knows. They are not the limits of the lidar that is fitted.
+    set_in: src/demo.cpp of the lidar driver
+    applied_by: "the lidar driver, node `/LD19`"
+    takes_effect: driver-restart
+    one_unit_only: false
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: [evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan_raw, evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt ldlidar_stl_ros2/src/demo.cpp, 'source:ldrobot-ldlidar-ros2-source src/demo.cpp function ToLaserscanMessagePublish']
+    conflict: The data sheet of the LD19 states 0.02 to 12 m.
+
+  - id: lidar-noise-filter
+    sensor: lidar
+    setting: Filter for single near readings
+    kind: fixed-in-program
+    value: 'on'
+    unit: n/a
+    part_default: n/a
+    effect: Nearer than 5 m, small groups of readings with weak returned light are dropped and show as NaN. A thin object can vanish that way.
+    set_in: ldlidar_driver/src/filter/tofbf.cpp of the lidar driver
+    applied_by: "the lidar driver, node `/LD19`"
+    takes_effect: driver-restart
+    one_unit_only: false
+    page: hardware/lidar.md
+    known_by: part-datasheet
+    evidence: [evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt ldlidar_driver/src/filter/tofbf.cpp, 'source:ldrobot-ldlidar-ros2-source ldlidar_driver/src/filter/tofbf.cpp function NearFilter', 'source:ldrobot-ldlidar-ros2-source src/demo.cpp function main, EnableFilterAlgorithnmProcess']
+    note: Groups of one or two readings are dropped when their strength is on average below 220 of 255, larger groups of up to 15 when it is not above 15. No parameter switches the filter off. Read from the driver's source, which is identical on the examined robot; the effect was not measured.
+
+  - id: camera-lens-calibration
+    sensor: depth-camera
+    setting: Lens calibration of the color and the infrared camera
+    kind: {value: inside-sensor, known_by: inferred, evidence: ['source:deptrum-aurora-930-ros2-driver-source src/camera_parameters.cc'], reason: The driver asks the camera for the values through the camera maker's library each time it starts and reads no file.}
+    value: Focal length, center and distortion of each of the two lenses, and the shift between them
+    unit: n/a
+    part_default: n/a
+    effect: Describes each lens, so that a pixel can be turned into a direction. The pictures themselves are not corrected; the driver's parameter undistortion_enable is read only for another camera model.
+    set_in: {value: the camera itself, known_by: inferred, evidence: ['source:deptrum-aurora-930-ros2-driver-source src/camera_parameters.cc'], reason: The driver asks the camera for the values through the camera maker's library each time it starts and reads no file.}
+    applied_by: "published by the camera driver on `/depth_cam/rgb/camera_info` and `/depth_cam/depth/camera_info`"
+    takes_effect: n/a
+    one_unit_only: true
+    page: hardware/depth-camera.md
+    known_by: measured
+    evidence: [evidence/2026-12-29-computer-and-container/ros-graph.json topic /depth_cam/rgb/camera_info, evidence/2026-12-29-computer-and-container/ros-graph.json topic /depth_cam/depth/camera_info, 'evidence/2026-12-29-computer-and-container/ros-parameters.txt node /aurora/aurora, undistortion_enable', "pending: reading of 2026-12-28, camera-restarted.log, \"Camera Parameters\"", 'source:deptrum-aurora-930-ros2-driver-source src/camera_parameters.cc', 'source:deptrum-aurora-930-ros2-driver-source src/stellar400_ros2_device.cc SetUndistortion']
+    note: The calibration on the depth topic is that of the infrared lens and does not fit the depth picture as shipped, which is lined up with the color picture; use the color lens's for both. Take the values from the topics of your own robot. Rounded values of the examined camera, distortion and shift included, are on rebuild/camera-calibrations.md.
+
+  - id: imu-acceleration-range
+    sensor: imu
+    setting: Range of the acceleration
+    kind: firmware
+    value: '+-4'
+    unit: g
+    part_default: {value: +-2 g, known_by: part-datasheet, evidence: ['source:qst-qmi8658a-data-sheet table 23']}
+    effect: Sets the largest acceleration that can be reported and how fine the steps are.
+    set_in: the control board's firmware
+    applied_by: the IMU chip
+    takes_effect: firmware-only
+    one_unit_only: false
+    page: hardware/imu.md
+    known_by: maker-firmware
+    evidence: ['source:maker-control-board-firmware address 0x0800E8DE', 'source:maker-control-board-firmware address 0x0800E942', "pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /ros_robot_controller/imu_raw"]
+    note: The recordings of 2026-12-28 agree with it. All their raw readings are whole multiples of 1/8192 g, the step that belongs to this range.
+
+  - id: imu-turning-range
+    sensor: imu
+    setting: Range of the turning rate
+    kind: firmware
+    value: '+-64'
+    unit: degrees per second
+    part_default: {value: +-16 degrees per second, known_by: part-datasheet, evidence: ['source:qst-qmi8658a-data-sheet table 23']}
+    effect: Sets the fastest turning that can be reported and how fine the steps are. Faster turning about any axis is reported as too slow.
+    set_in: the control board's firmware
+    applied_by: the IMU chip
+    takes_effect: firmware-only
+    one_unit_only: false
+    page: hardware/imu.md
+    known_by: maker-firmware
+    evidence: ['source:maker-control-board-firmware address 0x0800E692', 'source:maker-control-board-firmware address 0x0800E704', "pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /ros_robot_controller/imu_raw"]
+    note: The recordings of 2026-12-28 agree with it. All their raw readings are whole multiples of 1/512 degrees per second, the step that belongs to this range.
+
+  - id: imu-chip-rate-and-filter
+    sensor: imu
+    setting: Output rate and filter of the chip
+    kind: firmware
+    value: Rate setting 6 for both sensors; low-pass filter on for both, mode 0 for acceleration and mode 3 for turning rate
+    unit: n/a
+    part_default: {value: 'rate setting 0, filters off', known_by: part-datasheet, evidence: ['source:qst-qmi8658a-data-sheet table 23']}
+    effect: Sets how many readings the chip makes and how fast changes can be and still show in them.
+    set_in: the control board's firmware
+    applied_by: the IMU chip
+    takes_effect: firmware-only
+    one_unit_only: false
+    page: hardware/imu.md
+    known_by: maker-firmware
+    evidence: ['source:maker-control-board-firmware address 0x0800E8E2', 'source:maker-control-board-firmware address 0x0800E696', 'source:maker-control-board-firmware address 0x0800E980', 'source:maker-control-board-firmware address 0x0800E9A2', 'source:maker-control-board-firmware address 0x0800E752', 'source:maker-control-board-firmware address 0x0800E774', 'source:qst-qmi8658a-data-sheet table 23']
+    note: By the data sheet of the QMI8658A, setting 6 gives 112.1 readings a second when both sensors are on. The examined board sent about 114, which fits; the C type would give 125 with the same setting, so the fitted chip is probably of the A type (inferred).
+
+  - id: imu-start-calibration
+    sensor: imu
+    setting: Correction of the resting offset on the control board
+    kind: firmware
+    value: "none"
+    unit: n/a
+    part_default: n/a
+    effect: "The board sends the readings with the chip's resting offset still in them, several degrees per second on the examined robot. A program must take it out itself, or read `/imu_corrected`."
+    set_in: the control board's firmware
+    applied_by: n/a
+    takes_effect: firmware-only
+    one_unit_only: false
+    page: hardware/imu.md
+    known_by: maker-firmware
+    evidence: ['source:maker-control-board-firmware address 0x0800FAB8', 'source:maker-control-board-firmware address 0x0800E3D4', "pending: reading of 2026-12-28, control-board.json, imu_at_rest"]
+    note: The firmware file never writes to the chip's command register, through which the chip could be told to calibrate itself, and it only turns the readings into g and degrees per second.
+
+  - id: imu-self-test-bits
+    sensor: imu
+    setting: Self-test bits of both sensors
+    kind: firmware
+    value: 'on, and never switched off again'
+    unit: n/a
+    part_default: {value: 'off', known_by: part-datasheet, evidence: ['source:qst-qmi8658a-data-sheet table 23']}
+    effect: {value: "The first readings after the control board starts, for about half a second, may not be of the robot's movement.", known_by: inferred, evidence: ['source:qst-qmi8658a-data-sheet section 13'], reason: "By the data sheet the bits start a check in which the chip pushes its own masses, about 25 readings long for the acceleration and about 0.4 seconds long for the turning rate, and the chip then returns to its settings by itself. The firmware does not wait for its end."}
+    set_in: the control board's firmware
+    applied_by: the IMU chip
+    takes_effect: firmware-only
+    one_unit_only: false
+    page: hardware/imu.md
+    known_by: maker-firmware
+    evidence: ['source:maker-control-board-firmware address 0x0800E9BE', 'source:maker-control-board-firmware address 0x0800E790', 'source:lewisxhe-sensorlib-issue-2']
+    note: A user of a public library for this chip got half the true acceleration with these bits on and the turning rate switched off. Here both sensors run, and the acceleration at rest was 1.00 g on 2026-12-28, so the bits do not spoil its scale. The scale of the turning rate has not been checked against a known turn.
+
+  - id: imu-gravity-factor
+    sensor: imu
+    setting: gravity
+    kind: scale-factor
+    value: '9.80665'
+    unit: m/s2 per g
+    part_default: n/a
+    effect: Turns the acceleration from g, as the control board sends it, into m/s2.
+    set_in: src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py
+    applied_by: "node `/ros_robot_controller`"
+    takes_effect: driver-restart
+    one_unit_only: false
+    page: hardware/imu.md
+    known_by: maker-code
+    evidence: ['source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py class attribute gravity and function pub_imu_data']
+
+  - id: imu-degrees-to-radians
+    sensor: imu
+    setting: Degrees to radians
+    kind: scale-factor
+    value: '0.0174533'
+    unit: rad per degree
+    part_default: n/a
+    effect: Turns the turning rate from degrees per second, as the control board sends it, into rad/s.
+    set_in: src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py
+    applied_by: "node `/ros_robot_controller`"
+    takes_effect: driver-restart
+    one_unit_only: false
+    page: hardware/imu.md
+    known_by: maker-code
+    evidence: ['source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py function pub_imu_data, math.radians']
+
+  - id: imu-stated-uncertainty
+    sensor: imu
+    setting: "Covariances in the message `/ros_robot_controller/imu_raw`"
+    kind: fixed-in-program
+    value: 0.01 for orientation and turning rate; 0.0004 for acceleration x and y, 0.004 for z
+    unit: rad2, (rad/s)2 and (m/s2)2
+    part_default: n/a
+    effect: Tells later programs how far to trust the readings. The numbers are written into the program, not measured. The message also states one for the orientation, which it does not hold.
+    set_in: src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py
+    applied_by: "node `/ros_robot_controller`"
+    takes_effect: driver-restart
+    one_unit_only: false
+    page: hardware/imu.md
+    known_by: maker-code
+    evidence: ['source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py function pub_imu_data']
+
+  - id: imu-calibration-file
+    sensor: imu
+    setting: imu_calib.yaml
+    kind: calibration-file
+    value: A 3 by 3 matrix (SM) and three offsets (bias) for the acceleration
+    unit: n/a
+    part_default: n/a
+    effect: "Corrects scale, axes that are not at right angles, and offset of the acceleration in `/imu_corrected`. It holds nothing for the turning rate, whose offset is measured anew at each start, as the average of the first 100 readings; the robot must stand still until then."
+    set_in: /home/ubuntu/ros2_ws/src/peripherals/config/imu_calib.yaml in the container
+    applied_by: "node `/imu_calib`"
+    takes_effect: driver-restart
+    one_unit_only: true
+    page: hardware/imu.md
+    known_by: measured
+    evidence: ['robot:/home/ubuntu/ros2_ws/src/peripherals/config/imu_calib.yaml', 'evidence/2026-12-29-computer-and-container/ros-parameters.txt node /imu_calib, calib_file, calibrate_gyros and gyro_calib_samples', 'robot:/home/ubuntu/third_party_ros2/third_party_ws/src/imu_calib/src/apply_calib.cpp']
+    note: "The values in the examined robot's file differ from those in the maker's public code; whether they were made with this very unit is not known. The maker's manual, chapter 2, section 2.15, describes how to make new ones: the robot's programs are stopped first, the robot is held on each of its six sides, and the program do_calib writes the file. The file's format, the arithmetic and a neutral file are on rebuild/small-devices-integration.md. Rounded values, and how exact the positions must be, are on rebuild/settings-and-calibration.md."
+
+  - id: battery-voltage-divider
+    sensor: battery-voltage
+    setting: Voltage divider R27 and R26
+    kind: scale-factor
+    value: 1/11
+    unit: n/a
+    part_default: n/a
+    effect: "Brings the supply voltage down to what the microcontroller can measure: 12.6 V becomes 1.15 V."
+    set_in: resistors on the control board, 100 kilohms above 10 kilohms, 1 percent each
+    applied_by: the circuit; the firmware multiplies back
+    takes_effect: firmware-only
+    one_unit_only: false
+    page: hardware/sensors.md
+    known_by: maker-schematic
+    evidence: ['source:maker-schematic sheet 2, R26 and R27', 'source:maker-control-board-firmware address 0x0800F03E']
+    note: "The report to the computer is already in millivolts of the supply."
+
+  - id: battery-voltage-calculation
+    sensor: battery-voltage
+    setting: From converter readings to millivolts
+    kind: firmware
+    value: 1210 / (reading of the internal reference) x (reading of PB0) x 11
+    unit: mV
+    part_default: n/a
+    effect: "Measures against the microcontroller's own reference of 1.21 V, so the board's 3.3 V supply does not matter. The 11 undoes the voltage divider. A result above 20000 counts as 0."
+    set_in: the control board's firmware
+    applied_by: the control board's firmware
+    takes_effect: firmware-only
+    one_unit_only: false
+    page: hardware/sensors.md
+    known_by: maker-firmware
+    evidence: ['source:maker-control-board-firmware address 0x0800F028', 'source:maker-control-board-firmware address 0x0800F03E', 'source:maker-control-board-firmware address 0x0800F04E']
+
+  - id: battery-voltage-smoothing
+    sensor: battery-voltage
+    setting: Smoothing of the supply voltage
+    kind: firmware
+    value: 95 percent of the old value and 5 percent of the new reading, every 50 ms
+    unit: n/a
+    part_default: n/a
+    effect: Evens out short dips. After a sudden change the report has covered about two thirds of it after one second.
+    set_in: the control board's firmware
+    applied_by: the control board's firmware
+    takes_effect: firmware-only
+    one_unit_only: false
+    page: hardware/sensors.md
+    known_by: maker-firmware
+    evidence: ['source:maker-control-board-firmware address 0x0800F098', 'source:maker-control-board-firmware address 0x0800F0A4', 'source:maker-control-board-firmware address 0x0800EFD2']
+
+  - id: gamepad-stick-scale
+    sensor: gamepad
+    setting: Stick travel to -1 to 1
+    kind: scale-factor
+    value: 1/127 for positive, 1/128 for negative values
+    unit: n/a
+    part_default: n/a
+    effect: Turns the whole numbers of the sticks into -1 to 1. The left-right direction of both sticks is reversed, so that left is positive.
+    set_in: src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py
+    applied_by: the control board library, function get_gamepad
+    takes_effect: driver-restart
+    one_unit_only: false
+    page: hardware/sensors.md
+    known_by: maker-code
+    evidence: ['source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function get_gamepad', 'source:maker-control-board-firmware address 0x0800ABAA']
+    note: By its firmware file the control board turns the 0 to 255 of a stick into the whole numbers, right and up counting as positive. The two axes are turned differently, right being the value less 128 and up 127 less the value (rebuild/control-board-firmware-design.md). That the receiver sends 0 for left and up is the usual way of gamepads and was not checked; no gamepad was used.
+
+  - id: gamepad-asking-interval
+    sensor: gamepad
+    setting: Shortest time between two questions to the receiver
+    kind: firmware
+    value: '50'
+    unit: ms
+    part_default: n/a
+    effect: The receiver is asked no more often than this. The time that the receiver itself names is used only if it is longer.
+    set_in: the control board's firmware
+    applied_by: the control board's firmware
+    takes_effect: firmware-only
+    one_unit_only: false
+    page: hardware/sensors.md
+    known_by: maker-firmware
+    evidence: ['source:maker-control-board-firmware address 0x0800AF66', "pending: reading of 2026-12-28, control-board.json, packets_per_second, wireless_controller"]
+    note: "By this setting no more than 20 reports a second should come. Two counts of 3.5 seconds on the examined robot agree with that. A third, of 3 seconds, gave 23.7 a second, which is not explained. Build for 20."
+
+  - id: usb-camera-calibration-file
+    sensor: usb-camera
+    setting: camera_info.yaml
+    kind: calibration-file
+    value: Focal length, center and distortion of a 640 x 480 picture
+    unit: n/a
+    part_default: n/a
+    effect: Fills the calibration message of the USB camera. The depth camera does not use it, so on a robot with the depth camera the file has no effect.
+    set_in: /home/ubuntu/ros2_ws/src/peripherals/config/camera_info.yaml in the container
+    applied_by: the USB camera driver (usb_cam)
+    takes_effect: driver-restart
+    one_unit_only: true
+    page: hardware/sensors.md
+    known_by: maker-code
+    evidence: ['robot:/home/ubuntu/ros2_ws/src/peripherals/config/camera_info.yaml', 'source:maker-code src/peripherals/config/usb_cam_param.yaml camera_info_url']
+    note: The examined robot's copy holds other values than the maker's public one.
+
+  - id: six-microphone-array-angle
+    sensor: six-microphone-array
+    setting: Reported direction
+    kind: scale-factor
+    value: (600 - angle) modulo 360
+    unit: degrees
+    part_default: n/a
+    effect: Reverses the sense of rotation of the direction that the array reports and shifts it by 240 degrees.
+    set_in: src/xf_mic_asr_offline/scripts/awake_node.py
+    applied_by: "node `/awake_node`"
+    takes_effect: driver-restart
+    one_unit_only: false
+    page: hardware/sound.md
+    known_by: maker-code
+    evidence: ['source:maker-code src/xf_mic_asr_offline/scripts/awake_node.py function get_awake_result']
+    note: Read from the code; the examined robot's kit does not have the array.

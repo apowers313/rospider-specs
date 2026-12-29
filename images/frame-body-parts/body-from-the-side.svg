@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 510" width="900" height="510" font-family="sans-serif" font-size="13">
+<title>The body from the side, with the place of every plate</title>
+<desc>Side view to scale, front to the right, worked out from the maker's robot model (Hiwonder/ROSpider, MIT License) and not from a real part. Bottom plate and deck lie 32 mm apart. The arm tower stands on the front of the deck, the back wall and the top plate enclose the boards behind it. Servo 19, the lidar and the room for the boards are dashed.</desc>
+<rect width="900" height="510" fill="#ffffff"/>
+<text x="14" y="24" font-size="17" font-weight="bold">The body from the side, front to the right</text>
+<text x="14" y="44" fill="#444444">To scale, from the maker's robot model. The hip servos are not drawn; dashed: parts that are not sheet metal.</text>
+<g transform="translate(402 420) scale(3.4 -3.4)" stroke="#1a1a1a" stroke-width="0.35">
+<path d="M 108.57 40.08 L 47.67 40.08 L 46.15 38.65 L 45.97 35 L 35.97 35 L 35.97 54.82 L 29.13 65.38 L 28.93 75.08 L 122.27 75.08 L 122.27 72.5 L 85.85 70 L 85.85 57.47 L 86.6 56.5 L 114.43 49.42 L 120.28 41.57 L 120.28 35 L 110.28 35 Z" fill="#eef1f5"/>
+<rect x="-98.57" y="0" width="219.3" height="1.5" fill="#9fb0c4"/>
+<rect x="-98.57" y="33.5" width="219.3" height="1.5" fill="#9fb0c4"/>
+<rect x="-98.57" y="1.5" width="1.5" height="32" fill="#dde3ea"/>
+<rect x="119.23" y="1.5" width="1.5" height="32" fill="#dde3ea"/>
+<path d="M -15.38 -1.5 L 83.81 -1.5 L 83.81 0 L 71.22 0 L 71.22 6 L 69.72 6 L 69.72 0 L -1.28 0 L -1.28 6 L -2.78 6 L -2.78 0 L -15.38 0 Z" fill="#f0d9a8"/>
+<path d="M 122.27 75.08 L 29.47 75.08 L 27.33 76.63 L 22.7 90.71 L 21.99 91.23 L 14.63 91.23 L 14.63 92.73 L 21.99 92.73 L 24.12 91.18 L 28.76 77.1 L 29.47 76.58 L 122.27 76.58 Z" fill="#dde3ea"/>
+<path d="M -90.57 35 L -100.57 35 L -100.57 78 L -96.32 91.18 L -94.19 92.73 L -86.44 92.73 L -86.44 91.23 L -94.19 91.23 L -99.07 77.9 L -99.07 36.5 L -90.57 36.5 Z" fill="#dde3ea"/>
+<rect x="-94.19" y="92.73" width="116.94" height="1.5" fill="#dde3ea"/>
+<rect x="37.56" y="76.58" width="54.9" height="6" fill="#f6e7a6"/>
+<rect x="32.51" y="82.58" width="65" height="2" fill="#dde3ea"/>
+<g fill="none" stroke="#5b2a9d" stroke-width="0.4" stroke-dasharray="1.6 1.1">
+<path d="M 35 27 L 75 27 L 75 54.9 L 82.2 54.9 L 82.2 60.2 L 75 60.2 L 75 68.5 L 35 68.5 L 35 60.2 L 27.8 60.2 L 27.8 54.9 L 35 54.9 Z"/>
+<path d="M 30.26 35 L 30.26 54.9 M 79.76 35 L 79.76 54.9"/>
+</g>
+<path d="M 82.3 35.2 L 120.9 35.2 L 120.9 68.7 L 82.3 68.7 Z" fill="none" stroke="#a02020" stroke-width="0.4" stroke-dasharray="1.6 1.1"/>
+<path d="M -93 37.5 L 13 37.5 L 13 90 L -93 90 Z" fill="none" stroke="#2c6e2c" stroke-width="0.4" stroke-dasharray="1.6 1.1"/>
+<path d="M 104.63 -6 L 104.63 32.5 M 11.33 -6 L 11.33 32.5 M -82.13 -6 L -82.13 32.5" fill="none" stroke="#1f3a78" stroke-width="0.4" stroke-dasharray="3 1 0.6 1"/>
+</g>
+<g stroke="#1a1a1a" stroke-width="1" fill="none">
+<path d="M 725 112 L 660 180"/>
+<path d="M 300 455 L 352 426"/>
+<path d="M 700 455 L 706 421"/>
+<path d="M 623 92 L 623 72 M 618 79 L 623 71 L 628 79"/>
+</g>
+<text x="90" y="92">top plate</text>
+<text x="10" y="222">back</text><text x="10" y="238">wall</text>
+<text x="10" y="358">rear</text><text x="10" y="374">panel</text>
+<text x="824" y="358">front</text><text x="824" y="374">panel</text>
+<text x="826" y="156">arm tower</text><text x="826" y="172">top</text>
+<text x="728" y="110">arm tower side</text>
+<text x="514" y="110">turntable: bearing and</text><text x="514" y="126">clamp ring</text>
+<text x="634" y="78">to the arm</text>
+<text x="100" y="200" fill="#2c6e2c">room for control board, computer</text>
+<text x="100" y="218" fill="#2c6e2c">and expansion board, 57.7 mm high</text>
+<text x="546" y="262" fill="#5b2a9d">servo 19</text>
+<text x="546" y="278" fill="#5b2a9d">on four posts</text>
+<text x="728" y="262" fill="#a02020">lidar</text>
+<text x="140" y="322">deck</text>
+<text x="140" y="365" fill="#1f3a78">hip servos between the plates,</text>
+<text x="140" y="382" fill="#1f3a78">which are 32 mm apart</text>
+<text x="482" y="392">battery bay</text>
+<text x="212" y="470">battery cover</text>
+<text x="660" y="470">bottom plate</text>
+<g fill="#1f3a78"><text x="96" y="462">rear hip</text><text x="408" y="462">middle hip</text><text x="762" y="462">front hip</text></g>
+<text x="14" y="496" fill="#444444">The four side panels are left out. Each blue line stands for two hip axes, one on each side of the robot.</text>
+</svg>

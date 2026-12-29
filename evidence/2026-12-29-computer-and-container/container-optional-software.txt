@@ -1,0 +1,32 @@
+# Software under /opt and /usr/local in the container
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: ls /opt /opt/ros /usr/local /usr/local/lib 2>&1; ls -d /usr/local/cuda* 2>&1
+# Cleaned as CONTRIBUTING.md says.
+
+/opt:
+ros
+
+/opt/ros:
+humble
+
+/usr/local:
+bin
+cuda-10.2
+etc
+games
+include
+jetson_stats
+lib
+man
+sbin
+share
+src
+startup
+
+/usr/local/lib:
+cmake
+libydlidar_sdk.a
+nvim
+pkgconfig
+python3.10
+/usr/local/cuda-10.2

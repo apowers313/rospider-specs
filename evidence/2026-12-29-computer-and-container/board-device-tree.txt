@@ -1,0 +1,17 @@
+# How the computer identifies itself in its device tree
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: cd /proc/device-tree && show model compatible nvidia,dtsfilename nvidia,dtbbuildtime nvidia,boardids nvidia,proc-boardid nvidia,pmu-boardid nvidia,fastboot-usb-vid; echo; echo "plugin-manager ids:"; ls chosen/plugin-manager/ids 2>&1; echo; show chosen/plugin-manager/cvm chosen/plugin-manager/cvb chosen/plugin-manager/configs/* 2>/dev/null | head -40
+# Cleaned as CONTRIBUTING.md says.
+
+model: NVIDIA Jetson Nano Developer Kit 
+compatible: nvidia,p3449-0000-b00+p3448-0002-b00 nvidia,jetson-nano nvidia,tegra210 
+nvidia,dtsfilename: /dvs/git/dirty/git-master_linux/kernel/kernel-4.9/arch/arm64/boot/dts/../../../../../../hardware/nvidia/platform/t210/porg/kernel-dts/tegra210-p3448-0002-p3449-0000-b00.dts 
+nvidia,dtbbuildtime: Jun 27 2024 06:56:33 
+nvidia,boardids: 3448 
+nvidia,proc-boardid: 3448 
+nvidia,pmu-boardid: 3448 
+
+plugin-manager ids:
+3448-0002-402
+connection
+name

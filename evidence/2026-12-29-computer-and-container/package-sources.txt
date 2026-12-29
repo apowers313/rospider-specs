@@ -1,0 +1,41 @@
+# Package sources of the computer's own system
+# Read on 2026-12-29. State of the robot: computer on its own wall supply; the control board answered over USB and reported 3.41 V on its supply, so the battery was not feeding it or the servos; the maker's programs running as started at power-on; robot not moving
+# Command: grep -rhv "^#" /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null | grep -v "^$"
+# Cleaned as CONTRIBUTING.md says.
+
+deb http://ports.ubuntu.com/ubuntu-ports/ bionic main restricted
+deb http://ports.ubuntu.com/ubuntu-ports/ bionic-updates main restricted
+deb http://ports.ubuntu.com/ubuntu-ports/ bionic universe
+deb http://ports.ubuntu.com/ubuntu-ports/ bionic-updates universe
+deb http://ports.ubuntu.com/ubuntu-ports/ bionic multiverse
+deb http://ports.ubuntu.com/ubuntu-ports/ bionic-updates multiverse
+deb http://ports.ubuntu.com/ubuntu-ports/ bionic-backports main restricted universe multiverse
+deb http://ports.ubuntu.com/ubuntu-ports/ bionic-security main restricted
+deb http://ports.ubuntu.com/ubuntu-ports/ bionic-security universe
+deb http://ports.ubuntu.com/ubuntu-ports/ bionic-security multiverse
+deb file:///var/cuda-repo-l4t-10-2-local /
+deb-src file:///var/visionworks-sfm-repo /
+deb file:///var/visionworks-sfm-repo /
+deb-src file:///var/visionworks-sfm-repo /
+deb file:///var/visionworks-sfm-repo /
+deb-src file:///var/visionworks-tracking-repo /
+deb file:///var/visionworks-tracking-repo /
+deb file:///var/cuda-repo-l4t-10-2-local /
+deb http://ppa.launchpad.net/neovim-ppa/unstable/ubuntu bionic main
+deb [signed-by=/usr/share/keyrings/nodesource.gpg] https://deb.nodesource.com/node_10.x bionic main
+deb-src [signed-by=/usr/share/keyrings/nodesource.gpg] https://deb.nodesource.com/node_10.x bionic main
+deb http://packages.ros.org/ros/ubuntu/ bionic main
+deb https://repo.download.nvidia.com/jetson/common r32.7 main
+deb https://repo.download.nvidia.com/jetson/t210 r32.7 main
+deb https://repo.download.nvidia.com/jetson/common r32.7 main
+deb https://repo.download.nvidia.com/jetson/t210 r32.7 main
+deb-src file:///var/visionworks-tracking-repo /
+deb file:///var/visionworks-tracking-repo /
+deb http://ppa.launchpad.net/neovim-ppa/unstable/ubuntu bionic main
+deb-src file:///var/visionworks-repo /
+deb file:///var/visionworks-repo /
+deb-src file:///var/visionworks-repo /
+deb file:///var/visionworks-repo /
+deb [signed-by=/usr/share/keyrings/nodesource.gpg] https://deb.nodesource.com/node_10.x bionic main
+deb-src [signed-by=/usr/share/keyrings/nodesource.gpg] https://deb.nodesource.com/node_10.x bionic main
+deb http://packages.ros.org/ros/ubuntu/ bionic main

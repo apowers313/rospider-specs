@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 540" width="900" height="540" font-family="sans-serif" fill="#111">
+<title>The 21 points of a hand and how the bend of a finger is measured</title>
+<desc>Left: a hand as a stick figure, with point 0 at the wrist and points 1 to 20 numbered from the palm to the tip of the thumb, index, middle, ring and little finger. Right: the two vectors of the index finger, from point 6 to point 0 and from point 8 to point 7. On a stretched finger they point the same way, on a bent one they point opposite ways. The figure is schematic.</desc>
+<defs>
+<marker id="r" markerWidth="9" markerHeight="9" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b33"/></marker>
+<marker id="b" markerWidth="9" markerHeight="9" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#06c"/></marker>
+</defs>
+<rect width="900" height="540" fill="#fff"/>
+<text x="240" y="30" font-size="17" font-weight="bold" text-anchor="middle">Numbers of the points</text>
+<g fill="none" stroke="#8899aa" stroke-width="4" stroke-linejoin="round">
+<polyline points="250,480 180,435 130,385 95,335 65,290"/>
+<polyline points="250,480 185,290 170,210 162,155 156,105"/>
+<polyline points="185,290 240,275 240,185 240,125 240,70"/>
+<polyline points="240,275 292,290 306,210 314,155 320,108"/>
+<polyline points="292,290 340,325 368,265 385,220 400,178"/>
+<polyline points="340,325 250,480"/>
+</g>
+<g fill="#222">
+<circle cx="250" cy="480" r="6"/>
+<circle cx="180" cy="435" r="5"/><circle cx="130" cy="385" r="5"/><circle cx="95" cy="335" r="5"/><circle cx="65" cy="290" r="5"/>
+<circle cx="185" cy="290" r="5"/><circle cx="170" cy="210" r="5"/><circle cx="162" cy="155" r="5"/><circle cx="156" cy="105" r="5"/>
+<circle cx="240" cy="275" r="5"/><circle cx="240" cy="185" r="5"/><circle cx="240" cy="125" r="5"/><circle cx="240" cy="70" r="5"/>
+<circle cx="292" cy="290" r="5"/><circle cx="306" cy="210" r="5"/><circle cx="314" cy="155" r="5"/><circle cx="320" cy="108" r="5"/>
+<circle cx="340" cy="325" r="5"/><circle cx="368" cy="265" r="5"/><circle cx="385" cy="220" r="5"/><circle cx="400" cy="178" r="5"/>
+</g>
+<g font-size="15">
+<text x="262" y="498">0 wrist</text>
+<text x="160" y="457">1</text><text x="110" y="405">2</text><text x="74" y="355">3</text><text x="44" y="303">4</text>
+<text x="195" y="312">5</text><text x="180" y="215">6</text><text x="172" y="160">7</text><text x="166" y="112">8</text>
+<text x="250" y="298">9</text><text x="250" y="190">10</text><text x="250" y="130">11</text><text x="250" y="78">12</text>
+<text x="276" y="312">13</text><text x="316" y="215">14</text><text x="324" y="160">15</text><text x="330" y="115">16</text>
+<text x="350" y="335">17</text><text x="378" y="272">18</text><text x="395" y="227">19</text><text x="410" y="184">20</text>
+</g>
+<g font-size="14" fill="#555" text-anchor="middle">
+<text x="58" y="272">thumb</text><text x="150" y="86">index</text><text x="240" y="52">middle</text><text x="326" y="90">ring</text><text x="410" y="160">little</text>
+</g>
+<line x1="465" y1="20" x2="465" y2="520" stroke="#ccc" stroke-width="1"/>
+<text x="685" y="30" font-size="17" font-weight="bold" text-anchor="middle">Bend of the index finger</text>
+<g fill="none" stroke="#c5ced8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="570,440 570,310 570,220 570,160 570,100"/>
+<polyline points="780,440 770,310 770,210 805,190 808,250"/>
+</g>
+<line x1="570" y1="220" x2="570" y2="432" stroke="#b33" stroke-width="3" marker-end="url(#r)"/>
+<line x1="570" y1="100" x2="570" y2="152" stroke="#06c" stroke-width="3" marker-end="url(#b)"/>
+<line x1="770" y1="210" x2="780" y2="432" stroke="#b33" stroke-width="3" marker-end="url(#r)"/>
+<line x1="808" y1="250" x2="805" y2="198" stroke="#06c" stroke-width="3" marker-end="url(#b)"/>
+<g font-size="15">
+<text x="584" y="105">8</text><text x="584" y="165">7</text><text x="584" y="225">6</text><text x="584" y="446">0</text>
+<text x="818" y="260">8</text><text x="818" y="190">7</text><text x="750" y="210">6</text><text x="794" y="446">0</text>
+</g>
+<g font-size="14" text-anchor="middle">
+<text x="570" y="475">stretched: same way,</text><text x="570" y="494">bend near 0</text>
+<text x="785" y="475">bent: opposite ways,</text><text x="785" y="494">bend up to 180</text>
+</g>
+<text x="685" y="523" font-size="13" fill="#b33" text-anchor="middle">red: from 6 to 0 (first vector)</text>
+<text x="685" y="60" font-size="13" fill="#06c" text-anchor="middle">blue: from 8 to 7 (second vector)</text>
+</svg>

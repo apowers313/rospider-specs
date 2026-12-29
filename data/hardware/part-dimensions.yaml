@@ -1,0 +1,473 @@
+about: One record per board or part that was measured or whose size a document states -- its size, mass, mounting holes and place on the robot. Figures of the whole robot are in data/hardware/specifications.yaml, lengths and masses of the links in data/hardware/joints.yaml, screws in data/hardware/fasteners.yaml.
+fields:
+  part: {type: string, required: true, meaning: "The part, in plain words; for a servo its model name."}
+  component: {type: string, required: true, ref: "data/components.yaml#id", meaning: "The id of the record in data/components.yaml of the part, or of the larger part it belongs to."}
+  size_mm: {type: string, label: Size (mm), meaning: "Length x width x height of the outside; for a board its thickness as the third figure and the height with its tallest part after it; for a round part its diameter and length."}
+  mass_g: {type: number, label: Mass (g), meaning: "Its mass, with what the includes field names."}
+  includes: {type: string, meaning: "What was on the part when it was measured or weighed, such as a cable, a heat sink or a bracket; 'the bare part' if nothing was."}
+  mounting_holes: {type: string, label: Mounting holes, meaning: "Number and diameter of the holes, and their spacing from center to center; 'none' if it has none."}
+  material: {type: string, meaning: "The material; n/a for a board or a device."}
+  mounted: {type: string, label: Where it is mounted, meaning: "What it is fastened to, its distances from two named edges of the body, its height, and which way its printed text faces. For a sensor write n/a: its place is in data/hardware/sensors.yaml."}
+  page: {type: string, required: true, ref: page, meaning: "The page of this spec that describes the part."}
+records:
+  - id: hx-35h
+    part: HX-35H
+    component: bus-servos
+    size_mm: "45.2 x 24.7 x 36.3"
+    mass_g: {value: 52, known_by: maker-document, evidence: ["source:maker-hx-35h-user-manual page 4"]}
+    includes: the bare servo without horns
+    mounting_holes: {value: "four on the front and four on the back, 24.5 apart along and 20.5 apart across; 1.6 in diameter and about 5 deep, for self-tapping M2. The front pair far from the shaft differs: 20.0 apart, 2.2 wide and through the housing, for M2 x 28", known_by: maker-document, evidence: ["source:maker-hx-35h-3d-model", "source:maker-hx-35h-product-page"], note: "read from the maker's 3-D model of the servo; the long screw from a picture on the product page. The front is the side of the toothed shaft."}
+    material: {unknown: ask-maker, note: "of the housing; the gears are metal"}
+    mounted: n/a
+    page: hardware/servos.md
+    conflict: "The length 45.2 is that of the maker's 3-D model, to which the leg parts are drawn; the product page rounds it to 45.0. The user manual prints 15.2 x 24.7 x 35 mm, where 15.2 is a misprint for 45.2."
+    known_by: maker-document
+    evidence: ["source:maker-hx-35h-3d-model", "source:maker-hx-35h-product-page section \"Specifications\""]
+
+  - id: hts-20h
+    part: HTS-20H
+    component: bus-servos
+    size_mm: "40 x 20 x 40.5"
+    mass_g: 60
+    includes: the bare servo without horn
+    mounting_holes: {value: "four open slots in the ears, 10.0 apart across and 49.5 apart along, 4.5 wide", known_by: maker-document, evidence: ["source:maker-hts-20h-3d-model"], note: "read from the maker's 3-D model of the servo"}
+    material: {unknown: ask-maker, note: "of the housing; the gears are metal"}
+    mounted: n/a
+    page: hardware/servos.md
+    note: "The ears reach 54.4 mm from end to end in the maker's 3-D model. The product page gives a mass of 58 g."
+    known_by: maker-document
+    evidence: ["source:maker-hts-20h-user-manual page 5"]
+
+  - id: hx-12h
+    part: HX-12H
+    component: bus-servos
+    size_mm: "35.19 x 26.19 x 28.20"
+    mass_g: 36.3
+    includes: the bare servo without horns
+    mounting_holes: {value: "four, 23.0 apart across and 13.3 apart along, on the front and on the back; 1.6 in diameter", known_by: maker-document, evidence: ["source:maker-hx-12h-3d-model"], note: "read from the maker's 3-D model of the servo"}
+    material: {unknown: ask-maker, note: "of the housing; the gears are metal"}
+    mounted: n/a
+    page: hardware/servos.md
+    known_by: maker-document
+    evidence: ["source:maker-hx-12h-user-manual page 5"]
+
+  - id: body
+    part: Body
+    component: body-and-legs
+    size_mm: "222.8 x 167.3 x 118.6"
+    mass_g: n/a
+    includes: "the hip servos, the servo under the turntable, the clamp ring of its bearing and the housing of the six-microphone array on the top plate; not the lidar, the arm or the legs"
+    mounting_holes: n/a
+    material: {value: "anodized aluminum alloy", known_by: maker-document, evidence: ["source:maker-product-page section \"Specifications\""]}
+    mounted: n/a
+    page: hardware/mechanical.md
+    note: "Worked out from the drawing of the part in the maker's robot model; not measured. Length is front to rear. It reaches 122.3 mm to the front and 100.6 mm to the rear of the origin of base_link. The maker's drawing prints 223 mm for the length. Its height runs from z -1.5 to 117.1 in base_link and ends at the housing of the microphone array, which the Advanced kit does not have: without it the top plate is the highest part, at z 94.2, and the clamp ring under the arm is at 84.6. Each plate has its own record in frame-parts.yaml."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: leg-hip-part
+    part: Hip part of a leg
+    component: body-and-legs
+    size_mm: "66.1 x 41.1 x 43.6"
+    mass_g: n/a
+    includes: no servo
+    mounting_holes: n/a
+    material: {value: "anodized aluminum alloy", known_by: maker-document, evidence: ["source:maker-product-page section \"Specifications\""]}
+    mounted: n/a
+    page: hardware/mechanical.md
+    note: "Worked out from the drawing of the part in the maker's robot model; not measured. The six legs are alike to about 0.1 mm."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/coxa_LF.STL"]
+
+  - id: leg-upper-part
+    part: Upper part of a leg
+    component: body-and-legs
+    size_mm: "91.3 x 53.0 x 43.6"
+    mass_g: n/a
+    includes: the servo that raises the leg
+    mounting_holes: n/a
+    material: {value: "anodized aluminum alloy", known_by: maker-document, evidence: ["source:maker-product-page section \"Specifications\""]}
+    mounted: n/a
+    page: hardware/mechanical.md
+    note: "Worked out from the drawing of the part in the maker's robot model; not measured. The six legs are alike to about 0.1 mm."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]
+
+  - id: leg-lower-part
+    part: "Lower part of a leg, with the foot"
+    component: body-and-legs
+    size_mm: "134.3 x 37.5 x 36.4"
+    mass_g: n/a
+    includes: the servo of the knee
+    mounting_holes: n/a
+    material: {value: "anodized aluminum alloy; the foot is not stated", known_by: maker-document, evidence: ["source:maker-product-page section \"Specifications\""]}
+    mounted: n/a
+    page: hardware/mechanical.md
+    note: "Worked out from the drawing of the part in the maker's robot model; not measured. From the axis of the knee to the tip of the foot it is 124.6 mm. The foot is half a ball of 18.0 mm diameter on a flat back."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL"]
+
+  - id: arm-link-1
+    part: "Arm, part 1 from the body"
+    component: arm
+    size_mm: "48.0 x 48.0 x 53.1"
+    mass_g: n/a
+    includes: the servo of joint 2
+    mounting_holes: n/a
+    material: {unknown: ask-maker}
+    mounted: n/a
+    page: hardware/mechanical.md
+    note: "Worked out from the drawing of the part in the maker's robot model; not measured."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link1.STL"]
+
+  - id: arm-link-2
+    part: "Arm, part 2 from the body"
+    component: arm
+    size_mm: "28.4 x 43.0 x 102.0"
+    mass_g: n/a
+    includes: the servo of joint 3
+    mounting_holes: n/a
+    material: {unknown: ask-maker}
+    mounted: n/a
+    page: hardware/mechanical.md
+    note: "Worked out from the drawing of the part in the maker's robot model; not measured."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL"]
+
+  - id: arm-link-3
+    part: "Arm, part 3 from the body"
+    component: arm
+    size_mm: "28.4 x 41.0 x 101.7"
+    mass_g: n/a
+    includes: the servo of joint 4
+    mounting_holes: n/a
+    material: {unknown: ask-maker}
+    mounted: n/a
+    page: hardware/mechanical.md
+    note: "Worked out from the drawing of the part in the maker's robot model; not measured."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link3.STL"]
+
+  - id: arm-link-4
+    part: "Arm, part 4 from the body"
+    component: arm
+    size_mm: "48.4 x 41.0 x 61.3"
+    mass_g: n/a
+    includes: "the servo of joint 5; not the camera"
+    mounting_holes: n/a
+    material: {unknown: ask-maker}
+    mounted: n/a
+    page: hardware/mechanical.md
+    note: "Worked out from the drawing of the part in the maker's robot model; not measured."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link4.STL"]
+
+  - id: gripper-base
+    part: Gripper without its fingers
+    component: arm
+    size_mm: "33.9 x 52.9 x 56.2"
+    mass_g: n/a
+    includes: the servo of the gripper
+    mounting_holes: n/a
+    material: {unknown: ask-maker}
+    mounted: n/a
+    page: hardware/mechanical.md
+    note: "Worked out from the drawing of the part in the maker's robot model; not measured. The maker's drawing prints 96 mm for the width of the whole gripper and 55 mm for its opening."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/gripper_link.STL"]
+
+  - id: lidar-ld19
+    part: "Lidar, if it is an LD19"
+    component: lidar
+    size_mm: "38.59 x 38.59 x 33.50"
+    mass_g: 47
+    includes: no cable
+    mounting_holes: {value: "three through-holes of 2.5 mm in three ears, countersunk 4.46 mm wide and 2 mm deep; two of them 46.80 apart, the third midway between these and 31.92 beside their line, at the places given for the STL-19P; the version drawn in the robot model has no ears", known_by: part-datasheet, evidence: ["source:ldrobot-ld19-data-sheet page 7"]}
+    material: n/a
+    mounted: n/a
+    page: hardware/lidar.md
+    note: The model of the examined lidar has not been read from its label. The size is that of the housing without ears; the drawing in the same data sheet has ears and is 54.00 x 46.29 x 34.80 mm, the same outline and the same holes as the STL-19P. The robot model draws the lidar 37.7 x 37.5 x 33.0 mm, without ears.
+    known_by: part-datasheet
+    evidence: ["source:ldrobot-ld19-data-sheet section 2.1"]
+
+  - id: lidar-ld06
+    part: "Lidar of the shape that the robot model draws: LD06"
+    component: lidar
+    size_mm: "38.59 x 38.59 x 33.30"
+    mass_g: 42
+    includes: no cable
+    mounting_holes: {value: "two of 2.5 mm on a diagonal of a 28.20 mm square, each at the top of a round well 4.8 wide and 11.8 deep in the underside; one blind hole of 2.5 mm, 5.8 deep, 15.70 from both middle lines, in a third corner; no ears", known_by: part-datasheet, evidence: ["source:ldrobot-ld06-data-sheet page 6"]}
+    material: n/a
+    mounted: n/a
+    page: hardware/lidar.md
+    note: "Nobody has said that the robot carries an LD06. It stands here because the lidar drawn in the robot model has the same wells at the same places, and the deck has holes for this pattern only."
+    known_by: part-datasheet
+    evidence: ["source:ldrobot-ld06-data-sheet page 3", "source:ldrobot-ld06-data-sheet page 6"]
+
+  - id: lidar-stl-19p
+    part: "Lidar, if it is an STL-19P"
+    component: lidar
+    size_mm: "54.00 x 46.29 x 35.0"
+    mass_g: 45
+    includes: no cable
+    mounting_holes: {value: "three through-holes of 2.5 mm in three ears, countersunk 4.46 mm wide and 2 mm deep; two of them 46.80 apart, the third midway between these and 31.92 beside their line", known_by: part-datasheet, evidence: ["source:ldrobot-stl-19p-data-sheet section 5.1", "source:ldrobot-stl-19p-data-sheet section 5.5"]}
+    material: n/a
+    mounted: n/a
+    page: hardware/lidar.md
+    note: "The holes seen from above with the front mark ahead, from the turning center: front 23.4 ahead and 8.5 to the right, rear 23.4 behind and 8.5 to the right, third 23.4 to the left. Worked out from the outline, which is drawn symmetric about the turning center. A housing with ears does not fit the robot's deck (rebuild/lidar-and-camera-integration.md)."
+    known_by: part-datasheet
+    evidence: ["source:ldrobot-stl-19p-data-sheet section 4.2"]
+
+  - id: depth-camera
+    part: Depth camera
+    component: depth-camera
+    size_mm: "76.5 x 20.7 x 21.8"
+    mass_g: {unknown: teardown-measure}
+    includes: "the maker's housing"
+    mounting_holes: {value: "two of 3.0 mm in the rear, 45.0 apart, for the bracket; two more, 65.6 apart, hold the housing together", known_by: inferred, reason: "Read from the robot model's drawing of the camera, whose bracket has holes at the same 45.0 mm. The manual's drawing of the rear gives 65.60 mm for the screw holes and 44.87 mm for two larger round marks.", evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/depth_cam_link.STL", "source:maker-code src/simulations/rospider_description/meshes/arm/camera_connect_link.STL", "source:maker-manual-chapter-1 section 1.8.2.3, page 97"]}
+    material: n/a
+    mounted: n/a
+    page: hardware/depth-camera.md
+    note: "The camera's manufacturer gives 61 x 18 x 14.3 mm for its module without mounting wings; 69.2 mm with them; the housing that the maker sells is larger and has the module inside."
+    known_by: maker-document
+    evidence: ["source:maker-manual-chapter-1 section 1.8.2.3", "source:maker-aurora-930-introduction section 1.3"]
+
+  - id: depth-camera-bracket
+    part: Bracket of the depth camera
+    component: arm
+    size_mm: "55.5 x 33.8 x 2.0"
+    mass_g: {unknown: teardown-measure}
+    includes: the bare plate
+    mounting_holes: "two of 3.05 mm, 45.0 apart, for the camera; two of 3.0 mm, 16.2 apart and 21.5 above the line of the others, for the arm"
+    material: {unknown: teardown-photo}
+    mounted: n/a
+    page: hardware/depth-camera.md
+    note: "Read from the drawing of the part in the maker's robot model; a bracket has not been measured. How to make it is on rebuild/lidar-and-camera-integration.md."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/camera_connect_link.STL"]
+
+  - id: computer-module
+    part: Computer module
+    component: computer-module
+    size_mm: "69.6 x 45"
+    mass_g: {unknown: teardown-measure}
+    includes: the bare module without heat sink
+    mounting_holes: n/a
+    material: n/a
+    mounted: {unknown: teardown-measure}
+    page: hardware/computer.md
+    note: The data sheet states these as the largest sizes.
+    known_by: part-datasheet
+    evidence: ["source:nvidia-jetson-nano-module-data-sheet page 38"]
+
+  - id: control-board
+    part: Control board
+    component: control-board
+    size_mm: {value: "99.5 x 77 (64 wide at the front end); thickness not known", known_by: inferred, reason: "Worked out from the maker's photograph with the contacts of the chips as rulers, within about 0.5 mm; the examined board has not been measured.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    mass_g: {unknown: teardown-measure}
+    mounting_holes: {value: "four of 3.2 mm at the corners of the wide part, 91.5 x 37.0 apart; two of 3.0 mm, 29.0 apart, 18.0 in front of the front pair", known_by: inferred, reason: "Worked out from the maker's photograph with the contacts of the chips as rulers, within about 0.5 mm; the examined board has not been measured.", evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
+    material: n/a
+    mounted: {value: "On the deck, on four standoffs of about 6 mm (4 to 9), its narrow part ahead and its battery terminal to the robot's right; in base_link the middles of its corner holes lie at x -6 and -43, y -46 and 46.", known_by: inferred, reason: "Worked out from the picture on page 3 of the maker's installation guide, whose camera was found from sixteen holes of the deck; places good to about 1 mm.", evidence: ["source:maker-control-board-installation-guide page 3"]}
+    page: hardware/control-board.md
+    note: "The plate of 63.0 x 90.0 mm that the robot model draws under the name of the motion sensor is not this board: its four holes, 49 x 58 mm apart, are those of the maker's general control board. Outline and places of the parts are on rebuild/control-board-circuit.md."
+    known_by: inferred
+    reason: "Taken from the maker's photograph; the examined board has not been measured."
+    evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board", "source:maker-rrc-3d-model"]
+
+  - id: microphone-ring-board
+    part: Processing board of the six-microphone array
+    component: six-microphone-array
+    size_mm: "90 x 50 x 1.2"
+    mass_g: {unknown: ask-maker}
+    includes: the bare board
+    mounting_holes: {value: "four, 2.5 in diameter, 80 x 40 apart", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
+    material: n/a
+    mounted: n/a
+    page: hardware/sound.md
+    note: "Not part of the examined robot's kit. The holes are worked out from the board drawn in the maker's robot model. The array has a second, ring-shaped board that carries the microphones."
+    known_by: maker-document
+    evidence: ["source:maker-ring-microphone-lesson page 7"]
+
+  - id: usb-camera
+    part: Color camera without depth (USB)
+    component: usb-camera
+    size_mm: "30 x 25 x 14 to 25"
+    mass_g: {unknown: ask-maker}
+    includes: the camera with its lens
+    mounting_holes: {unknown: ask-maker}
+    material: n/a
+    mounted: n/a
+    page: hardware/components.md
+    note: "Not part of the examined robot's kit. The maker's sheet covers three lenses, and the height depends on the lens; which one comes with the Starter kit is not stated."
+    known_by: maker-document
+    evidence: ["source:maker-usb-camera-introduction page 2"]
+
+  - id: battery-pack
+    part: Battery pack
+    component: battery
+    size_mm: {value: "70.0 x 57.0 x 19.0", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
+    mass_g: {unknown: teardown-measure}
+    includes: the bare block as drawn, without leads and plug
+    mounting_holes: none
+    material: n/a
+    mounted: "in the bay under the front half of the body, on the battery cover, between its two flaps; in base_link x -0.8 to 69.2, y -28.5 to 28.5, z 2.9 to 21.9"
+    page: hardware/power.md
+    note: "Read from the drawing in the maker's robot model; the pack itself has not been measured. The long edges are rounded with 9.5 mm. That is the shape of three round cells of 18 mm side by side. The maker's wiring video (video 3, 2:34 to 2:44) shows such a pack going in; its label says 3500 mAh. A pack of 6000 mAh may be larger. The bay would take a pack of up to 71 x 63 x 27 mm: between the flaps, in the opening of the bottom plate, and under servo 19, whose housing hangs down to z 27.4. Leads and plug need room beside it."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: box-under-the-deck
+    part: "Box under the deck, most likely a loudspeaker"
+    component: body-and-legs
+    size_mm: "43.4 x 98.7 x 17.0"
+    mass_g: {unknown: teardown-measure}
+    includes: four ears 2.6 mm thick
+    mounting_holes: "four of 3.2 mm in the ears, 24.5 x 88.6 apart"
+    material: {unknown: teardown-photo}
+    mounted: "hangs under the deck behind the battery, below its eight slots; in base_link x -48.3 to -4.9, y -49.3 to 49.3, z 16.5 to 33.5"
+    page: hardware/mechanical.md
+    note: "Drawn in the maker's robot model, which shows the robot of the Ultimate kit with the six-microphone array. That it is a loudspeaker is concluded from the slots above it. Whether the examined robot, an Advanced kit, has one has not been checked; its voice device has a loudspeaker of its own."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
+
+  - id: horn-driven-hip-and-arm
+    part: "Horn on the driven shaft, servos 5, 6, 11, 12, 17 to 23"
+    component: bus-servos
+    size_mm: "19.0 diameter x 5.5"
+    mass_g: n/a
+    includes: the bare horn
+    mounting_holes: "four on a circle of 14.0, 90 apart, 1.6 in diameter; one in the middle for the M3 screw"
+    material: {unknown: teardown-photo}
+    mounted: n/a
+    page: hardware/servos.md
+    note: "Worked out from the drawing of the part in the maker's robot model; not measured. The maker sells a like horn, 20.0 in diameter with holes of 2.0, with the HX-35H."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/coxa_LF.STL"]
+
+  - id: horn-support-hip
+    part: "Horn on the support shaft, servos 5, 6, 11, 12, 17, 18 and 20"
+    component: bus-servos
+    size_mm: "20.0 diameter x 5.8"
+    mass_g: n/a
+    includes: the bare horn
+    mounting_holes: "four on a circle of 14.0, 90 apart, 1.6 in diameter; one of 6.0 in the middle for the support shaft"
+    material: {unknown: teardown-photo}
+    mounted: n/a
+    page: hardware/servos.md
+    note: "Worked out from the drawing of the part in the maker's robot model; not measured. The maker sells one of 3.0 mm thickness with the HX-35H."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/coxa_LF.STL"]
+
+  - id: horn-driven-leg
+    part: "Horn on the driven shaft, upper and lower leg servos (1 to 4, 7 to 10, 13 to 16)"
+    component: bus-servos
+    size_mm: "19.5 diameter x 5.0"
+    mass_g: n/a
+    includes: the bare horn
+    mounting_holes: "eight on a circle of 14.0, 45 apart, 1.8 in diameter, widened to 3.8; one in the middle for the M3 screw"
+    material: {unknown: teardown-photo}
+    mounted: n/a
+    page: hardware/servos.md
+    note: "Worked out from the drawing of the part in the maker's robot model; not measured. No shop page shows a horn with eight holes for the HX-35H. The 5.0 are its whole height: the bracket lies 0.5 lower, around a raised rim of 7.1 in the middle. The holes are widened from the servo's side, so only 1.0 of metal is left around the 1.8."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]
+
+  - id: horn-support-leg
+    part: "Horn on the support shaft, upper and lower leg servos (1 to 4, 7 to 10, 13 to 16)"
+    component: bus-servos
+    size_mm: "19.5 diameter x 3.5"
+    mass_g: n/a
+    includes: the bare horn
+    mounting_holes: "eight on a circle of 14.0, 45 apart, 1.8 in diameter, widened to 3.8; one of 6.3 in the middle"
+    material: {unknown: teardown-photo}
+    mounted: n/a
+    page: hardware/servos.md
+    note: "Worked out from the drawing of the part in the maker's robot model; not measured. The 3.5 are its whole height: the bracket lies 0.5 lower, around a raised rim of 7.3 in the middle."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]
+
+  - id: horn-support-arm
+    part: "Horn on the support shaft, servos 21 and 22"
+    component: bus-servos
+    size_mm: "19.4 diameter x 4.5"
+    mass_g: n/a
+    includes: the bare horn, without its ball bearing of 8 mm outer diameter
+    mounting_holes: "eight on a circle of 14.0, 45 apart, 1.6 in diameter; one of 7.9 in the middle for the ball bearing"
+    material: {unknown: teardown-photo}
+    mounted: n/a
+    page: hardware/servos.md
+    note: "Worked out from the drawing of the part in the maker's robot model; not measured."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link3.STL"]
+
+  - id: horn-gripper
+    part: "Horn on the driven shaft of servo 24"
+    component: bus-servos
+    size_mm: "19.2 diameter x 5.0"
+    mass_g: n/a
+    includes: the bare horn
+    mounting_holes: "four on a circle of 14.0, 90 apart, 2.5 in diameter; one in the middle for the M3 screw"
+    material: {unknown: teardown-photo}
+    mounted: n/a
+    page: hardware/servos.md
+    note: "Worked out from the drawing of the part in the maker's robot model; not measured."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/gripper_link.STL"]
+
+  - id: display-module
+    part: Display module
+    component: display
+    size_mm: "50.0 x 20.0 x 1.7"
+    mass_g: {unknown: teardown-measure}
+    includes: the bare board; the glass on it is 27.0 x 11.5 and 2 thick
+    mounting_holes: "three, 4.2 in diameter, in a row 8.15 apart, 4.0 above the lower edge; the middle one is in the middle of the length"
+    material: n/a
+    mounted: "Inside the front plate, between the front legs, its long side level. Its middle is 114.4 mm ahead of, 0.2 mm to the left of and 17.6 mm above the origin of base_link."
+    page: hardware/display-and-controls.md
+    note: "Worked out from the drawing of the part in the maker's robot model; not measured. The maker's display module is stated as 50 x 20 mm too."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL", "source:maker-oled-module-manual"]
+
+  - id: microphone-array-housing
+    part: Housing of the six-microphone array
+    component: six-microphone-array
+    size_mm: "109.0 x 89.8 x 22.8"
+    mass_g: {unknown: ask-maker}
+    includes: the housing with both boards
+    mounting_holes: "four, 4.2 in diameter, 100.0 x 48.1 apart, for M4 x 16 screws"
+    material: {unknown: ask-maker}
+    mounted: "On the top plate, whose upper face is 94.2 mm above the origin of base_link; the middle of the ring is 38.4 mm behind that origin."
+    page: hardware/sound.md
+    note: "Worked out from the drawing of the part in the maker's robot model; not measured. The robot model always shows this housing, although only the Ultimate kit has it."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL", "source:maker-manual-chapter-1 page 24"]
+
+  - id: microphone-ring
+    part: Ring board of the six-microphone array
+    component: six-microphone-array
+    size_mm: "80.0 outer and 60.0 inner diameter x 1.0"
+    mass_g: {unknown: ask-maker}
+    includes: the bare board
+    mounting_holes: "six, 2.4 in diameter, on a circle of 71.4"
+    material: n/a
+    mounted: n/a
+    page: hardware/sound.md
+    note: "Worked out from the drawing of the part in the maker's robot model; not measured."
+    conflict: "The table on page 10 of the maker's microphone lesson gives 115 x 12 x 1.2 mm, which fits a straight bar; the drawing in the same lesson shows a ring of 79.5 mm."
+    known_by: maker-code
+    evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL", "source:maker-ring-microphone-lesson page 10"]
+
+  - id: expansion-board
+    part: Expansion board of the computer
+    component: expansion-board
+    size_mm: "78.5 x 21.5 (14.5 wide at the end with the buttons)"
+    mass_g: {unknown: teardown-measure}
+    includes: the board without its header socket, whose height is not known
+    mounting_holes: "two, 2.8 in diameter, 58 apart, in line with the header"
+    material: n/a
+    mounted: on the 40-pin header of the computer
+    page: hardware/expansion-board.md
+    known_by: inferred
+    reason: "Worked out from the maker's photograph of the board JetsonAdapter V1.0, with the 40 contacts of the header, 2.54 mm apart, as the ruler; within about 0.5 mm. That the examined robot carries this board has not been seen."
+    evidence: ["source:maker-jetson-orin-nano-hardware-course section 5.2, photograph of the expansion board"]

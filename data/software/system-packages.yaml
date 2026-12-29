@@ -1,0 +1,959 @@
+about: One record per installed package worth a row, because the maker added or changed it, or its version matters to a programmer; the complete package lists are captures under evidence/. The end of a package's support is in data/software/weaknesses.yaml.
+require: [origin]
+fields:
+  name: {type: string, required: true, label: Package, meaning: "The package's exact name in its package manager."}
+  runs_on: {type: string, required: true, values: [computer, container], label: Installed on, meaning: "Which of the two systems it is installed on. A package on both gets two records."}
+  version: {type: string, required: true, meaning: "The installed version, as the package manager prints it."}
+  installed_with: {type: string, values: [apt, pip, snap, by-hand], meaning: "How it got there; by-hand means no package manager knows about it."}
+  purpose: {type: string, required: true, meaning: "What it is used for on this robot."}
+  why_listed: {type: string, required: true, values: [maker-added, maker-changed, version-matters, not-used], meaning: "maker-added: not part of the stock system. maker-changed: differs from its publisher's version. version-matters: a programmer has to build or write for this version. not-used: installed, large or confusing, and used by nothing on the robot."}
+  what_changed: {type: string, meaning: "For a changed package: the difference from its publisher's version and how it was found; n/a if nothing was changed."}
+  source: {type: string, label: Where it comes from, meaning: "The package archive or the public source repository, with tag or commit if known."}
+  license: {type: string, meaning: "The license the package itself states."}
+  held_back: {type: boolean, meaning: "Whether updates are blocked for it."}
+  update_effect: {type: string, label: Effect of an update, meaning: "What an update changes or breaks on this robot, if known."}
+  references: {type: list, label: Documents, ref: "data/references.yaml#id", meaning: "The data sheets, manuals and other documents about it, by their ids in data/references.yaml. They say where to read more; what a value rests on goes in evidence."}
+records:
+  - id: "l4t-kernel"
+    name: "nvidia-l4t-kernel"
+    runs_on: computer
+    version: "4.9.337-tegra-32.7.6-20241104234540"
+    installed_with: apt
+    purpose: "The Linux kernel and its drivers."
+    why_listed: version-matters
+    source: "NVIDIA's package archive for R32.7 (repo.download.nvidia.com/jetson)"
+    held_back: false
+    references: [nvidia-jetson-linux-release-page, nvidia-jetson-linux-developer-guide]
+    update_effect: {value: "It writes a new kernel file to the memory card, while the running kernel seems to come from the built-in memory; the two may then differ in more than the build date.", known_by: inferred, reason: "See the records of the built-in memory in the storage list.", evidence: ["evidence/2026-12-29-computer-and-container/kernel.txt", "robot:/boot/extlinux/extlinux.conf"]}
+    note: "The running kernel has the same version, 4.9.337-tegra, but was built on 2024-06-11: it is the kernel of release R32.7.5, while this package is of R32.7.6."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages.txt nvidia-l4t-kernel", "evidence/2026-12-29-computer-and-container/kernel.txt"]
+
+  - id: "l4t-kernel-headers"
+    name: "nvidia-l4t-kernel-headers"
+    runs_on: computer
+    version: "4.9.337-tegra-32.7.6-20241104234540"
+    installed_with: apt
+    purpose: "Files needed to build a driver for the kernel."
+    why_listed: version-matters
+    source: "NVIDIA's package archive for R32.7 (repo.download.nvidia.com/jetson)"
+    held_back: false
+    references: [nvidia-jetson-linux-developer-guide]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages.txt nvidia-l4t-kernel-headers"]
+
+  - id: "l4t-core"
+    name: "nvidia-l4t-core"
+    runs_on: computer
+    version: "32.7.6-20241104234540"
+    installed_with: apt
+    purpose: "The base of NVIDIA's board support software; its version is the release, R32.7.6."
+    why_listed: version-matters
+    source: "NVIDIA's package archive for R32.7 (repo.download.nvidia.com/jetson)"
+    held_back: false
+    references: [nvidia-jetson-linux-release-notes, nvidia-jetson-linux-release-page]
+    note: "26 more packages whose names begin with nvidia-l4t- have the same release. NVIDIA's collective package nvidia-jetpack is not installed."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages.txt nvidia-l4t-core", "evidence/2026-12-29-computer-and-container/board-release.txt"]
+
+  - id: jetson-gpio
+    name: "Jetson.GPIO"
+    runs_on: computer
+    version: "2.0.17"
+    installed_with: apt
+    purpose: "Python library for the pins of the 40-pin header; the maker's button and network light programs use it."
+    why_listed: version-matters
+    source: "NVIDIA's package archive for R32.7, part t210 (repo.download.nvidia.com/jetson); already in NVIDIA's card image"
+    references: [nvidia-jetson-gpio-source]
+    note: "The packages are python3-jetson-gpio and, for Python 2, python-jetson-gpio. pip lists the library too, because it also shows Python packages that apt installed. Not in the container's list of Python packages."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages-other.txt Jetson.GPIO", "evidence/2026-12-29-computer-and-container/packages.txt python3-jetson-gpio", "robot:/home/ubuntu/wifi_manager/button_scan.py"]
+
+  - id: pyserial-host
+    name: pyserial
+    runs_on: computer
+    version: "3.5"
+    installed_with: pip
+    purpose: "Python library for serial ports; button_scan.py reaches the control board through it."
+    why_listed: version-matters
+    source: "Python package, installed with pip; the package index it came from is not recorded"
+    references: [pyserial-documentation]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages-other.txt pyserial", "robot:/home/ubuntu/wifi_manager/ros_robot_controller_sdk.py"]
+
+  - id: jetson-stats-host
+    name: jetson-stats
+    runs_on: computer
+    version: "4.2.7"
+    installed_with: pip
+    purpose: "The monitoring program jtop and its service."
+    why_listed: maker-added
+    source: "Python package, installed with pip; the package index it came from is not recorded"
+    note: "The container has another version, 4.3.2."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages-other.txt jetson-stats", "robot:/etc/systemd/system/jtop.service"]
+
+  - id: "python36"
+    name: "python3.6"
+    runs_on: computer
+    version: "3.6.9-1~18.04ubuntu1.12"
+    installed_with: apt
+    purpose: "Python 3 on the computer; the maker's network and button programs run on it."
+    why_listed: version-matters
+    source: "Ubuntu 18.04's package archive"
+    held_back: false
+    note: "Much older than the container's Python 3.10: a program written for one may not run on the other."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages.txt python3.6", "evidence/2026-12-29-computer-and-container/packages-other.txt Python 3.6.9"]
+
+  - id: "python27"
+    name: "python2.7"
+    runs_on: computer
+    version: "2.7.17-1~18.04ubuntu1.11"
+    installed_with: apt
+    purpose: "Python 2; the command python starts it on the computer."
+    why_listed: version-matters
+    source: "Ubuntu 18.04's package archive"
+    held_back: false
+    note: "Always type python3."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages.txt python2.7", "evidence/2026-12-29-computer-and-container/packages-other.txt Python 2.7.17"]
+
+  - id: docker-io
+    name: "docker.io"
+    runs_on: computer
+    version: "20.10.21-0ubuntu1~18.04.3"
+    installed_with: apt
+    purpose: "Docker, which runs the container with ROS 2."
+    why_listed: version-matters
+    source: "Ubuntu 18.04's package archive"
+    held_back: false
+    references: [docker-engine-release-notes]
+    update_effect: {value: "Restarts Docker, which ends the robot's programs. They come back only after the start script is run again.", known_by: inferred, reason: "They are started from outside, not by the container itself.", evidence: ["robot:/home/ubuntu/software/start_node.sh"]}
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages.txt docker.io"]
+
+  - id: docker-other
+    name: docker
+    runs_on: computer
+    version: "1.5-1build1"
+    installed_with: apt
+    purpose: {value: "Nothing on this robot. It is another program with the same name; Docker is the package docker.io.", known_by: inferred, reason: "Its version does not fit Docker, whose program reports 20.10.21.", evidence: ["evidence/2026-12-29-computer-and-container/packages.txt docker and docker.io"]}
+    why_listed: not-used
+    source: "Ubuntu 18.04's package archive"
+    held_back: false
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages.txt docker"]
+
+  - id: containerd-pkg
+    name: containerd
+    runs_on: computer
+    version: "1.6.12-0ubuntu1~18.04.1"
+    installed_with: apt
+    purpose: "The part under Docker that runs containers."
+    why_listed: version-matters
+    source: "Ubuntu 18.04's package archive"
+    held_back: false
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages.txt containerd"]
+
+  - id: nvidia-container-toolkit
+    name: nvidia-container-toolkit
+    runs_on: computer
+    version: "1.7.0-1"
+    installed_with: apt
+    purpose: "Would give a container access to the graphics processor and to the computer's CUDA."
+    why_listed: not-used
+    source: "NVIDIA's package archive for R32.7 (repo.download.nvidia.com/jetson)"
+    held_back: false
+    references: [nvidia-container-toolkit-source, nvidia-container-toolkit-documentation]
+    note: "The robot's container was made with Docker's ordinary runtime (runc), so it does not use this. Belongs with nvidia-container-runtime 3.7.0-1 and nvidia-docker2 2.8.0-1."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages.txt nvidia-container-toolkit", "pending: reading of 2026-12-29, set-up of the container (not published)"]
+
+  - id: cuda-host
+    name: "cuda-toolkit-10-2"
+    runs_on: computer
+    version: "10.2.460-1"
+    installed_with: apt
+    purpose: "NVIDIA's CUDA 10.2, for computing on the graphics processor."
+    why_listed: {value: not-used, known_by: inferred, reason: "The robot's programs run in the container, which has its own libraries and does not share this folder.", evidence: ["robot:docker inspect rospider, on the computer", "evidence/2026-12-29-computer-and-container/container-optional-software.txt"]}
+    source: "a local archive that NVIDIA's package puts on the computer"
+    held_back: false
+    note: "There is no CUDA in the container."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages.txt cuda-toolkit-10-2", "evidence/2026-12-29-computer-and-container/package-sources.txt cuda-repo-l4t-10-2-local"]
+
+  - id: cudnn-host
+    name: "libcudnn8"
+    runs_on: computer
+    version: "version 8.2.1.32-1+cuda10.2"
+    installed_with: apt
+    purpose: "NVIDIA's library for neural networks on CUDA."
+    why_listed: {value: not-used, known_by: inferred, reason: "The robot's programs run in the container, which has its own libraries and does not share this folder.", evidence: ["robot:docker inspect rospider, on the computer", "evidence/2026-12-29-computer-and-container/container-optional-software.txt"]}
+    source: "NVIDIA's package archive for R32.7, part common (repo.download.nvidia.com/jetson); already in NVIDIA's card image"
+    held_back: false
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages.txt libcudnn8"]
+
+  - id: tensorrt-host
+    name: tensorrt
+    runs_on: computer
+    version: "version 8.2.1.8-1+cuda10.2"
+    installed_with: apt
+    purpose: "NVIDIA's TensorRT, which runs neural networks on the graphics processor."
+    why_listed: {value: not-used, known_by: inferred, reason: "The robot's programs run in the container, which has its own libraries and does not share this folder.", evidence: ["robot:docker inspect rospider, on the computer", "evidence/2026-12-29-computer-and-container/container-optional-software.txt"]}
+    source: "NVIDIA's package archive for R32.7, part common (repo.download.nvidia.com/jetson); already in NVIDIA's card image"
+    held_back: false
+    references: [nvidia-tensorrt-documentation]
+    note: "The container has no TensorRT. A tracking example of the maker that asks for it there (large_models_examples/tracker.py) cannot start as installed."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages.txt tensorrt", "evidence/2026-12-29-computer-and-container/container-python.txt No module named 'tensorrt'"]
+
+  - id: visionworks-host
+    name: libvisionworks
+    runs_on: computer
+    version: "1.6.0.501"
+    installed_with: apt
+    purpose: "NVIDIA's VisionWorks, a computer vision library."
+    why_listed: {value: not-used, known_by: inferred, reason: "The robot's programs run in the container, which has its own libraries and does not share this folder.", evidence: ["robot:docker inspect rospider, on the computer", "evidence/2026-12-29-computer-and-container/container-optional-software.txt"]}
+    source: "a local archive that NVIDIA's package puts on the computer"
+    held_back: false
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages.txt libvisionworks", "evidence/2026-12-29-computer-and-container/package-sources.txt visionworks-repo"]
+
+  - id: opencv-host
+    name: libopencv
+    runs_on: computer
+    version: "4.1.1-2-gd5a58aa75"
+    installed_with: apt
+    purpose: "The computer vision library OpenCV."
+    why_listed: {value: not-used, known_by: inferred, reason: "The robot's programs run in the container, which has its own libraries and does not share this folder.", evidence: ["robot:docker inspect rospider, on the computer", "evidence/2026-12-29-computer-and-container/container-optional-software.txt"]}
+    source: "NVIDIA's package archive for R32.7, part common (repo.download.nvidia.com/jetson); already in NVIDIA's card image"
+    held_back: false
+    references: [opencv-source]
+    note: "Two more versions are on the computer: 3.2.0 from Ubuntu, and the Python package opencv-contrib-python 4.6.0.66."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages.txt libopencv", "evidence/2026-12-29-computer-and-container/packages-other.txt opencv-contrib-python"]
+
+  - id: ai-python-host
+    name: "torch, tensorflow, mediapipe, onnxruntime-gpu"
+    runs_on: computer
+    version: "1.10.0a0+git36449ea, 2.4.1, 0.8.5-cuda102, 1.10.0"
+    installed_with: pip
+    purpose: "Libraries for neural networks, on the computer itself."
+    why_listed: {value: not-used, known_by: inferred, reason: "The robot's programs run in the container, which has its own libraries and does not share this folder.", evidence: ["robot:docker inspect rospider, on the computer", "evidence/2026-12-29-computer-and-container/container-optional-software.txt"]}
+    source: "Python package, installed with pip; the package index it came from is not recorded"
+    note: "Versions in the order of the names. The container has its own, newer versions of torch, mediapipe and onnxruntime."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages-other.txt torch, tensorflow, mediapipe and onnxruntime-gpu"]
+
+  - id: ros-melodic
+    name: ros-melodic-desktop-full
+    runs_on: computer
+    version: "1.4.1-0bionic.20230621.055320"
+    installed_with: apt
+    purpose: "ROS 1 Melodic, the older ROS."
+    why_listed: {value: not-used, known_by: inferred, reason: "The robot's programs run in the container, which has its own libraries and does not share this folder.", evidence: ["robot:docker inspect rospider, on the computer", "evidence/2026-12-29-computer-and-container/container-optional-software.txt"]}
+    source: "the ROS 1 package archive (packages.ros.org/ros/ubuntu)"
+    held_back: false
+    note: "It is under /opt/ros/melodic, with about 400 packages. No program of ROS 1 was running. Do not write programs for it."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages.txt ros-melodic-desktop-full", "evidence/2026-12-29-computer-and-container/package-sources.txt packages.ros.org/ros/ubuntu", "pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)"]
+
+  - id: gazebo-host
+    name: "gazebo9"
+    runs_on: computer
+    version: "9.0.0+dfsg5-3ubuntu1+ppa2"
+    installed_with: apt
+    purpose: "The simulator Gazebo 9."
+    why_listed: {value: not-used, known_by: inferred, reason: "The robot's programs run in the container, which has its own libraries and does not share this folder.", evidence: ["robot:docker inspect rospider, on the computer", "evidence/2026-12-29-computer-and-container/container-optional-software.txt"]}
+    source: "the ROS 1 package archive (packages.ros.org/ros/ubuntu), which carries this very version"
+    held_back: false
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages.txt gazebo9"]
+
+  - id: jupyterlab-host
+    name: jupyterlab
+    runs_on: computer
+    version: "3.2.9"
+    installed_with: pip
+    purpose: "Notebooks in a web browser."
+    why_listed: not-used
+    source: "Python package, installed with pip; the package index it came from is not recorded"
+    note: "The unit jupyter.service, which would start it, is written for another robot of the maker."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages-other.txt jupyterlab"]
+
+  - id: unity-host
+    name: unity
+    runs_on: computer
+    version: "7.5.0+18.04.20190304-0ubuntu1"
+    installed_with: apt
+    purpose: "The computer's graphical desktop."
+    why_listed: version-matters
+    source: "Ubuntu 18.04's package archive"
+    held_back: false
+    note: "GNOME and LXDE desktops are installed too."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages.txt unity", "evidence/2026-12-29-computer-and-container/displays.txt the sessions installed"]
+
+  - id: nomachine-host
+    name: nomachine
+    runs_on: computer
+    version: "7.17.1-3"
+    installed_with: apt
+    purpose: "Remote desktop: shows the robot's desktop on another computer."
+    why_listed: maker-added
+    source: {unknown: saved-files, note: "NoMachine's own package; where it was fetched from is not recorded"}
+    held_back: false
+    references: [nomachine-product-lifecycle, "maker-manual-chapter-1"]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/remote-desktop.txt nomachine", "pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)"]
+
+  - id: tigervnc-host
+    name: tigervnc-standalone-server
+    runs_on: computer
+    version: "1.7.0+dfsg-8ubuntu2"
+    installed_with: apt
+    purpose: "Another remote desktop server."
+    why_listed: not-used
+    source: "Ubuntu 18.04's package archive"
+    held_back: false
+    note: "The maker's manual uses NoMachine. Ubuntu's own remote desktop server, vino 3.22.0, is installed as well."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/remote-desktop.txt tigervnc-standalone-server"]
+
+  - id: network-manager-pkg
+    name: network-manager
+    runs_on: computer
+    version: "1.10.6-2ubuntu1.4"
+    installed_with: apt
+    purpose: "Manages Wi-Fi and cable; the maker's network program gives it orders through the command nmcli."
+    why_listed: version-matters
+    source: "Ubuntu 18.04's package archive"
+    held_back: false
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/packages.txt network-manager", "robot:/home/ubuntu/wifi_manager/wifi.py"]
+
+  - id: ros-humble-base
+    name: ros-humble-ros-base
+    runs_on: container
+    version: "0.10.0-1jammy.20240522.175210"
+    installed_with: apt
+    purpose: "ROS 2 Humble: messaging, command line tools and the libraries for programs."
+    why_listed: version-matters
+    source: "the ROS 2 package archive (packages.ros.org/ros2/ubuntu)"
+    held_back: false
+    references: ["ros2-humble-documentation", "ros-rep-2000-standard"]
+    note: "The container began as the official ROS image of February 2024 with 566 Debian packages; the maker added 1,786 more, 306 of them ROS packages (counted from the package tool's own log). The groups worth knowing have records here; the full list is among the readings. ROS packages built from source are on the page of the maker's workspace."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-ros-base", "robot:/var/log/dpkg.log and its older parts, inside the container"]
+
+  - id: rmw-fastrtps
+    name: ros-humble-rmw-fastrtps-cpp
+    runs_on: container
+    version: "6.2.6-1jammy.20240517.162411"
+    installed_with: apt
+    purpose: "Connects ROS 2 to the messaging library Fast DDS, the one in use on the robot."
+    why_listed: version-matters
+    source: "the ROS 2 package archive (packages.ros.org/ros2/ubuntu)"
+    held_back: false
+    references: ["ros2-rmw-fastrtps-source", "ros2-fast-dds-tutorial"]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-rmw-fastrtps-cpp", "pending: reading of 2026-12-29, the container's list of running programs with their command lines (not published)"]
+
+  - id: fastrtps
+    name: ros-humble-fastrtps
+    runs_on: container
+    version: "2.6.8-1jammy.20240516.153503"
+    installed_with: apt
+    purpose: "The messaging library Fast DDS itself."
+    why_listed: version-matters
+    source: "the ROS 2 package archive (packages.ros.org/ros2/ubuntu)"
+    held_back: false
+    references: [eprosima-fast-dds-documentation, eprosima-fast-dds-shared-memory-documentation]
+    note: "Its shared-memory block of about 0.5 MB is too small for the camera's pictures; see known problems."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-fastrtps"]
+
+  - id: rmw-cyclonedds
+    name: ros-humble-rmw-cyclonedds-cpp
+    runs_on: container
+    version: "1.3.4-1jammy.20240517.160536"
+    installed_with: apt
+    purpose: "Connects ROS 2 to another messaging library, Cyclone DDS."
+    why_listed: not-used
+    source: "the ROS 2 package archive (packages.ros.org/ros2/ubuntu)"
+    held_back: false
+    note: "The maker's settings file has a switched-off line for it."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-rmw-cyclonedds-cpp", "pending: reading of 2026-12-29, the container's list of running programs with their command lines (not published)"]
+
+  - id: nav2-container
+    name: "ros-humble-navigation2 and ros-humble-nav2-bringup"
+    runs_on: container
+    version: "1.1.14-1jammy.20240518"
+    installed_with: apt
+    purpose: "Nav2: walks the robot to goals on a map and around obstacles."
+    why_listed: maker-added
+    source: "the ROS 2 package archive (packages.ros.org/ros2/ubuntu)"
+    held_back: false
+    references: [nav2-source, nav2-documentation]
+    note: "Started only by the maker's navigation launch files, not at power-on. The maker uses launch files and settings of its own."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-navigation2 and ros-humble-nav2-bringup", "robot:/home/ubuntu/ros2_ws/src/navigation/launch/include/navigation_base.launch.py"]
+
+  - id: slam-toolbox-container
+    name: "ros-humble-slam-toolbox"
+    runs_on: container
+    version: "2.6.8-1jammy.20240517.214256"
+    installed_with: apt
+    purpose: "Makes a flat map from the lidar's readings."
+    why_listed: maker-added
+    source: "the ROS 2 package archive (packages.ros.org/ros2/ubuntu)"
+    held_back: false
+    references: [slam-toolbox-source]
+    note: "Started only by the maker's mapping launch files, not at power-on."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-slam-toolbox", "robot:/home/ubuntu/ros2_ws/src/slam/launch/include/slam_base.launch.py"]
+
+  - id: rtabmap-container
+    name: "ros-humble-rtabmap-ros"
+    runs_on: container
+    version: "0.22.1-1jammy.20251229.230010"
+    installed_with: apt
+    purpose: "RTAB-Map: makes a 3-D map from the depth camera and the lidar."
+    why_listed: maker-added
+    source: "the ROS 2 package archive (packages.ros.org/ros2/ubuntu)"
+    held_back: false
+    references: [introlab-rtabmap-ros-source]
+    note: "Its parts have two ages: ros-humble-rtabmap-msgs and ros-humble-rtabmap-python are version 0.21.4 of May 2024, the rest 0.22.1. Whether that causes faults was not tried."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-rtabmap-ros, ros-humble-rtabmap-msgs and ros-humble-rtabmap-python", "robot:/home/ubuntu/ros2_ws/src/slam/launch/include/rtabmap.launch.py"]
+
+  - id: localization-filters-container
+    name: "ros-humble-robot-localization, ros-humble-laser-filters and ros-humble-imu-tools"
+    runs_on: container
+    version: "3.5.3, 2.0.7 and 2.1.4"
+    installed_with: apt
+    purpose: "Three filters that run from power-on: one estimates the robot's position, one cleans the lidar's scan, one works out the tilt from the motion sensor."
+    why_listed: maker-added
+    source: "the ROS 2 package archive (packages.ros.org/ros2/ubuntu)"
+    held_back: false
+    references: [cra-robot-localization-source, ros-laser-filters-source, ccny-imu-tools-source]
+    note: "Versions in the order of the names."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-robot-localization, ros-humble-laser-filters and ros-humble-imu-tools", "pending: reading of 2026-12-29, the container's list of running programs with their command lines (not published)"]
+
+  - id: rosbridge-container
+    name: "ros-humble-rosbridge-suite"
+    runs_on: container
+    version: "2.0.1-1jammy.20250916.033825"
+    installed_with: apt
+    purpose: "Offers ROS topics and services to programs without ROS, such as the maker's phone app; runs from power-on."
+    why_listed: maker-added
+    source: "the ROS 2 package archive (packages.ros.org/ros2/ubuntu)"
+    held_back: false
+    references: [robotwebtools-rosbridge-source, robotwebtools-rosbridge-protocol]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-rosbridge-suite", "pending: reading of 2026-12-29, the container's list of running programs with their command lines (not published)"]
+
+  - id: camera-tools-container
+    name: "ros-humble-usb-cam and ros-humble-camera-calibration"
+    runs_on: container
+    version: "0.8.1 and 3.0.8"
+    installed_with: apt
+    purpose: "The driver for a USB camera, for the kit without a depth camera, and ROS's program for measuring a camera's calibration."
+    why_listed: maker-added
+    source: "the ROS 2 package archive (packages.ros.org/ros2/ubuntu)"
+    held_back: false
+    references: [ros-usb-cam-source]
+    note: "Versions in the order of the names. With the depth camera neither runs."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-usb-cam and ros-humble-camera-calibration", "robot:/home/ubuntu/ros2_ws/src/peripherals/launch/include/usb_cam.launch.py"]
+
+  - id: rviz-rqt-container
+    name: "ros-humble-rviz2 and ros-humble-rqt-common-plugins"
+    runs_on: container
+    version: "11.2.12 and 1.2.0"
+    installed_with: apt
+    purpose: "Programs with windows: rviz2 shows the robot, maps and pictures in 3-D; rqt shows and changes topics, nodes and parameters."
+    why_listed: maker-added
+    source: "the ROS 2 package archive (packages.ros.org/ros2/ubuntu)"
+    held_back: false
+    note: "Versions in the order of the names. By the maker's manual the computer can become very slow with rviz2 open; it advises running it on another computer."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-rviz2 and ros-humble-rqt-common-plugins", "source:maker-manual-chapter-5 section 5.1"]
+
+  - id: moveit-container
+    name: "ros-humble-moveit"
+    runs_on: container
+    version: "2.5.5-1jammy.20240518.002340"
+    installed_with: apt
+    purpose: "MoveIt 2: plans movements of an arm."
+    why_listed: {value: not-used, known_by: inferred, reason: "No program or launch file of the maker's workspace on the robot names it, and it was not running. The maker's MoveIt set-up for this robot is in its download folder and in its public code, for another computer.", evidence: ["robot:/home/ubuntu/ros2_ws/src/ (no file names moveit)", "pending: reading of 2026-12-29, the container's list of running programs with their command lines (not published)", "source:maker-simulation-package the package robot_moveit_config"]}
+    source: "the ROS 2 package archive (packages.ros.org/ros2/ubuntu)"
+    held_back: false
+    references: [moveit2-documentation, moveit2-source]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-moveit"]
+
+  - id: ros2-control-container
+    name: "ros-humble-ros2-control and ros-humble-ros2-controllers"
+    runs_on: container
+    version: "2.41.0 and 2.34.0"
+    installed_with: apt
+    purpose: "ROS's standard framework for motor controllers."
+    why_listed: {value: not-used, known_by: inferred, reason: "The maker's servo program does this work itself; no file of the maker's workspace on the robot names the framework, and it was not running.", evidence: ["robot:/home/ubuntu/ros2_ws/src/ (no file names ros2_control)", "pending: reading of 2026-12-29, the container's list of running programs with their command lines (not published)"]}
+    source: "the ROS 2 package archive (packages.ros.org/ros2/ubuntu)"
+    held_back: false
+    references: [ros2-control-humble-documentation]
+    note: "Versions in the order of the names. The node /controller_manager on the robot is the maker's own program, not the one of this framework."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-ros2-control and ros-humble-ros2-controllers"]
+
+  - id: other-sensor-drivers-container
+    name: "ros-humble-realsense2-camera and ros-humble-velodyne"
+    runs_on: container
+    version: "4.54.1 and 2.4.0"
+    installed_with: apt
+    purpose: "Drivers for Intel's RealSense cameras and for Velodyne's lidars."
+    why_listed: {value: not-used, known_by: inferred, reason: "The robot has neither device, and neither driver was running.", evidence: ["pending: reading of 2026-12-29, the container's list of running programs with their command lines (not published)", "evidence/2026-12-29-computer-and-container/usb-devices.txt"]}
+    source: "the ROS 2 package archive (packages.ros.org/ros2/ubuntu)"
+    held_back: false
+    note: "Versions in the order of the names. That a driver is installed does not mean that the robot has the part: the first of them came with the installation of RTAB-Map on 2024-03-27."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-realsense2-camera and ros-humble-velodyne"]
+
+  - id: vision-libraries-container
+    name: "libopencv-dev, libpcl-dev and libvtk9-dev"
+    runs_on: container
+    version: "4.5.4, 1.12.1 and 9.1.0"
+    installed_with: apt
+    purpose: "Libraries for building programs in C++ that work with pictures, 3-D points and 3-D drawing."
+    why_listed: maker-added
+    source: "Ubuntu 22.04's package archive"
+    held_back: false
+    references: [opencv-source]
+    note: "Versions in the order of the names. A program in C++ gets this OpenCV, a program in Python another one (see opencv-contrib-python)."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt libopencv-dev, libpcl-dev and libvtk9-dev"]
+
+  - id: sound-tools-container
+    name: "sox, ffmpeg, mpg123, pulseaudio and alsa-utils"
+    runs_on: container
+    version: "14.4.2, 4.4.2, 1.29.3, 15.99.1 and 1.2.6"
+    installed_with: apt
+    purpose: "Tools that play, record and convert sound."
+    why_listed: maker-added
+    source: "Ubuntu 22.04's package archive"
+    held_back: false
+    note: "Versions in the order of the names. arecord and aplay, which the maker's manual uses to test a microphone and a loudspeaker, belong to alsa-utils."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt sox, ffmpeg, mpg123, pulseaudio and alsa-utils"]
+
+  - id: speech-python-container
+    name: "sounddevice, soundfile, librosa and webrtcvad"
+    runs_on: container
+    version: "0.4.6, 0.13.1, 0.11.0 and 2.0.10"
+    installed_with: pip
+    purpose: "Python libraries for recording, sound files, the analysis of sound, and telling speech from silence."
+    why_listed: maker-added
+    source: "Python package, installed with pip; the package index it came from is not recorded"
+    note: "Versions in the order of the names. No program in the workspace loads them by name; the maker's library speech, which is partly compiled, may need them (inferred)."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-python-added.txt sounddevice, soundfile, librosa and webrtcvad"]
+
+  - id: learning-python-container
+    name: "onnx, scikit-learn, pandas, matplotlib and tensorboard"
+    runs_on: container
+    version: "1.15.0, 1.7.2, 2.2.1, 3.8.3 and 2.16.2"
+    installed_with: pip
+    purpose: "Python libraries for training and judging detection models, and for tables and plots."
+    why_listed: maker-added
+    source: "Python package, installed with pip; the package index it came from is not recorded"
+    note: "Versions in the order of the names. No program in the workspace loads them by name; other packages need some of them. Ubuntu's own python3-matplotlib 3.5.1 is installed as well."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-python-added.txt onnx, scikit-learn, pandas, matplotlib and tensorboard"]
+
+  - id: network-python-container
+    name: "aiohttp, httpx, requests and pydantic"
+    runs_on: container
+    version: "3.12.15, 0.28.1, 2.32.5 and 2.11.7"
+    installed_with: pip
+    purpose: "Python libraries for talking to services on the internet; they stand under openai and dashscope."
+    why_listed: maker-added
+    source: "Python package, installed with pip; the package index it came from is not recorded"
+    note: "Versions in the order of the names. That they came with openai and dashscope is inferred."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-python-added.txt aiohttp, httpx, requests and pydantic"]
+
+  - id: nodejs-container
+    name: "nodejs"
+    runs_on: container
+    version: "22.20.0-1nodesource1"
+    installed_with: apt
+    purpose: "Runs programs written in JavaScript outside a browser."
+    why_listed: {value: not-used, known_by: inferred, reason: "No program of the maker's workspace is written for it, and it was not running.", evidence: ["robot:/home/ubuntu/ros2_ws/src/", "pending: reading of 2026-12-29, the container's list of running programs with their command lines (not published)"]}
+    source: "NodeSource's package archive (deb.nodesource.com, node_22.x)"
+    held_back: false
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt nodejs", "evidence/2026-12-29-computer-and-container/container-package-sources.txt deb.nodesource.com"]
+
+  - id: jupyter-container
+    name: "jupyter-notebook"
+    runs_on: container
+    version: "6.4.8-1ubuntu0.1"
+    installed_with: apt
+    purpose: "Notebooks in a web browser."
+    why_listed: {value: not-used, known_by: inferred, reason: "It was not running, and no launch file of the maker names it.", evidence: ["pending: reading of 2026-12-29, the container's list of running programs with their command lines (not published)", "robot:/home/ubuntu/ros2_ws/src/"]}
+    source: "Ubuntu 22.04's package archive"
+    held_back: false
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt jupyter-notebook"]
+
+  - id: shell-tools-container
+    name: "zsh, vim, gedit, htop, net-tools, v4l-utils and rsync"
+    runs_on: container
+    version: "5.8.1, 8.2.3995, 41.0, 3.0.5, 1.60, 1.22.1 and 3.2.7"
+    installed_with: apt
+    purpose: "The shell that the maker's set-up is written for, two text editors, and tools to look at processes, the network, cameras and to copy files."
+    why_listed: maker-added
+    source: "Ubuntu 22.04's package archive"
+    held_back: false
+    note: "Versions in the order of the names. In the maker's shell the words vi and vim start neovim, not this vim."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt zsh, vim, gedit, htop, net-tools, v4l-utils and rsync"]
+
+  - id: neovim-container
+    name: "neovim"
+    runs_on: container
+    version: {unknown: robot-on, note: "nvim --version in the container"}
+    installed_with: by-hand
+    purpose: "A text editor; in the maker's shell the commands vi and vim start it."
+    why_listed: maker-added
+    source: "built from source in /home/ubuntu/third_party_ros2/neovim, commit 17f3a3a"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-optional-software.txt nvim", "evidence/2026-12-29-computer-and-container/third-party-workspaces.txt neovim", "robot:/home/ubuntu/ros2_ws/.zshrc inside the container", "robot:/home/ubuntu/third_party_ros2/neovim, its git record, inside the container"]
+
+  - id: "python310"
+    name: "python3.10"
+    runs_on: container
+    version: "3.10.12-1~22.04.3"
+    installed_with: apt
+    purpose: "Python in the container; most of the maker's programs are written in it."
+    why_listed: version-matters
+    source: "Ubuntu 22.04's package archive"
+    held_back: false
+    references: ["canonical-ubuntu-22-04-release-notes"]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt python3.10", "evidence/2026-12-29-computer-and-container/container-python.txt Python 3.10.12"]
+
+  - id: colcon
+    name: "python3-colcon-common-extensions"
+    runs_on: container
+    version: "0.3.0-1"
+    installed_with: apt
+    purpose: "The tool colcon, which builds the maker's workspace."
+    why_listed: version-matters
+    source: "ROS package archive; the snapshot of 2024-05-23 still has this version and the versions of all 23 colcon packages"
+    held_back: false
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt python3-colcon-common-extensions", "source:ros-snapshots-humble-archive package list of 2024-05-23, arm64", "robot:/home/ubuntu/ros2_ws/command inside the container"]
+
+  - id: setuptools
+    name: setuptools
+    runs_on: container
+    version: "58.2.0"
+    installed_with: pip
+    purpose: "Python's packaging tool; the build of Python ROS packages uses it."
+    why_listed: version-matters
+    source: "Python package, installed with pip; the package index it came from is not recorded"
+    update_effect: {unknown: robot-on, note: "whether the workspace still builds with a newer version"}
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-python-added.txt setuptools"]
+
+  - id: numpy-container
+    name: numpy
+    runs_on: container
+    version: "1.24.4"
+    installed_with: pip
+    purpose: "Number arrays, used by most of the maker's programs."
+    why_listed: version-matters
+    source: "Python package, installed with pip; the package index it came from is not recorded"
+    note: "Three versions are installed: this one for the account ubuntu, 2.2.6 for all accounts, and 1.21.5 from Ubuntu. A program started by the account ubuntu got 1.24.4. The image from which the container was made held 1.26.4 in its place, so the maker went back to an older version on purpose or through another package (inferred). A program started as root should get 2.2.6 (inferred, not tried)."
+    update_effect: {value: "Programs may stop. Give the version, numpy==1.24.4, when you install other Python packages with pip.", known_by: inferred, reason: "The programs were seen to run with this version; packages built for one main version of numpy often fail with another. Not tried.", evidence: ["evidence/2026-12-29-computer-and-container/container-python.txt numpy 1.24.4"]}
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-python.txt numpy 1.24.4", "evidence/2026-12-29-computer-and-container/container-python-added.txt numpy", "pending: reading of 2026-12-29, the list of files changed in the container (not published)"]
+
+  - id: opencv-container
+    name: opencv-contrib-python
+    runs_on: container
+    version: "version 4.9.0.80 (for the account ubuntu) and version 4.12.0.88 (for all accounts)"
+    installed_with: pip
+    purpose: "The computer vision library OpenCV, used by the maker's camera programs."
+    why_listed: version-matters
+    source: "Python package, installed with pip; the package index it came from is not recorded"
+    references: [opencv-source, opencv-contrib-python-package-record]
+    note: "The two are mixed: pip names version 4.9.0.80, but a program of the account ubuntu that loads the library got 4.12.0. The files of the older copy were deleted and only its entry in pip's list is left. By its own package record version 4.12.0.88 asks for numpy 2 or later, while the account ubuntu has 1.24.4; loading it worked all the same. Print cv2.__version__ in your program before you rely on one. Ubuntu's own python3-opencv 4.5.4 is installed as well. None of them can use the graphics processor: the copy that is loaded reports no CUDA device."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-python-added.txt opencv-contrib-python", "evidence/2026-12-29-computer-and-container/container-python.txt cv2 4.12.0", "evidence/2026-12-29-computer-and-container/container-packages.txt python3-opencv", "pending: reading of 2026-12-29, the list of files changed in the container (not published)", "source:opencv-contrib-python-package-record the list of requirements", "pending: reading of 2026-12-29, the number of CUDA devices that cv2 reports in the container (not published)"]
+
+  - id: mediapipe-container
+    name: mediapipe
+    runs_on: container
+    version: "0.10.9"
+    installed_with: pip
+    purpose: "Finds hands, faces and bodies in pictures; the maker's examples use it."
+    why_listed: version-matters
+    source: "Python package, installed with pip; the package index it came from is not recorded"
+    references: [google-mediapipe-source]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-python-added.txt mediapipe", "robot:/home/ubuntu/ros2_ws/src/example/example/mediapipe_example/include/hand_detect.py"]
+
+  - id: onnxruntime-container
+    name: onnxruntime
+    runs_on: container
+    version: "1.17.1"
+    installed_with: pip
+    purpose: "Runs the two hand detection models beside the phone app's programs, which none of the maker's programs loads: the app's hand mode uses MediaPipe."
+    why_listed: version-matters
+    source: "Python package, installed with pip; the package index it came from is not recorded"
+    references: [onnxruntime-documentation]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-python-added.txt onnxruntime", "robot:/home/ubuntu/ros2_ws/src/app/app/model/palm_detection.py"]
+
+  - id: ultralytics-container
+    name: ultralytics
+    runs_on: container
+    version: "8.4.10"
+    installed_with: pip
+    purpose: "Runs the YOLO detection models of the maker's examples."
+    why_listed: version-matters
+    source: "Python package, installed with pip; the package index it came from is not recorded"
+    references: [ultralytics-documentation]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-python-added.txt ultralytics", "robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_node.py"]
+
+  - id: openvino-container
+    name: openvino
+    runs_on: container
+    version: "2025.4.1"
+    installed_with: pip
+    purpose: {value: "Runs the YOLO models that are stored in OpenVINO's format, through ultralytics.", known_by: inferred, reason: "The maker's example sets a variable of OpenVINO, and its model folders are in that format; no program of the maker loads the library by name.", evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_node.py", "evidence/2026-12-29-computer-and-container/workspace-settings-files.txt openvino_model"]}
+    why_listed: version-matters
+    source: "Python package, installed with pip; the package index it came from is not recorded"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-python-added.txt openvino"]
+
+  - id: torch-container
+    name: "torch and torchvision"
+    runs_on: container
+    version: "2.2.1 and 0.17.1"
+    installed_with: pip
+    purpose: "The neural network library PyTorch, under ultralytics and a tracking example."
+    why_listed: version-matters
+    source: "Python package, installed with pip; the package index it came from is not recorded"
+    references: [pytorch-documentation]
+    note: "It computes on the main processor: asked in the container, it says that no CUDA device is available."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-python-added.txt torch and torchvision", "robot:/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/tracker.py", "pending: reading of 2026-12-29, torch.cuda.is_available() printed False in the container (not published)"]
+
+  - id: scipy-container
+    name: "python3-scipy"
+    runs_on: container
+    version: "1.8.0-1exp2ubuntu1"
+    installed_with: apt
+    purpose: "Mathematics library; the maker's walking and motion programs use it."
+    why_listed: version-matters
+    source: "Ubuntu 22.04's package archive"
+    held_back: false
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt python3-scipy", "source:maker-code src/driver/controller/controller/step_controller.py, the lines that import scipy"]
+
+  - id: "transforms3d-container"
+    name: "transforms3d"
+    runs_on: container
+    version: "0.4.1"
+    installed_with: pip
+    purpose: "Turns between forms of a rotation; the maker's helper library sdk uses it."
+    why_listed: version-matters
+    source: "Python package, installed with pip; the package index it came from is not recorded"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-python-added.txt transforms3d", "robot:/home/ubuntu/ros2_ws/src/driver/sdk/sdk/common.py"]
+
+  - id: pyserial-container
+    name: pyserial
+    runs_on: container
+    version: "3.5"
+    installed_with: pip
+    purpose: "Python library for serial ports; the driver of the control board uses it."
+    why_listed: version-matters
+    source: "Python package, installed with pip; the package index it came from is not recorded"
+    references: [pyserial-documentation]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-python-added.txt pyserial", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, the lines that import serial"]
+
+  - id: "pyqt5-container"
+    name: "python3-pyqt5"
+    runs_on: container
+    version: "5.15.6+dfsg-1ubuntu3"
+    installed_with: apt
+    purpose: "Windows and buttons of the maker's programs with a window."
+    why_listed: version-matters
+    source: "Ubuntu 22.04's package archive"
+    held_back: false
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt python3-pyqt5", "robot:/home/ubuntu/software/tool/main.py"]
+
+  - id: apriltag-container
+    name: ros-humble-apriltag
+    runs_on: container
+    version: "3.4.2-1jammy.20240516.153626"
+    installed_with: apt
+    purpose: "Finds AprilTag markers in pictures; the maker's marker examples use it."
+    why_listed: version-matters
+    source: "the ROS 2 package archive (packages.ros.org/ros2/ubuntu)"
+    held_back: false
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt ros-humble-apriltag", "robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/apriltag_recognition.py"]
+
+  - id: dashscope-container
+    name: dashscope
+    runs_on: container
+    version: "1.24.3"
+    installed_with: pip
+    purpose: "Client for Alibaba Cloud's language, speech and picture services; the maker's large-model programs use it."
+    why_listed: version-matters
+    source: "Python package, installed with pip; the package index it came from is not recorded"
+    references: [alibaba-dashscope-source]
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-python-added.txt dashscope", "robot:/home/ubuntu/ros2_ws/src/large_models/ (the lines that import dashscope)", "source:maker-manual-chapter-11 section 11.1, the commands that install it"]
+
+  - id: openai-container
+    name: openai
+    runs_on: container
+    version: "1.106.1"
+    installed_with: pip
+    purpose: "Client for OpenAI and for services that speak the same language; the maker's large-model demonstrations use it."
+    why_listed: version-matters
+    source: "Python package, installed with pip; the package index it came from is not recorded"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-python-added.txt openai", "source:maker-manual-chapter-11 section 11.1, the command that installs it and the program openai_llm_demo.py"]
+
+  - id: speech-container
+    name: speech
+    runs_on: container
+    version: "1.1"
+    installed_with: pip
+    purpose: "The maker's library for wake words, speech recognition, speech output and language models."
+    why_listed: maker-added
+    source: "the folder /home/ubuntu/large_models/speech_pkg in the container"
+    note: "What a program can call in it is on the page of Python libraries."
+    origin: maker-custom
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-python-added.txt speech", "robot:/home/ubuntu/large_models/speech_pkg/setup.py inside the container"]
+
+  - id: jetson-stats-container
+    name: jetson-stats
+    runs_on: container
+    version: "4.3.2"
+    installed_with: pip
+    purpose: "The monitoring program jtop, for use in the container."
+    why_listed: maker-added
+    source: "Python package, installed with pip; the package index it came from is not recorded"
+    note: "The computer has another version, 4.2.7. Whether the two work together was not tried."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-python-added.txt jetson-stats"]
+
+  - id: "open3d-container"
+    name: "open3d"
+    runs_on: container
+    version: "0.18.0"
+    installed_with: pip
+    purpose: "Works with 3-D point clouds."
+    why_listed: {value: not-used, known_by: inferred, reason: "No program in the maker's workspace loads it.", evidence: ["robot:/home/ubuntu/ros2_ws/src/ (no line that imports open3d)"]}
+    source: "Python package, installed with pip; the package index it came from is not recorded"
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-python-added.txt open3d"]
+
+  - id: gz-harmonic
+    name: gz-harmonic
+    runs_on: container
+    version: "1.0.0-1~jammy"
+    installed_with: apt
+    purpose: "The simulator Gazebo Harmonic."
+    why_listed: {value: not-used, known_by: inferred, reason: "No simulator was running, and a robot in use does not need one.", evidence: ["pending: reading of 2026-12-29, the container's list of running programs with their command lines (not published)"]}
+    source: "Gazebo's package archive (packages.osrfoundation.org)"
+    held_back: false
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/container-packages.txt gz-harmonic", "evidence/2026-12-29-computer-and-container/container-package-sources.txt packages.osrfoundation.org"]

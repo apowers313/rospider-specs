@@ -1,0 +1,627 @@
+about: One record per serial bus servo on the robot.
+require: [origin]
+fields:
+  servo_id: {type: integer, required: true, label: Servo ID, meaning: "The ID the servo answers to on the bus."}
+  joint: {type: string, required: true, meaning: "The joint's name in the maker's code and robot model."}
+  group: {type: string, required: true, values: [leg, arm], meaning: "Which part of the robot it moves."}
+  leg: {type: string, values: [LF, LM, LR, RF, RM, RR], meaning: "The leg it belongs to, in the maker's naming; n/a for the arm."}
+  role: {type: string, required: true, meaning: "What the joint does."}
+  model: {type: string, ref: "data/hardware/servo-models.yaml#model", meaning: "The servo's model name as printed on its label; the figures of each model are in data/hardware/servo-models.yaml."}
+  maker_index: {type: integer, label: Number in the maker's code, meaning: "The second number by which the maker's leg code counts the leg joints, with its own known_by; n/a for a servo that has none."}
+  direction: {type: integer, values: [1, -1], label: Direction, meaning: "Sign applied to the joint's angle when the maker's code turns it into counts: 1 if the counts rise with the angle, -1 if they fall. With its own known_by."}
+  rising_counts_move: {type: string, values: [forward, backward, up, down, left, right, open], label: Higher counts move it, meaning: "Which way the leg or the arm goes when the position rises, seen as the robot itself faces, with its own known_by. backward for a tilt joint of the arm: from upright toward the rear."}
+  housing_in: {type: string, label: Housing sits in, meaning: "The part of the robot that carries the servo's housing; its horns are screwed to the neighboring part. With its own known_by."}
+  driven_shaft_faces: {type: string, label: Driven shaft faces, meaning: "Which way the driven shaft, the one with the teeth, points when every joint stands at 500 counts, seen as the robot itself faces. Seen from the driven shaft's side the horn turns counterclockwise when the counts rise. With its own known_by."}
+  center_count: {type: integer, label: Count at angle zero, meaning: "The position, in counts, that the maker's code commands for a joint angle of zero, with its own known_by. Not the offset stored in a servo, which is in stored_offset."}
+  standing_count: {type: integer, label: Count when standing, meaning: "The position that the maker's programs command in the pose the robot takes at the end of its start-up, with its own known_by. It is the command, not a reading of the servo."}
+  position_read: {type: integer, label: Position read, meaning: "The position that the servo itself reported on 2026-12-28 while the robot stood still on its battery, from the later of two readings unless the note says otherwise. It differs from the command by up to 10 counts. In neither reading were all joints of the arm in the standing pose; see the notes on servos 20 and 22."}
+  stored_offset: {type: integer, label: Stored offset, meaning: "The correction stored in the servo, in counts, by which its zero was trimmed when the robot was built. It belongs to this one servo on the examined robot: never copy it to another robot."}
+  limit_low: {type: integer, label: Lowest position, meaning: "Lowest position the servo itself accepts, in counts (0 to 1000), as stored in the servo."}
+  limit_high: {type: integer, label: Highest position, meaning: "Highest position the servo itself accepts, in counts."}
+  temperature_limit_c: {type: integer, label: Temperature limit (C), meaning: "The temperature at which the servo protects itself, as stored in the servo."}
+  voltage_limit_low_mv: {type: integer, label: Lowest voltage (mV), meaning: "Lowest supply voltage the servo accepts, as stored in the servo."}
+  voltage_limit_high_mv: {type: integer, label: Highest voltage (mV), meaning: "Highest supply voltage the servo accepts, as stored in the servo."}
+records:
+  - id: servo-1
+    servo_id: 1
+    joint: {value: "tibla_LF_joint", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: leg
+    leg: LF
+    role: {value: "lower leg: raises and lowers the lower leg at the knee", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint tibla_LF_joint"]}
+    model: {value: "HX-35H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL", "source:maker-hx-35h-3d-model"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo."}
+    maker_index: {value: 3, known_by: maker-code, evidence: "source:maker-code src/driver/kinematics/kinematics/config.py SERVOS"}
+    direction: {value: -1, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py SERVOS", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"]}
+    rising_counts_move: {value: "down", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "lower part of the leg", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL"]}
+    driven_shaft_faces: {value: "toward the front of the robot", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LF.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 660, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 657
+    stored_offset: -17
+    limit_low: 0
+    limit_high: 1000
+    temperature_limit_c: 85
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    note: "The maker's manual counts the legs 1 to 6 from the left front one, counterclockwise as seen from above: LF, LM, LR, RR, RM, RF. A new servo answers to ID 1, as this one does."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-2
+    servo_id: 2
+    joint: {value: "tibla_RF_joint", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: leg
+    leg: RF
+    role: {value: "lower leg: raises and lowers the lower leg at the knee", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint tibla_RF_joint"]}
+    model: {value: "HX-35H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_RF.STL", "source:maker-hx-35h-3d-model"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo."}
+    maker_index: {value: 18, known_by: maker-code, evidence: "source:maker-code src/driver/kinematics/kinematics/config.py SERVOS"}
+    direction: {value: 1, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py SERVOS", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"]}
+    rising_counts_move: {value: "up", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "lower part of the leg", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_RF.STL"]}
+    driven_shaft_faces: {value: "toward the front of the robot", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_RF.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 340, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 345
+    stored_offset: -2
+    limit_low: 0
+    limit_high: 1000
+    temperature_limit_c: 85
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-3
+    servo_id: 3
+    joint: {value: "femur_LF_joint", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: leg
+    leg: LF
+    role: {value: "upper leg: raises and lowers the leg at the hip", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint femur_LF_joint"]}
+    model: {value: "HX-35H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL", "source:maker-hx-35h-3d-model"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo."}
+    maker_index: {value: 2, known_by: maker-code, evidence: "source:maker-code src/driver/kinematics/kinematics/config.py SERVOS"}
+    direction: {value: -1, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py SERVOS", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"]}
+    rising_counts_move: {value: "down", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "upper part of the leg", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]}
+    driven_shaft_faces: {value: "toward the front of the robot", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LF.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 320, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 310
+    stored_offset: 7
+    limit_low: 0
+    limit_high: 1000
+    temperature_limit_c: 85
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-4
+    servo_id: 4
+    joint: {value: "femur_RF_joint", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: leg
+    leg: RF
+    role: {value: "upper leg: raises and lowers the leg at the hip", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint femur_RF_joint"]}
+    model: {value: "HX-35H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_RF.STL", "source:maker-hx-35h-3d-model"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo."}
+    maker_index: {value: 17, known_by: maker-code, evidence: "source:maker-code src/driver/kinematics/kinematics/config.py SERVOS"}
+    direction: {value: 1, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py SERVOS", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"]}
+    rising_counts_move: {value: "up", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "upper part of the leg", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_RF.STL"]}
+    driven_shaft_faces: {value: "toward the front of the robot", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_RF.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 680, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 679
+    stored_offset: 26
+    limit_low: 0
+    limit_high: 1000
+    temperature_limit_c: 85
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-5
+    servo_id: 5
+    joint: {value: "coxa_LF_joint", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: leg
+    leg: LF
+    role: {value: "hip: swings the whole leg forward and backward", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint coxa_LF_joint"]}
+    model: {value: "HX-35H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL", "source:maker-hx-35h-3d-model", "source:maker-manual-chapter-1 page 34"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo; labels of this model can be read at four hips in a photograph of another robot in the manual."}
+    maker_index: {value: 1, known_by: maker-code, evidence: "source:maker-code src/driver/kinematics/kinematics/config.py SERVOS"}
+    direction: {value: -1, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py SERVOS", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"]}
+    rising_counts_move: {value: "forward", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "body", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
+    driven_shaft_faces: {value: "down", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 470, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 472
+    stored_offset: -5
+    limit_low: 0
+    limit_high: 1000
+    temperature_limit_c: 85
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-6
+    servo_id: 6
+    joint: {value: "coxa_RF_joint", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: leg
+    leg: RF
+    role: {value: "hip: swings the whole leg forward and backward", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint coxa_RF_joint"]}
+    model: {value: "HX-35H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL", "source:maker-hx-35h-3d-model", "source:maker-manual-chapter-1 page 34"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo; labels of this model can be read at four hips in a photograph of another robot in the manual."}
+    maker_index: {value: 16, known_by: maker-code, evidence: "source:maker-code src/driver/kinematics/kinematics/config.py SERVOS"}
+    direction: {value: -1, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py SERVOS", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"]}
+    rising_counts_move: {value: "backward", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "body", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
+    driven_shaft_faces: {value: "down", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 530, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 527
+    stored_offset: -5
+    limit_low: 0
+    limit_high: 1000
+    temperature_limit_c: 85
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-7
+    servo_id: 7
+    joint: {value: "tibla_LM_joint", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: leg
+    leg: LM
+    role: {value: "lower leg: raises and lowers the lower leg at the knee", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint tibla_LM_joint"]}
+    model: {value: "HX-35H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LM.STL", "source:maker-hx-35h-3d-model"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo."}
+    maker_index: {value: 6, known_by: maker-code, evidence: "source:maker-code src/driver/kinematics/kinematics/config.py SERVOS"}
+    direction: {value: -1, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py SERVOS", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"]}
+    rising_counts_move: {value: "down", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "lower part of the leg", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LM.STL"]}
+    driven_shaft_faces: {value: "toward the front of the robot", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LM.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 660, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 662
+    stored_offset: -7
+    limit_low: 0
+    limit_high: 1000
+    temperature_limit_c: 85
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-8
+    servo_id: 8
+    joint: {value: "tibla_RM_joint", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: leg
+    leg: RM
+    role: {value: "lower leg: raises and lowers the lower leg at the knee", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint tibla_RM_joint"]}
+    model: {value: "HX-35H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_RM.STL", "source:maker-hx-35h-3d-model"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo."}
+    maker_index: {value: 15, known_by: maker-code, evidence: "source:maker-code src/driver/kinematics/kinematics/config.py SERVOS"}
+    direction: {value: 1, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py SERVOS", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"]}
+    rising_counts_move: {value: "up", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "lower part of the leg", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_RM.STL"]}
+    driven_shaft_faces: {value: "toward the front of the robot", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_RM.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 340, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 330
+    stored_offset: 8
+    limit_low: 0
+    limit_high: 1000
+    temperature_limit_c: 85
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-9
+    servo_id: 9
+    joint: {value: "femur_LM_joint", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: leg
+    leg: LM
+    role: {value: "upper leg: raises and lowers the leg at the hip", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint femur_LM_joint"]}
+    model: {value: "HX-35H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LM.STL", "source:maker-hx-35h-3d-model"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo."}
+    maker_index: {value: 5, known_by: maker-code, evidence: "source:maker-code src/driver/kinematics/kinematics/config.py SERVOS"}
+    direction: {value: -1, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py SERVOS", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"]}
+    rising_counts_move: {value: "down", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "upper part of the leg", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LM.STL"]}
+    driven_shaft_faces: {value: "toward the front of the robot", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LM.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 320, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 317
+    stored_offset: -12
+    limit_low: 0
+    limit_high: 1000
+    temperature_limit_c: 85
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-10
+    servo_id: 10
+    joint: {value: "femur_RM_joint", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: leg
+    leg: RM
+    role: {value: "upper leg: raises and lowers the leg at the hip", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint femur_RM_joint"]}
+    model: {value: "HX-35H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_RM.STL", "source:maker-hx-35h-3d-model"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo."}
+    maker_index: {value: 14, known_by: maker-code, evidence: "source:maker-code src/driver/kinematics/kinematics/config.py SERVOS"}
+    direction: {value: 1, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py SERVOS", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"]}
+    rising_counts_move: {value: "up", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "upper part of the leg", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_RM.STL"]}
+    driven_shaft_faces: {value: "toward the front of the robot", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_RM.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 680, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 686
+    stored_offset: 5
+    limit_low: 0
+    limit_high: 1000
+    temperature_limit_c: 85
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-11
+    servo_id: 11
+    joint: {value: "coxa_LM_joint", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: leg
+    leg: LM
+    role: {value: "hip: swings the whole leg forward and backward", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint coxa_LM_joint"]}
+    model: {value: "HX-35H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL", "source:maker-hx-35h-3d-model", "source:maker-manual-chapter-1 page 34"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo; labels of this model can be read at four hips in a photograph of another robot in the manual."}
+    maker_index: {value: 4, known_by: maker-code, evidence: "source:maker-code src/driver/kinematics/kinematics/config.py SERVOS"}
+    direction: {value: -1, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py SERVOS", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"]}
+    rising_counts_move: {value: "forward", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "body", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
+    driven_shaft_faces: {value: "down", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 500, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 501
+    stored_offset: -2
+    limit_low: 0
+    limit_high: 1000
+    temperature_limit_c: 85
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-12
+    servo_id: 12
+    joint: {value: "coxa_RM_joint", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: leg
+    leg: RM
+    role: {value: "hip: swings the whole leg forward and backward", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint coxa_RM_joint"]}
+    model: {value: "HX-35H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL", "source:maker-hx-35h-3d-model", "source:maker-manual-chapter-1 page 34"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo; labels of this model can be read at four hips in a photograph of another robot in the manual."}
+    maker_index: {value: 13, known_by: maker-code, evidence: "source:maker-code src/driver/kinematics/kinematics/config.py SERVOS"}
+    direction: {value: -1, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py SERVOS", "source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL", "source:cosmo0511-rospider-measurements section 2"]}
+    rising_counts_move: {value: "backward", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "body", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
+    driven_shaft_faces: {value: "down", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 500, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 498
+    stored_offset: -2
+    limit_low: 0
+    limit_high: 1000
+    temperature_limit_c: 85
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    note: "The maker's two settings files contradict each other here: the walking code counts down with the angle (-1), as at the other five hips, and the servo program's file counts up (+1). -1 is right: the maker's robot model shows this servo built in the same way as the other five, and a second team saw the leg of its own ROSpider go backward where the servo program's sign says forward. So the angle that the robot publishes for this joint, and the place of this leg in the published frames, turn the wrong way when the hip moves (not looked at on the examined robot)."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-13
+    servo_id: 13
+    joint: {value: "tibla_LR_joint", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: leg
+    leg: LR
+    role: {value: "lower leg: raises and lowers the lower leg at the knee", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint tibla_LR_joint"]}
+    model: {value: "HX-35H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LR.STL", "source:maker-hx-35h-3d-model"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo."}
+    maker_index: {value: 9, known_by: maker-code, evidence: "source:maker-code src/driver/kinematics/kinematics/config.py SERVOS"}
+    direction: {value: -1, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py SERVOS", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"]}
+    rising_counts_move: {value: "down", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "lower part of the leg", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LR.STL"]}
+    driven_shaft_faces: {value: "toward the front of the robot", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_LR.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 660, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 654
+    stored_offset: -24
+    limit_low: 0
+    limit_high: 1000
+    temperature_limit_c: 85
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-14
+    servo_id: 14
+    joint: {value: "tibla_RR_joint", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: leg
+    leg: RR
+    role: {value: "lower leg: raises and lowers the lower leg at the knee", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint tibla_RR_joint"]}
+    model: {value: "HX-35H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_RR.STL", "source:maker-hx-35h-3d-model", "source:maker-manual-chapter-1 page 39"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo; the label can be read in a photograph of another robot in the manual."}
+    maker_index: {value: 12, known_by: maker-code, evidence: "source:maker-code src/driver/kinematics/kinematics/config.py SERVOS"}
+    direction: {value: 1, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py SERVOS", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"]}
+    rising_counts_move: {value: "up", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "lower part of the leg", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_RR.STL"]}
+    driven_shaft_faces: {value: "toward the front of the robot", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/tibla_RR.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 340, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 345
+    stored_offset: 11
+    limit_low: 0
+    limit_high: 1000
+    temperature_limit_c: 85
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-15
+    servo_id: 15
+    joint: {value: "femur_LR_joint", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: leg
+    leg: LR
+    role: {value: "upper leg: raises and lowers the leg at the hip", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint femur_LR_joint"]}
+    model: {value: "HX-35H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LR.STL", "source:maker-hx-35h-3d-model"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo."}
+    maker_index: {value: 8, known_by: maker-code, evidence: "source:maker-code src/driver/kinematics/kinematics/config.py SERVOS"}
+    direction: {value: -1, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py SERVOS", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"]}
+    rising_counts_move: {value: "down", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "upper part of the leg", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LR.STL"]}
+    driven_shaft_faces: {value: "toward the front of the robot", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_LR.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 320, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 310
+    stored_offset: -4
+    limit_low: 0
+    limit_high: 1000
+    temperature_limit_c: 85
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-16
+    servo_id: 16
+    joint: {value: "femur_RR_joint", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: leg
+    leg: RR
+    role: {value: "upper leg: raises and lowers the leg at the hip", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint femur_RR_joint"]}
+    model: {value: "HX-35H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_RR.STL", "source:maker-hx-35h-3d-model"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo."}
+    maker_index: {value: 11, known_by: maker-code, evidence: "source:maker-code src/driver/kinematics/kinematics/config.py SERVOS"}
+    direction: {value: 1, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py SERVOS", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"]}
+    rising_counts_move: {value: "up", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "upper part of the leg", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_RR.STL"]}
+    driven_shaft_faces: {value: "toward the front of the robot", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/femur_RR.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 680, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 686
+    stored_offset: 4
+    limit_low: 0
+    limit_high: 1000
+    temperature_limit_c: 85
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-17
+    servo_id: 17
+    joint: {value: "coxa_LR_joint", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: leg
+    leg: LR
+    role: {value: "hip: swings the whole leg forward and backward", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint coxa_LR_joint"]}
+    model: {value: "HX-35H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL", "source:maker-hx-35h-3d-model", "source:maker-manual-chapter-1 page 34"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo; labels of this model can be read at four hips in a photograph of another robot in the manual."}
+    maker_index: {value: 7, known_by: maker-code, evidence: "source:maker-code src/driver/kinematics/kinematics/config.py SERVOS"}
+    direction: {value: -1, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py SERVOS", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"]}
+    rising_counts_move: {value: "forward", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "body", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
+    driven_shaft_faces: {value: "down", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 530, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 529
+    stored_offset: -2
+    limit_low: 0
+    limit_high: 1000
+    temperature_limit_c: 85
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-18
+    servo_id: 18
+    joint: {value: "coxa_RR_joint", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: leg
+    leg: RR
+    role: {value: "hip: swings the whole leg forward and backward", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint coxa_RR_joint"]}
+    model: {value: "HX-35H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL", "source:maker-hx-35h-3d-model", "source:maker-manual-chapter-1 page 34"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo; labels of this model can be read at four hips in a photograph of another robot in the manual."}
+    maker_index: {value: 10, known_by: maker-code, evidence: "source:maker-code src/driver/kinematics/kinematics/config.py SERVOS"}
+    direction: {value: -1, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py SERVOS", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"]}
+    rising_counts_move: {value: "backward", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "body", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
+    driven_shaft_faces: {value: "down", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 470, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 465
+    stored_offset: 3
+    limit_low: 0
+    limit_high: 1000
+    temperature_limit_c: 85
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-19
+    servo_id: 19
+    joint: {value: "joint1", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: arm
+    leg: n/a
+    role: {value: "turns the arm left and right", known_by: maker-document, evidence: "source:maker-manual section 1.3.5.3"}
+    model: {value: "HTS-20H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL", "source:maker-hts-20h-3d-model"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo; it is the only one of that shape. No label was seen, and what the servo stores does not tell it from an HX-35H."}
+    maker_index: n/a
+    direction: {value: 1, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    rising_counts_move: {value: "left", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "body, under the turntable", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
+    driven_shaft_faces: {value: "up", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 500, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 501
+    stored_offset: 1
+    limit_low: 20
+    limit_high: 980
+    temperature_limit_c: 85
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-20
+    servo_id: 20
+    joint: {value: "joint2", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: arm
+    leg: n/a
+    role: {value: "first tilt joint of the arm", known_by: maker-document, evidence: "source:maker-manual section 1.3.5.3"}
+    model: {value: "HX-35H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link1.STL", "source:maker-hx-35h-3d-model", "source:maker-manual-chapter-1 page 39"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo; the label can be read in a photograph of another robot in the manual."}
+    maker_index: n/a
+    direction: {value: 1, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    rising_counts_move: {value: "backward", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "first part of the arm", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link1.STL"]}
+    driven_shaft_faces: {value: "to the right of the robot", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link1.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 720, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 719
+    stored_offset: -1
+    limit_low: 0
+    limit_high: 1000
+    temperature_limit_c: 85
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    note: "The position read is from the earlier of two readings of that day; in the later one this joint stood at 841, away from the standing pose."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-21
+    servo_id: 21
+    joint: {value: "joint3", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: arm
+    leg: n/a
+    role: {value: "second tilt joint of the arm", known_by: maker-document, evidence: "source:maker-manual section 1.3.5.3"}
+    model: {value: "HX-12H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL", "source:maker-hx-12h-3d-model", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo. Servos 21 to 24 also store another temperature limit than the other twenty and report their voltage only in steps of 0.1 V, so they are another kind."}
+    maker_index: n/a
+    direction: {value: 1, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    rising_counts_move: {value: "backward", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "second part of the arm", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL"]}
+    driven_shaft_faces: {value: "to the right of the robot", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link2.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 130, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 126
+    stored_offset: -1
+    limit_low: 50
+    limit_high: 950
+    temperature_limit_c: 70
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-22
+    servo_id: 22
+    joint: {value: "joint4", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: arm
+    leg: n/a
+    role: {value: "third tilt joint of the arm", known_by: maker-document, evidence: "source:maker-manual section 1.3.5.3"}
+    model: {value: "HX-12H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link3.STL", "source:maker-hx-12h-3d-model", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo. Servos 21 to 24 also store another temperature limit than the other twenty and report their voltage only in steps of 0.1 V, so they are another kind."}
+    maker_index: n/a
+    direction: {value: 1, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    rising_counts_move: {value: "backward", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "third part of the arm", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link3.STL"]}
+    driven_shaft_faces: {value: "to the right of the robot", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link3.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 150, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 149
+    stored_offset: -1
+    limit_low: 80
+    limit_high: 980
+    temperature_limit_c: 70
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    note: "The position read is from the later of two readings of that day; in the earlier one this joint stood at 270, away from the standing pose."
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-23
+    servo_id: 23
+    joint: {value: "joint5", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: arm
+    leg: n/a
+    role: {value: "wrist roll", known_by: maker-document, evidence: "source:maker-manual section 1.3.5.3"}
+    model: {value: "HX-12H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link4.STL", "source:maker-hx-12h-3d-model", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo. Servos 21 to 24 also store another temperature limit than the other twenty and report their voltage only in steps of 0.1 V, so they are another kind."}
+    maker_index: n/a
+    direction: {value: 1, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    rising_counts_move: {value: "left", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "fourth part of the arm", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link4.STL"]}
+    driven_shaft_faces: {value: "along the arm, toward the gripper", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/link4.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 500, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 500
+    stored_offset: 3
+    limit_low: 50
+    limit_high: 950
+    temperature_limit_c: 70
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+
+  - id: servo-24
+    servo_id: 24
+    joint: {value: "r_joint", known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    group: arm
+    leg: n/a
+    role: {value: "gripper", known_by: maker-document, evidence: "source:maker-manual section 1.3.5.3"}
+    model: {value: "HX-12H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/gripper_link.STL", "source:maker-hx-12h-3d-model", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo. Servos 21 to 24 also store another temperature limit than the other twenty and report their voltage only in steps of 0.1 V, so they are another kind."}
+    maker_index: n/a
+    direction: {value: 1, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    rising_counts_move: {value: "open", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    housing_in: {value: "base of the gripper", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/gripper_link.STL"]}
+    driven_shaft_faces: {value: "to the side on which the camera sits", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/arm/gripper_link.STL"]}
+    center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
+    standing_count: {value: 500, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    position_read: 500
+    stored_offset: 5
+    limit_low: 380
+    limit_high: 800
+    temperature_limit_c: 70
+    voltage_limit_low_mv: 4500
+    voltage_limit_high_mv: 14000
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]

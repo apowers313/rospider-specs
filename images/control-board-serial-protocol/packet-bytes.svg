@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470" font-family="sans-serif" fill="#222">
+<title>One packet of the control board, byte by byte</title>
+<desc>Ten byte boxes in a row: AA 55, the start; 05, the function; 05, the length; 01 05 00 F4 01, the payload, which holds the servo ID 1, the subcommand 5, the status 0 and the position 500 in two bytes, lowest byte first; and 92, the checksum. A bracket shows that the checksum covers function, length and payload, bytes 2 to 8, but not the two start bytes.</desc>
+<rect width="900" height="470" fill="#fff"/>
+<text x="450" y="30" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">The control board answers: servo 1 is at position 500</text>
+<path d="M 228 102 V 90 H 782 V 102" fill="none" stroke="#0b4f8a" stroke-width="3"/>
+<text x="505" y="80" font-size="16" text-anchor="middle" fill="#0b4f8a" font-weight="bold">the checksum covers these 7 bytes</text>
+<text x="55" y="121" font-size="13" text-anchor="end" fill="#222">byte</text>
+<rect x="65" y="130" width="80" height="56" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="105" y="166.64" font-size="24" text-anchor="middle" fill="#222" font-weight="bold">AA</text>
+<text x="105" y="121" font-size="13" text-anchor="middle" fill="#222">0</text>
+<rect x="145" y="130" width="80" height="56" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="185" y="166.64" font-size="24" text-anchor="middle" fill="#222" font-weight="bold">55</text>
+<text x="185" y="121" font-size="13" text-anchor="middle" fill="#222">1</text>
+<rect x="225" y="130" width="80" height="56" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="265" y="166.64" font-size="24" text-anchor="middle" fill="#222" font-weight="bold">05</text>
+<text x="265" y="121" font-size="13" text-anchor="middle" fill="#222">2</text>
+<rect x="305" y="130" width="80" height="56" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="345" y="166.64" font-size="24" text-anchor="middle" fill="#222" font-weight="bold">05</text>
+<text x="345" y="121" font-size="13" text-anchor="middle" fill="#222">3</text>
+<rect x="385" y="130" width="80" height="56" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="425" y="166.64" font-size="24" text-anchor="middle" fill="#222" font-weight="bold">01</text>
+<text x="425" y="121" font-size="13" text-anchor="middle" fill="#222">4</text>
+<rect x="465" y="130" width="80" height="56" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="505" y="166.64" font-size="24" text-anchor="middle" fill="#222" font-weight="bold">05</text>
+<text x="505" y="121" font-size="13" text-anchor="middle" fill="#222">5</text>
+<rect x="545" y="130" width="80" height="56" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="585" y="166.64" font-size="24" text-anchor="middle" fill="#222" font-weight="bold">00</text>
+<text x="585" y="121" font-size="13" text-anchor="middle" fill="#222">6</text>
+<rect x="625" y="130" width="80" height="56" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="665" y="166.64" font-size="24" text-anchor="middle" fill="#222" font-weight="bold">F4</text>
+<text x="665" y="121" font-size="13" text-anchor="middle" fill="#222">7</text>
+<rect x="705" y="130" width="80" height="56" fill="#dcebf8" stroke="#222" stroke-width="2"/>
+<text x="745" y="166.64" font-size="24" text-anchor="middle" fill="#222" font-weight="bold">01</text>
+<text x="745" y="121" font-size="13" text-anchor="middle" fill="#222">8</text>
+<rect x="785" y="130" width="80" height="56" fill="#ffe9a8" stroke="#222" stroke-width="2"/>
+<text x="825" y="166.64" font-size="24" text-anchor="middle" fill="#222" font-weight="bold">92</text>
+<text x="825" y="121" font-size="13" text-anchor="middle" fill="#222">9</text>
+<path d="M 70 192 V 199 H 220 V 192 M 145 199 V 207" fill="none" stroke="#222" stroke-width="2"/>
+<text x="145" y="224" font-size="15" text-anchor="middle" fill="#222" font-weight="bold">start</text>
+<text x="145" y="243" font-size="14" text-anchor="middle" fill="#222">2 bytes</text>
+<text x="145" y="262" font-size="14" text-anchor="middle" fill="#222">always AA 55</text>
+<path d="M 230 192 V 199 H 300 V 192 M 265 199 V 207" fill="none" stroke="#222" stroke-width="2"/>
+<text x="265" y="224" font-size="15" text-anchor="middle" fill="#222" font-weight="bold">function</text>
+<text x="265" y="243" font-size="14" text-anchor="middle" fill="#222">1 byte</text>
+<text x="265" y="262" font-size="14" text-anchor="middle" fill="#222">05: servo</text>
+<text x="265" y="281" font-size="14" text-anchor="middle" fill="#222">bus</text>
+<path d="M 310 192 V 199 H 380 V 192 M 345 199 V 207" fill="none" stroke="#222" stroke-width="2"/>
+<text x="345" y="224" font-size="15" text-anchor="middle" fill="#222" font-weight="bold">length</text>
+<text x="345" y="243" font-size="14" text-anchor="middle" fill="#222">1 byte</text>
+<text x="345" y="262" font-size="14" text-anchor="middle" fill="#222">5 payload</text>
+<text x="345" y="281" font-size="14" text-anchor="middle" fill="#222">bytes</text>
+<path d="M 790 192 V 199 H 860 V 192 M 825 199 V 207" fill="none" stroke="#222" stroke-width="2"/>
+<text x="825" y="224" font-size="15" text-anchor="middle" fill="#222" font-weight="bold">crc</text>
+<text x="825" y="243" font-size="14" text-anchor="middle" fill="#222">1 byte</text>
+<text x="825" y="262" font-size="14" text-anchor="middle" fill="#222">the</text>
+<text x="825" y="281" font-size="14" text-anchor="middle" fill="#222">checksum</text>
+<path d="M 390 192 V 199 H 780 V 192 M 585 199 V 207" fill="none" stroke="#222" stroke-width="2"/>
+<text x="585" y="224" font-size="15" text-anchor="middle" fill="#222" font-weight="bold">payload</text>
+<text x="585" y="243" font-size="14" text-anchor="middle" fill="#222">as many bytes as length says, here 5</text>
+<path d="M 390 256 V 263 H 460 V 256 M 425 263 V 271" fill="none" stroke="#222" stroke-width="2"/>
+<text x="425" y="288" font-size="15" text-anchor="middle" fill="#222" font-weight="bold">servo_id</text>
+<text x="425" y="307" font-size="14" text-anchor="middle" fill="#222">1 byte</text>
+<text x="425" y="326" font-size="14" text-anchor="middle" fill="#222">servo 1</text>
+<path d="M 470 256 V 263 H 540 V 256 M 505 263 V 347" fill="none" stroke="#222" stroke-width="2"/>
+<text x="505" y="364" font-size="15" text-anchor="middle" fill="#222" font-weight="bold">sub_command</text>
+<text x="505" y="383" font-size="14" text-anchor="middle" fill="#222">1 byte</text>
+<text x="505" y="402" font-size="14" text-anchor="middle" fill="#222">05: read</text>
+<text x="505" y="421" font-size="14" text-anchor="middle" fill="#222">the position</text>
+<path d="M 550 256 V 263 H 620 V 256 M 585 263 V 271" fill="none" stroke="#222" stroke-width="2"/>
+<text x="585" y="288" font-size="15" text-anchor="middle" fill="#222" font-weight="bold">status</text>
+<text x="585" y="307" font-size="14" text-anchor="middle" fill="#222">1 byte</text>
+<text x="585" y="326" font-size="14" text-anchor="middle" fill="#222">0: the servo</text>
+<text x="585" y="345" font-size="14" text-anchor="middle" fill="#222">answered</text>
+<path d="M 630 256 V 263 H 780 V 256 M 705 263 V 271" fill="none" stroke="#222" stroke-width="2"/>
+<text x="705" y="288" font-size="15" text-anchor="middle" fill="#222" font-weight="bold">position</text>
+<text x="705" y="307" font-size="14" text-anchor="middle" fill="#222">2 bytes, lowest first</text>
+<text x="705" y="326" font-size="14" text-anchor="middle" fill="#222">0x01F4 =</text>
+<text x="705" y="345" font-size="14" text-anchor="middle" fill="#222">500 counts</text>
+<text x="450" y="452" font-size="14" text-anchor="middle" fill="#222">Values in the boxes are hexadecimal. A worked example.</text>
+</svg>

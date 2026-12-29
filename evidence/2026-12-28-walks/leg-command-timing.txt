@@ -1,0 +1,7 @@
+Time between messages on /servo_controller while the examined robot walked, 2026-12-28.
+Worked out on 2026-12-29 from the arrival times in the three recordings (ros2 bag record, robot on its battery, walking on the floor;
+the computer was also recording its sensors). Cleaned as CONTRIBUTING.md says. Pauses between two commands are left out.
+walk, messages in all, middle gap in ms, 5 percent are shorter than, 5 percent are longer than
+walk-1, 5779, 21.5, 14.3, 29.4
+walk-2, 5779, 21.5, 7.7, 36.8
+walk-3, 5833, 21.6, 9.6, 34.7

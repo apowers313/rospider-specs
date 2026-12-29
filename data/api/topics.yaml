@@ -1,0 +1,1759 @@
+about: One record per ROS 2 topic of the robot's programs, those that exist only at times included.
+index: name
+require: [origin]
+fields:
+  name: {type: string, required: true, label: Topic, meaning: "The full topic name."}
+  type: {type: string, required: true, ref: "data/api/message-types.yaml#name", meaning: "The message type."}
+  direction: {type: string, required: true, values: [you-send, you-receive, both], meaning: "Seen from your program: you-send means the robot's programs listen on it and you publish; you-receive means they publish and you listen."}
+  node: {type: string, required: true, ref: "data/api/nodes.yaml#name", meaning: "The robot's main node on it, by its full name as in data/api/nodes.yaml: the one that listens for you-send and both, the one that publishes for you-receive."}
+  other_publishers: {type: list, ref: "data/api/nodes.yaml#name", meaning: "Every other node of the robot that publishes on it; on a command topic these are the programs that can command beside yours."}
+  other_subscribers: {type: list, ref: "data/api/nodes.yaml#name", meaning: "Every other node of the robot that listens on it."}
+  qos: {type: string, label: Delivery, meaning: "Reliability, durability and history of the node in the field node, as short words, for example 'reliable, volatile, last 1'. A subscriber with settings that do not match receives nothing, without an error."}
+  rate_hz: {type: number, label: Rate (Hz), meaning: "Measured messages per second while the robot stands; n/a for topics that carry commands or events."}
+  frame: {type: string, meaning: "The coordinate frame named in the message header; n/a if the type has no header."}
+  meaning: {type: string, required: true, meaning: "What the messages say."}
+  value_source: {type: string, values: [sensor-reading, last-command, computed], label: What the values are, meaning: "For a topic you read: sensor-reading if a sensor or input produced the values, last-command if they repeat what was commanded, computed if they are worked out from others. n/a for commands."}
+  ends_by_itself: {type: string, values: ["yes", "no", depends], label: Ends by itself, meaning: "For a command: yes if what it starts ends without a further message, no if it goes on after messages stop arriving, depends if a field of the message decides. n/a for a topic you only read."}
+  after_normal_start: {type: boolean, required: true, label: There after a normal start, meaning: "True if the topic exists after a normal start without anybody asking for it."}
+  precondition: {type: string, label: Needed first, meaning: "What must be set, plugged in or started before the topic exists; n/a if it is there after a normal start."}
+  moves_robot: {type: boolean, required: true, label: Moves the robot, meaning: "True if using it can make any joint move or let any joint go limp, directly or by starting or commanding something that does."}
+  hazards: {type: list, ref: "data/hazards.yaml#id", meaning: "Ids of the records in data/hazards.yaml that apply to using this. Read them before you use it."}
+  used_by_maker_programs: {type: list, values: [phone-app, pc-program], label: "Used by the maker's phone or PC program", meaning: "Which of the maker's two remote programs uses it: phone-app is WonderNex for Android, pc-program is RoSpider Terminal for Windows. Read in the programs, which were not run; n/a if neither uses it."}
+  page: {type: string, ref: page, meaning: "The page that describes how to use it."}
+records:
+  - id: controller-traveling
+    name: "/controller/traveling"
+    type: kinematics_msgs/msg/Traveling
+    direction: you-send
+    node: "/controller"
+    other_publishers: ["/controller_client"]
+    other_subscribers: n/a
+    qos: {value: "reliable, volatile, last 1", known_by: maker-code, evidence: ["source:maker-code src/driver/controller/controller/move_controller.py, line 68"]}
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Walk a number of gait steps, stop, or take a standard stance."
+    value_source: n/a
+    ends_by_itself: {value: depends, known_by: maker-code, evidence: ["source:maker-code src/driver/controller/controller/step_controller.py, function set_step_mode_base"]}
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: true
+    hazards: [zero-steps-means-forever, "gait-3-can-tip"]
+    used_by_maker_programs: {value: [phone-app, pc-program], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text /controller/traveling", "source:maker-pc-program resources/app.asar, rospider.ts"]}
+    page: api/walking.md
+    origin: maker-custom
+    known_by: measured
+    evidence: ["source:maker-code src/driver/controller/controller/move_controller.py, line 68", "source:maker-code src/driver/controller/controller/step_controller.py, function set_step_mode_base", "pending: reading of 2026-12-28, runs/probe-1/events.jsonl and the walks beside it", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller/traveling"]
+    note: "The message was used for every walk and turn of 2026-12-28."
+
+  - id: controller-cmd-vel
+    name: "/controller/cmd_vel"
+    type: geometry_msgs/msg/Twist
+    direction: you-send
+    node: "/controller"
+    other_publishers: {value: ["/controller_client", "/hand_gesture", "/intelligent_kick", "/lidar_app", "/line_following"], known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller/cmd_vel"]}
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Walk at a given velocity until another command arrives."
+    value_source: n/a
+    ends_by_itself: "no"
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller/cmd_vel"]}
+    precondition: n/a
+    moves_robot: true
+    hazards: [velocity-command-never-ends]
+    used_by_maker_programs: n/a
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/controller/move_controller.py, line 70", "source:maker-code src/driver/controller/controller/move_controller.py, function cmd_vel_callback", "source:maker-code src/driver/controller/controller/step_controller.py, function cmd_vel", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller/cmd_vel", "source:maker-code src/driver/controller/controller/step_controller.py, function __init__", "source:maker-code src/driver/controller/controller/move.py, function CmdVelGenerator", "source:maker-manual-chapter-1 page 57"]
+    note: "A velocity of zero is a command like any other and does not stop the legs: by the code the feet go on being lifted in place, and a zero sent to a standing robot starts this. The maker's manual says the same of the gamepad, whose sticks send zero when they are let go: the robot goes on stepping in place. To stop, publish a `Traveling` message with `gait` 0 (ends the step, then stands) or -2 (standard stance at once). Unless changed through /step_controller/cmd_param or a `Traveling` message with `gait` 11 to 13, velocity walking uses the tripod gait, a step height of 20 mm and 1.0 s for a step."
+
+  - id: controller-pose-transform-euler
+    name: "/controller/pose_transform_euler"
+    type: kinematics_msgs/msg/TransformEuler
+    direction: you-send
+    node: "/controller"
+    other_publishers: {value: ["/controller_client"], known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller/pose_transform_euler"]}
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Shift and tilt the body by a given amount while the feet stay where they are, in a given time."
+    value_source: n/a
+    ends_by_itself: "yes"
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller/pose_transform_euler"]}
+    precondition: n/a
+    moves_robot: true
+    hazards: n/a
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text /controller/pose_transform_euler"]}
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/controller/move_controller.py, function pose_transform_euler_callback", "source:maker-code src/driver/controller/controller/pose_transformer.py, function PoseTransformer", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller/pose_transform_euler"]
+    note: "The node adds up what it was asked and leaves out any part that would pass a limit: 40 mm up or down, 0.2 rad of roll or pitch, 0.4 rad of yaw. The limits for shifts ahead and to the side are 0.60 and 0.14 in the same millimeters, so in effect such shifts are refused. A `Traveling` message with `gait` -2 sets the sums back to zero. After a refusal the node counts the body as being at the limit although it did not move there, so later changes the other way can go past the limit on that side."
+
+  - id: controller-set-pose-euler
+    name: "/controller/set_pose_euler"
+    type: kinematics_msgs/msg/Pose
+    direction: you-send
+    node: "/controller"
+    other_publishers: {value: ["/controller_client"], known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller/set_pose_euler"]}
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Take a given body position and tilt over standing feet, in 0.4 s."
+    value_source: n/a
+    ends_by_itself: "yes"
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller/set_pose_euler"]}
+    precondition: n/a
+    moves_robot: true
+    hazards: [body-height-is-absolute]
+    used_by_maker_programs: {value: [pc-program], known_by: maker-code, evidence: ["source:maker-pc-program resources/app.asar, rospider.ts"]}
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/controller/move_controller.py, function set_pose_euler_callback", "source:maker-code src/driver/controller/controller/step_controller.py, function transform_absolutely", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller/set_pose_euler"]
+    note: "The values are absolute and are not limited by the node."
+
+  - id: controller-set-leg-absolute
+    name: "/controller/set_leg_absolute"
+    type: kinematics_msgs/msg/LegPosition
+    direction: you-send
+    node: "/controller"
+    other_publishers: {value: ["/controller_client"], known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller/set_leg_absolute"]}
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Move the foot of one leg to a position given from the center of the body."
+    value_source: n/a
+    ends_by_itself: "yes"
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller/set_leg_absolute"]}
+    precondition: n/a
+    moves_robot: true
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/controller/move_controller.py, function set_leg_absolute_callback", "source:maker-code src/driver/controller/controller/step_controller.py, function set_leg_position", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller/set_leg_absolute", "source:maker-code src/driver/kinematics/kinematics/kinematics.so, texts Invalid leg index and Unreachable position", "source:ros2-rclpy-source rclpy/rclpy/executors.py, class MultiThreadedExecutor"]
+    note: "The node does not remember the new foot position: the next walk or body command starts from the stance before it. Nothing checks whether the robot still stands safely. By the code a leg number outside 1 to 6, or a point the leg cannot reach, raises an error that nothing catches and that ends /controller: the robot then stands but no longer answers walking or body commands. Not tried."
+
+  - id: controller-set-leg-relatively
+    name: "/controller/set_leg_relatively"
+    type: kinematics_msgs/msg/LegPosition
+    direction: you-send
+    node: "/controller"
+    other_publishers: {value: ["/controller_client"], known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller/set_leg_relatively"]}
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Move the foot of one leg by a given distance from where the stored stance has it."
+    value_source: n/a
+    ends_by_itself: "yes"
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller/set_leg_relatively"]}
+    precondition: n/a
+    moves_robot: true
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/controller/move_controller.py, function set_leg_relatively_callback", "source:maker-code src/driver/controller/controller/step_controller.py, function set_leg_position", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller/set_leg_relatively", "source:maker-code src/driver/kinematics/kinematics/kinematics.so, texts Invalid leg index and Unreachable position", "source:ros2-rclpy-source rclpy/rclpy/executors.py, class MultiThreadedExecutor"]
+    note: "The distance counts from the stance that the node remembers, not from where an earlier single leg command left the foot, so repeating the message does not move the foot further. By the code a leg number outside 1 to 6, or a point the leg cannot reach, raises an error that nothing catches and that ends /controller: the robot then stands but no longer answers walking or body commands. Not tried."
+
+  - id: controller-run-actionset
+    name: "/controller/run_actionset"
+    type: interfaces/msg/RunActionSet
+    direction: you-send
+    node: "/controller"
+    other_publishers: {value: ["/controller_client"], known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller/run_actionset"]}
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Run a stored motion by its name, or stop the one that runs."
+    value_source: n/a
+    ends_by_itself: "yes"
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller/run_actionset"]}
+    precondition: n/a
+    moves_robot: true
+    hazards: [stored-motion-stop-jumps, stored-motion-of-another-robot]
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text /controller/run_actionset"]}
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/controller/move_controller.py, function run_actionset_callback", "source:maker-code src/driver/servo_controller/servo_controller/action_group_controller.py, class ActionGroupController", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller/run_actionset"]
+    note: "Any name but stop is ignored while another stored motion runs. The name stop ends that motion after its present step and 0.5 s later sends all servos to the stored pose init_pose in 0.2 s, a fast jump of legs and arm; it does so also when nothing was running. If the present step lasts longer than that half second, by the code init_pose is left out and /action_complete stays false, so later motions are ignored until stop is sent once more. dance_1 and dance_2 also walk. The names dance_1, dance_2 and dance_3 are handed to /perform_actions; any other name is a file with the ending .d6a in the maker's folder ActionGroups."
+
+  - id: perform-actions-actions
+    name: "/perform_actions/actions"
+    type: interfaces/msg/RunActionSet
+    direction: you-send
+    node: "/perform_actions"
+    other_publishers: {value: ["/controller"], known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /perform_actions/actions"]}
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Run one of the three dances, or stop the one that runs."
+    value_source: n/a
+    ends_by_itself: "yes"
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /perform_actions/actions"]}
+    precondition: n/a
+    moves_robot: true
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/perform_actions.py function actions_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /perform_actions/actions"]
+    note: "/controller sends it; publish on /controller/run_actionset instead, which ignores a new motion while another one runs."
+
+  - id: action-complete
+    name: "/action_complete"
+    type: std_msgs/msg/Bool
+    direction: you-receive
+    node: "/controller"
+    other_publishers: {value: ["/perform_actions"], known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /action_complete"]}
+    other_subscribers: {value: ["/controller"], known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /action_complete"]}
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "False when a stored motion or dance begins, true when it has ended."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /action_complete"]}
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/servo_controller/servo_controller/action_group_controller.py, function run_action", "robot:/home/ubuntu/ros2_ws/src/app/app/perform_actions.py functions twist, dance_routine and dance (inside the container)", "source:maker-code src/driver/controller/controller/move_controller.py, function action_complete_callback", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /action_complete"]
+    note: "/controller listens too and starts no new stored motion while the last message was false. A stored motion that is stopped sends no true of its own; the true comes from the motion init_pose that follows."
+
+  - id: step-controller-cmd-param
+    name: "/step_controller/cmd_param"
+    type: interfaces/msg/CmdParam
+    direction: you-send
+    node: "/step_controller"
+    other_publishers: {value: ["/joystick_control"], known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /step_controller/cmd_param"]}
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Take a built-in stance in 2 seconds and set gait, step height and step time for later velocity commands."
+    value_source: n/a
+    ends_by_itself: "yes"
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /step_controller/cmd_param"]}
+    precondition: n/a
+    moves_robot: true
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/walking.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/controller/controller/step_controller.py, function cmd_param_callback", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /step_controller/cmd_param", "source:ros2-rclpy-source rclpy/rclpy/executors.py, class MultiThreadedExecutor"]
+    note: "A walk under way ends when the stance is taken. All four nodes of this name listen; by the code only those inside /controller and /perform_actions act on it, because the other two programs never let theirs run. By the code an unknown stance name raises an error that nothing catches and ends /controller and /perform_actions; not tried."
+
+  - id: servo-controller
+    name: "/servo_controller"
+    type: servo_controller_msgs/msg/ServosPosition
+    direction: you-send
+    node: "/controller_manager"
+    other_publishers: {value: ["/controller", "/hand_gesture", "/init_pose", "/intelligent_kick", "/joint_control", "/joystick_control", "/lidar_app", "/line_following", "/perform_actions", "/self_balancing", "/step_controller"], known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /servo_controller"]}
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Move one or more servos to given positions in a given time."
+    value_source: n/a
+    ends_by_itself: "yes"
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /servo_controller"]}
+    precondition: n/a
+    moves_robot: true
+    hazards: n/a
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text /servo_controller"]}
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/servo_controller/servo_controller/controller_manager.py, function servo_controller_callback", "source:maker-code src/driver/servo_controller/servo_controller/servo_controller.py, function set_position", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /servo_controller"]
+    note: "All motion of legs and arm goes through this topic, except the three actions."
+
+  - id: joint-controller
+    name: "/joint_controller"
+    type: sensor_msgs/msg/JointState
+    direction: you-send
+    node: "/controller_manager"
+    other_publishers: {value: ["/init_pose"], known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /joint_controller"]}
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Meant for joint angles by joint name; by the code it does not work."
+    value_source: n/a
+    ends_by_itself: n/a
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /joint_controller"]}
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/servo_controller/servo_controller/controller_manager.py, function joint_controller_callback", "source:maker-code src/driver/servo_controller/servo_controller/servo_controller.py, function set_position", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /joint_controller", "source:ros2-rclpy-source rclpy/rclpy/executors.py, class MultiThreadedExecutor"]
+    note: "Do not use it: the function hands the servo program a servo number where a move time belongs and one number where a list belongs, which raises an error that nothing catches. By the code that ends /controller_manager, the program that passes on all servo positions; not tried."
+
+  - id: controller-manager-joint-states
+    name: "/controller_manager/joint_states"
+    type: sensor_msgs/msg/JointState
+    direction: you-receive
+    node: "/controller_manager"
+    other_publishers: n/a
+    other_subscribers: {value: ["/joint_state_publisher"], known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/joint_states"]}
+    qos: "reliable, volatile, last 1"
+    rate_hz: {value: 45.9, known_by: measured, evidence: ["pending: reading of 2026-12-28, topics-first.json, topic /controller_manager/joint_states"]}
+    frame: base_footprint
+    meaning: "The last commanded angle of each of the 24 joints, in radians."
+    value_source: last-command
+    ends_by_itself: n/a
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/joint_states"]}
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/servo_controller/servo_controller/controller_manager.py, function publish_joint_states", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/joint_states"]
+    note: "Speed and effort are empty."
+
+  - id: controller-manager-servo-states
+    name: "/controller_manager/servo_states"
+    type: servo_controller_msgs/msg/ServoStateList
+    direction: you-receive
+    node: "/controller_manager"
+    other_publishers: n/a
+    other_subscribers: {value: ["/arm_kinematics", "/joystick_control"], known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    qos: "reliable, volatile, last 1"
+    rate_hz: {value: 45.8, known_by: measured, evidence: ["pending: reading of 2026-12-28, topics-first.json, topic /controller_manager/servo_states"]}
+    frame: base_footprint
+    meaning: "The last commanded position of each of the 24 servos, in servo counts."
+    value_source: last-command
+    ends_by_itself: n/a
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]}
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/servo_controller/servo_controller/controller_manager.py, function publish_joint_states", "source:maker-code src/driver/servo_controller/servo_controller/controller_manager.py, function __init__", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /controller_manager/servo_states"]
+    note: "The fields goal, error and voltage are always 0."
+
+  - id: joint-states
+    name: "/joint_states"
+    type: sensor_msgs/msg/JointState
+    direction: you-receive
+    node: "/joint_state_publisher"
+    other_publishers: n/a
+    other_subscribers: ["/robot_state_publisher"]
+    qos: "reliable, volatile"
+    rate_hz: {value: 21.4, known_by: measured, evidence: ["pending: reading of 2026-12-28, topics-first.json, topic /joint_states"]}
+    frame: "none; the field is empty"
+    meaning: "The same angles as /controller_manager/joint_states, with further joints of the robot model added."
+    value_source: last-command
+    ends_by_itself: n/a
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/servo-control.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["source:maker-code src/simulations/rospider_description/launch/robot_description.launch.py, source_list and rate", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /joint_states"]
+
+  - id: ros-robot-controller-bus-servo-set-position
+    name: "/ros_robot_controller/bus_servo/set_position"
+    type: ros_robot_controller_msgs/msg/ServosPosition
+    direction: you-send
+    node: "/ros_robot_controller"
+    other_publishers: {value: ["/servo_manager"], known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/bus_servo/set_position"]}
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 10"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Move one or more servos, handed to the control board without a check."
+    value_source: n/a
+    ends_by_itself: "yes"
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/bus_servo/set_position"]}
+    precondition: n/a
+    moves_robot: true
+    hazards: [servo-message-out-of-range]
+    used_by_maker_programs: n/a
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, class RosRobotController", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_position", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/bus_servo/set_position", "source:ros2-rclpy-source rclpy/rclpy/executors.py, class SingleThreadedExecutor"]
+    note: "Use /servo_controller instead: it limits the values, and the joint states then show the command. A move time above 65.5 s is cut to its last 16 bits of milliseconds here. A servo number above 255 raises an error that ends the node."
+
+  - id: ros-robot-controller-bus-servo-set-state
+    name: "/ros_robot_controller/bus_servo/set_state"
+    type: ros_robot_controller_msgs/msg/SetBusServoState
+    direction: you-send
+    node: "/ros_robot_controller"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 10"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Change what a servo stores or does: ID, offset, limits, holding force, stop; it can also move servos."
+    value_source: n/a
+    ends_by_itself: "yes"
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/bus_servo/set_state"]}
+    precondition: n/a
+    moves_robot: true
+    hazards: [servos-go-limp, enable-torque-releases-servo, servo-id-write-reaches-all, servo-message-out-of-range]
+    used_by_maker_programs: n/a
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, function set_bus_servo_state", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/bus_servo/set_state", "source:ros2-rclpy-source rclpy/rclpy/executors.py, class SingleThreadedExecutor"]
+    note: "Of the maker's programs that run, none publishes on it. By the code a list with fewer numbers than its field needs, a servo number above 255 or an offset outside -128 to 127 raises an error that ends the node, and with it all servo control."
+
+  - id: ros-robot-controller-pwm-servo-set-state
+    name: "/ros_robot_controller/pwm_servo/set_state"
+    type: ros_robot_controller_msgs/msg/SetPWMServoState
+    direction: you-send
+    node: "/ros_robot_controller"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 10"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Move servos of another kind (pulse width) or set their offsets."
+    value_source: n/a
+    ends_by_itself: n/a
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/pwm_servo/set_state"]}
+    precondition: n/a
+    moves_robot: {value: false, known_by: inferred, evidence: ["source:maker-schematic sheet 1, connections of the microcontroller"], reason: "The schematic of the control board shows no output for such servos, and the robot's 24 servos are on the servo bus."}
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, function set_pwm_servo_state", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/pwm_servo/set_state", "source:maker-control-board-firmware address 0x080113C0"]
+    note: "A leftover of another robot of the maker, by the schematic: the control board has no socket for such servos. The published firmware has no function for this command and drops it."
+
+  - id: ros-robot-controller-set-motor
+    name: "/ros_robot_controller/set_motor"
+    type: ros_robot_controller_msgs/msg/MotorsState
+    direction: you-send
+    node: "/ros_robot_controller"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 10"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Set the speed of wheel motors."
+    value_source: n/a
+    ends_by_itself: "no"
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/set_motor"]}
+    precondition: n/a
+    moves_robot: {value: false, known_by: inferred, evidence: ["source:maker-schematic sheet 1, connections of the microcontroller"], reason: "The schematic of the control board shows no motor circuit, and the robot has no wheels."}
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/servo-control.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, function set_motor_state", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/set_motor", "source:maker-control-board-firmware address 0x080113C0"]
+    note: "A leftover of a wheeled robot of the maker, by the schematic: the control board has no motor circuit. The published firmware has no function for this command and drops it."
+
+  - id: ros-robot-controller-battery
+    name: "/ros_robot_controller/battery"
+    type: std_msgs/msg/UInt16
+    direction: you-receive
+    node: "/ros_robot_controller"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: {value: 0.9, known_by: measured, evidence: ["pending: reading of 2026-12-28, topics-first.json, topic /ros_robot_controller/battery"]}
+    frame: n/a
+    meaning: "Supply voltage at the control board, in millivolts."
+    value_source: sensor-reading
+    ends_by_itself: n/a
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery"]}
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, class RosRobotController", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_battery", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery", "source:maker-control-board-firmware address 0x0800F0D4", "source:maker-control-board-firmware address 0x0800F16E", "source:maker-manual-chapter-1 page 33"]
+    note: "The board reports it about every 1.05 s. It read 3410 with the board on USB power alone (2026-12-29) and 11261 on the battery (2026-12-28). A comment in the maker's code calls the unit mAh; the values show that it is millivolts. The maker's manual says to stop and charge below 10 V; the board's own alarm comes later, below 9.6 V, and only beeps."
+
+  - id: ros-robot-controller-button
+    name: "/ros_robot_controller/button"
+    type: ros_robot_controller_msgs/msg/ButtonState
+    direction: you-receive
+    node: "/ros_robot_controller"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "A press or a click of one of the buttons K1 and K2 of the control board."
+    value_source: sensor-reading
+    ends_by_itself: n/a
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/button"]}
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: "api/using-display-and-controls.md"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, class RosRobotController", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_button", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/button", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function packet_report_key", "source:maker-control-board-firmware address 0x0800F38C"]
+    note: "Use the press; the click is nearly always lost on the way. Long, double and triple presses are reported by the board but dropped by the node. No program of the maker's listens; the board itself beeps at a click. The buttons KEY1 and KEY2 of the computer's expansion board do not appear here."
+    conflict: "A comment in the maker's code says that state 0 means pressed and 1 released; the code sends 1 when the board reports pressed and 0 when it reports a click."
+
+  - id: ros-robot-controller-imu-raw
+    name: "/ros_robot_controller/imu_raw"
+    type: sensor_msgs/msg/Imu
+    direction: you-receive
+    node: "/ros_robot_controller"
+    other_publishers: n/a
+    other_subscribers: {value: ["/imu_calib", "/self_balancing"], known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/imu_raw"]}
+    qos: "reliable, volatile, last 1"
+    rate_hz: {value: 43.3, known_by: measured, evidence: ["pending: reading of 2026-12-28, topics-first.json, topic /ros_robot_controller/imu_raw"]}
+    frame: imu_link
+    meaning: "Turning rate and acceleration as the control board reports them."
+    value_source: sensor-reading
+    ends_by_itself: n/a
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/imu_raw"]}
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, class RosRobotController", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_imu", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/imu_raw"]
+    note: "The orientation is all zeros. The board reports about 114 readings a second; the node passes on about 44. The topic carried nothing on 2026-12-29, when the control board had only USB power; its battery and gamepad messages did come, and why the motion sensor was silent is not established. The maker's applications take any message published here for sensor data while they run."
+
+  - id: ros-robot-controller-joy
+    name: "/ros_robot_controller/joy"
+    type: sensor_msgs/msg/Joy
+    direction: you-receive
+    node: "/ros_robot_controller"
+    other_publishers: n/a
+    other_subscribers: {value: ["/joystick_control"], known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/joy"]}
+    qos: "reliable, volatile, last 1"
+    rate_hz: {value: 20.7, known_by: measured, evidence: ["pending: reading of 2026-12-28, topics-first.json, topic /ros_robot_controller/joy"]}
+    frame: "none; the field is empty"
+    meaning: "Sticks and buttons of the gamepad."
+    value_source: sensor-reading
+    ends_by_itself: "no"
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/joy"]}
+    precondition: n/a
+    moves_robot: true
+    hazards: [velocity-command-never-ends, gamepad-moves-robot]
+    used_by_maker_programs: n/a
+    page: "api/using-display-and-controls.md"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, class RosRobotController", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_gamepad", "robot:/home/ubuntu/ros2_ws/src/peripherals/peripherals/joystick_control.py function joy_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/joy"]
+    note: "Published all the time, about 21 times a second, with all values 0 while no gamepad was in use; the receiver was plugged in. The board sends about 20 reports a second to the computer, and by its code the node passes on all of them, because its rounds of 22 to 28 ms are shorter than the time between two reports. Reading it is harmless; a message that you publish on it is taken for the gamepad by /joystick_control and can make the robot walk. The board passes the gamepad's state on and does not act on it itself."
+
+  - id: ros-robot-controller-sbus
+    name: "/ros_robot_controller/sbus"
+    type: ros_robot_controller_msgs/msg/Sbus
+    direction: you-receive
+    node: "/ros_robot_controller"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: "none; the node does not fill the field"
+    meaning: "Channels of a model aircraft remote control receiver."
+    value_source: sensor-reading
+    ends_by_itself: n/a
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/sbus"]}
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, class RosRobotController", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_sbus", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/sbus"]
+    note: "No message was seen. By the schematic the control board has no socket for such a receiver, though the published firmware would report one."
+
+  - id: ros-robot-controller-enable-reception
+    name: "/ros_robot_controller/enable_reception"
+    type: std_msgs/msg/Bool
+    direction: you-send
+    node: "/ros_robot_controller"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Switch reading from the control board on (true) or off (false)."
+    value_source: n/a
+    ends_by_itself: "no"
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/enable_reception"]}
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, functions enable_reception and pub_callback", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function recv_task", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/enable_reception", "source:ros2-rclpy-source rclpy/rclpy/executors.py, class SingleThreadedExecutor"]
+    note: "After false, battery, motion sensor, button and gamepad messages end until true is sent, but servo commands still go out. Do not ask for a servo's state then: the request waits without end and blocks the whole node, servo commands and the message true included."
+
+  - id: ros-robot-controller-set-buzzer
+    name: "/ros_robot_controller/set_buzzer"
+    type: ros_robot_controller_msgs/msg/BuzzerState
+    direction: you-send
+    node: "/ros_robot_controller"
+    other_publishers: ["/hand_gesture", "/hand_trajectory", "/joystick_control", "/startup"]
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 5"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Sound the buzzer of the control board."
+    value_source: n/a
+    ends_by_itself: depends
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/set_buzzer"]}
+    precondition: n/a
+    moves_robot: false
+    hazards: [beep-time-out-of-range]
+    used_by_maker_programs: n/a
+    page: "api/using-display-and-controls.md"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, function set_buzzer_state", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_buzzer", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/set_buzzer", "source:maker-control-board-firmware address 0x0800F7E4"]
+    note: "Ends after `repeat` sounds; with `repeat` 0 or `off_time` 0 it sounds until a message with `on_time` 0 comes. A new message replaces the sound under way within about 0.03 s. Not tried from a program."
+
+  - id: ros-robot-controller-set-led
+    name: "/ros_robot_controller/set_led"
+    type: ros_robot_controller_msgs/msg/LedState
+    direction: you-send
+    node: "/ros_robot_controller"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 5"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Switch or blink the light LED1 of the control board."
+    value_source: n/a
+    ends_by_itself: depends
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/set_led"]}
+    precondition: n/a
+    moves_robot: false
+    hazards: [beep-time-out-of-range]
+    used_by_maker_programs: n/a
+    page: "api/using-display-and-controls.md"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, function set_led_state", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_led", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/set_led", "source:maker-control-board-firmware address 0x0800FBA4", "source:maker-control-board-firmware address 0x0801146C"]
+    note: "Only number 1 works. By the published firmware the light is on from power-on until the first message; after a counted blink it is off, and with `repeat` 0 it blinks without end. The light LED1 of the computer's expansion board is another one and cannot be reached here. By the published firmware file, which reads the three times one byte later than the maker's library sends them, on, off and repeat would come out wrong; the examined board probably runs another version (inferred). Not tried."
+
+  - id: ros-robot-controller-set-oled
+    name: "/ros_robot_controller/set_oled"
+    type: ros_robot_controller_msgs/msg/OLEDState
+    direction: you-send
+    node: "/ros_robot_controller"
+    other_publishers: ["/oled_show", "/startup"]
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 5"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Write one line of text on the display."
+    value_source: n/a
+    ends_by_itself: "no"
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/set_oled"]}
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: "api/using-display-and-controls.md"
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, function set_oled_state", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_oled_text", "source:maker-code src/driver/controller/controller/oled_show.py", "robot:/home/ubuntu/ros2_ws/src/bringup/bringup/startup_check.py (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/set_oled", "source:maker-control-board-firmware address 0x080106A0", "source:maker-control-board-firmware address 0x080114B0"]
+    note: "The text appears within about half a second and stays until it is overwritten or the control board restarts. /oled_show and /startup write lines 1 and 2 (a network name and the network address) after the start, the second about 100 seconds after it, and then end; write yours after that. The maker's programs wait 0.2 s between two lines. No graphics and no choice of font. Not tried from a program of our own."
+
+  - id: scan-raw
+    name: "/scan_raw"
+    type: sensor_msgs/msg/LaserScan
+    direction: you-receive
+    node: "/LD19"
+    other_publishers: n/a
+    other_subscribers: ["/scan_to_scan_filter_chain"]
+    qos: "reliable, volatile"
+    rate_hz: {value: 10.2, known_by: measured, evidence: ["pending: reading of 2026-12-28, topics-first.json, topic /scan_raw"]}
+    frame: lidar_frame
+    meaning: "Every reading of one turn of the lidar: distances in meters, with signal strength."
+    value_source: sensor-reading
+    ends_by_itself: n/a
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/launch/lidar.launch.py (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan_raw", "source:maker-code src/peripherals/launch/include/ld19.launch.py", "source:ldrobot-ldlidar-ros2-source file src/demo.cpp, function ToLaserscanMessagePublish", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt third_party_ws/src/ldlidar_stl_ros2/src/demo.cpp"]
+    note: "Directions without a reading hold NaN, and so does the whole sector from 120 to 240 degrees behind the robot, which the driver is set to blank. The time in the header is that of publishing, not of the first reading."
+
+  - id: scan
+    name: "/scan"
+    type: sensor_msgs/msg/LaserScan
+    direction: you-receive
+    node: "/scan_to_scan_filter_chain"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile"
+    rate_hz: {value: 10.3, known_by: measured, evidence: ["pending: reading of 2026-12-28, topics-first.json, topic /scan"]}
+    frame: lidar_frame
+    meaning: "The same turn, with readings nearer than 0.2 m or farther than 15 m replaced by minus or plus infinity."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/launch/lidar.launch.py (inside the container)", "robot:/home/ubuntu/ros2_ws/src/peripherals/config/lidar_filters_config.yaml (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan", "source:maker-code src/peripherals/launch/include/ld19.launch.py"]
+    note: "The sector from 120 to 240 degrees behind the robot stays blank (NaN), as in /scan_raw. The maker's applications take any message published here for sensor data while they run."
+
+  - id: depth-cam-rgb-image-raw
+    name: "/depth_cam/rgb/image_raw"
+    type: sensor_msgs/msg/Image
+    direction: you-receive
+    node: "/aurora/aurora"
+    other_publishers: n/a
+    other_subscribers: ["/intelligent_kick"]
+    qos: "reliable, volatile"
+    rate_hz: {value: 6.3, known_by: measured, evidence: ["pending: reading of 2026-12-28, topics-first.json, topic /depth_cam/rgb/image_raw"]}
+    frame: rgb_camera_link
+    meaning: "Color picture, 640 x 400 pixels, 8 bits each of blue, green and red."
+    value_source: sensor-reading
+    ends_by_itself: n/a
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text /depth_cam/rgb/image_raw"]}
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/launch/include/aurora930_launch.py (inside the container)", "pending: reading of 2026-12-28, topics.json, topic /depth_cam/rgb/image_raw", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /depth_cam/rgb/image_raw", "source:deptrum-aurora-930-ros2-driver-source file src/ros2_device.cc, function FramePublisherThread", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt aurora_ws/src/deptrum-ros-driver-aurora930-0.2.11/src/ros2_device.cc"]
+    note: "With the camera program's larger memory block all pictures arrived, at 11.9 a second; the lower rate is that of a normal start and counts what a listener received. The maker's applications take any message published here for sensor data while they run."
+
+  - id: depth-cam-rgb-camera-info
+    name: "/depth_cam/rgb/camera_info"
+    type: sensor_msgs/msg/CameraInfo
+    direction: you-receive
+    node: "/aurora/aurora"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile"
+    rate_hz: {value: 12.3, known_by: measured, evidence: ["pending: reading of 2026-12-28, topics-first.json, topic /depth_cam/rgb/camera_info"]}
+    frame: rgb_camera_link
+    meaning: "Lens values that belong to the color picture."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/launch/include/aurora930_launch.py (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /depth_cam/rgb/camera_info", "source:deptrum-aurora-930-ros2-driver-source file src/ros2_device.cc, function FramePublisherThread", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt aurora_ws/src/deptrum-ros-driver-aurora930-0.2.11/src/ros2_device.cc", "source:deptrum-aurora-930-ros2-driver-source file src/camera_parameters.cc, functions GetRgbCameraInfo and GetIrCameraInfo"]
+    note: "The camera's own calibration, read from it when the driver starts, not measured for each picture; the same in every reading."
+
+  - id: depth-cam-depth-image-raw
+    name: "/depth_cam/depth/image_raw"
+    type: sensor_msgs/msg/Image
+    direction: you-receive
+    node: "/aurora/aurora"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile"
+    rate_hz: {value: 7.5, known_by: measured, evidence: ["pending: reading of 2026-12-28, topics-first.json, topic /depth_cam/depth/image_raw"]}
+    frame: depth_camera_link
+    meaning: "Depth picture, 640 x 400 pixels of 16 bits; 0 where there is no reading."
+    value_source: sensor-reading
+    ends_by_itself: n/a
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/launch/include/aurora930_launch.py (inside the container)", "pending: reading of 2026-12-28, topics.json, topic /depth_cam/depth/image_raw", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /depth_cam/depth/image_raw", "source:deptrum-aurora-930-ros2-driver-source file src/ros2_device.cc, function FramePublisherThread", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt aurora_ws/src/deptrum-ros-driver-aurora930-0.2.11/src/ros2_device.cc"]
+    note: "With the camera program's larger memory block all pictures arrived, at 11.9 a second; the lower rate is that of a normal start and counts what a listener received."
+
+  - id: depth-cam-depth-camera-info
+    name: "/depth_cam/depth/camera_info"
+    type: sensor_msgs/msg/CameraInfo
+    direction: you-receive
+    node: "/aurora/aurora"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile"
+    rate_hz: {value: 12.1, known_by: measured, evidence: ["pending: reading of 2026-12-28, topics-first.json, topic /depth_cam/depth/camera_info"]}
+    frame: depth_camera_link
+    meaning: "Lens values that belong to the depth picture."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/launch/include/aurora930_launch.py (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /depth_cam/depth/camera_info", "source:deptrum-aurora-930-ros2-driver-source file src/ros2_device.cc, function FramePublisherThread", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt aurora_ws/src/deptrum-ros-driver-aurora930-0.2.11/src/ros2_device.cc", "source:deptrum-aurora-930-ros2-driver-source file src/camera_parameters.cc, functions GetRgbCameraInfo and GetIrCameraInfo"]
+    note: "The camera's own calibration, read from it when the driver starts, not measured for each picture; the same in every reading."
+
+  - id: depth-cam-points2
+    name: "/depth_cam/points2"
+    type: sensor_msgs/msg/PointCloud2
+    direction: you-receive
+    node: "/aurora/aurora"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile"
+    rate_hz: {value: 2.7, known_by: measured, evidence: ["pending: reading of 2026-12-28, topics-first.json, topic /depth_cam/points2"]}
+    frame: depth_camera_link
+    meaning: "The depth picture as 256000 points in space, each with its color."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/peripherals/launch/include/aurora930_launch.py (inside the container)", "pending: reading of 2026-12-28, topics.json, topic /depth_cam/points2", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /depth_cam/points2", "source:deptrum-aurora-930-ros2-driver-source file src/ros2_device.cc, function FramePublisherThread", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt aurora_ws/src/deptrum-ros-driver-aurora930-0.2.11/src/ros2_device.cc"]
+    note: "One message is 8.2 MB. With the camera program's larger memory block all pictures arrived, at 11.7 a second; the lower rate is that of a normal start and counts what a listener received."
+
+  - id: depth-cam-ir-image
+    name: "/depth_cam/ir/image"
+    type: sensor_msgs/msg/Image
+    direction: you-receive
+    node: "/aurora/aurora"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile"
+    rate_hz: 11.9
+    frame: depth_camera_link
+    meaning: "Infrared picture, 640 x 400 pixels of 8 bits."
+    value_source: sensor-reading
+    ends_by_itself: n/a
+    after_normal_start: false
+    precondition: "The camera program started with its setting ir_enable at true; the maker's launch file has it at false."
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["pending: reading of 2026-12-28, topics.json, topic /depth_cam/ir/image", "robot:/home/ubuntu/ros2_ws/src/peripherals/launch/include/aurora930_launch.py (inside the container)", "source:deptrum-aurora-930-ros2-driver-source file src/ros2_device.cc, function FramePublisherThread", "evidence/2026-12-29-computer-and-container/third-party-file-hashes.txt aurora_ws/src/deptrum-ros-driver-aurora930-0.2.11/src/ros2_device.cc"]
+
+  - id: imu-corrected
+    name: "/imu_corrected"
+    type: sensor_msgs/msg/Imu
+    direction: you-receive
+    node: "/imu_calib"
+    other_publishers: n/a
+    other_subscribers: ["/imu_filter"]
+    qos: "reliable, volatile"
+    rate_hz: {value: 44.7, known_by: measured, evidence: ["pending: reading of 2026-12-28, topics-first.json, topic /imu_corrected"]}
+    frame: imu_link
+    meaning: "The motion sensor's readings with the maker's stored correction applied."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: unknown
+    known_by: measured
+    evidence: ["source:maker-code src/peripherals/launch/imu_filter.launch.py", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /imu_corrected", "robot:/home/ubuntu/third_party_ros2/third_party_ws/src/imu_calib/src/apply_calib.cpp function rawImuCallback (inside the container)"]
+    note: "The orientation is all zeros. The topic carried nothing on 2026-12-29, because /ros_robot_controller/imu_raw carried nothing. After the node starts, it publishes nothing until it has averaged 100 readings as the resting value of the turning rates: keep the robot still until then."
+
+  - id: imu
+    name: "/imu"
+    type: sensor_msgs/msg/Imu
+    direction: you-receive
+    node: "/imu_filter"
+    other_publishers: n/a
+    other_subscribers: ["/ekf_filter_node"]
+    qos: "reliable, volatile"
+    rate_hz: {value: 44.6, known_by: measured, evidence: ["pending: reading of 2026-12-28, topics-first.json, topic /imu"]}
+    frame: imu_link
+    meaning: "Turning rate, acceleration and an orientation worked out from them."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["source:maker-code src/peripherals/launch/imu_filter.launch.py", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /imu"]
+    note: "No compass is used, so the heading is not a compass direction. The topic carried nothing on 2026-12-29, because /ros_robot_controller/imu_raw carried nothing."
+
+  - id: odom
+    name: "/odom"
+    type: nav_msgs/msg/Odometry
+    direction: you-receive
+    node: "/ekf_filter_node"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile"
+    rate_hz: {value: 30.6, known_by: measured, evidence: ["pending: reading of 2026-12-28, topics-first.json, topic /odom"]}
+    frame: odom
+    meaning: "Position and heading of the robot since the start, as the position filter estimates them; the position stays 0."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["source:maker-code src/driver/controller/config/ekf.yaml", "source:maker-code src/driver/controller/launch/controller.launch.py, ekf_filter_node", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /odom"]
+    note: "The filter gets no walking distance after a normal start, so only the heading changes. It carried nothing on 2026-12-29, because the motion sensor sent nothing."
+
+  - id: odom-rf2o
+    name: "/odom_rf2o"
+    type: nav_msgs/msg/Odometry
+    direction: you-send
+    node: "/ekf_filter_node"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "best effort, volatile"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Movement worked out from the lidar, as input of the position filter."
+    value_source: n/a
+    ends_by_itself: n/a
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["source:maker-code src/driver/controller/config/ekf.yaml", "source:maker-code src/driver/controller/launch/controller.launch.py, ekf_filter_node", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /odom_rf2o", "robot:/home/ubuntu/third_party_ros2/third_party_ws/src/rf2o_laser_odometry/src/CLaserOdometry2DNode.cpp (inside the container)"]
+    note: "Nothing publishes on it after a normal start; the maker's mapping launch file starts /rf2o_laser_odometry, which does. The robot's copy of that program turns the sign of its x and y positions and of its forward speed around, compared with the public one."
+
+  - id: set-pose
+    name: "/set_pose"
+    type: geometry_msgs/msg/PoseWithCovarianceStamped
+    direction: you-send
+    node: "/ekf_filter_node"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Set the position filter to a given position and heading."
+    value_source: n/a
+    ends_by_itself: n/a
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["source:cra-robot-localization-source doc/state_estimation_nodes.rst, set_pose", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /set_pose"]
+
+  - id: diagnostics
+    name: "/diagnostics"
+    type: diagnostic_msgs/msg/DiagnosticArray
+    direction: you-receive
+    node: "/ekf_filter_node"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile"
+    rate_hz: {value: 1.1, known_by: measured, evidence: ["pending: reading of 2026-12-28, topics-first.json, topic /diagnostics"]}
+    frame: "none; the field is empty"
+    meaning: "Health report of the position filter."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["source:maker-code src/driver/controller/config/ekf.yaml", "source:maker-code src/driver/controller/launch/controller.launch.py, ekf_filter_node", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /diagnostics"]
+
+  - id: tf
+    name: "/tf"
+    type: tf2_msgs/msg/TFMessage
+    direction: you-receive
+    node: "/robot_state_publisher"
+    other_publishers: ["/ekf_filter_node", "/imu_filter"]
+    other_subscribers: ["/transform_listener_impl_<random>"]
+    qos: "reliable, volatile"
+    rate_hz: {value: 42.8, known_by: measured, evidence: ["pending: reading of 2026-12-28, topics-first.json, topic /tf"]}
+    frame: "named in each entry"
+    meaning: "Coordinate frames that move: the parts of legs and arm, and with a working motion sensor odom to base_footprint."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["source:maker-code src/simulations/rospider_description/launch/robot_description.launch.py", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /tf"]
+    note: "The frames of legs and arm follow the commands, not a reading of the servos. /imu_filter is connected but set to publish no frame. With the motion sensor silent, on 2026-12-29, 12.8 messages a second came, because the position filter sent none."
+
+  - id: tf-static
+    name: "/tf_static"
+    type: tf2_msgs/msg/TFMessage
+    direction: you-receive
+    node: "/robot_state_publisher"
+    other_publishers: ["/aurora/aurora", "/static_transform_publisher_<random>"]
+    other_subscribers: ["/transform_listener_impl_<random>"]
+    qos: "reliable, transient local"
+    rate_hz: n/a
+    frame: "named in each entry"
+    meaning: "Coordinate frames that never move."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["source:maker-code src/simulations/rospider_description/launch/robot_description.launch.py", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /tf_static", "source:deptrum-aurora-930-ros2-driver-source file src/camera_parameters.cc, function PublishDepthToRgbTf", "robot:/home/ubuntu/ros2_ws/src/peripherals/launch/include/aurora930_launch.py (inside the container)", "source:ros2-geometry2-source file tf2/src/static_cache.cpp, function insertData"]
+    note: "Sent once by each publisher; a subscriber must ask to be given the last message, or it receives nothing. The frame rgb_camera_link comes with two parents: depth_camera_link from the camera driver, with the camera's own calibration, and depth_cam_link from the maker's launch file, with no shift. A listener keeps the one that arrives last, so do not rely on this frame."
+
+  - id: robot-description
+    name: "/robot_description"
+    type: std_msgs/msg/String
+    direction: you-receive
+    node: "/robot_state_publisher"
+    other_publishers: n/a
+    other_subscribers: ["/joint_state_publisher"]
+    qos: "reliable, transient local"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "The robot model as text (URDF)."
+    value_source: n/a
+    ends_by_itself: n/a
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/sensor-interfaces.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["source:maker-code src/simulations/rospider_description/launch/robot_description.launch.py", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /robot_description"]
+    note: "Sent once; a subscriber must ask to be given the last message, or it receives nothing."
+
+  - id: hand-trajectory-gesture
+    name: "/hand_trajectory/gesture"
+    type: std_msgs/msg/String
+    direction: you-receive
+    node: "/hand_trajectory"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "The hand sign that has been held for some pictures, as a word: None, fist, five, two, rock, OK or thumbs_up."
+    value_source: computed
+    ends_by_itself: "yes"
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /hand_trajectory/gesture"]}
+    precondition: n/a
+    moves_robot: true
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/hand_trajectory.py function image_proc (inside the container)", "robot:/home/ubuntu/ros2_ws/src/app/app/hand_gesture.py functions gesture_callback and do_act (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /hand_trajectory/gesture", "robot:/home/ubuntu/ros2_ws/src/app/app/hand_gesture.py functions enter_srv_callback, exit_srv_callback, get_hand_points_callback and move_action (inside the container)"]
+    note: "Messages come only after the services enter and start of /hand_trajectory were called. Once the mode hand_gesture has been entered, and also after it was left again, the eleventh message in a row with the same word starts a stored motion (sooner if the mode was entered more than once): leaving the mode does not end its listening. The public version of the code says yes where the robot says two."
+
+  - id: hand-trajectory-points
+    name: "/hand_trajectory/points"
+    type: interfaces/msg/Points
+    direction: you-receive
+    node: "/hand_trajectory"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "The path of a hand through the picture, sent when the hand closes to a fist."
+    value_source: computed
+    ends_by_itself: "yes"
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /hand_trajectory/points"]}
+    precondition: n/a
+    moves_robot: true
+    hazards: [velocity-command-never-ends]
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/hand_trajectory.py function image_proc (inside the container)", "robot:/home/ubuntu/ros2_ws/src/app/app/hand_gesture.py function get_hand_points_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /hand_trajectory/points", "robot:/home/ubuntu/ros2_ws/src/app/app/hand_gesture.py functions enter_srv_callback, exit_srv_callback, get_hand_points_callback and move_action (inside the container)"]
+    note: "Messages come only after the services enter and start of /hand_trajectory were called. While the mode hand_gesture is entered and set running, a path of 5 points or more sent here makes the robot walk in its direction for a time that grows with the number of points, 1 s for 3 points. By the code a second path that arrives during such a walk ends the timer but not the walk: the robot walks on until it is told to stop."
+
+  - id: hand-trajectory-image-result
+    name: "/hand_trajectory/image_result"
+    type: sensor_msgs/msg/Image
+    direction: you-receive
+    node: "/hand_trajectory"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: "none; the field is empty"
+    meaning: "The camera picture, mirrored, with the recognized hand drawn in."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /hand_trajectory/image_result"]}
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text /hand_trajectory/image_result"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/hand_trajectory.py function image_proc (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /hand_trajectory/image_result"]
+    note: "Messages come only after the service /hand_trajectory/enter was called. The encoding is rgb8, the size that of the camera picture."
+
+  - id: line-following-image-result
+    name: "/line_following/image_result"
+    type: sensor_msgs/msg/Image
+    direction: you-receive
+    node: "/line_following"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: "none; the field is empty"
+    meaning: "The camera picture with the recognized line drawn in."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /line_following/image_result"]}
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text /line_following/image_result"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/line_following.py function image_callback (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /line_following/image_result"]
+    note: "Messages come only after the service /line_following/enter was called."
+
+  - id: object-tracking-image-result
+    name: "/object_tracking/image_result"
+    type: sensor_msgs/msg/Image
+    direction: you-receive
+    node: "/object_tracking"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: "none; the field is empty"
+    meaning: "The camera picture (rgb8) with a ring around the object and a dot at the place to which the robot brings it."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: false
+    precondition: "app/object_tracking_node.launch.py runs with debug false, and /object_tracking/enter was called."
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/object_tracking.py function image_callback (inside the container)"]
+
+  - id: intelligent-kick-image-result
+    name: "/intelligent_kick/image_result"
+    type: sensor_msgs/msg/Image
+    direction: you-receive
+    node: "/intelligent_kick"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: {value: 6.9, known_by: measured, evidence: ["pending: reading of 2026-12-28, topics-first.json, topic /intelligent_kick/image_result"]}
+    frame: "none; the field is empty"
+    meaning: "The camera picture with the recognized ball and the kicking point drawn in."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: {value: true, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /intelligent_kick/image_result"]}
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: {value: [phone-app], known_by: maker-code, evidence: ["source:maker-android-app classes.dex, text /intelligent_kick/image_result"]}
+    page: api/maker-applications.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/app/app/intelligent_kick.py function main (inside the container)", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /intelligent_kick/image_result"]
+    note: "Published from the start, also when the mode is not entered, but not if the program was started with debug:=true. The encoding is rgb8, the size that of the camera picture."
+
+  - id: client-count
+    name: "/client_count"
+    type: std_msgs/msg/Int32
+    direction: you-receive
+    node: "/rosbridge_websocket"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, transient local"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Number of clients connected to the bridge for web clients."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["source:robotwebtools-rosbridge-source rosbridge_server/src/rosbridge_server/client_manager.py", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /client_count"]
+    note: "Sent when a client comes or goes. The node publishes on it from two places."
+
+  - id: connected-clients
+    name: "/connected_clients"
+    type: rosbridge_msgs/msg/ConnectedClients
+    direction: you-receive
+    node: "/rosbridge_websocket"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, transient local"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "The clients connected to the bridge for web clients, one entry each."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/network-services.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["source:robotwebtools-rosbridge-source rosbridge_server/src/rosbridge_server/client_manager.py", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /connected_clients"]
+    note: "Sent when a client comes or goes."
+
+  - id: rosout
+    name: "/rosout"
+    type: rcl_interfaces/msg/Log
+    direction: you-receive
+    node: n/a
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, transient local"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Log lines of the nodes; every node publishes on it."
+    value_source: n/a
+    ends_by_itself: n/a
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/ros2-topics.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /rosout"]
+    note: "Part of ROS 2 itself."
+
+  - id: parameter-events
+    name: "/parameter_events"
+    type: rcl_interfaces/msg/ParameterEvent
+    direction: you-receive
+    node: n/a
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "A message whenever a parameter of a node changes; every node publishes on it."
+    value_source: n/a
+    ends_by_itself: n/a
+    after_normal_start: true
+    precondition: n/a
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: api/ros2-topics.md
+    origin: off-the-shelf
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /parameter_events"]
+    note: "Part of ROS 2 itself."
+
+  - id: map
+    name: "/map"
+    type: nav_msgs/msg/OccupancyGrid
+    direction: you-receive
+    node: "/slam_toolbox"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, transient local, last 1"
+    rate_hz: n/a
+    frame: map
+    meaning: "The floor map: 0 free, 100 taken, -1 not known, one value for each cell."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: false
+    precondition: "mapping or navigation runs"
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["source:maker-code src/navigation/launch/include/navigation_base.launch.py", "source:nav2-source", "source:slam-toolbox-source"]
+    note: "While mapping /slam_toolbox publishes it every 2 s, if somebody listens; on a stored map /map_server publishes it once and keeps it for late listeners; with a 3-D map /rtabmap publishes it."
+
+  - id: initialpose
+    name: "/initialpose"
+    type: geometry_msgs/msg/PoseWithCovarianceStamped
+    direction: you-send
+    node: "/amcl"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile"
+    rate_hz: n/a
+    frame: map
+    meaning: "Tells navigation where the robot stands on the map."
+    value_source: n/a
+    ends_by_itself: n/a
+    after_normal_start: false
+    precondition: "navigation on a stored 2-D map runs"
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["source:maker-code src/navigation/launch/include/navigation_base.launch.py", "source:nav2-source", "source:slam-toolbox-source"]
+
+  - id: goal-pose
+    name: "/goal_pose"
+    type: geometry_msgs/msg/PoseStamped
+    direction: you-send
+    node: "/bt_navigator"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile"
+    rate_hz: n/a
+    frame: map
+    meaning: "A place on the map to walk to."
+    value_source: n/a
+    ends_by_itself: "depends"
+    after_normal_start: false
+    precondition: "navigation runs"
+    moves_robot: true
+    hazards: [velocity-command-never-ends]
+    used_by_maker_programs: n/a
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["source:maker-code src/navigation/launch/include/navigation_base.launch.py", "source:nav2-source", "source:slam-toolbox-source"]
+    note: "At the goal Nav2 sends a velocity of zero, which by the maker's code leaves the legs stepping on the spot. Send a Traveling message with gait 0 afterwards."
+
+  - id: plan
+    name: "/plan"
+    type: nav_msgs/msg/Path
+    direction: you-receive
+    node: "/planner_server"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: map
+    meaning: "The path that the planner found to the goal."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: false
+    precondition: "navigation runs and has a goal"
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: rebuild/mapping-and-navigation-setup.md
+    origin: off-the-shelf
+    known_by: maker-code
+    evidence: ["source:maker-code src/navigation/launch/include/navigation_base.launch.py", "source:nav2-source", "source:slam-toolbox-source"]
+
+  - id: yolo-object-detect
+    name: "/yolo/object_detect"
+    type: interfaces/msg/ObjectsInfo
+    direction: you-receive
+    node: "/yolo"
+    other_publishers: n/a
+    other_subscribers: ["/garbage_classification"]
+    qos: "reliable, volatile, last 1"
+    rate_hz: {unknown: robot-on, note: "one message for each picture that the node gets through; run the example and read `ros2 topic hz`"}
+    frame: n/a
+    meaning: "The objects recognized in one picture; an empty list if there are none."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: false
+    precondition: "Start `yolo_detect.launch.py` or `garbage_classification.launch.py` first."
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-object-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_node.py"]
+    note: "Nothing comes while the recognition is off."
+
+  - id: yolo-object-image
+    name: "/yolo/object_image"
+    type: sensor_msgs/msg/Image
+    direction: you-receive
+    node: "/yolo"
+    other_publishers: n/a
+    other_subscribers: ["/garbage_classification"]
+    qos: "reliable, volatile, last 1"
+    rate_hz: {unknown: robot-on, note: "one message for each picture that the node gets through; run the example and read `ros2 topic hz`"}
+    frame: "none; the field is empty"
+    meaning: "The camera picture, bgr8, with boxes, names and rate drawn in; unchanged while the recognition is off."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: false
+    precondition: "Start `yolo_detect.launch.py` or `garbage_classification.launch.py` first."
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-object-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_node.py"]
+    note: "The header is empty, its time too, so the picture cannot be paired with the camera's by time stamp."
+
+  - id: yolo-detect-demo-object-detect
+    name: "/yolo_detect_demo/object_detect"
+    type: interfaces/msg/ObjectsInfo
+    direction: you-receive
+    node: "/yolo_detect_demo"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: {unknown: robot-on, note: "one message for each picture that the node gets through; run the example and read `ros2 topic hz`"}
+    frame: n/a
+    meaning: "The objects recognized in one picture; an empty list if there are none."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: false
+    precondition: "Start `yolo_detect_demo.launch.py` first."
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-object-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_detect_demo.py"]
+    note: "Here width and height are those of the whole picture, and a turned box is center x, center y, width, height: not as on /yolo/object_detect."
+
+  - id: yolo-detect-demo-object-image
+    name: "/yolo_detect_demo/object_image"
+    type: sensor_msgs/msg/Image
+    direction: you-receive
+    node: "/yolo_detect_demo"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: {unknown: robot-on, note: "one message for each picture that the node gets through; run the example and read `ros2 topic hz`"}
+    frame: "none; the field is empty"
+    meaning: "The camera picture, bgr8, with boxes, names and rate drawn in; unchanged while the recognition is off."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: false
+    precondition: "Start `yolo_detect_demo.launch.py` first."
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-object-detection.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_detect_demo.py"]
+
+  - id: face-tracking-image-result
+    name: "/face_tracking/image_result"
+    type: sensor_msgs/msg/Image
+    direction: you-receive
+    node: "/face_tracking"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    rate_hz: {unknown: robot-on, note: "one message for each picture that the node gets through; run the example and read `ros2 topic hz`"}
+    frame: "none; the field is empty"
+    meaning: "The camera picture, bgr8, with the boxes and key points of the faces drawn in."
+    value_source: computed
+    ends_by_itself: n/a
+    after_normal_start: false
+    precondition: "Start `face_track.launch.py` first."
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: rebuild/example-programs-hands-and-bodies.md
+    origin: maker-custom
+    known_by: maker-code
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/mediapipe_example/include/face_track.py"]
+    note: "The header is empty, its time too."
+
+  - id: color-detect-color-info
+    name: "/color_detect/color_info"
+    type: "interfaces/msg/ColorsInfo"
+    direction: "you-receive"
+    node: "/color_detect"
+    other_publishers: n/a
+    other_subscribers: ["/color_recognition", "/color_position", "/color_track"]
+    qos: "reliable, volatile, last 1"
+    frame: n/a
+    meaning: "The colored areas found in one camera picture; one message for each picture, with an empty list if there is none."
+    value_source: "computed"
+    ends_by_itself: n/a
+    after_normal_start: false
+    precondition: "The example color_detect runs. Until /color_detect/set_param has named a color, every message is an empty list."
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_detect_node.py (inside the container)"]
+
+  - id: color-detect-image-result
+    name: "/color_detect/image_result"
+    type: "sensor_msgs/msg/Image"
+    direction: "you-receive"
+    node: "/color_detect"
+    other_publishers: n/a
+    other_subscribers: ["/color_recognition", "/color_position"]
+    qos: "reliable, volatile, last 1"
+    frame: n/a
+    meaning: "The camera picture (bgr8) with the areas found drawn into it."
+    value_source: "computed"
+    ends_by_itself: n/a
+    after_normal_start: false
+    precondition: "The example color_detect runs."
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/color_detect_node.py (inside the container)"]
+    note: "The header is empty: no time and no frame."
+
+  - id: apriltag-detect-apriltag-info
+    name: "/apriltag_detect/apriltag_info"
+    type: "interfaces/msg/ApriltagsInfo"
+    direction: "you-receive"
+    node: "/apriltag_detect"
+    other_publishers: n/a
+    other_subscribers: ["/apriltag_position", "/object_tracking", "/automatic_pick"]
+    qos: "reliable, volatile, last 1"
+    frame: n/a
+    meaning: "The printed tags found in one camera picture; one message for each picture, with an empty list if there is none."
+    value_source: "computed"
+    ends_by_itself: n/a
+    after_normal_start: false
+    precondition: "The example apriltag_recognition runs."
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/apriltag_recognition.py (inside the container)"]
+
+  - id: apriltag-detect-image-result
+    name: "/apriltag_detect/image_result"
+    type: "sensor_msgs/msg/Image"
+    direction: "you-receive"
+    node: "/apriltag_detect"
+    other_publishers: n/a
+    other_subscribers: ["/apriltag_position", "/object_tracking"]
+    qos: "reliable, volatile, last 1"
+    frame: n/a
+    meaning: "The camera picture (rgb8) with corners, axes and number of each tag drawn into it."
+    value_source: "computed"
+    ends_by_itself: n/a
+    after_normal_start: false
+    precondition: "The example apriltag_recognition runs."
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/apriltag_recognition.py (inside the container)"]
+    note: "The header is empty: no time and no frame."
+
+  - id: ar-image-result
+    name: "/ar/image_result"
+    type: "sensor_msgs/msg/Image"
+    direction: "you-receive"
+    node: "/ar"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 1"
+    frame: n/a
+    meaning: "The camera picture (rgb8) with a model drawn on each printed tag."
+    value_source: "computed"
+    ends_by_itself: n/a
+    after_normal_start: false
+    precondition: "The example ar runs."
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/example-programs-camera-pictures.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/ar.py (inside the container)"]
+    note: "The header is empty: no time and no frame."
+
+  - id: awake-node-awake-flag
+    name: "/awake_node/awake_flag"
+    type: "std_msgs/msg/Bool"
+    direction: "you-receive"
+    node: "/awake_node"
+    other_publishers: n/a
+    other_subscribers: ["/asr_node"]
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "True each time the six-microphone array reports the wake word; false is never sent."
+    value_source: "sensor-reading"
+    ends_by_itself: n/a
+    after_normal_start: false
+    precondition: "The launch file mic_init.launch.py runs with MIC_TYPE set to xf."
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/voice-programs.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/scripts/awake_node.py (inside the container)"]
+
+  - id: awake-node-angle
+    name: "/awake_node/angle"
+    type: "std_msgs/msg/Int32"
+    direction: "you-receive"
+    node: "/awake_node"
+    other_publishers: n/a
+    other_subscribers: ["/voice_control_move"]
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "Direction of the voice in degrees, 0 to 359, sent once directly after each awake_flag; 90 is ahead and larger numbers lie to the right."
+    value_source: "sensor-reading"
+    ends_by_itself: n/a
+    after_normal_start: false
+    precondition: "The launch file mic_init.launch.py runs with MIC_TYPE set to xf."
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/voice-programs.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/scripts/awake_node.py (inside the container)"]
+    note: "That 90 is ahead follows from what /voice_control_move does with the number; no array was tried."
+
+  - id: asr-node-voice-words
+    name: "/asr_node/voice_words"
+    type: "std_msgs/msg/String"
+    direction: "you-receive"
+    node: "/asr_node"
+    other_publishers: n/a
+    other_subscribers: ["/voice_control_move"]
+    qos: "reliable, volatile, last 1"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "The recognized order as text, for example go forward, or a report such as wake word heard or fallen asleep."
+    value_source: "sensor-reading"
+    ends_by_itself: n/a
+    after_normal_start: false
+    precondition: "The launch file mic_init.launch.py runs, with either voice unit."
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/voice-programs.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/scripts/asr_node.py (inside the container)", "robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/scripts/wonder_echo_pro_node.py (inside the container)"]
+    note: "Two programs with the same node name publish it, one for each voice unit; only one of them runs. The exact texts are in the section on what the words look like."
+
+  - id: voice-control-voice-words
+    name: "/voice_control/voice_words"
+    type: "std_msgs/msg/String"
+    direction: "you-receive"
+    node: "/voice_control"
+    other_publishers: n/a
+    other_subscribers: n/a
+    qos: "reliable, volatile, last 10"
+    rate_hz: n/a
+    frame: n/a
+    meaning: "The same recognized order, sent by the recognizer itself before it answers the request."
+    value_source: "sensor-reading"
+    ends_by_itself: n/a
+    after_normal_start: false
+    precondition: "The launch file mic_init.launch.py runs with MIC_TYPE set to xf."
+    moves_robot: false
+    hazards: n/a
+    used_by_maker_programs: n/a
+    page: "rebuild/voice-programs.md"
+    origin: "maker-custom"
+    known_by: "maker-code"
+    evidence: ["robot:/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/src/voice_control.cpp (inside the container)"]
+    note: "None of the maker programs listens to it."

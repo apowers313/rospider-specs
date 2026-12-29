@@ -1,0 +1,520 @@
+about: One record per compiled library, and per trained model file, that lies in the maker's or a third party's folders in the container and for which no source is available -- what the file is; what a program can call in it is in data/api/python-libraries.yaml, and data it sends out is in data/software/weaknesses.yaml.
+index: library
+require: [origin]
+fields:
+  library: {type: string, required: true, meaning: "The file's name. data/api/python-libraries.yaml refers to the library by this name."}
+  kind: {type: string, required: true, values: [compiled-library, model-file], meaning: "compiled-library: program code without its source. model-file: a trained model, without the pictures or sounds it was trained on."}
+  made_by: {type: string, required: true, meaning: "Who wrote it: a company or project, never a person's name."}
+  location: {type: string, required: true, meaning: "Folder it is in, inside the container unless the entry says otherwise."}
+  used_by: {type: string, required: true, meaning: "The package or program that loads it."}
+  purpose: {type: string, required: true, meaning: "What it computes or controls."}
+  built_for: {type: list, meaning: "Processor type, language version and computer models it was built for."}
+  stops_working: {type: string, label: What stops without it, meaning: "What no longer works on a computer that cannot load it."}
+  file_size: {type: string, label: Size, meaning: "Size of the file on the robot, in bytes; several files in the order of their names."}
+  sha256: {type: string, label: SHA-256, meaning: "Checksum of the file on the robot, by which a copy from elsewhere is known to be the same file. A checksum that was read from a public copy of the same size says so."}
+  license_declared: {type: string, label: License as declared, meaning: "The terms found with it, or 'none found'."}
+  public_copy: {type: string, meaning: "Link to a place where its publisher offers the compiled file, or 'none found'."}
+  source_statement: {type: string, label: What its publisher says about the source, meaning: "What the publisher has said publicly about releasing the source, with a link, or 'none found'."}
+  references: {type: list, label: Documents, ref: "data/references.yaml#id", meaning: "The data sheets, manuals and other documents about it, by their ids in data/references.yaml. They say where to read more; what a value rests on goes in evidence."}
+records:
+  - id: kinematics-so
+    library: "kinematics.so"
+    kind: "compiled-library"
+    made_by: "Hiwonder"
+    location: "/home/ubuntu/ros2_ws/src/driver/kinematics/kinematics"
+    used_by: "the walking program /controller and every program with a StepController of its own"
+    purpose: "Works out leg joint angles from foot positions, and the foot positions of a step."
+    built_for: ["64-bit ARM (aarch64)", "Python 3; the container has 3.10"]
+    stops_working: "Walking, body poses and single legs; so also most examples and the phone app's modes."
+    file_size: "4166328"
+    sha256: "2b14c5d1af01acb3f41a36f3eda359774ffdd5b156fca087658e9f8fbc02426e"
+    license_declared: "none of its own; the maker's public repository as a whole is under the MIT license"
+    public_copy: "the same file is in Hiwonder's code on GitHub, folder src/driver/kinematics/kinematics"
+    source_statement: "On 2026-12-02 the maker's staff wrote in its forum that the source will not be released and that no versions for x86-64 will be made (see Documents)."
+    references: ["maker-code", "maker-forum-topic-542"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/container-compiled-libraries.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/driver/kinematics/kinematics/kinematics.so", "source:maker-forum-topic-542"]
+    note: "It describes itself as version 0.2.1 of the kinematics for a JetSpider hexapod robot, written in Rust with PyO3."
+
+  - id: forward-kinematics-so
+    library: "forward_kinematics.so"
+    kind: "compiled-library"
+    made_by: "Hiwonder"
+    location: "/home/ubuntu/ros2_ws/src/driver/arm_kinematics/arm_kinematics"
+    used_by: "the program /arm_kinematics"
+    purpose: "Works out the gripper's place from the arm's joint angles."
+    built_for: ["64-bit ARM (aarch64)", "Python 3.10"]
+    stops_working: "All services of /arm_kinematics, and with them the examples that aim the arm."
+    file_size: "1020240"
+    sha256: "97ad0b041ddf5dd01906d35f20138b9a38ae1dffef734ec44055a2e7be61d713"
+    license_declared: "none of its own; the maker's public repository as a whole is under the MIT license"
+    public_copy: "the same file is in Hiwonder's code on GitHub, folder src/driver/arm_kinematics/arm_kinematics"
+    source_statement: "On 2026-12-02 the maker's staff wrote in its forum that the source will not be released and that no versions for x86-64 will be made (see Documents)."
+    references: ["maker-code", "maker-forum-topic-542"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/container-compiled-libraries.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/driver/arm_kinematics/arm_kinematics/forward_kinematics.so", "source:maker-forum-topic-542"]
+    note: "An older copy of the same name for Python 3.10 lies unused in /home/ubuntu/kinematics."
+
+  - id: inverse-kinematics-so
+    library: "inverse_kinematics.so"
+    kind: "compiled-library"
+    made_by: "Hiwonder"
+    location: "/home/ubuntu/ros2_ws/src/driver/arm_kinematics/arm_kinematics"
+    used_by: "the program /arm_kinematics"
+    purpose: "Works out the arm's joint angles from a place and pitch of the gripper."
+    built_for: ["64-bit ARM (aarch64)", "Python 3.10"]
+    stops_working: "All services of /arm_kinematics, and with them the examples that aim the arm."
+    file_size: "755424"
+    sha256: "49dc231be7cc2a021988347b5708fa4d113d583cf296ba9e2ceb9e816bd2f1ba"
+    license_declared: "none of its own; the maker's public repository as a whole is under the MIT license"
+    public_copy: "the same file is in Hiwonder's code on GitHub, folder src/driver/arm_kinematics/arm_kinematics"
+    source_statement: "On 2026-12-02 the maker's staff wrote in its forum that the source will not be released and that no versions for x86-64 will be made (see Documents)."
+    references: ["maker-code", "maker-forum-topic-542"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/container-compiled-libraries.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/driver/arm_kinematics/arm_kinematics/inverse_kinematics.so", "source:maker-forum-topic-542"]
+
+  - id: speech-so
+    library: "speech.so"
+    kind: "compiled-library"
+    made_by: "Hiwonder"
+    location: "/home/ubuntu/large_models/speech_pkg/speech, installed as the Python package speech 1.1"
+    used_by: "the packages large_models and large_models_examples, and the demonstrations in /home/ubuntu/large_models"
+    purpose: "Access to language, picture and speech models of outside companies, listening, speaking, and playing sounds."
+    built_for: ["64-bit ARM (aarch64)", "the file in use has the size of the one for Jetson Orin", "other files beside it for Jetson Nano, Raspberry Pi 5, and Raspberry Pi 5 with Docker"]
+    stops_working: "Every program with speech or a language model."
+    file_size: "3726832"
+    license_declared: "none found"
+    public_copy: "this build: none found; an older one of 3043936 bytes is in Hiwonder's code of the MentorPi, a later one of 6020184 bytes in that of the MicroROS, there also with a readable version in plain Python"
+    source_statement: "none found"
+    references: ["maker-mentorpi-source", "maker-microros-source"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/container-compiled-libraries.txt", "evidence/2026-12-29-computer-and-container/container-python-added.txt speech==1.1", "source:maker-mentorpi-source section \"large_models/large_models/speech_pkg\"", "source:maker-microros-source section \"large_models/speech_pkg/speech/jetson_orin\"", "source:maker-microros-source section \"large_models/speech_pkg/speech/x86\""]
+    note: "The file for Jetson Orin fits the Python 3.10 of the container. The library is not in the public code of the ROSpider, whose programs need it all the same."
+
+  - id: speech-detect-so
+    library: "detect_jetson_orin.so and seven others"
+    kind: "compiled-library"
+    made_by: {value: "KITT.AI (Snowboy), built by Hiwonder", known_by: "inferred", reason: "The files detect_ hold a Python class whose calls are those of the public hotword detector Snowboy, with its internal name SnowboyDetect; the resource file beside them is Snowboy's own, byte for byte.", evidence: ["robot:/home/ubuntu/large_models/speech_pkg/speech/resources/detect_jetson_orin.so (inside the container), its texts", "source:kitt-ai-snowboy-source section \"resources/common.res\""]}
+    location: "/home/ubuntu/large_models/speech_pkg/speech/resources"
+    used_by: {value: "nothing found", known_by: "inferred", reason: "No readable program names them, they need a hotword model file that is not on the robot, and the texts in the public builds of speech.so do not name them.", evidence: ["evidence/2026-12-29-computer-and-container/container-compiled-libraries.txt", "source:maker-microros-source section \"large_models/speech_pkg/speech/jetson_orin\""]}
+    purpose: "Finds a spoken wake word in sound: the public hotword detector Snowboy. The file detect_ is the Python side, _detect_ the detector itself."
+    built_for: ["64-bit ARM (aarch64)", "one pair, detect_ and _detect_, for each of four computers: Jetson Nano, Jetson Orin, Raspberry Pi 5, and Raspberry Pi 5 with Docker on Ubuntu 20.04"]
+    stops_working: {value: "Nothing in the maker's programs.", known_by: "inferred", reason: "No program was found that uses them.", evidence: ["evidence/2026-12-29-computer-and-container/container-compiled-libraries.txt"]}
+    file_size: "309064 and 1106080 for the pair of the Jetson Orin"
+    license_declared: "none found with it; Snowboy itself is under the Apache License 2.0"
+    public_copy: "files of the same names and sizes are in Hiwonder's code of another robot, the MentorPi"
+    source_statement: "none found"
+    references: ["maker-mentorpi-source", "kitt-ai-snowboy-source"]
+    origin: "unknown"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/container-compiled-libraries.txt", "source:maker-mentorpi-source section \"large_models/large_models/speech_pkg/speech/resources\""]
+
+  - id: libmsc-so
+    library: "libmsc.so"
+    kind: "compiled-library"
+    made_by: "iFLYTEK"
+    location: "/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/lib/arm64"
+    used_by: "liboffline_record_lib.so"
+    purpose: "Speech recognition of fixed phrases."
+    built_for: ["64-bit ARM (aarch64); a second file for 64-bit PCs (x86-64) lies in lib/x64 and is not used"]
+    stops_working: "Spoken commands with the six-microphone array without a language model."
+    file_size: "3187320"
+    sha256: "047c48d2a91dfee9cac417397b5013933c1df6f463547ceacbfc6715f3c2e78a"
+    license_declared: "none found"
+    public_copy: "the same files are in Hiwonder's code on GitHub, folder src/xf_mic_asr_offline/lib, and in its download for the array"
+    source_statement: "none found"
+    references: ["iflytek-msc-api-documentation", "maker-ring-microphone-package"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/container-compiled-libraries.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/xf_mic_asr_offline/lib/arm64/libmsc.so", "source:maker-code src/xf_mic_asr_offline/CMakeLists.txt"]
+    note: "It works only with an application number and a speech model of your own from iFLYTEK, by the maker's manual."
+
+  - id: liboffline-record-lib-so
+    library: "liboffline_record_lib.so"
+    kind: "compiled-library"
+    made_by: {value: "WHEELTEC, from a sample program of iFLYTEK", known_by: "inferred", reason: "The file holds folder names that begin with wheeltec and the name offline_command_sample, a sample of iFLYTEK's library.", evidence: ["source:maker-code src/xf_mic_asr_offline/lib/arm64/liboffline_record_lib.so"]}
+    location: "/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/lib/arm64"
+    used_by: "the program voice_control of the package xf_mic_asr_offline"
+    purpose: "Wraps libmsc.so in a few plain C calls: log in, build the grammar, take sound, hand back the recognized phrase. Its own recording functions are not used; voice_control records by itself."
+    built_for: ["64-bit ARM (aarch64); a second file for 64-bit PCs (x86-64) lies in lib/x64 and is not used"]
+    stops_working: "Spoken commands with the six-microphone array without a language model."
+    file_size: "45400"
+    sha256: "4c93656b05a3e7ebec078a8d0c5ea73965fe58b84b2015233f8985057522aa59"
+    license_declared: "none found"
+    public_copy: "the same files are in Hiwonder's code on GitHub, folder src/xf_mic_asr_offline/lib"
+    source_statement: "none found"
+    references: ["maker-ring-microphone-package"]
+    origin: "unknown"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/container-compiled-libraries.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/xf_mic_asr_offline/lib/arm64/liboffline_record_lib.so", "source:maker-code src/xf_mic_asr_offline/src/voice_control.cpp"]
+
+  - id: libaiui-so
+    library: "libaiui.so"
+    kind: "compiled-library"
+    made_by: {value: "iFLYTEK", known_by: "inferred", reason: "AIUI is the name of a product of iFLYTEK.", evidence: ["evidence/2026-12-29-computer-and-container/container-compiled-libraries.txt"]}
+    location: "/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/lib/x64"
+    used_by: "nothing on the robot"
+    purpose: "A library for 64-bit PCs that lies unused beside the others."
+    built_for: ["64-bit PCs (x86-64)"]
+    stops_working: "nothing"
+    file_size: "3570696"
+    sha256: "b5542b56f6a448232d7ae310a896a72075c94baddb83408e8e26b3ea3e1bb327"
+    license_declared: "none found"
+    public_copy: "the same file is in Hiwonder's code on GitHub, folder src/xf_mic_asr_offline/lib/x64"
+    source_statement: "none found"
+    references: ["maker-ring-microphone-package"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/container-compiled-libraries.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "source:maker-code src/xf_mic_asr_offline/lib/x64/libaiui.so"]
+
+  - id: libdeptrum
+    library: "libdeptrum_stream_aurora900.so.1.1.22"
+    kind: "compiled-library"
+    made_by: "Deptrum"
+    location: "/home/ubuntu/third_party_ros2/aurora_ws/src/deptrum-ros-driver-aurora930-0.2.11/ext/deptrum-stream-aurora900-linux-aarch64-v1.1.22-18.04/lib"
+    used_by: "the depth camera's driver, package deptrum-ros-driver-aurora930"
+    purpose: "Talks to the depth camera over USB and works out depth and color pictures."
+    built_for: ["64-bit ARM (aarch64); by its folder name built on Ubuntu 18.04"]
+    stops_working: "The depth camera."
+    file_size: "15952712"
+    sha256: "20de34b76345affa1bcb9141e7e1735cf85f600a2c6f039f08fa7176a2551aac"
+    license_declared: "none found"
+    public_copy: "this version: none found; version 1.1.19 is in a public folder of Hiwonder, for 64-bit ARM and for 64-bit PCs, see Documents"
+    source_statement: "none found"
+    references: ["deptrum-aurora-930-ros2-driver-source", "deptrum-aurora-930-driver-x86-64", "deptrum-aurora-900-sdk-guide"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/container-compiled-libraries.txt", "pending: reading of 2026-12-29, checksums of the camera and lidar libraries"]
+    note: "Header files, sample programs and a guide come with it. The public version 1.1.19 for 64-bit PCs has 21599424 bytes and the SHA-256 1b2b90b5ca5a25444be9f2f026af80539d87148a9654c612dd9e633915b0bdda, the one for 64-bit ARM 15969224 bytes and fbeb115e1a34a5332f73de331d263941760dea26db8bf7690b8f2c6178447d01."
+
+  - id: liborbbecsdk
+    library: "libOrbbecSDK.so.1.10.8"
+    kind: "compiled-library"
+    made_by: "Orbbec"
+    location: "/home/ubuntu/third_party_ros2/orbbec_ws/src/OrbbecSDK_ROS2/orbbec_camera/SDK/lib/arm64"
+    used_by: "the package orbbec_camera, which the robot does not use"
+    purpose: "Talks to depth cameras of Orbbec."
+    built_for: ["64-bit ARM (aarch64); others beside it for 32-bit ARM and 64-bit PCs"]
+    stops_working: "Nothing on the ROSpider; its camera is of another make."
+    sha256: "8edf94f97e2cbf929ec43da3675208d4dad0ddb0568b61205fdcfe9f69681606"
+    license_declared: "none found"
+    public_copy: "in Orbbec's public repository"
+    source_statement: "none found"
+    references: ["orbbec-sdk-ros2-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["robot:/home/ubuntu/third_party_ros2/orbbec_ws/src/OrbbecSDK_ROS2/orbbec_camera/SDK/lib/arm64/libOrbbecSDK.so.1.10.8 (inside the container)", "pending: reading of 2026-12-29, checksums of the camera and lidar libraries"]
+
+  - id: libangstrong
+    library: "libAngstrongCameraSdk.so and others"
+    kind: "compiled-library"
+    made_by: "Angstrong"
+    location: "/home/ubuntu/third_party_ros2/third_party_ws/src/ascamera_listener/libs/lib/aarch64-linux-gnu"
+    used_by: "the package ascamera_listener, which the robot does not use"
+    purpose: "Talks to depth cameras of Angstrong."
+    built_for: ["64-bit ARM (aarch64); others beside it for 64-bit PCs"]
+    stops_working: "Nothing on the ROSpider; its camera is of another make."
+    file_size: "1780096 for libAngstrongCameraSdk.so"
+    license_declared: "none found"
+    public_copy: "none found"
+    source_statement: "none found"
+    references: ["maker-rosorin-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/container-compiled-libraries.txt"]
+
+  - id: model-yolo26n
+    library: "yolo26n_openvino_model"
+    kind: "model-file"
+    made_by: "Ultralytics"
+    location: "/home/ubuntu/ros2_ws/src/example/example/yolo_detect/models/26, one folder for each picture size"
+    used_by: "yolo_node of the package example"
+    purpose: "Recognizes everyday objects, the 80 classes of the picture set COCO. A YOLO26n detector, straight boxes."
+    built_for: ["OpenVINO, on the main processor", "for pictures of 320 and 640 pixels"]
+    stops_working: "Object detection with this model."
+    file_size: "9661324 (320) and 9736924 (640) for the .bin file"
+    sha256: "of the .xml file: 97585934faaf77c9d5b10f196b7b55a3f5749e741b51d86446f69faec5c691b9 (320) and 3e4da1394a1f7d2de211f26168239182b6b784b57c90db6e85cff7ff68583f8e (640)"
+    license_declared: "AGPL-3.0, in the file metadata.yaml of each model"
+    public_copy: "not in Hiwonder's public code, which holds models for TensorRT instead"
+    source_statement: "none found"
+    references: ["ultralytics-documentation"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-sizes.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_node.py model_path (inside the container)", "robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/models (inside the container), files metadata.yaml and .xml"]
+
+  - id: model-yolov11n
+    library: "yolov11n_openvino_model"
+    kind: "model-file"
+    made_by: "Ultralytics"
+    location: "/home/ubuntu/ros2_ws/src/example/example/yolo_detect/models/v11, one folder for each picture size"
+    used_by: "yolo_node of the package example"
+    purpose: "Recognizes everyday objects, the 80 classes of the picture set COCO. A YOLO11n detector, straight boxes."
+    built_for: ["OpenVINO, on the main processor", "for pictures of 640 pixels only"]
+    stops_working: "Object detection with this model."
+    file_size: "10566116 (640) for the .bin file"
+    sha256: "of the .xml file: 1bc67f8df7adaa4437b9c5f013d563cd4d838bc6fce2e515f0fae724700cf803 (640)"
+    license_declared: "AGPL-3.0, in the file metadata.yaml of each model"
+    public_copy: "not in Hiwonder's public code, which holds models for TensorRT instead"
+    source_statement: "none found"
+    references: ["ultralytics-documentation"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-sizes.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_node.py model_path (inside the container)", "robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/models (inside the container), files metadata.yaml and .xml"]
+
+  - id: model-best-garbage-26
+    library: "best_garbage_26_openvino_model"
+    kind: "model-file"
+    made_by: "Hiwonder"
+    location: "/home/ubuntu/ros2_ws/src/example/example/yolo_detect/models/26, one folder for each picture size"
+    used_by: "yolo_node of the package example, also for garbage_classification"
+    purpose: "Recognizes the maker's printed waste cards, 12 classes in this order: BananaPeel, BrokenBones, CigaretteEnd, DisposableChopsticks, Ketchup, Marker, OralLiquidBottle, PlasticBottle, Plate, StorageBattery, Toothbrush, Umbrella. A YOLO26n detector for turned boxes."
+    built_for: ["OpenVINO, on the main processor", "for pictures of 320 and 640 pixels"]
+    stops_working: "The example garbage_classification."
+    file_size: "9820644 (320) and 9896244 (640) for the .bin file"
+    sha256: "of the .xml file: e5c50237117475f102923a1333ac676d7d35f9727237bb4316f4dce176aacfb1 (320) and d08e37368cc5483970470e462ce43068d6eb79d39a4f55e2c32e393bcc8e970c (640), in evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt"
+    license_declared: "AGPL-3.0, in the file metadata.yaml of each model"
+    public_copy: "not in Hiwonder's public code, which holds models for TensorRT instead"
+    source_statement: "none found"
+    references: ["ultralytics-documentation"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-sizes.txt", "robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_node.py model_path (inside the container)", "robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/models (inside the container), files metadata.yaml and .xml"]
+    note: "A YOLO26 model that the maker trained. A .pt file of the same name is in /home/ubuntu/third_party_ros2/yolo."
+
+  - id: model-best-garbage-11
+    library: "best_garbage_11_openvino_model"
+    kind: "model-file"
+    made_by: "Hiwonder"
+    location: "/home/ubuntu/ros2_ws/src/example/example/yolo_detect/models/v11, one folder for each picture size"
+    used_by: "yolo_node of the package example, also for garbage_classification"
+    purpose: "Recognizes the maker's printed waste cards, 12 classes in this order: BananaPeel, BrokenBones, CigaretteEnd, DisposableChopsticks, Ketchup, Marker, OralLiquidBottle, PlasticBottle, Plate, StorageBattery, Toothbrush, Umbrella. A YOLO11s detector for turned boxes."
+    built_for: ["OpenVINO, on the main processor", "for pictures of 320 and 640 pixels"]
+    stops_working: "The example garbage_classification with yolo:=yolo11."
+    file_size: "38839300 (320) and 38914900 (640) for the .bin file"
+    sha256: "of the .xml file: 7928270ee805471ae882546dec0e2ee2701081815a174dc847e270738c95f03e (320) and 79a3ca4bc7429bcac6a34c599c96fb6f71a7a76e12d4340d0e48bd63d781f39e (640), in evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt"
+    license_declared: "AGPL-3.0, in the file metadata.yaml of each model"
+    public_copy: "not in Hiwonder's public code, which holds models for TensorRT instead"
+    source_statement: "none found"
+    references: ["ultralytics-documentation"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-sizes.txt", "robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_node.py model_path (inside the container)", "robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/models (inside the container), files metadata.yaml and .xml"]
+    note: "A YOLO11 model that the maker trained. A .pt file of the same name is in /home/ubuntu/third_party_ros2/yolo."
+
+  - id: model-best-traffic-26
+    library: "best_traffic_26_openvino_model"
+    kind: "model-file"
+    made_by: "Hiwonder"
+    location: "/home/ubuntu/ros2_ws/src/example/example/yolo_detect/models/26, one folder for each picture size"
+    used_by: "yolo_node of the package example"
+    purpose: "Recognizes the maker's traffic signs and lights, 6 classes in this order: go, right, park, red, green, crosswalk. A YOLO26s detector, straight boxes."
+    built_for: ["OpenVINO, on the main processor", "for pictures of 320 and 640 pixels"]
+    stops_working: "Object detection with this model."
+    file_size: "37895604 (320) and 37971204 (640) for the .bin file"
+    sha256: "of the .xml file: 9351bb77689748c53ab9b391f93533a024e94aa1b996cfaf1ca4da733b30e950 (320) and 276819056f8ac85a44aefbe08487533bd24e6ec7b44e6ef649264370e55f690c (640), in evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt"
+    license_declared: "AGPL-3.0, in the file metadata.yaml of each model"
+    public_copy: "not in Hiwonder's public code, which holds models for TensorRT instead"
+    source_statement: "none found"
+    references: ["ultralytics-documentation"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-sizes.txt", "robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_node.py model_path (inside the container)", "robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/models (inside the container), files metadata.yaml and .xml"]
+    note: "A YOLO26 model that the maker trained. No supplied example uses it unless you name it."
+
+  - id: model-best-traffic-11
+    library: "best_traffic_11_openvino_model"
+    kind: "model-file"
+    made_by: "Hiwonder"
+    location: "/home/ubuntu/ros2_ws/src/example/example/yolo_detect/models/v11, one folder for each picture size"
+    used_by: "yolo_node of the package example"
+    purpose: "Recognizes the maker's traffic signs and lights, 6 classes in this order: go, right, park, red, green, crosswalk. A YOLO11s detector, straight boxes; the one for 640 pixels is another network, by its size and layers a YOLOv8s (inferred)."
+    built_for: ["OpenVINO, on the main processor", "for pictures of 320 and 640 pixels"]
+    stops_working: "Object detection with this model."
+    file_size: "37686012 (320) and 44612648 (640) for the .bin file"
+    sha256: "of the .xml file: fb49fc82e8b30e18779a239a4713e67ba501501e7f774576330ae66275cce628 (320) and c2b68eeac3c87a6be50f88c59642311458aff3f2bab8ad4fd9805666b22b41d5 (640), in evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt"
+    license_declared: "AGPL-3.0, in the file metadata.yaml of each model"
+    public_copy: "not in Hiwonder's public code, which holds models for TensorRT instead"
+    source_statement: "none found"
+    references: ["ultralytics-documentation"]
+    origin: "maker-custom"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-sizes.txt", "robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/yolo_node.py model_path (inside the container)", "robot:/home/ubuntu/ros2_ws/src/example/example/yolo_detect/models (inside the container), files metadata.yaml and .xml"]
+    note: "A YOLO11 model that the maker trained. No supplied example uses it unless you name it."
+
+  - id: model-nanotrack-onnx
+    library: "nanotrack_backbone_sim.onnx and nanotrack_head_sim.onnx"
+    kind: "model-file"
+    made_by: "the project SiamTrackers"
+    location: "/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/resources/models"
+    used_by: "the examples kcf and vllm_track"
+    purpose: "Follow a marked object from picture to picture."
+    built_for: ["OpenCV, on the main processor"]
+    stops_working: "The examples kcf and vllm_track."
+    file_size: "1056849 and 726198"
+    sha256: "530bdd0cd00f19afab79a863e71ba71e3312395a5dc9151af675082bdaaa2fc4 and 0d8c0637be849f092cc7236cae02e55c8b9455ebe37ba50601d6115db4247cd9"
+    license_declared: "none found"
+    public_copy: "the same files are in the project SiamTrackers on GitHub, folder NanoTrack/models/nanotrackv2"
+    source_statement: n/a
+    references: ["siamtrackers-nanotrack-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-sizes.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt", "robot:/home/ubuntu/ros2_ws/src/example/example/opencv_example/include/kcf.py params.backbone (inside the container)", "source:siamtrackers-nanotrack-source section \"NanoTrack/models/nanotrackv2\""]
+    note: "Compared with the public files by their checksums on 2026-12-29: equal."
+
+  - id: model-nanotrack-engine
+    library: "nanotrack_backbone_exam.engine, nanotrack_backbone_temp.engine and nanotrack_head.engine"
+    kind: "model-file"
+    made_by: "the project SiamTrackers, converted by Hiwonder"
+    location: "/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/resources/models"
+    used_by: "nothing that can run on the robot"
+    purpose: "The same tracker for NVIDIA's TensorRT."
+    built_for: ["TensorRT, which the container lacks"]
+    stops_working: "nothing"
+    file_size: "4478116, 4284068 and 1914540"
+    sha256: "39a0282b3ccbccae7cd4ab1d1cfaad661d0746e58bb51f9daa3f590fde0c82c2, 7c530f2708a8ff5ea8980cc161b7a8a4dc46a2efa4392436fd54142c5b9f544a and 7fda6637793b295137a888636a020771993777b4641142d859adf73d221eedba, in evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt"
+    license_declared: "none found"
+    public_copy: "files of the same names but other sizes are in Hiwonder's public code"
+    source_statement: "In the forum the maker's staff wrote that there are no other forms of its .engine files than those in the system (see Documents)."
+    references: ["siamtrackers-nanotrack-source", "maker-forum-topic-542"]
+    origin: "unknown"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-sizes.txt", "evidence/2026-12-29-computer-and-container/container-python.txt", "source:maker-forum-topic-542"]
+
+  - id: model-fastsam
+    library: "FastSAM-x.pt"
+    kind: "model-file"
+    made_by: "CASIA"
+    location: "/home/ubuntu/ros2_ws/src/large_models_examples/large_models_examples/resources/models"
+    used_by: "nothing on the robot's copy; the public code uses it to outline an object before gripping"
+    purpose: "Outlines objects in a picture."
+    built_for: ["PyTorch"]
+    stops_working: "nothing"
+    file_size: "144972346"
+    license_declared: "none found"
+    public_copy: "in Hiwonder's public code, with the same size"
+    source_statement: n/a
+    references: ["casia-fastsam-source"]
+    origin: "unknown"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-sizes.txt"]
+    note: "By its name the public model; not compared."
+
+  - id: model-hand-landmarker
+    library: "hand_landmarker.task"
+    kind: "model-file"
+    made_by: "Google"
+    location: "/home/ubuntu/ros2_ws/src/example/example/mediapipe_example/include/model"
+    used_by: "hand_trajectory of the phone app's programs and the example hand_detect"
+    purpose: "Finds the joints of a hand."
+    built_for: ["MediaPipe, on the main processor"]
+    stops_working: "The phone app's gesture mode and the example hand_detect."
+    file_size: "7819105"
+    sha256: "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1 (read from the public file of the same size)"
+    license_declared: "none found"
+    public_copy: "in Hiwonder's public code, with the same size"
+    source_statement: n/a
+    references: ["google-mediapipe-source", "google-hand-landmarker-model"]
+    origin: "unknown"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-sizes.txt", "robot:/home/ubuntu/ros2_ws/src/app/app/hand_trajectory.py model_path (inside the container)", "source:maker-code src/example/example/mediapipe_example/include/hand_detect.py model_path"]
+    note: "The copy in Hiwonder's public code is byte for byte the file that Google publishes for MediaPipe (hand_landmarker, float16, version 1; compared on 2026-12-29). The robot's file has the same size; its checksum was not read."
+
+  - id: model-mediapipe-unused
+    library: "gesture_recognizer.task, classifier.tflite, detector.tflite, deeplabv3.tflite"
+    kind: "model-file"
+    made_by: "Google"
+    location: "/home/ubuntu/ros2_ws/src/example/example/mediapipe_example/include/model"
+    used_by: "no program of the workspace names them"
+    purpose: "Models for hand signs, picture classes, objects and outlines, by their names."
+    built_for: ["MediaPipe or TensorFlow Lite"]
+    stops_working: "nothing"
+    file_size: "8373440, 18582189, 229746 and 2780176"
+    license_declared: "none found"
+    public_copy: "in Hiwonder's public code, with the same sizes"
+    source_statement: n/a
+    references: ["google-mediapipe-source"]
+    origin: "unknown"
+    known_by: "inferred"
+    reason: "Purpose and maker follow from the file names; a search of the workspace's Python files found no use."
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-sizes.txt"]
+
+  - id: model-hand-onnx
+    library: "palm_detection_full_inf_post_192x192.onnx and hand_landmark_sparse_Nx3x224x224.onnx"
+    kind: "model-file"
+    made_by: "GitHub user PINTO0309, project hand-gesture-recognition-using-onnx"
+    location: "/home/ubuntu/ros2_ws/src/app/app/model"
+    used_by: "two Python files beside them, which none of the maker's programs imports"
+    purpose: "Find a palm and the joints of a hand, by their names."
+    built_for: ["ONNX Runtime"]
+    stops_working: "nothing"
+    file_size: "4842332 and 10631867"
+    license_declared: "none beside the files; the project they come from is under Apache-2.0"
+    public_copy: "in Hiwonder's public code, and in the public project they come from, folder model"
+    source_statement: "none found"
+    references: ["pinto0309-hand-gesture-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-sizes.txt", "evidence/2026-12-29-computer-and-container/workspace-file-hashes.txt app/app/model/palm_detection_full_inf_post_192x192.onnx", "source:pinto0309-hand-gesture-source section \"model\""]
+    note: "Compared with the public files on 2026-12-29: the palm model has the same checksum, the hand model the same size. That no program uses them comes from a search of the workspace's Python files."
+
+  - id: model-common-jet
+    library: "common.jet"
+    kind: "model-file"
+    made_by: "iFLYTEK"
+    location: "/home/ubuntu/ros2_ws/src/xf_mic_asr_offline/config/msc/res/asr"
+    used_by: "libmsc.so"
+    purpose: "Speech model for the fixed spoken commands."
+    built_for: ["the library libmsc.so"]
+    stops_working: "Spoken commands with the six-microphone array without a language model."
+    file_size: "9781778"
+    license_declared: "none found"
+    public_copy: "in Hiwonder's public code, with the same size"
+    source_statement: n/a
+    references: ["iflytek-msc-api-documentation", "maker-manual-chapter-9"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["evidence/2026-12-29-computer-and-container/workspace-file-sizes.txt", "source:maker-manual-chapter-9 section 9.3.2"]
+    note: "By the manual you replace it with the file that belongs to your own application number."
+
+  - id: snowboy-common-res
+    library: "common.res"
+    kind: "model-file"
+    made_by: "KITT.AI"
+    location: "/home/ubuntu/large_models/speech_pkg/speech/resources"
+    used_by: {value: "detect_jetson_orin.so and its kin", known_by: "inferred", reason: "It is the resource file that Snowboy, the public form of those files, asks for.", evidence: ["source:kitt-ai-snowboy-source section \"resources\""]}
+    purpose: "The general sound model of the hotword detector Snowboy; a wake word needs a second model file, which is not on the robot."
+    built_for: ["Snowboy"]
+    file_size: "487498"
+    stops_working: {value: "Nothing in the maker's programs.", known_by: "inferred", reason: "No program was found that uses the detector.", evidence: ["evidence/2026-12-29-computer-and-container/container-compiled-libraries.txt"]}
+    license_declared: "none found with it; the public file is under the Apache License 2.0"
+    public_copy: "the same file is resources/common.res of the project Snowboy on GitHub"
+    source_statement: n/a
+    references: ["kitt-ai-snowboy-source"]
+    origin: "off-the-shelf"
+    known_by: "measured"
+    evidence: ["robot:/home/ubuntu/large_models/speech_pkg/speech/resources/common.res (inside the container)", "source:kitt-ai-snowboy-source section \"resources/common.res\""]
+    note: "Compared with the public file by its checksum on 2026-12-29: equal."
+
+  - id: silero-vad-jit
+    library: "vad.jit"
+    kind: "model-file"
+    made_by: "Silero"
+    location: "/home/ubuntu/large_models/speech_pkg/speech/resources"
+    used_by: {value: "speech.so", known_by: "inferred", reason: "The public builds of speech.so name this file and load it with PyTorch.", evidence: ["source:maker-mentorpi-source section \"large_models/large_models/speech_pkg/speech/jetson_orin\""]}
+    purpose: "Says whether a short piece of sound holds speech: the public detector Silero VAD, as a TorchScript file."
+    built_for: ["PyTorch, on the main processor"]
+    file_size: "2269612 in the maker's public copies; the robot's file was not measured"
+    sha256: "85c48e1f0ecb604e5d2a268f3ccfb912d4f7e935acdc86af5a3fc5b0aea7b29a (read from Silero's public file)"
+    stops_working: {value: "The classes of speech.so that detect pauses with PyTorch.", known_by: "inferred", reason: "Read from the names in the public builds.", evidence: ["source:maker-microros-source section \"large_models/speech_pkg/speech/jetson_orin\""]}
+    license_declared: "none found with it; the public file is under the MIT License"
+    public_copy: "src/silero_vad/data/silero_vad.jit of the project silero-vad at its tag v5.1.2 equals the copies in Hiwonder's public code"
+    source_statement: n/a
+    references: ["silero-vad-source", "maker-microros-source"]
+    origin: "off-the-shelf"
+    known_by: "inferred"
+    reason: "The robot's file is known by its name in the package's list of files only; the file of that name in the maker's public copies was compared with Silero's by checksum and is equal."
+    evidence: ["robot:/home/ubuntu/large_models/speech_pkg/speech.egg-info/SOURCES.txt (inside the container)", "source:silero-vad-source section \"src/silero_vad/data/silero_vad.jit\"", "source:maker-microros-source section \"large_models/speech_pkg/speech/resources\""]

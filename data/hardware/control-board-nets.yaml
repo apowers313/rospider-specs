@@ -1,0 +1,798 @@
+about: "One record per net of the control board: every contact that is joined by copper. Together the records are the complete net list of the maker's schematic V1.0. A contact is written as the part's name, a point and the pin (U1.35); a part without a point is a resistor, capacitor or coil, which has two alike ends. The last records list the contacts that are left open."
+complete: true
+fields:
+  net: {type: string, required: true, meaning: "The name of the net. Names with lowercase letters are this spec's own, because the drawing prints none there."}
+  circuit: {type: string, required: true, values: [supplies, power-input, computer-supply, usb-c-output, board-5v, battery-sense, board-3v3, microcontroller, clock-and-reset, computer-link, servo-bus, motion-sensor, i2c-headers, usb-host, buzzer, buttons, lights, debug, open], meaning: "The part of the board that the net belongs to; supplies and grounds that run everywhere stand apart, and open means joined to nothing."}
+  contacts: {type: list, required: true, meaning: "Every contact on the net."}
+records:
+  - id: net-battery
+    net: "battery"
+    circuit: supplies
+    contacts: ["J8.1", "DC-IN.1", "S1.common A", "S1.common B"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, supply and ground symbols"]
+    note: "The drawing gives this net no name. It is live whenever the battery is joined, whatever the switch says."
+
+  - id: net-vin
+    net: "VIN"
+    circuit: supplies
+    contacts: ["S1.closed A", "S1.closed B", "U6.1", "U7.7", "P1.2", "P2.2", "P3.2", "P4.2", "P5.2", "P6.2", "P7.2", "P8.2", "P9.2", "P10.2", "EC2.+", "C19", "C27", "C59", "C60", "R49", "C33", "C34", "R21", "R27", "EC1.+", "EC3.+", "C4", "C20"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, supply and ground symbols"]
+
+  - id: net-5v5a
+    net: "5V5A"
+    circuit: supplies
+    contacts: ["U4.24", "U8.5", "U8.6", "U8.7", "U8.8", "L3", "R52", "R51", "C58", "C24", "C1.+", "PP1", "C36", "R17"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, supply and ground symbols", "source:maker-schematic sheet 2, supply and ground symbols"]
+
+  - id: net-vbus
+    net: "VBUS"
+    circuit: supplies
+    contacts: ["U4.22", "U8.1", "U8.2", "U8.3", "5V5A-OUT.A4", "5V5A-OUT.A9", "PP1", "C53", "C25", "R45"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, supply and ground symbols"]
+    note: "The same copper as 5V5A, through the bridge PP1. Not the supply contact of the socket UART."
+
+  - id: net-5v
+    net: "5V"
+    circuit: supplies
+    contacts: ["U11.1", "U11.3", "U12.7", "U12.8", "D3.K", "P01.1", "P02.1", "USB-1.1", "BUZ1.+", "L2", "C46.+", "C30", "C31", "R31", "C39", "C50", "C49", "C28"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, supply and ground symbols", "source:maker-schematic sheet 2, supply and ground symbols"]
+    note: "Two sources: the coil L2, and the USB cable through D3."
+
+  - id: net-3v3
+    net: "3V3"
+    circuit: supplies
+    contacts: ["U1.6", "U1.11", "U1.28", "U1.50", "U1.75", "U1.100", "U3.5", "U3.8", "F1.2", "D8.K", "Q4.emitter", "D4.A", "J1.1", "C45.+", "C23", "CR1", "L1", "C5", "C6", "C14", "C15", "C16", "C26", "R9", "R35", "R38", "R7", "R11", "R16", "R12", "C17", "C18", "R13", "R1", "R20", "R19", "R22", "R29", "R40", "R41"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, supply and ground symbols", "source:maker-schematic sheet 2, supply and ground symbols"]
+
+  - id: net-vdda
+    net: "VDDA"
+    circuit: supplies
+    contacts: ["U1.22", "L1", "C13", "C21", "C8", "C7", "R33"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, supply and ground symbols"]
+
+  - id: net-vref-plus
+    net: "VREF+"
+    circuit: supplies
+    contacts: ["U1.21", "R33", "C9"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, supply and ground symbols"]
+
+  - id: net-vref-
+    net: "VREF-"
+    circuit: supplies
+    contacts: ["U1.20", "R4", "C9"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, supply and ground symbols"]
+
+  - id: net-agnd
+    net: "AGND"
+    circuit: supplies
+    contacts: ["CR2", "CR5", "C22", "C13", "C21", "C8", "C7", "R4"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, supply and ground symbols"]
+    note: "Meets GND at CR5 only."
+
+  - id: net-gnd
+    net: "GND"
+    circuit: supplies
+    contacts: ["J8.2", "DC-IN.2", "DC-IN.3", "U1.10", "U1.27", "U1.74", "U1.99", "U2.7", "U3.6", "U3.7", "U4.8", "U4.9", "U4.10", "U4.18", "U4.25", "U6.3", "U6.11", "U7.6", "U7.9", "U11.2", "U12.2", "U12.pad", "D6.A", "D8.A", "Y1.2", "Y1.4", "RST.2", "UART.A1", "UART.A12", "D1.1", "Q2.1", "D2.A", "P01.2", "P02.2", "USB-1.4", "USB-1.shell", "Q3.emitter", "K1.2", "K2.2", "PWR1.K", "PWR2.K", "J1.2", "P1.1", "P2.1", "P3.1", "P4.1", "P5.1", "P6.1", "P7.1", "P8.1", "P9.1", "P10.1", "EC2.-", "C19", "C27", "C59", "C60", "R48", "R46", "R50", "C62", "C64", "R53", "C58", "C24", "C1.-", "C53", "C25", "C36", "C35", "R24", "RNTC", "R37", "R47", "C33", "C34", "C46.-", "C30", "C31", "R28", "R26", "C39", "C38", "C45.-", "C23", "CR3", "CR4", "CR5", "C22", "C5", "C6", "C14", "C15", "C16", "C26", "R6", "R5", "C2", "C3", "C12", "R15", "R25", "C10", "C11", "C50", "C49", "EC1.-", "EC3.-", "C4", "C20", "C17", "C18", "C28", "R30"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, supply and ground symbols", "source:maker-schematic sheet 2, supply and ground symbols"]
+
+  - id: net-gnd1
+    net: "GND1"
+    circuit: supplies
+    contacts: ["U4.11", "5V5A-OUT.A1", "5V5A-OUT.A12", "R47"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, supply and ground symbols"]
+    note: "Ground of the socket 5V5A-OUT only. It meets GND at R47 and nowhere else."
+
+  - id: net-u6-switch
+    net: "u6-switch"
+    circuit: computer-supply
+    contacts: ["U6.2", "U6.12", "C61", "L3"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: net-u6-power-good
+    net: "u6-power-good"
+    circuit: computer-supply
+    contacts: ["U6.4", "R46"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: net-u6-enable
+    net: "u6-enable"
+    circuit: computer-supply
+    contacts: ["U6.5", "R49", "R48"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: net-u6-current-limit
+    net: "u6-current-limit"
+    circuit: computer-supply
+    contacts: ["U6.7", "R50"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: net-u6-feedback
+    net: "u6-feedback"
+    circuit: computer-supply
+    contacts: ["U6.8", "R52", "R53", "C63", "R56"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: net-u6-bypass
+    net: "u6-bypass"
+    circuit: computer-supply
+    contacts: ["U6.9", "C64"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: net-u6-vcc
+    net: "u6-vcc"
+    circuit: computer-supply
+    contacts: ["U6.10", "C62"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: net-u6-boot
+    net: "u6-boot"
+    circuit: computer-supply
+    contacts: ["U6.13", "C61"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: net-u6-feed-forward
+    net: "u6-feed-forward"
+    circuit: computer-supply
+    contacts: ["R51", "C63"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: net-u4-vcc
+    net: "u4-vcc"
+    circuit: usb-c-output
+    contacts: ["U4.1", "C35"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: net-u4-cmpv
+    net: "u4-cmpv"
+    circuit: usb-c-output
+    contacts: ["U4.2", "R37"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: net-u4-cmpi
+    net: "u4-cmpi"
+    circuit: usb-c-output
+    contacts: ["U4.3", "R39"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: net-u4-feedback
+    net: "u4-feedback"
+    circuit: usb-c-output
+    contacts: ["U4.5", "R42"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: net-cc2
+    net: "CC2"
+    circuit: usb-c-output
+    contacts: ["U4.14", "5V5A-OUT.B5"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: net-u4-dp
+    net: "u4-dp"
+    circuit: usb-c-output
+    contacts: ["U4.15", "R54"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: net-u4-dm
+    net: "u4-dm"
+    circuit: usb-c-output
+    contacts: ["U4.16", "R55"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: net-cc1
+    net: "CC1"
+    circuit: usb-c-output
+    contacts: ["U4.17", "5V5A-OUT.A5"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: net-u4-ntc
+    net: "u4-ntc"
+    circuit: usb-c-output
+    contacts: ["U4.19", "R24", "RNTC"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: net-u8-gate
+    net: "u8-gate"
+    circuit: usb-c-output
+    contacts: ["U4.23", "U8.4", "R45"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: net-dp
+    net: "DP"
+    circuit: usb-c-output
+    contacts: ["5V5A-OUT.A6", "5V5A-OUT.B6", "R54"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: net-dm
+    net: "DM"
+    circuit: usb-c-output
+    contacts: ["5V5A-OUT.A7", "5V5A-OUT.B7", "R55"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: net-fb
+    net: "FB"
+    circuit: usb-c-output
+    contacts: ["R56", "C48", "R42"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT", "source:maker-schematic sheet 2, PD output circuit and 5V5A-OUT"]
+    note: "Leads from U4 to the feedback of U6, but only if R56 is fitted."
+
+  - id: net-u4-compensation
+    net: "u4-compensation"
+    circuit: usb-c-output
+    contacts: ["R39", "C48"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+
+  - id: net-u7-boot
+    net: "u7-boot"
+    circuit: board-5v
+    contacts: ["U7.1", "C32"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, onboard 5 V supply"]
+
+  - id: net-fb1
+    net: "FB1"
+    circuit: board-5v
+    contacts: ["U7.4", "R31", "R28"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, onboard 5 V supply"]
+
+  - id: net-u7-enable
+    net: "u7-enable"
+    circuit: board-5v
+    contacts: ["U7.5", "R21"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, onboard 5 V supply"]
+
+  - id: net-u7-switch
+    net: "u7-switch"
+    circuit: board-5v
+    contacts: ["U7.8", "D6.K", "C32", "L2"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, onboard 5 V supply"]
+
+  - id: net-vbat-dac
+    net: "VBAT_DAC"
+    circuit: battery-sense
+    contacts: ["U1.35", "R27", "R26"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, voltage sensing", "source:maker-schematic sheet 2, voltage sensing"]
+
+  - id: net-u11-output
+    net: "u11-output"
+    circuit: board-3v3
+    contacts: ["U11.5", "F1.1", "C38"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 3.3 V supply"]
+
+  - id: net-u1-pin-19
+    net: "u1-pin-19"
+    circuit: microcontroller
+    contacts: ["U1.19", "CR1", "CR2"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: net-boot1
+    net: "BOOT1"
+    circuit: microcontroller
+    contacts: ["U1.37", "R5"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: net-u1-vcap-1
+    net: "u1-vcap-1"
+    circuit: microcontroller
+    contacts: ["U1.49", "CR4"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: net-u1-vcap-2
+    net: "u1-vcap-2"
+    circuit: microcontroller
+    contacts: ["U1.73", "CR3"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+
+  - id: net-oscin
+    net: "OSCIN"
+    circuit: clock-and-reset
+    contacts: ["U1.12", "Y1.1", "C2"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, crystal and buttons"]
+
+  - id: net-oscout
+    net: "OSCOUT"
+    circuit: clock-and-reset
+    contacts: ["U1.13", "Y1.3", "C3"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, crystal and buttons"]
+
+  - id: net-nrst
+    net: "NRST"
+    circuit: clock-and-reset
+    contacts: ["U1.14", "RST.1", "D5.A", "R9", "C12"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, crystal and buttons"]
+
+  - id: net-boot0
+    net: "BOOT0"
+    circuit: clock-and-reset
+    contacts: ["U1.94", "BOOT.1", "R6", "R2"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, crystal and buttons"]
+
+  - id: net-boot-button
+    net: "boot-button"
+    circuit: clock-and-reset
+    contacts: ["BOOT.2", "R35"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, crystal and buttons"]
+
+  - id: net-pa9
+    net: "PA9"
+    circuit: computer-link
+    contacts: ["U1.68", "U12.20"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: net-pa10
+    net: "PA10"
+    circuit: computer-link
+    contacts: ["U1.69", "U12.21"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: net-usb1-d-plus
+    net: "USB1_D+"
+    circuit: computer-link
+    contacts: ["U12.3", "UART.A6", "UART.B6", "D1.3"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: net-usb1-d-
+    net: "USB1_D-"
+    circuit: computer-link
+    contacts: ["U12.4", "UART.A7", "UART.B7", "D1.2"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: net-u12-vio
+    net: "u12-vio"
+    circuit: computer-link
+    contacts: ["U12.5", "C11", "R3"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: net-u12-3v3
+    net: "u12-3v3"
+    circuit: computer-link
+    contacts: ["U12.6", "C10", "R3"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: net-rts
+    net: "RTS"
+    circuit: computer-link
+    contacts: ["U12.19", "Q5.emitter", "R10"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+    note: "Low while a program on the computer has the RTS line switched on."
+
+  - id: net-u12-dtr
+    net: "u12-dtr"
+    circuit: computer-link
+    contacts: ["U12.23", "R18"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+    note: "Low while a program on the computer has the DTR line switched on."
+
+  - id: net-uart-vbus
+    net: "uart-vbus"
+    circuit: computer-link
+    contacts: ["UART.A4", "UART.A9", "D1.4", "D3.A"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: net-uart-cc1
+    net: "uart-cc1"
+    circuit: computer-link
+    contacts: ["UART.A5", "R15"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: net-uart-cc2
+    net: "uart-cc2"
+    circuit: computer-link
+    contacts: ["UART.B5", "R25"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: net-q5-base
+    net: "q5-base"
+    circuit: computer-link
+    contacts: ["Q5.base", "R18"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: net-q5-collector
+    net: "q5-collector"
+    circuit: computer-link
+    contacts: ["Q5.collector", "D5.K", "R38"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: net-q4-base
+    net: "q4-base"
+    circuit: computer-link
+    contacts: ["Q4.base", "R10"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: net-q4-collector
+    net: "q4-collector"
+    circuit: computer-link
+    contacts: ["Q4.collector", "R2"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: net-tx-con
+    net: "TX_CON"
+    circuit: servo-bus
+    contacts: ["U1.38", "U2.1"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, servo bus circuit and servo sockets", "source:maker-schematic sheet 2, servo bus circuit and servo sockets"]
+
+  - id: net-rx-con
+    net: "RX_CON"
+    circuit: servo-bus
+    contacts: ["U1.39", "U2.4"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, servo bus circuit and servo sockets", "source:maker-schematic sheet 2, servo bus circuit and servo sockets"]
+
+  - id: net-tx
+    net: "TX"
+    circuit: servo-bus
+    contacts: ["U1.63", "U2.2"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, servo bus circuit and servo sockets", "source:maker-schematic sheet 2, servo bus circuit and servo sockets"]
+
+  - id: net-rx
+    net: "RX"
+    circuit: servo-bus
+    contacts: ["U1.64", "U2.6"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, servo bus circuit and servo sockets", "source:maker-schematic sheet 2, servo bus circuit and servo sockets"]
+
+  - id: net-servo-signal-to
+    net: "SERVO_SIGNAL-TO"
+    circuit: servo-bus
+    contacts: ["U2.3", "U2.5", "Q2.3", "R23", "R8"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, servo bus circuit and servo sockets"]
+
+  - id: net-u2-supply
+    net: "u2-supply"
+    circuit: servo-bus
+    contacts: ["U2.14", "R34"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, servo bus circuit and servo sockets"]
+
+  - id: net-servo-pull-up
+    net: "servo-pull-up"
+    circuit: servo-bus
+    contacts: ["D4.K", "R34", "R23"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, servo bus circuit and servo sockets"]
+
+  - id: net-servo-clamp
+    net: "servo-clamp"
+    circuit: servo-bus
+    contacts: ["Q2.2", "D2.K"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, servo bus circuit and servo sockets"]
+    note: "A node of its own between Q2 and D2; it does not touch the supply of U2."
+
+  - id: net-servo-signal
+    net: "SERVO_SIGNAL"
+    circuit: servo-bus
+    contacts: ["P1.3", "P2.3", "P3.3", "P4.3", "P5.3", "P6.3", "P7.3", "P8.3", "P9.3", "P10.3", "R8"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, servo bus circuit and servo sockets"]
+
+  - id: net-scl
+    net: "SCL"
+    circuit: motion-sensor
+    contacts: ["U1.47", "U3.13", "P02.4", "R11"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, motion sensor circuit", "source:maker-schematic sheet 2, motion sensor circuit"]
+
+  - id: net-sda
+    net: "SDA"
+    circuit: motion-sensor
+    contacts: ["U1.48", "U3.14", "P02.3", "R7"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, motion sensor circuit", "source:maker-schematic sheet 2, motion sensor circuit"]
+
+  - id: net-int2
+    net: "INT2"
+    circuit: motion-sensor
+    contacts: ["U1.51", "U3.9"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, motion sensor circuit", "source:maker-schematic sheet 2, motion sensor circuit"]
+
+  - id: net-u3-address
+    net: "u3-address"
+    circuit: motion-sensor
+    contacts: ["U3.1", "R16"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, motion sensor circuit"]
+
+  - id: net-u3-select
+    net: "u3-select"
+    circuit: motion-sensor
+    contacts: ["U3.12", "R12"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, motion sensor circuit"]
+
+  - id: net-scl1
+    net: "SCL1"
+    circuit: i2c-headers
+    contacts: ["U1.92", "P01.4", "R1"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, I2C headers", "source:maker-schematic sheet 2, I2C headers"]
+
+  - id: net-sda1
+    net: "SDA1"
+    circuit: i2c-headers
+    contacts: ["U1.93", "P01.3", "R13"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, I2C headers", "source:maker-schematic sheet 2, I2C headers"]
+
+  - id: net-d-
+    net: "D-"
+    circuit: usb-host
+    contacts: ["U1.53", "RU1"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, USB host circuit", "source:maker-schematic sheet 2, USB host circuit"]
+
+  - id: net-d-plus
+    net: "D+"
+    circuit: usb-host
+    contacts: ["U1.54", "RU2"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, USB host circuit", "source:maker-schematic sheet 2, USB host circuit"]
+
+  - id: net-usb-1-dm
+    net: "usb-1-dm"
+    circuit: usb-host
+    contacts: ["USB-1.2", "RU1"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, USB host circuit"]
+
+  - id: net-usb-1-dp
+    net: "usb-1-dp"
+    circuit: usb-host
+    contacts: ["USB-1.3", "RU2"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, USB host circuit"]
+
+  - id: net-buzz
+    net: "BUZZ"
+    circuit: buzzer
+    contacts: ["U1.67", "R32"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, buzzer circuit", "source:maker-schematic sheet 2, buzzer circuit"]
+
+  - id: net-q3-collector
+    net: "q3-collector"
+    circuit: buzzer
+    contacts: ["BUZ1.-", "Q3.collector"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, buzzer circuit"]
+
+  - id: net-q3-base
+    net: "q3-base"
+    circuit: buzzer
+    contacts: ["Q3.base", "R32", "R30"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, buzzer circuit"]
+
+  - id: net-k2
+    net: "K2"
+    circuit: buttons
+    contacts: ["U1.97", "K2.1", "R19"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, buttons"]
+
+  - id: net-k1
+    net: "K1"
+    circuit: buttons
+    contacts: ["U1.98", "K1.1", "R20"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, buttons"]
+
+  - id: net-led1
+    net: "LED1"
+    circuit: lights
+    contacts: ["U1.56", "LED1.K"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, lights"]
+
+  - id: net-led2
+    net: "LED2"
+    circuit: lights
+    contacts: ["U1.57", "LED2.K"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, lights"]
+
+  - id: net-led3
+    net: "LED3"
+    circuit: lights
+    contacts: ["U1.58", "LED3.K"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, lights"]
+
+  - id: net-pwr1-anode
+    net: "pwr1-anode"
+    circuit: lights
+    contacts: ["PWR1.A", "R17"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, lights"]
+
+  - id: net-pwr2-anode
+    net: "pwr2-anode"
+    circuit: lights
+    contacts: ["PWR2.A", "R22"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, lights"]
+
+  - id: net-led1-anode
+    net: "led1-anode"
+    circuit: lights
+    contacts: ["LED1.A", "R29"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, lights"]
+
+  - id: net-led2-anode
+    net: "led2-anode"
+    circuit: lights
+    contacts: ["LED2.A", "R40"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, lights"]
+
+  - id: net-led3-anode
+    net: "led3-anode"
+    circuit: lights
+    contacts: ["LED3.A", "R41"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, lights"]
+
+  - id: net-swdio
+    net: "SWDIO"
+    circuit: debug
+    contacts: ["U1.72", "J1.3"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, J1"]
+
+  - id: net-swdclk
+    net: "SWDCLK"
+    circuit: debug
+    contacts: ["U1.76", "J1.4"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, J1"]
+
+  - id: open-s1
+    net: "open, S1"
+    circuit: open
+    contacts: ["S1.open A", "S1.open B"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, power input"]
+    note: "The end contacts that are not used."
+
+  - id: open-u6
+    net: "open, U6"
+    circuit: open
+    contacts: ["U6.6"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 5V5A supply"]
+
+  - id: open-u4
+    net: "open, U4"
+    circuit: open
+    contacts: ["U4.4", "U4.6", "U4.7", "U4.12", "U4.13", "U4.20", "U4.21"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+    note: "Pins 4, 6, 7, 12, 13, 20 and 21 have a line but no net in the drawing."
+
+  - id: open-5v5a-out
+    net: "open, 5V5A-OUT"
+    circuit: open
+    contacts: ["5V5A-OUT.A8", "5V5A-OUT.B8", "5V5A-OUT.shell"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, PD output circuit and 5V5A-OUT"]
+    note: "The drawing joins the shell to nothing."
+
+  - id: open-u7
+    net: "open, U7"
+    circuit: open
+    contacts: ["U7.2", "U7.3"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, onboard 5 V supply"]
+
+  - id: open-u11
+    net: "open, U11"
+    circuit: open
+    contacts: ["U11.4"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, 3.3 V supply"]
+
+  - id: open-uart
+    net: "open, UART"
+    circuit: open
+    contacts: ["UART.A8", "UART.B8", "UART.shell"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+    note: "The drawing marks the shell as not connected."
+
+  - id: open-u12
+    net: "open, U12"
+    circuit: open
+    contacts: ["U12.1", "U12.9", "U12.10", "U12.11", "U12.12", "U12.13", "U12.14", "U12.15", "U12.16", "U12.17", "U12.18", "U12.22", "U12.24"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, UART and serial download circuit"]
+
+  - id: open-u2
+    net: "open, U2"
+    circuit: open
+    contacts: ["U2.8", "U2.9", "U2.10", "U2.11", "U2.12", "U2.13"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, servo bus circuit and servo sockets"]
+    note: "The inputs of its two unused gates float; see what a rebuild should not copy."
+
+  - id: open-u3
+    net: "open, U3"
+    circuit: open
+    contacts: ["U3.2", "U3.3", "U3.4", "U3.10", "U3.11"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 2, motion sensor circuit"]
+
+  - id: open-u1
+    net: "open, U1"
+    circuit: open
+    contacts: ["U1.1", "U1.2", "U1.3", "U1.4", "U1.5", "U1.7", "U1.8", "U1.9", "U1.15", "U1.16", "U1.17", "U1.18", "U1.23", "U1.24", "U1.25", "U1.26", "U1.29", "U1.30", "U1.31", "U1.32", "U1.33", "U1.34", "U1.36", "U1.40", "U1.41", "U1.42", "U1.43", "U1.44", "U1.45", "U1.46", "U1.52", "U1.55", "U1.59", "U1.60", "U1.61", "U1.62", "U1.65", "U1.66", "U1.70", "U1.71", "U1.77", "U1.78", "U1.79", "U1.80", "U1.81", "U1.82", "U1.83", "U1.84", "U1.85", "U1.86", "U1.87", "U1.88", "U1.89", "U1.90", "U1.91", "U1.95", "U1.96"]
+    known_by: maker-schematic
+    evidence: ["source:maker-schematic sheet 1, U1 and its surrounding parts"]
+    note: "All are signal pins of the microcontroller. The published firmware file sets most of them to analog input."

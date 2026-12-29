@@ -1,0 +1,282 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 825" width="900" height="825" font-family="sans-serif">
+<title>Which feet are on the floor during one step, for each gait</title>
+<desc>Top left: the robot from above with its six legs, 1 LF left front, 2 LM left middle, 3 LR left rear, 4 RR right rear, 5 RM right middle, 6 RF right front. Beside and below it five charts with one row for each leg and six equal parts of one step from left to right; a filled bar means that the foot is on the floor. Counted walk, direction below pi. Ripple, gait 1: one foot after the other rises in the order LM, RF, LR, RM, LF, RR, each is in the air for two parts, and four feet are always on the floor. Tripod, gait 2: LM, RR and RF are in the air in parts 1 and 2, LF, LR and RM in parts 4 and 5, and all six feet are on the floor in parts 3 and 6. Walking at a velocity. Ripple: the feet rise in the order RF, LM, RR, LF, RM, LR, four are always on the floor. Tripod: LM, RR and RF are in the air in parts 1 to 3 and LF, LR and RM in parts 4 to 6, so three feet are always on the floor. Gait 3, not to be used: LF and RR are in the air in parts 1 and 2, LM and RM in parts 3 and 4, LR and RF in parts 4 and 5, so in part 4 only two feet are on the floor.</desc>
+<defs><marker id="ab" markerWidth="14" markerHeight="14" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0,0 L8,4 L0,8 z" fill="#1b4f8a"/></marker><marker id="ar" markerWidth="14" markerHeight="14" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0,0 L8,4 L0,8 z" fill="#b02020"/></marker><marker id="ak" markerWidth="14" markerHeight="14" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0,0 L8,4 L0,8 z" fill="#111"/></marker></defs>
+<rect width="900" height="825" fill="#fff"/>
+<text x="450.0" y="30.0" font-size="19" text-anchor="middle" fill="#111" font-weight="bold">Which feet are on the floor during one step</text>
+<text x="20.0" y="72.0" font-size="16" text-anchor="start" fill="#111" font-weight="bold">The robot from above</text>
+<line x1="125.0" y1="140.0" x2="125.0" y2="113.0" stroke="#1b4f8a" stroke-width="3" marker-end="url(#ab)"/>
+<text x="125.0" y="105.0" font-size="14" text-anchor="middle" fill="#111" >ahead</text>
+<polygon points="99.5,153.4 88.2,200.0 99.5,246.6 150.5,246.6 161.8,200.0 150.5,153.4" fill="#e8eef5" stroke="#111" stroke-width="2"/>
+<line x1="99.5" y1="153.4" x2="54.6" y2="118.2" stroke="#111" stroke-width="4" />
+<circle cx="54.6" cy="118.2" r="6" fill="#1b4f8a"/>
+<text x="54.6" y="105.2" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">1 LF</text>
+<line x1="88.2" y1="200.0" x2="33.2" y2="200.0" stroke="#111" stroke-width="4" />
+<circle cx="33.2" cy="200.0" r="6" fill="#1b4f8a"/>
+<text x="33.2" y="187.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">2 LM</text>
+<line x1="99.5" y1="246.6" x2="54.6" y2="281.8" stroke="#111" stroke-width="4" />
+<circle cx="54.6" cy="281.8" r="6" fill="#1b4f8a"/>
+<text x="54.6" y="305.8" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">3 LR</text>
+<line x1="150.5" y1="246.6" x2="195.4" y2="281.8" stroke="#111" stroke-width="4" />
+<circle cx="195.4" cy="281.8" r="6" fill="#1b4f8a"/>
+<text x="195.4" y="305.8" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">4 RR</text>
+<line x1="161.8" y1="200.0" x2="216.8" y2="200.0" stroke="#111" stroke-width="4" />
+<circle cx="216.8" cy="200.0" r="6" fill="#1b4f8a"/>
+<text x="216.8" y="187.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">5 RM</text>
+<line x1="150.5" y1="153.4" x2="195.4" y2="118.2" stroke="#111" stroke-width="4" />
+<circle cx="195.4" cy="118.2" r="6" fill="#1b4f8a"/>
+<text x="195.4" y="105.2" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">6 RF</text>
+<text x="270.0" y="72.0" font-size="16" text-anchor="start" fill="#111" font-weight="bold">Gait 1, ripple</text>
+<text x="270.0" y="91.0" font-size="13" text-anchor="start" fill="#111" >counted walk, direction below pi</text>
+<text x="270.0" y="119.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">LF</text>
+<rect x="316" y="105" width="160" height="17" fill="#1b4f8a"/>
+<rect x="477.5" y="106.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="270.0" y="141.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">LM</text>
+<rect x="317.5" y="128.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="396" y="127" width="160" height="17" fill="#1b4f8a"/>
+<text x="270.0" y="163.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">LR</text>
+<rect x="316" y="149" width="80" height="17" fill="#1b4f8a"/>
+<rect x="397.5" y="150.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="476" y="149" width="80" height="17" fill="#1b4f8a"/>
+<text x="270.0" y="185.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">RR</text>
+<rect x="317.5" y="172.5" width="37.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="356" y="171" width="160" height="17" fill="#1b4f8a"/>
+<rect x="517.5" y="172.5" width="37.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="270.0" y="207.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">RM</text>
+<rect x="316" y="193" width="120" height="17" fill="#1b4f8a"/>
+<rect x="437.5" y="194.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="516" y="193" width="40" height="17" fill="#1b4f8a"/>
+<text x="270.0" y="229.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">RF</text>
+<rect x="316" y="215" width="40" height="17" fill="#1b4f8a"/>
+<rect x="357.5" y="216.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="436" y="215" width="120" height="17" fill="#1b4f8a"/>
+<text x="270.0" y="253.0" font-size="13" text-anchor="start" fill="#111" >down</text>
+<text x="336.0" y="253.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">4</text>
+<text x="376.0" y="253.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">4</text>
+<text x="416.0" y="253.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">4</text>
+<text x="456.0" y="253.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">4</text>
+<text x="496.0" y="253.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">4</text>
+<text x="536.0" y="253.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">4</text>
+<line x1="316.0" y1="266.0" x2="568.0" y2="266.0" stroke="#111" stroke-width="1.6" marker-end="url(#ak)"/>
+<line x1="316.0" y1="262.0" x2="316.0" y2="270.0" stroke="#111" stroke-width="1.6" />
+<line x1="356.0" y1="262.0" x2="356.0" y2="270.0" stroke="#111" stroke-width="1.6" />
+<line x1="396.0" y1="262.0" x2="396.0" y2="270.0" stroke="#111" stroke-width="1.6" />
+<line x1="436.0" y1="262.0" x2="436.0" y2="270.0" stroke="#111" stroke-width="1.6" />
+<line x1="476.0" y1="262.0" x2="476.0" y2="270.0" stroke="#111" stroke-width="1.6" />
+<line x1="516.0" y1="262.0" x2="516.0" y2="270.0" stroke="#111" stroke-width="1.6" />
+<line x1="556.0" y1="262.0" x2="556.0" y2="270.0" stroke="#111" stroke-width="1.6" />
+<text x="336.0" y="283.0" font-size="12" text-anchor="middle" fill="#111" >1</text>
+<text x="376.0" y="283.0" font-size="12" text-anchor="middle" fill="#111" >2</text>
+<text x="416.0" y="283.0" font-size="12" text-anchor="middle" fill="#111" >3</text>
+<text x="456.0" y="283.0" font-size="12" text-anchor="middle" fill="#111" >4</text>
+<text x="496.0" y="283.0" font-size="12" text-anchor="middle" fill="#111" >5</text>
+<text x="536.0" y="283.0" font-size="12" text-anchor="middle" fill="#111" >6</text>
+<text x="270.0" y="283.0" font-size="13" text-anchor="start" fill="#111" >part</text>
+<text x="595.0" y="72.0" font-size="16" text-anchor="start" fill="#111" font-weight="bold">Gait 2, tripod</text>
+<text x="595.0" y="91.0" font-size="13" text-anchor="start" fill="#111" >counted walk, direction below pi</text>
+<text x="595.0" y="119.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">LF</text>
+<rect x="641" y="105" width="120" height="17" fill="#1b4f8a"/>
+<rect x="762.5" y="106.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="841" y="105" width="40" height="17" fill="#1b4f8a"/>
+<text x="595.0" y="141.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">LM</text>
+<rect x="642.5" y="128.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="721" y="127" width="160" height="17" fill="#1b4f8a"/>
+<text x="595.0" y="163.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">LR</text>
+<rect x="641" y="149" width="120" height="17" fill="#1b4f8a"/>
+<rect x="762.5" y="150.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="841" y="149" width="40" height="17" fill="#1b4f8a"/>
+<text x="595.0" y="185.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">RR</text>
+<rect x="642.5" y="172.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="721" y="171" width="160" height="17" fill="#1b4f8a"/>
+<text x="595.0" y="207.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">RM</text>
+<rect x="641" y="193" width="120" height="17" fill="#1b4f8a"/>
+<rect x="762.5" y="194.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="841" y="193" width="40" height="17" fill="#1b4f8a"/>
+<text x="595.0" y="229.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">RF</text>
+<rect x="642.5" y="216.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="721" y="215" width="160" height="17" fill="#1b4f8a"/>
+<text x="595.0" y="253.0" font-size="13" text-anchor="start" fill="#111" >down</text>
+<text x="661.0" y="253.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">3</text>
+<text x="701.0" y="253.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">3</text>
+<text x="741.0" y="253.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">6</text>
+<text x="781.0" y="253.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">3</text>
+<text x="821.0" y="253.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">3</text>
+<text x="861.0" y="253.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">6</text>
+<line x1="641.0" y1="266.0" x2="893.0" y2="266.0" stroke="#111" stroke-width="1.6" marker-end="url(#ak)"/>
+<line x1="641.0" y1="262.0" x2="641.0" y2="270.0" stroke="#111" stroke-width="1.6" />
+<line x1="681.0" y1="262.0" x2="681.0" y2="270.0" stroke="#111" stroke-width="1.6" />
+<line x1="721.0" y1="262.0" x2="721.0" y2="270.0" stroke="#111" stroke-width="1.6" />
+<line x1="761.0" y1="262.0" x2="761.0" y2="270.0" stroke="#111" stroke-width="1.6" />
+<line x1="801.0" y1="262.0" x2="801.0" y2="270.0" stroke="#111" stroke-width="1.6" />
+<line x1="841.0" y1="262.0" x2="841.0" y2="270.0" stroke="#111" stroke-width="1.6" />
+<line x1="881.0" y1="262.0" x2="881.0" y2="270.0" stroke="#111" stroke-width="1.6" />
+<text x="661.0" y="283.0" font-size="12" text-anchor="middle" fill="#111" >1</text>
+<text x="701.0" y="283.0" font-size="12" text-anchor="middle" fill="#111" >2</text>
+<text x="741.0" y="283.0" font-size="12" text-anchor="middle" fill="#111" >3</text>
+<text x="781.0" y="283.0" font-size="12" text-anchor="middle" fill="#111" >4</text>
+<text x="821.0" y="283.0" font-size="12" text-anchor="middle" fill="#111" >5</text>
+<text x="861.0" y="283.0" font-size="12" text-anchor="middle" fill="#111" >6</text>
+<text x="595.0" y="283.0" font-size="13" text-anchor="start" fill="#111" >part</text>
+<text x="20.0" y="340.0" font-size="16" text-anchor="start" fill="#111" font-weight="bold">Key</text>
+<rect x="20" y="350" width="44" height="17" fill="#1b4f8a"/>
+<text x="74.0" y="364.0" font-size="14" text-anchor="start" fill="#111" >foot on the floor</text>
+<rect x="21.5" y="376.5" width="41" height="14" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="74.0" y="389.0" font-size="14" text-anchor="start" fill="#111" >foot in the air</text>
+<text x="20.0" y="414.0" font-size="13" text-anchor="start" fill="#111" >down</text>
+<text x="74.0" y="414.0" font-size="14" text-anchor="start" fill="#111" >feet on the floor</text>
+<text x="20.0" y="439.0" font-size="13" text-anchor="start" fill="#111" >part</text>
+<text x="74.0" y="439.0" font-size="14" text-anchor="start" fill="#111" >sixth of one step</text>
+<text x="20.0" y="469.0" font-size="13" text-anchor="start" fill="#111" font-weight="bold">LF</text><text x="50.0" y="469.0" font-size="13" text-anchor="start" fill="#111" >left front</text>
+<text x="20.0" y="487.0" font-size="13" text-anchor="start" fill="#111" font-weight="bold">LM</text><text x="50.0" y="487.0" font-size="13" text-anchor="start" fill="#111" >left middle</text>
+<text x="20.0" y="505.0" font-size="13" text-anchor="start" fill="#111" font-weight="bold">LR</text><text x="50.0" y="505.0" font-size="13" text-anchor="start" fill="#111" >left rear</text>
+<text x="20.0" y="523.0" font-size="13" text-anchor="start" fill="#111" font-weight="bold">RR</text><text x="50.0" y="523.0" font-size="13" text-anchor="start" fill="#111" >right rear</text>
+<text x="20.0" y="541.0" font-size="13" text-anchor="start" fill="#111" font-weight="bold">RM</text><text x="50.0" y="541.0" font-size="13" text-anchor="start" fill="#111" >right middle</text>
+<text x="20.0" y="559.0" font-size="13" text-anchor="start" fill="#111" font-weight="bold">RF</text><text x="50.0" y="559.0" font-size="13" text-anchor="start" fill="#111" >right front</text>
+<text x="270.0" y="335.0" font-size="16" text-anchor="start" fill="#111" font-weight="bold">Ripple at a velocity</text>
+<text x="270.0" y="354.0" font-size="13" text-anchor="start" fill="#111" >/controller/cmd_vel, every direction</text>
+<text x="270.0" y="382.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">LF</text>
+<rect x="316" y="368" width="120" height="17" fill="#1b4f8a"/>
+<rect x="437.5" y="369.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="516" y="368" width="40" height="17" fill="#1b4f8a"/>
+<text x="270.0" y="404.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">LM</text>
+<rect x="316" y="390" width="40" height="17" fill="#1b4f8a"/>
+<rect x="357.5" y="391.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="436" y="390" width="120" height="17" fill="#1b4f8a"/>
+<text x="270.0" y="426.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">LR</text>
+<rect x="317.5" y="413.5" width="37.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="356" y="412" width="160" height="17" fill="#1b4f8a"/>
+<rect x="517.5" y="413.5" width="37.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="270.0" y="448.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">RR</text>
+<rect x="316" y="434" width="80" height="17" fill="#1b4f8a"/>
+<rect x="397.5" y="435.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="476" y="434" width="80" height="17" fill="#1b4f8a"/>
+<text x="270.0" y="470.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">RM</text>
+<rect x="316" y="456" width="160" height="17" fill="#1b4f8a"/>
+<rect x="477.5" y="457.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="270.0" y="492.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">RF</text>
+<rect x="317.5" y="479.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="396" y="478" width="160" height="17" fill="#1b4f8a"/>
+<text x="270.0" y="516.0" font-size="13" text-anchor="start" fill="#111" >down</text>
+<text x="336.0" y="516.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">4</text>
+<text x="376.0" y="516.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">4</text>
+<text x="416.0" y="516.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">4</text>
+<text x="456.0" y="516.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">4</text>
+<text x="496.0" y="516.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">4</text>
+<text x="536.0" y="516.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">4</text>
+<line x1="316.0" y1="529.0" x2="568.0" y2="529.0" stroke="#111" stroke-width="1.6" marker-end="url(#ak)"/>
+<line x1="316.0" y1="525.0" x2="316.0" y2="533.0" stroke="#111" stroke-width="1.6" />
+<line x1="356.0" y1="525.0" x2="356.0" y2="533.0" stroke="#111" stroke-width="1.6" />
+<line x1="396.0" y1="525.0" x2="396.0" y2="533.0" stroke="#111" stroke-width="1.6" />
+<line x1="436.0" y1="525.0" x2="436.0" y2="533.0" stroke="#111" stroke-width="1.6" />
+<line x1="476.0" y1="525.0" x2="476.0" y2="533.0" stroke="#111" stroke-width="1.6" />
+<line x1="516.0" y1="525.0" x2="516.0" y2="533.0" stroke="#111" stroke-width="1.6" />
+<line x1="556.0" y1="525.0" x2="556.0" y2="533.0" stroke="#111" stroke-width="1.6" />
+<text x="336.0" y="546.0" font-size="12" text-anchor="middle" fill="#111" >1</text>
+<text x="376.0" y="546.0" font-size="12" text-anchor="middle" fill="#111" >2</text>
+<text x="416.0" y="546.0" font-size="12" text-anchor="middle" fill="#111" >3</text>
+<text x="456.0" y="546.0" font-size="12" text-anchor="middle" fill="#111" >4</text>
+<text x="496.0" y="546.0" font-size="12" text-anchor="middle" fill="#111" >5</text>
+<text x="536.0" y="546.0" font-size="12" text-anchor="middle" fill="#111" >6</text>
+<text x="270.0" y="546.0" font-size="13" text-anchor="start" fill="#111" >part</text>
+<text x="595.0" y="335.0" font-size="16" text-anchor="start" fill="#111" font-weight="bold">Tripod at a velocity</text>
+<text x="595.0" y="354.0" font-size="13" text-anchor="start" fill="#111" >/controller/cmd_vel, every direction</text>
+<text x="595.0" y="382.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">LF</text>
+<rect x="641" y="368" width="120" height="17" fill="#1b4f8a"/>
+<rect x="762.5" y="369.5" width="117.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="595.0" y="404.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">LM</text>
+<rect x="642.5" y="391.5" width="117.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="761" y="390" width="120" height="17" fill="#1b4f8a"/>
+<text x="595.0" y="426.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">LR</text>
+<rect x="641" y="412" width="120" height="17" fill="#1b4f8a"/>
+<rect x="762.5" y="413.5" width="117.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="595.0" y="448.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">RR</text>
+<rect x="642.5" y="435.5" width="117.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="761" y="434" width="120" height="17" fill="#1b4f8a"/>
+<text x="595.0" y="470.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">RM</text>
+<rect x="641" y="456" width="120" height="17" fill="#1b4f8a"/>
+<rect x="762.5" y="457.5" width="117.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="595.0" y="492.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">RF</text>
+<rect x="642.5" y="479.5" width="117.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="761" y="478" width="120" height="17" fill="#1b4f8a"/>
+<text x="595.0" y="516.0" font-size="13" text-anchor="start" fill="#111" >down</text>
+<text x="661.0" y="516.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">3</text>
+<text x="701.0" y="516.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">3</text>
+<text x="741.0" y="516.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">3</text>
+<text x="781.0" y="516.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">3</text>
+<text x="821.0" y="516.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">3</text>
+<text x="861.0" y="516.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">3</text>
+<line x1="641.0" y1="529.0" x2="893.0" y2="529.0" stroke="#111" stroke-width="1.6" marker-end="url(#ak)"/>
+<line x1="641.0" y1="525.0" x2="641.0" y2="533.0" stroke="#111" stroke-width="1.6" />
+<line x1="681.0" y1="525.0" x2="681.0" y2="533.0" stroke="#111" stroke-width="1.6" />
+<line x1="721.0" y1="525.0" x2="721.0" y2="533.0" stroke="#111" stroke-width="1.6" />
+<line x1="761.0" y1="525.0" x2="761.0" y2="533.0" stroke="#111" stroke-width="1.6" />
+<line x1="801.0" y1="525.0" x2="801.0" y2="533.0" stroke="#111" stroke-width="1.6" />
+<line x1="841.0" y1="525.0" x2="841.0" y2="533.0" stroke="#111" stroke-width="1.6" />
+<line x1="881.0" y1="525.0" x2="881.0" y2="533.0" stroke="#111" stroke-width="1.6" />
+<text x="661.0" y="546.0" font-size="12" text-anchor="middle" fill="#111" >1</text>
+<text x="701.0" y="546.0" font-size="12" text-anchor="middle" fill="#111" >2</text>
+<text x="741.0" y="546.0" font-size="12" text-anchor="middle" fill="#111" >3</text>
+<text x="781.0" y="546.0" font-size="12" text-anchor="middle" fill="#111" >4</text>
+<text x="821.0" y="546.0" font-size="12" text-anchor="middle" fill="#111" >5</text>
+<text x="861.0" y="546.0" font-size="12" text-anchor="middle" fill="#111" >6</text>
+<text x="595.0" y="546.0" font-size="13" text-anchor="start" fill="#111" >part</text>
+<text x="270.0" y="598.0" font-size="16" text-anchor="start" fill="#b02020" font-weight="bold">Gait 3: do not use</text>
+<text x="270.0" y="617.0" font-size="13" text-anchor="start" fill="#111" >counted walk, direction below pi</text>
+<text x="270.0" y="645.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">LF</text>
+<rect x="317.5" y="632.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="396" y="631" width="160" height="17" fill="#1b4f8a"/>
+<text x="270.0" y="667.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">LM</text>
+<rect x="316" y="653" width="80" height="17" fill="#1b4f8a"/>
+<rect x="397.5" y="654.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="476" y="653" width="80" height="17" fill="#1b4f8a"/>
+<text x="270.0" y="689.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">LR</text>
+<rect x="316" y="675" width="120" height="17" fill="#1b4f8a"/>
+<rect x="437.5" y="676.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="516" y="675" width="40" height="17" fill="#1b4f8a"/>
+<text x="270.0" y="711.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">RR</text>
+<rect x="317.5" y="698.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="396" y="697" width="160" height="17" fill="#1b4f8a"/>
+<text x="270.0" y="733.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">RM</text>
+<rect x="316" y="719" width="80" height="17" fill="#1b4f8a"/>
+<rect x="397.5" y="720.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="476" y="719" width="80" height="17" fill="#1b4f8a"/>
+<text x="270.0" y="755.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">RF</text>
+<rect x="316" y="741" width="120" height="17" fill="#1b4f8a"/>
+<rect x="437.5" y="742.5" width="77.0" height="14.0" fill="#fff" stroke="#777" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="516" y="741" width="40" height="17" fill="#1b4f8a"/>
+<text x="270.0" y="779.0" font-size="13" text-anchor="start" fill="#111" >down</text>
+<text x="336.0" y="779.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">4</text>
+<text x="376.0" y="779.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">4</text>
+<text x="416.0" y="779.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">4</text>
+<text x="456.0" y="779.0" font-size="15" text-anchor="middle" fill="#b02020" font-weight="bold">2</text>
+<rect x="436" y="626" width="40" height="160" fill="none" stroke="#b02020" stroke-width="2.5"/>
+<text x="496.0" y="779.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">4</text>
+<text x="536.0" y="779.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">6</text>
+<line x1="316.0" y1="792.0" x2="568.0" y2="792.0" stroke="#111" stroke-width="1.6" marker-end="url(#ak)"/>
+<line x1="316.0" y1="788.0" x2="316.0" y2="796.0" stroke="#111" stroke-width="1.6" />
+<line x1="356.0" y1="788.0" x2="356.0" y2="796.0" stroke="#111" stroke-width="1.6" />
+<line x1="396.0" y1="788.0" x2="396.0" y2="796.0" stroke="#111" stroke-width="1.6" />
+<line x1="436.0" y1="788.0" x2="436.0" y2="796.0" stroke="#111" stroke-width="1.6" />
+<line x1="476.0" y1="788.0" x2="476.0" y2="796.0" stroke="#111" stroke-width="1.6" />
+<line x1="516.0" y1="788.0" x2="516.0" y2="796.0" stroke="#111" stroke-width="1.6" />
+<line x1="556.0" y1="788.0" x2="556.0" y2="796.0" stroke="#111" stroke-width="1.6" />
+<text x="336.0" y="809.0" font-size="12" text-anchor="middle" fill="#111" >1</text>
+<text x="376.0" y="809.0" font-size="12" text-anchor="middle" fill="#111" >2</text>
+<text x="416.0" y="809.0" font-size="12" text-anchor="middle" fill="#111" >3</text>
+<text x="456.0" y="809.0" font-size="12" text-anchor="middle" fill="#111" >4</text>
+<text x="496.0" y="809.0" font-size="12" text-anchor="middle" fill="#111" >5</text>
+<text x="536.0" y="809.0" font-size="12" text-anchor="middle" fill="#111" >6</text>
+<text x="270.0" y="809.0" font-size="13" text-anchor="start" fill="#111" >part</text>
+<text x="595.0" y="598.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">Gait 3 can tip the robot over</text>
+<text x="595.0" y="617.0" font-size="14" text-anchor="start" fill="#111" >In the fourth part only LF and RR</text>
+<text x="595.0" y="636.0" font-size="14" text-anchor="start" fill="#111" >are on the floor.</text>
+<text x="595.0" y="655.0" font-size="14" text-anchor="start" fill="#111" ></text>
+<text x="595.0" y="674.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">Counted walks from pi on</text>
+<text x="595.0" y="693.0" font-size="14" text-anchor="start" fill="#111" >In gaits 1 and 2 each foot then takes</text>
+<text x="595.0" y="712.0" font-size="14" text-anchor="start" fill="#111" >the turn of the foot diagonally opposite</text>
+<text x="595.0" y="731.0" font-size="14" text-anchor="start" fill="#111" >(LF and RR, LM and RM, LR and RF).</text>
+<text x="20.0" y="598.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">At a velocity</text>
+<text x="20.0" y="617.0" font-size="14" text-anchor="start" fill="#111" >A first walk straight ahead</text>
+<text x="20.0" y="636.0" font-size="14" text-anchor="start" fill="#111" >begins inside the cycle:</text>
+<text x="20.0" y="655.0" font-size="14" text-anchor="start" fill="#111" >ripple in part 3, tripod in part 2.</text>
+</svg>
