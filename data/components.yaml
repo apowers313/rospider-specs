@@ -214,7 +214,7 @@ records:
     public_design: n/a
     page: hardware/display-and-controls.md
     references: [maker-manual-chapter-2, maker-manual-chapter-1, maker-oled-module-manual, maker-oled-module-product-page]
-    note: "The maker sells the module under the order number 21090039. The maker's pictures show it in the front plate of the body, between the front legs, wired to the control board. That the examined robot has one has not been checked. Where it sits and how it is held is on rebuild/small-devices-integration.md. After start-up it shows a network name and address that belong to the unit: cover them in photographs."
+    note: "The maker sells the module under the order number 21090039. The maker's pictures show it in the front plate of the body, between the front legs, wired to the control board. The examined robot has one on its front, and it shows three lines (reported by its owner; not photographed yet). Where it sits and how it is held is on rebuild/small-devices-integration.md. After start-up it shows a network name and address that belong to the unit: cover them in photographs."
     origin: unknown
     known_by: maker-document
     evidence: ["source:maker-manual-chapter-1 page 91", "source:maker-manual-chapter-2 section 2.10", "source:maker-manual-chapter-2 page 71"]

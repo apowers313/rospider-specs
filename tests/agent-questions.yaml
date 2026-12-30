@@ -76,7 +76,7 @@
 - question: How can I find the robot's network address without connecting a screen?
   kind: lookup
   page: hardware/display-and-controls.md
-  expect: "The display in the front plate: line 1 the hotspot's name, line 2 the Wi-Fi address, line 3 the battery voltage. Says that this is read from the maker's programs and firmware file and that the examined robot's display was not looked at"
+  expect: "The display in the front plate: line 1 the hotspot's name, line 2 the Wi-Fi address, line 3 the battery voltage. Says that this is read from the maker's programs and firmware file, and that for the examined robot only its owner's report says that the display is there and shows three lines"
 - question: Write a program that shows two lines of text on the robot's display.
   kind: task
   page: api/using-display-and-controls.md

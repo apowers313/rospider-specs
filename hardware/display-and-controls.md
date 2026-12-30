@@ -83,7 +83,7 @@ the expansion board. Both boards also have a light called `LED1`.
 ## Display
 
 Look at the display first, because it gives you the robot's address without a second computer. It is a small one-color screen behind a window in the front plate. The
-maker's pictures show it there, but nobody has checked whether the examined robot has one. If yours has none, [find the address](../software/network.md#find-the-address-in-your-network)
+maker's pictures show it there, and the examined robot has one that shows three lines (reported by its owner). If yours has none, [find the address](../software/network.md#find-the-address-in-your-network)
 another way. The display has three lines of text:
 
 | Line | What it shows | Who writes it |
@@ -122,7 +122,7 @@ signal wires up.
 
 How this is known: the lines and their times from Hiwonder's code, line 3 from the firmware file. The place in the front plate from the maker's
 [motion control course](../overview/references.md#maker-manual-chapter-2) page 5, and the connection from the
-[manual, chapter 1](../overview/references.md#maker-manual-chapter-1) page 91, which draws it at the board's I2C socket. The packing lists do not name a display. When the robot was read on 2026-12-29, no program offered to write to it
+[manual, chapter 1](../overview/references.md#maker-manual-chapter-1) page 91, which draws it at the board's I2C socket. The packing lists do not name a display. That the examined robot has one, with three lines, was reported by its owner. When the robot was read on 2026-12-29, no program offered to write to it
 ([ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json)).
 
 ## Lights
@@ -270,7 +270,7 @@ Whether the display and the gamepad are off the shelf too is not known, so compa
 | Buzzer of the control board | MLT-8530 (Hiwonder's schematic) | [MLT-8530 data sheet](https://datasheet.lcsc.com/datasheet/pdf/429a3f1176f34fa8b02d5f08c113d47d.pdf) ([entry](../overview/references.md#huaneng-mlt-8530-data-sheet)); [Hiwonder's schematic](https://wiki.hiwonder.com/projects/ROSpider/en/jetson-nano-version/docs/Appendix.html) ([entry](../overview/references.md#maker-schematic)) | Hiwonder's schematic |
 | Wireless gamepad with its receiver | unknown (photograph it during the teardown) | [Hiwonder's manual, chapter 1](https://wiki.hiwonder.com/projects/ROSpider/en/jetson-nano-version/docs/1_ROSpider_User_Manual.html) ([entry](../overview/references.md#maker-manual-chapter-1)); [Hiwonder's gamepad with USB receiver](https://www.hiwonder.com/products/ps2-wireless-handle-with-usb-receiver) ([entry](../overview/references.md#maker-ps2-gamepad-product-page)); [ShanWan gamepad: report descriptors](https://github.com/hbiyik/hid-shanwan) ([entry](../overview/references.md#hbiyik-hid-shanwan-source)) | Hiwonder's document |
 
-- **Display of the robot (OLED):** The maker sells the module under the order number 21090039. The maker's pictures show it in the front plate of the body, between the front legs, wired to the control board. That the examined robot has one has not been checked. Where it sits and how it is held is on rebuild/small-devices-integration.md. After start-up it shows a network name and address that belong to the unit: cover them in photographs.
+- **Display of the robot (OLED):** The maker sells the module under the order number 21090039. The maker's pictures show it in the front plate of the body, between the front legs, wired to the control board. The examined robot has one on its front, and it shows three lines (reported by its owner; not photographed yet). Where it sits and how it is held is on rebuild/small-devices-integration.md. After start-up it shows a network name and address that belong to the unit: cover them in photographs.
 - **Buzzer of the control board:** A part on the control board. The data sheet listed here is from one manufacturer of this type; which one made the fitted part is not known.
 - **Wireless gamepad with its receiver:** It takes two AAA cells, as the maker's picture of them shows. The published firmware file accepts only receivers with the USB numbers 2563:0526 and 2563:0575, and only one of the report layouts known for them (rebuild/small-devices-integration.md). The maker's shop sells a gamepad with a USB receiver under the order number 21090170. By the pictures it has the same case and buttons as the one in the manual, but its middle button is printed ANALOG and the manual's MODE; that it is this one has not been checked, and its shop page says that it works only with the maker's own servo controller. The examined robot's receiver sends the layout that the firmware reads, because its reports at rest arrived as zeros (inferred).
 - _This list is not complete yet; a missing row does not mean the robot lacks it._
@@ -370,7 +370,7 @@ computer off or only halts it. Until the receiver has been read, nobody can say 
 <details>
 <summary>Still to be entered on this page</summary>
 
-- TODO(robot-on): **Display:** look at the front plate between the front legs with the robot on: is there a display, and does it show three lines? This settles whether one is fitted. Cover lines 1 and 2 before any photograph.
+- TODO(robot-on): **Display:** photograph the front plate between the front legs with the robot on, lines 1 and 2 covered. Its owner reports a display there that shows three lines; the photograph makes that evidence and shows what line 3 reads.
 - TODO(teardown-photo): **Display:** the control board's sockets `P01` and `P02` with the display's cable in them, and the display from front and back with any marking, its text covered. This settles the socket, the type and whether it is the module that the maker sells; the firmware file needs `P02`.
 - TODO(robot-on): **Lights:** with the robot supported, look at the row of lights beside the battery terminal right after switching on, before any command: which are lit, and in which color? By the firmware file `LED1` is steadily on and the other two stay dark. Note the color of `PWR1` and `PWR2` too, and leave the display out of any picture.
 - TODO(robot-on): **Buttons and switches:** with the robot supported and all work saved, hold `KEY2` for two seconds: a beep, then the computer halts. Watch the computer's power light. This settles whether the computer switches off or only halts.

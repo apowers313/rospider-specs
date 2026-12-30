@@ -119,8 +119,8 @@ Before you photograph the display, cover lines 1 and 2 or write a text of your o
 How this is known: Hiwonder's firmware file for the limits, the redrawing and the restart; [Hiwonder's code](../overview/references.md#maker-code) for the characters (`ros_robot_controller_sdk.py`, function `set_oled_text`)
 and for the maker's programs (`oled_show.py`, `oled.launch.py`, and the robot's own file
 `/home/ubuntu/ros2_ws/src/bringup/bringup/startup_check.py`; the public copy waits 50 seconds). The example is explained in the
-[motion control course](../overview/references.md#maker-manual-chapter-2) section 2.10. The maker's pictures, robot model and programs all have the display, but
-nobody has looked whether the examined robot shows one.
+[motion control course](../overview/references.md#maker-manual-chapter-2) section 2.10. The maker's pictures, robot model and programs all have the display, and
+the examined robot has one that shows three lines (reported by its owner; no text on it has been read for this spec).
 
 ## Buzzer
 
@@ -529,8 +529,8 @@ How this is known: [Hiwonder's schematic](../overview/references.md#maker-schema
 
 ## Open questions
 
-You can write a program with this page, but test each part on your robot before you rely on it. It is open whether the examined robot has a display, whether its light blinks as asked, and what stops the legs when the
-gamepad is switched off. Tests that settle what is fitted (display, lights at the start, KEY2, the gamepad's receiver) are listed on
+You can write a program with this page, but test each part on your robot before you rely on it. It is open which module the examined robot's display is, whether its light blinks as asked, and what stops the legs when the
+gamepad is switched off. Tests that settle what is fitted (the display's type, lights at the start, KEY2, the gamepad's receiver) are listed on
 [display and controls](../hardware/display-and-controls.md#open-questions).
 
 <details>
