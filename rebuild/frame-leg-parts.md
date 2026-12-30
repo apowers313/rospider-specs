@@ -269,7 +269,7 @@ Its holes of 2.6 mm meet the shin's holes of 3.2 mm within 0.1 mm. So M3 screws 
 
 ![Foot saddle: flat faces and cross-sections with lettered holes](../images/frame-and-legs/foot-saddle.svg)
 
-The single hole A, 3.6 mm wide, takes the fastening of the foot.
+The single hole A, 3.6 mm wide, lies in the face that carries the foot. On the examined robot the foot is stuck on and not screwed (reported by its owner), so what the hole is for is not known.
 
 <!-- BEGIN GENERATED table file=data/hardware/frame-holes.yaml columns=letter,face,hole,count,places,meets where=drawing:foot-saddle notes=no -->
 | Letter | Face | Hole (mm) | How many | Middle, right and up (mm) | Lines up with |
@@ -283,10 +283,10 @@ The single hole A, 3.6 mm wide, takes the fastening of the foot.
 The foot is what touches the floor, and its height is part of the 124.6 mm from the knee axis to the tip. It is half a ball, 18.0 mm in diameter and 9.0 mm high, on the outside of the foot saddle.
 Its flat back lies at x = 115.13 in the frame of the lower leg. Its tip lies at x = 124.19, y = -9.73 on a left leg and y = 9.73 on a right one.
 
-In the maker's pictures the foot is black and dull like rubber, but the material is not named anywhere. In the model it is one piece without a hole or a screw, so how it holds is not known.
-A half ball of rubber with an M3 screw molded into its back would fit the hole of 3.6 mm (a proposal, not the original).
+In the maker's pictures the foot is black and dull like rubber, but the material is not named anywhere. In the model it is one piece without a hole or a screw.
+On the examined robot it is a self-adhesive dome that sticks to the saddle (reported by its owner; not photographed yet). So a stick-on bumper foot of the same size can replace it. A half ball of rubber with an M3 screw molded into its back would also fit the hole of 3.6 mm (a proposal, not the original).
 
-How this is known: bracket, shin, saddle and foot worked out from the robot model (`body/tibla_LF.STL`); the look of the foot from the maker's pictures.
+How this is known: bracket, shin, saddle and foot worked out from the robot model (`body/tibla_LF.STL`); the look of the foot from the maker's pictures; that the foot is stuck on was reported by the owner of the examined robot.
 
 ## Check your copy
 

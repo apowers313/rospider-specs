@@ -291,7 +291,7 @@ records:
     specification: "Half balls of rubber, 18 mm in diameter, one on each foot."
     must_keep: "The height, which is part of the 124.6 mm from the knee axis to the tip, and grip: the walk depends on it."
     page: rebuild/frame-leg-parts.md
-    note: "The maker states no material, and how the tip is fastened is not known. A half ball of rubber with an M3 screw molded into its back fits the drawn hole of 3.6 mm (a proposal). Judge the rubber by its result: the robot must go 56 to 57 mm with a step of the setting stride 40 on a hard floor, as on rebuild/acceptance-tests.md."
+    note: "The maker states no material. On the examined robot the tip is a self-adhesive dome that sticks to the foot saddle (reported by its owner; not photographed yet), so a stick-on bumper foot of the same size can replace it. A half ball of rubber with an M3 screw molded into its back also fits the drawn hole of 3.6 mm (a proposal). Judge the rubber by its result: the robot must go 56 to 57 mm with a step of the setting stride 40 on a hard floor, as on rebuild/acceptance-tests.md."
     origin: unknown
     known_by: inferred
     reason: "Shape and size from the maker's robot model."
