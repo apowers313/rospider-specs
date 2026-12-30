@@ -457,6 +457,7 @@ interface concerned.
 | A servo that is too hot or outside its voltage limits lets go | caution | [hardware/servos.md](../hardware/servos.md) | Hiwonder's document |
 | One wrong ID write can give many servos the same ID | caution | [hardware/servos.md](../hardware/servos.md) | Hiwonder's code |
 | By the published firmware a low battery only makes the board beep | caution | [hardware/power.md](../hardware/power.md) | Hiwonder's firmware file |
+| Holding button K2 on the control board can make the legs move | caution | [software/control-board-firmware.md](../software/control-board-firmware.md) | measured |
 | The schematic shows no fuse and no polarity protection on the battery side | caution | [hardware/power.md](../hardware/power.md) | Hiwonder's schematic |
 | The battery charger may fit the computer's supply socket | critical | [hardware/power.md](../hardware/power.md) | inferred |
 | The servo sockets carry battery voltage | caution | [hardware/power.md](../hardware/power.md) | Hiwonder's schematic |
@@ -498,6 +499,7 @@ interface concerned.
 - HAZARD: A servo that gets too hot, or whose supply leaves its limits, drops its holding force without a command. ([full text](../hardware/servos.md#what-makes-a-servo-let-go))
 - HAZARD: Writing a servo ID to the broadcast address 254 gives every connected servo that ID. ([full text](../hardware/servos.md#replace-a-servo))
 - HAZARD: By the published firmware file the control board only beeps on a low battery; nothing switches off or lowers the robot. ([full text](../hardware/power.md#voltages-at-which-something-happens))
+- HAZARD: On the examined robot the legs moved for about 9 seconds after button `K2` of the control board was held for about 2 seconds; no program had ordered it. ([full text](../software/control-board-firmware.md#what-the-board-does-by-itself))
 - HAZARD: By the schematic battery input, charger jack and servo sockets have no fuse, and the charger jack always carries battery voltage. ([full text](../hardware/power.md#what-is-protected-and-what-is-not))
 - HAZARD: Never plug the 12.6 V battery charger into the round supply socket of the computer; that input is made for 5 V. ([full text](../hardware/power.md#charge))
 - HAZARD: By the schematic the servo sockets carry the battery's voltage, up to 12.6 V; never feed a Jetson Nano or a 5 V part from them. ([full text](../hardware/power.md#what-is-protected-and-what-is-not))
@@ -541,6 +543,7 @@ interface concerned.
 - **A servo that is too hot or outside its voltage limits lets go:** [maker-servo-bus-protocol](references.md#maker-servo-bus-protocol) section 4, command 22 (voltage limits) and command 24 (temperature limit); pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, temperature and temperature limit of each servo
 - **One wrong ID write can give many servos the same ID:** robot:/home/ubuntu/software/servo_tool/main.py, branch name == 'default'; [maker-servo-bus-protocol](references.md#maker-servo-bus-protocol) section 4, command 13; [maker-schematic](references.md#maker-schematic) sheet 2, servo sockets; pending: reading of 2026-12-28, control-board.json, offsets and limits of each servo
 - **By the published firmware a low battery only makes the board beep:** [maker-control-board-firmware](references.md#maker-control-board-firmware) address 0x0800F16E; [maker-manual-chapter-1](references.md#maker-manual-chapter-1) section 1.3.1.1; pending: reading of 2026-12-28, control-board.json, voltage limits of the servos
+- **Holding button K2 on the control board can make the legs move:** [evidence/2026-12-30-button-k2/leg-angles.csv](../evidence/2026-12-30-button-k2/leg-angles.csv)
 - **The schematic shows no fuse and no polarity protection on the battery side:** [maker-schematic](references.md#maker-schematic) sheet 2, power input (J8, DC-IN, S1), servo sockets and 3.3 V supply (fuse F1); [maker-manual-chapter-1](references.md#maker-manual-chapter-1) section 1.3.1.2 (the plug behind the cover)
 - **The battery charger may fit the computer's supply socket:** [maker-manual-chapter-1](references.md#maker-manual-chapter-1) section 1.1.2; [nvidia-jetson-nano-module-data-sheet](references.md#nvidia-jetson-nano-module-data-sheet) table 28; [nvidia-jetson-nano-developer-kit-user-guide](references.md#nvidia-jetson-nano-developer-kit-user-guide) page 3
 - **The servo sockets carry battery voltage:** [maker-schematic](references.md#maker-schematic) sheet 2, servo sockets (net VIN); [maker-manual-chapter-1](references.md#maker-manual-chapter-1) section 1.2.2.4

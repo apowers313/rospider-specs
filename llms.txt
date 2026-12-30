@@ -33,6 +33,7 @@ In short; each in full, with the safe way, in [overview/hazards.md](overview/haz
 - HAZARD (caution): A servo that gets too hot, or whose supply leaves its limits, drops its holding force without a command.
 - HAZARD (caution): Writing a servo ID to the broadcast address 254 gives every connected servo that ID.
 - HAZARD (caution): By the published firmware file the control board only beeps on a low battery; nothing switches off or lowers the robot.
+- HAZARD (caution): On the examined robot the legs moved for about 9 seconds after button `K2` of the control board was held for about 2 seconds; no program had ordered it.
 - HAZARD (caution): By the schematic battery input, charger jack and servo sockets have no fuse, and the charger jack always carries battery voltage.
 - HAZARD (caution): By the schematic the servo sockets carry the battery's voltage, up to 12.6 V; never feed a Jetson Nano or a 5 V part from them.
 - HAZARD (caution): Plug nothing but the computer's supply cable into the socket 5V5A-OUT.

@@ -95,6 +95,7 @@ firmware is behind it.
 | Power on | Lights `LED1` and leaves it on until the first light command arrives. No sound, and no command to a servo |
 | After that | Reports the battery voltage about once a second and each reading of the motion sensor to the computer, asked or not |
 | A button, `K1` or `K2`, is clicked | Reports it and beeps once (2000 Hz, 50 ms). Nothing else |
+| `K2` is held for about 2 seconds | By the published file: only reports it. **On the examined robot the legs then moved for about 9 seconds**; see below |
 | The battery stays below 9.6 V for about 10 seconds | Beeps five times (1900 Hz, 0.8 s on, 0.2 s off), and again about every 10 seconds. **It does not stop, lower or release the servos** |
 | The supply is below 4.9 V, as on USB power alone | Stays silent |
 | The computer is silent or its cable is pulled | Nothing. No code was found that watches for it, so the servos keep their last command |
@@ -104,6 +105,13 @@ The battery row matters most: series of five beeps are the only warning, and not
 
 <!-- BEGIN GENERATED hazards id=low-battery-only-beeps form=short -->
 - HAZARD: By the published firmware file the control board only beeps on a low battery; nothing switches off or lowers the robot. ([full text](../hardware/power.md#voltages-at-which-something-happens))
+<!-- END GENERATED -->
+
+The examined robot did one thing that this file does not explain. After button `K2` was held, its legs moved although no program had ordered it, so its board probably runs another
+version of the firmware:
+
+<!-- BEGIN GENERATED hazards id=button-k2-moves-legs -->
+- HAZARD: **Holding button K2 on the control board can make the legs move.** Do not hold button `K2` of the control board while the servos have power. The legs moved as in walking although the program at the serial port had sent no new angle, so the motion most likely comes from the control board itself. A program that does not expect it cannot prevent it, and hands or cables near the legs can be caught. Leave `K2` alone. A short press of `K1` was tried, and nothing moved; a long press of `K1` was not tried. To recover: Keep away from the legs. The motion ended by itself after about 9 seconds. The power switch ends it at once, but then the robot drops. One press on one robot, on a box. That the board orders the motion is inferred. The published firmware file holds no such reaction to a button, so the examined board probably runs another version. (Known by: measured.)
 <!-- END GENERATED -->
 
 Any other beep is ordered by the computer. An example is the single beep about 100 seconds after the robot's programs were started; see

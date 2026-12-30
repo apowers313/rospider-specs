@@ -54,6 +54,7 @@ Caution:
 - HAZARD: A servo that gets too hot, or whose supply leaves its limits, drops its holding force without a command. ([full text](hardware/servos.md#what-makes-a-servo-let-go))
 - HAZARD: Writing a servo ID to the broadcast address 254 gives every connected servo that ID. ([full text](hardware/servos.md#replace-a-servo))
 - HAZARD: By the published firmware file the control board only beeps on a low battery; nothing switches off or lowers the robot. ([full text](hardware/power.md#voltages-at-which-something-happens))
+- HAZARD: On the examined robot the legs moved for about 9 seconds after button `K2` of the control board was held for about 2 seconds; no program had ordered it. ([full text](software/control-board-firmware.md#what-the-board-does-by-itself))
 - HAZARD: By the schematic battery input, charger jack and servo sockets have no fuse, and the charger jack always carries battery voltage. ([full text](hardware/power.md#what-is-protected-and-what-is-not))
 - HAZARD: By the schematic the servo sockets carry the battery's voltage, up to 12.6 V; never feed a Jetson Nano or a 5 V part from them. ([full text](hardware/power.md#what-is-protected-and-what-is-not))
 - HAZARD: Plug nothing but the computer's supply cable into the socket 5V5A-OUT. ([full text](hardware/power.md#the-computers-supply-can-rise-above-5-v))
@@ -126,7 +127,7 @@ little more than headings.
 |---|---|---|---|
 | `overview/system-overview.md` | The whole robot on one page | `data/hazards.yaml`, `data/components.yaml` | 11 records |
 | `overview/quick-start.md` | From switching the robot on to five steps across the floor | `data/hazards.yaml` | 6 records |
-| `overview/hazards.md` | Every known way to hurt someone or damage the robot | `data/hazards.yaml` | 35 records |
+| `overview/hazards.md` | Every known way to hurt someone or damage the robot | `data/hazards.yaml` | 36 records |
 | `overview/as-examined.md` | Which robot this spec describes | `data/as-examined.yaml` | 15 records |
 | `overview/known-problems.md` | What is broken, surprising or wrongly documented | `data/problems.yaml`, `data/hazards.yaml`, `data/api/control-board-commands.yaml`, `data/api/message-fields.yaml` and others | 122 records |
 | `overview/conventions.md` | How to read a fact in this spec | `data/hardware/servos.yaml` | 1 record |
@@ -185,7 +186,7 @@ little more than headings.
 | `software/container.md` | The Docker container in which ROS 2 and all of the robot's programs run | `data/software/containers.yaml`, `data/problems.yaml`, `data/components.yaml` | 5 records |
 | `software/scripts.md` | The scripts that run on the computer (Ubuntu) and in the container | `data/software/scripts.yaml`, `data/problems.yaml`, `data/hazards.yaml` | 33 records |
 | `software/ros2-workspace.md` | The maker's ROS 2 packages and those from others | `data/software/ros-packages.yaml`, `data/software/closed-libraries.yaml`, `data/problems.yaml`, `data/hazards.yaml` and others | 83 records |
-| `software/control-board-firmware.md` | The program inside the control board | `data/hazards.yaml`, `data/components.yaml` | 5 records |
+| `software/control-board-firmware.md` | The program inside the control board | `data/hazards.yaml`, `data/components.yaml` | 6 records |
 | `software/network.md` | How to reach the robot over Wi-Fi or by cable | `data/software/ports.yaml`, `data/software/settings.yaml` | 8 records |
 | `software/operations.md` | How to stop, start, shut down, back up and restore the robot | `data/problems.yaml`, `data/hazards.yaml` | 5 records |
 | `software/configuration.md` | The files, switches and variables that set the robot up | `data/software/settings.yaml`, `data/software/device-names.yaml`, `data/problems.yaml`, `data/hazards.yaml` | 88 records |

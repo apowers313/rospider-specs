@@ -166,7 +166,7 @@ part of one, under the name that ROS 2 knows:
 | Gamepad | control board, topic `/ros_robot_controller/joy`, node `/joystick_control` | `/controller/cmd_vel`, `/controller/traveling`, `/controller/pose_transform_euler`, `/servo_controller` |
 | Phone app and PC program | the [bridge](network-services.md#bridge-for-web-clients) | [the topics of each screen](maker-applications.md#phone-app-modes) |
 | Spoken orders | the voice programs, which start by themselves at every start of the robot if the maker's voice device is plugged in ([hazard](using-display-and-controls.md#spoken-orders)) | `/controller/cmd_vel`, `/controller/traveling`, `/servo_controller` |
-| Buttons K1 and K2 | control board, topic `/ros_robot_controller/button` | nothing: no program of the maker listens |
+| Buttons K1 and K2 | control board, topic `/ros_robot_controller/button` | nothing in the computer: no program of the maker listens. Holding `K2` [made the legs move](../software/control-board-firmware.md#what-the-board-does-by-itself) on the examined robot |
 | The start of the robot | node `/init_pose` | plays a stored pose once: legs and arm move by themselves |
 
 The gamepad is easy to forget, because it is live whenever the robot's programs run
