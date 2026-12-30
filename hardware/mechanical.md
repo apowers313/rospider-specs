@@ -175,7 +175,8 @@ How far a joint may turn is again set twice. The table gives both limits as angl
 <!-- END GENERATED -->
 
 Two rows matter. For `joint1` the model allows a half turn each way, but the servo covers only 2.094 rad to either side. For `joint2` the arm calculation stops at a
-quarter turn, long before the model does. The limits stored in the servos are narrower at some joints; they are on [servos](servos.md#servo-map).
+quarter turn, long before the model does. Never go beyond that quarter turn, because by the drawn shapes the straight arm [meets the top plate](../rebuild/frame-and-legs.md#move-every-joint-by-hand)
+at about 1.68 rad to the rear. If the robot has the six-microphone array, stop at 1.42 rad, because the arm meets its housing at about 1.5 rad. The limits stored in the servos are narrower at some joints; they are on [servos](servos.md#servo-map).
 
 How this is known: Hiwonder's code; the services `/arm_kinematics/get_link` and `/arm_kinematics/get_joint_range`, which report the values in use, were not
 asked. The complete tables are under [joints of the arm](#joints-of-the-arm).

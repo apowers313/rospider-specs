@@ -131,7 +131,7 @@ little more than headings.
 | `overview/known-problems.md` | What is broken, surprising or wrongly documented | `data/problems.yaml`, `data/hazards.yaml`, `data/api/control-board-commands.yaml`, `data/api/message-fields.yaml` and others | 122 records |
 | `overview/conventions.md` | How to read a fact in this spec | `data/hardware/servos.yaml` | 1 record |
 | `overview/index.md` | Look up a name from A to Z | all of `data/` | text |
-| `overview/references.md` | Data sheets, manuals, the maker's material and source code | `data/references.yaml`, `data/hazards.yaml` | 337 records |
+| `overview/references.md` | Data sheets, manuals, the maker's material and source code | `data/references.yaml`, `data/hazards.yaml` | 338 records |
 | `overview/maker-material.md` | Where the maker's manuals, downloads and code are | `data/hazards.yaml` | 2 records |
 | `overview/open-questions.md` | How much is not known yet | all of `data/` | text |
 | `overview/open-questions-robot-on.md` | What to read from the robot while it runs | all of `data/` | 5 records |

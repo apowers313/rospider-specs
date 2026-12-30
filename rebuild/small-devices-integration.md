@@ -383,7 +383,7 @@ With these sizes your board can take the place of the maker's. They were worked 
 | Two holes for M2.5 screws | 4.1 and 62.1 | 10.1 | 2.8 in diameter |
 | 2 x 20 socket on the underside, for the header: **odd pins** 1, 3 to 39 | 57.3 (pin 1) down to 9.0 (pin 39) | 8.8 | 2.54 pitch |
 | The same socket: **even pins** 2, 4 to 40 | 57.3 (pin 2) down to 9.0 (pin 40) | 11.3 | 2.54 pitch |
-| White sockets 1 to 4 | first contact at 9.5, 22.7, 35.9, 49.0 | 4.7 | four contacts each, 2.5 pitch, looks like JST XH |
+| White sockets 1 to 4 | first contact at 9.5, 22.7, 35.9, 49.0 | 4.7 | four contacts each, 2.5 pitch, looks like Molex 5264 (inferred) |
 | Lidar socket, cream-colored | first contact at 10.6 | 19.2 | four contacts, 1.5 pitch, looks like JST ZH |
 | Holes `P1` for a larger lidar socket | first contact, 5 V, at 9.5 | 16.2 | four holes, 2.54 pitch |
 | Pins `J1`, 2 x 2 | 25.1 and 27.9 | 18.5 and 16.1 | 2.54 pitch |

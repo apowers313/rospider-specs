@@ -612,7 +612,7 @@ records:
     volume_cm3: 1.17
     mass_as_aluminum_g: n/a
     coordinates_of: l_out_link
-    use: "the toothed jaw"
+    use: "the jaw, drawn with teeth"
     file: finger-tip.svg
     material: {unknown: teardown-photo}
     known_by: maker-code

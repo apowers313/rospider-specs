@@ -241,7 +241,7 @@ The holes C, D, G and H take the servo; A, E and I take the shin.
 
 ### Shin
 
-The shin is the long part between knee and foot. It is a channel with the same slanted edges as the bracket, 28.9 mm wide inside and 31.9 mm outside (inside radius 1.0 mm), so it slides into the bracket. Its two walls are alike.
+The shin is the long part between knee and foot. It is a channel with the same slanted edges as the bracket, 28.9 mm wide inside and 31.9 mm outside (inside radius 1.0 mm), so it slides into the bracket. Its two walls are alike. The channel is closed on the outside of the leg, where its back wall is, and open toward the body and at its lower end.
 
 Five holes of 2.5 mm, two in each wall and one in the back, meet holes of 3.2 mm in the bracket. They take M3 screws from outside, with the thread most likely in the shin (inferred). The arrows, the slot and the windows carry nothing.
 
@@ -265,11 +265,15 @@ The holes C, H and M meet the bracket; D and I meet the foot saddle.
 ### Foot saddle
 
 The foot saddle closes the open end of the shin and carries the foot. It is a U (inside radius 0.5 mm), held by two screws on each side.
-Its holes of 2.6 mm meet the shin's holes of 3.2 mm within 0.1 mm. So M3 screws go in from outside and find their thread in the saddle (inferred from the two sizes).
+Its holes of 2.6 mm meet the shin's holes of 3.2 mm within 0.1 mm. So M3 screws go in from outside and find their thread in the saddle (inferred from the two sizes). The two screws of a side sit close together, so [their heads must be small](frame-screws-and-fits.md#screws-from-sheet-to-sheet).
+
+Inside, the saddle is 25.5 mm wide between its walls and 10.5 mm deep, or 10.2 mm near the rounded corners of the walls. Its rear wall touches the shin, and between its front wall and the shin are 0.42 mm of air.
 
 ![Foot saddle: flat faces and cross-sections with lettered holes](../images/frame-and-legs/foot-saddle.svg)
 
-The single hole A, 3.6 mm wide, lies in the face that carries the foot. On the examined robot the foot is stuck on and not screwed (reported by its owner), so what the hole is for is not known.
+The face that carries the foot has no even width across the leg. It is 18.0 mm wide in a round part around the hole, 15.0 mm on both sides of that and 7.0 mm at the bends.
+
+The single hole A, 3.6 mm wide, lies in the middle of this face. From the middle of the hole to the inside of the shin's back wall are 9.45 mm. On the examined robot the foot is stuck on and not screwed (reported by its owner), so what the hole is for is not known.
 
 <!-- BEGIN GENERATED table file=data/hardware/frame-holes.yaml columns=letter,face,hole,count,places,meets where=drawing:foot-saddle notes=no -->
 | Letter | Face | Hole (mm) | How many | Middle, right and up (mm) | Lines up with |
@@ -281,12 +285,12 @@ The single hole A, 3.6 mm wide, lies in the face that carries the foot. On the e
 ### Foot dome
 
 The foot is what touches the floor, and its height is part of the 124.6 mm from the knee axis to the tip. It is half a ball, 18.0 mm in diameter and 9.0 mm high, on the outside of the foot saddle.
-Its flat back lies at x = 115.13 in the frame of the lower leg. Its tip lies at x = 124.19, y = -9.73 on a left leg and y = 9.73 on a right one.
+The middle of its flat back lies at x = 115.19 in the frame of the lower leg. The model draws this face slightly turned, so its edges lie at 115.13 and 115.25. Its tip lies at x = 124.19, y = -9.73 on a left leg and y = 9.73 on a right one.
 
 In the maker's pictures the foot is black and dull like rubber, but the material is not named anywhere. In the model it is one piece without a hole or a screw.
 On the examined robot it is a self-adhesive dome that sticks to the saddle (reported by its owner; not photographed yet). So a stick-on bumper foot of the same size can replace it. A half ball of rubber with an M3 screw molded into its back would also fit the hole of 3.6 mm (a proposal, not the original).
 
-How this is known: bracket, shin, saddle and foot worked out from the robot model (`body/tibla_LF.STL`); the look of the foot from the maker's pictures; that the foot is stuck on was reported by the owner of the examined robot.
+How this is known: bracket, shin, saddle and foot worked out from the robot model (`body/tibla_LF.STL`); none of these sizes was measured on a robot; the look of the foot from the maker's pictures; that the foot is stuck on was reported by the owner of the examined robot.
 
 ## Check your copy
 

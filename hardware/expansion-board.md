@@ -160,14 +160,20 @@ is for what, and what is printed beside its contacts in that order.
 |---|---|---|---|---|
 | socket for the computer's header | Joins the board to the computer's 40-pin header. | not recorded | not recorded | Hiwonder's document |
 | lidar socket | Supply and serial data of the lidar. | 5V / GND / RX / TX (inferred) | ZH, 1.5 mm (JST), or compatible, upright (inferred) | Hiwonder's document |
-| third and fourth white socket (two I2C sockets) | I2C for added devices. | SCL / SDA / GND / 5V (inferred) | XH, 2.5 mm (JST), or compatible, upright (inferred) | Hiwonder's document |
-| first white socket (signal pins) | Two single signal pins for added devices. | IO20 / IO26 / GND / 5V (inferred) | XH, 2.5 mm (JST), or compatible, upright (inferred) | Hiwonder's document |
-| second white socket (signal pins) | Two single signal pins for added devices. | IO6 / IO10 / GND / 5V | XH, 2.5 mm (JST), or compatible, upright (inferred) | inferred |
+| third and fourth white socket (two I2C sockets) | I2C for added devices. | SCL / SDA / GND / 5V (inferred) | 5264, 2.5 mm (Molex), or compatible, upright (inferred) | Hiwonder's document |
+| first white socket (signal pins) | Two single signal pins for added devices. | IO20 / IO26 / GND / 5V (inferred) | 5264, 2.5 mm (Molex), or compatible, upright (inferred) | Hiwonder's document |
+| second white socket (signal pins) | Two single signal pins for added devices. | IO6 / IO10 / GND / 5V | 5264, 2.5 mm (Molex), or compatible, upright (inferred) | inferred |
 | J1 | Supply pins for small added parts. | GND / 5V / GND / 3.3V | 2 x 2 pin header | inferred |
 <!-- END GENERATED -->
 
 All four white sockets follow one pattern: two signals, then ground, then 5 V. The signals are 3.3 V. So in every white socket 5 V is only two contacts away from a signal made for 3.3 V.
 `J1` has no signals, only two grounds, 5 V and 3.3 V.
+
+The white sockets have two slanted corners on the long side toward the header. On this robot's servo sockets that shape marks the family 5264, so these are most likely 5264 too and not JST XH, which has the same spacing (inferred).
+Before you order a plug, switch the robot off and hold a servo cable with a [5264 plug](wiring.md#plugs) against the socket and compare the shapes. Only look, because that plug has three contacts and another order.
+
+The slanted corners also tell the direction. Look into the mouth of a white socket and turn them up: 5 V is then on the left, followed by ground and the two signals (inferred).
+**The servo sockets have ground at that place, not 5 V,** so do not carry their rule over. Measure the contacts before you wire anything.
 
 Behind each contact is a pin of the computer's header, and the drawing shows which one. The robot itself uses only the dark blue pins: 7 and 22 for the buttons, 10 for the lidar and 18 for
 the light. The pale blue ones lead to sockets, but no program of the robot needs them. Orange marks the supply. Dashed boxes mark the two pairs of pins of which one serves the I2C sockets (all inferred).
@@ -197,7 +203,8 @@ follow from that. The I2C sockets are free too, but which header pins they lead 
 
 How this is known: names, order and positions inferred from the maker's photograph of `JetsonAdapter` `V1.0` ([Jetson Orin Nano course](../overview/references.md#maker-jetson-orin-nano-hardware-course) section 5.2);
 that the board has sockets for the lidar, for I2C and for signal pins from the [maker's manual, chapter 1](../overview/references.md#maker-manual-chapter-1) section 1.8.2.1. The side of the odd pins from the picture of the ports in the
-maker's [Nano lesson](../overview/references.md#maker-jetson-nano-basic-lesson) and a photograph of the fitted board in the same course. Nothing was checked with a meter.
+maker's [Nano lesson](../overview/references.md#maker-jetson-nano-basic-lesson) and a photograph of the fitted board in the same course.
+The slanted corners were seen in that photograph and in a closer one in the [manual of another robot](../overview/references.md#maker-rosorin-manual) section 1.5.2.2; the servo sockets are on [servos](servos.md#wiring). The maker's [manual of its older six-legged robot](../overview/references.md#maker-jethexa-manual-source) section 6.2.3.2 names 5264 for the I2C sockets of an older board. Nothing was checked with a meter.
 
 ### Lidar socket
 
@@ -258,11 +265,13 @@ own address.
 
 The computer has two such buses on its header, 0 and 1, and which of them the sockets belong to is not known. So after you plug in a module, search both on the computer, with
 `i2cdetect -y -r 1` and `i2cdetect -y -r 0` (not tried on the robot with a module in the socket). The bus that shows your module's address is the one to use in your program.
+Begin with bus 1, because the maker's own lesson uses it for an added module (inferred). That is only a hint: the lesson is for a Jetson Orin Nano, and its module hangs on pins 3 and 5 of the header, not on these sockets.
 
 Any address that you see should be your module's, because a search of both buses found no device on 2026-12-29. The robot's display does not answer here either: it hangs on the
 [control board](control-board.md#display-and-i2c-headers).
 
-How this is known: the empty buses measured ([reading](../evidence/2026-12-29-computer-and-container/hardware-inventory.txt)); the sockets from the maker's manual and the photograph.
+How this is known: the empty buses measured ([reading](../evidence/2026-12-29-computer-and-container/hardware-inventory.txt)); the sockets from the maker's manual and the photograph; bus 1 from the
+[Jetson Orin Nano course](../overview/references.md#maker-jetson-orin-nano-hardware-course) section 5.5.
 
 ## Power
 
@@ -338,21 +347,21 @@ What each socket is, for choosing a plug. The families are judged by size and sh
 <details>
 <summary>The 6 sockets: pins, plug family, pitch, and what is plugged in</summary>
 
-Side, latch, pin 1 mark and the plug that fits are not recorded for any of them.
+Side, latch, pin 1 mark and a plug that was tried are not recorded for any of them. What the shape of the white sockets tells is under [sockets and pins](#sockets-and-pins).
 
 <!-- BEGIN GENERATED table file=data/hardware/connectors.yaml columns=designator,plugged_in,pin_count,pin_table,family,pitch_mm,origin where=board:expansion-board -->
 | Designator | What plugs in | Pins | Pin table | Family | Pitch (mm) | Origin |
 |---|---|---|---|---|---|---|
 | socket for the computer's header | the computer's 40-pin header | 40 | does not apply | not recorded | not recorded | custom (Hiwonder) |
 | lidar socket | a white plug with four black wires; by the manual the lidar's cable (seen) | 4 (inferred) | expansion-board-lidar | ZH, 1.5 mm (JST), or compatible, upright (inferred) | 1.5 (inferred) | custom (Hiwonder) |
-| third and fourth white socket (two I2C sockets) | nothing that answers (measured) | 4 (inferred) | expansion-board-i2c | XH, 2.5 mm (JST), or compatible, upright (inferred) | 2.5 (inferred) | custom (Hiwonder) |
-| first white socket (signal pins) | unknown (photograph it during the teardown) | 4 (inferred) | expansion-board-io-1 | XH, 2.5 mm (JST), or compatible, upright (inferred) | 2.5 (inferred) | custom (Hiwonder) |
-| second white socket (signal pins) | unknown (photograph it during the teardown) | 4 | expansion-board-io-2 | XH, 2.5 mm (JST), or compatible, upright (inferred) | 2.5 (inferred) | custom (Hiwonder) |
+| third and fourth white socket (two I2C sockets) | nothing that answers (measured) | 4 (inferred) | expansion-board-i2c | 5264, 2.5 mm (Molex), or compatible, upright (inferred) | 2.5 (inferred) | custom (Hiwonder) |
+| first white socket (signal pins) | unknown (photograph it during the teardown) | 4 (inferred) | expansion-board-io-1 | 5264, 2.5 mm (Molex), or compatible, upright (inferred) | 2.5 (inferred) | custom (Hiwonder) |
+| second white socket (signal pins) | unknown (photograph it during the teardown) | 4 | expansion-board-io-2 | 5264, 2.5 mm (Molex), or compatible, upright (inferred) | 2.5 (inferred) | custom (Hiwonder) |
 | J1 | unknown (photograph it during the teardown) | 4 | expansion-board-supply-pins | 2 x 2 pin header | not recorded | custom (Hiwonder) |
 
 - **socket for the computer's header:** Which of the 40 contacts the board uses, passes on or leaves open has not been measured.
 - **lidar socket:** The small cream-colored socket. An empty place for a larger socket, P1, lies beside it with the same four names, which were read on the examined robot too (photograph of 2026-12-27); on the maker's photograph the plug's edge hides the last name of the small one. The holes of P1 are 2.54 mm apart, and its square one, by custom pin 1, is 5V.
-- **third and fourth white socket (two I2C sockets):** Counted along the long edge from the end away from the buttons. Which I2C bus of the computer they are on is not established. The sockets offer 5 V, but NVIDIA allows at most 3.63 V on such signal pins of the computer module, so do not connect a part that pulls SCL or SDA up to 5 V.
+- **third and fourth white socket (two I2C sockets):** Counted along the long edge from the end away from the buttons. Which I2C bus of the computer they are on is not established; the maker's lesson for another Jetson computer uses bus 1 for an added module, which is only a hint. The sockets offer 5 V, but NVIDIA allows at most 3.63 V on such signal pins of the computer module, so do not connect a part that pulls SCL or SDA up to 5 V.
 - **first white socket (signal pins):** Counted along the long edge from the end away from the buttons.
 - **second white socket (signal pins):** Counted along the long edge from the end away from the buttons. Reasoning: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.
 - **J1:** Reasoning: Read in the maker's photograph of the expansion board JetsonAdapter V1.0 in another manual. That the examined robot carries the same version has not been seen.
@@ -451,7 +460,7 @@ Until somebody looks at the examined board and measures it, every contact of the
 
 <!-- BEGIN GENERATED references -->
 <details>
-<summary>11 documents cited on this page</summary>
+<summary>13 documents cited on this page</summary>
 
 - [Hiwonder's code](https://github.com/Hiwonder/ROSpider) ([details](../overview/references.md#maker-code))
   - src/driver/sdk
@@ -473,11 +482,16 @@ Until somebody looks at the examined board and measures it, every contact of the
 
   </details>
 
+- [HX-35H manual](https://drive.google.com/file/d/1NM7Qvqyyc-qNU054FJVZveecqaI4n8qw/view) ([details](../overview/references.md#maker-hx-35h-user-manual)): page 3
 - [Hiwonder's expansion board course](https://github.com/Hiwonder-docs/Jetson-Orin-Nano/blob/Offical-Version/source/docs/5_Hardware_Control_Course.md) ([details](../overview/references.md#maker-jetson-orin-nano-hardware-course))
   - section 5.2
+  - section 5.5
   - section 5.2, photograph of the expansion board
 - [JetAcker manual: expansion board](https://github.com/Hiwonder-docs/JetAcker-vite/blob/main/content/jetacker-jetson-nano/docs/1.getting_ready.md) ([details](../overview/references.md#maker-jetacker-getting-ready)): section 1.11.1
-- [JetHexa manual](https://github.com/Hiwonder-docs/JetHexa-vite) ([details](../overview/references.md#maker-jethexa-manual-source))
+- [JetHexa manual](https://github.com/Hiwonder-docs/JetHexa-vite) ([details](../overview/references.md#maker-jethexa-manual-source)): section 6.2.3.2
+- [ROSOrin manual, chapter 1](https://github.com/Hiwonder-docs/ROSOrin-vite/blob/main/content/jetson-nano-version/docs/1_ROSOrin_User_Manual.md) ([details](../overview/references.md#maker-rosorin-manual))
+  - section 1.5.2.2
+  - section 1.5.2.2, photograph of the light
 - [Hiwonder's Jetson Nano lesson](https://github.com/Hiwonder-docs/Jetson-Nano-Development-Board/blob/main/source/docs/1_Jetson_Nano_Basic_Lesson.md) ([details](../overview/references.md#maker-jetson-nano-basic-lesson))
 - [Forum topic 244: cables](https://forum.hiwonder.com/t/rospider-jetson-orin-nano-cable-connector-guide-things-the-written-manual-leaves-out/244) ([details](../overview/references.md#maker-forum-topic-244))
 - [Jetson Nano module data sheet](https://openzeka.com/en/wp-content/uploads/2022/08/JetsonNano_DataSheet_DS09366001v1.1-1.pdf) ([details](../overview/references.md#nvidia-jetson-nano-module-data-sheet))

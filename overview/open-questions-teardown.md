@@ -261,7 +261,7 @@ These points need a picture: labels, printed names, chip markings, plugs, and ca
 - [rebuild/frame-and-legs.md](../rebuild/frame-and-legs.md): **How far the model can be trusted:** lay each part taken off the robot beside its drawing here and note every hole or edge that differs.
 - [rebuild/frame-and-legs.md](../rebuild/frame-and-legs.md): **What you need:** alloy and finish: is the sheet marked, is the color anodized or painted.
 - [rebuild/frame-and-legs.md](../rebuild/frame-and-legs.md): **Room for battery, boards and cables:** the way of the cables along one leg and along the arm, with the clips that hold them and the length left at each joint.
-- [rebuild/frame-arm-parts.md](../rebuild/frame-arm-parts.md): **Gripper:** the gear links, parallel links and jaws from the front and from the side beside a ruler; note what is metal and what is plastic, and what kind of pin sits in each pivot.
+- [rebuild/frame-arm-parts.md](../rebuild/frame-arm-parts.md): **Gripper:** the gear links, parallel links and jaws from the front and from the side beside a ruler; note what is metal and what is plastic, what kind of pin sits in each pivot, whether the jaws are smooth caps or toothed blocks, and what holds them.
 - [rebuild/frame-arm-parts.md](../rebuild/frame-arm-parts.md): **Shoulder:** the screws between the two discs, from above with the arm taken off.
 - [rebuild/frame-body-parts.md](../rebuild/frame-body-parts.md): **Turntable:** the number on the bearing, and whether clamp ring and tower top hold threads or nuts.
 - [rebuild/frame-body-parts.md](../rebuild/frame-body-parts.md): **Plates:** the underside of the deck: is there a box with four ears behind the battery, and what is it.
@@ -305,7 +305,7 @@ A picture does not settle the rest. These points need a ruler, a caliper, a scal
 <summary>Everything to measure, about 160 points by data file and page</summary>
 
 <!-- BEGIN GENERATED unknowns files=all todos=all how=teardown-measure -->
-**Measure it during the teardown** (166)
+**Measure it during the teardown** (167)
 
 - `data/hardware/connections.yaml` computer-supply-cable, control-board-data-cable, depth-camera-cable, lidar-cable, pin order
 - `data/hardware/connections.yaml` computer-supply-cable, length mm: no document states it; the two sockets are about 100 mm apart in a straight line
@@ -393,6 +393,7 @@ A picture does not settle the rest. These points need a ruler, a caliper, a scal
 - [rebuild/frame-faces-and-blanks.md](../rebuild/frame-faces-and-blanks.md): **Faces, bends and blanks:** the outside width of one hip bracket and one knee bracket with a caliper, and the inside radius of one bend with a radius gauge.
 - [rebuild/frame-leg-parts.md](../rebuild/frame-leg-parts.md): **Upper leg:** the rivets: diameter of the head, length, and whether they come out without damage.
 - [rebuild/frame-leg-parts.md](../rebuild/frame-leg-parts.md): **Hip:** the inside width of both forks and the thickness of the sheet with a caliper.
+- [rebuild/frame-screws-and-fits.md](../rebuild/frame-screws-and-fits.md): **Screws from sheet to sheet:** the four screws of one foot saddle: thread, length and width of the head, and whether a nut sits inside the saddle.
 - [rebuild/lidar-and-camera-integration.md](../rebuild/lidar-and-camera-integration.md): **Fasten the lidar:** count the screws that hold the lidar, measure thread and length, and the distance between them; 28.2 mm confirms a housing without ears. Note the width of the screw's head and the depth at which it sits.
 - [rebuild/lidar-and-camera-integration.md](../rebuild/lidar-and-camera-integration.md): **Wire the lidar:** with the battery out and the computer unplugged, measure from header pin 10 to RX and to TX of the lidar socket on the expansion board, and from each contact at the lidar's plug to each contact at the other plug. Note where the lidar's contact 2 goes.
 - [rebuild/lidar-and-camera-integration.md](../rebuild/lidar-and-camera-integration.md): **Wire the lidar:** measure pitch and width of the plug at the expansion board, and the length of the cable.

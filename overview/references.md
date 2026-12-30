@@ -95,7 +95,7 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 <!-- BEGIN GENERATED reference-list -->
 ## By kind
 
-[Data sheets](#data-sheets) (48) | [Reference manuals](#reference-manuals) (5) | [Application notes](#application-notes) (2) | [Standards](#standards) (1) | [Software documentation](#software-documentation) (45) | [Hiwonder's publications](#hiwonders-publications) (71) | [Product pages](#product-pages) (19) | [Source code](#source-code) (100) | [Firmware files](#firmware-files) (4) | [Forums and community pages](#forums-and-community-pages) (41)
+[Data sheets](#data-sheets) (48) | [Reference manuals](#reference-manuals) (5) | [Application notes](#application-notes) (2) | [Standards](#standards) (1) | [Software documentation](#software-documentation) (45) | [Hiwonder's publications](#hiwonders-publications) (72) | [Product pages](#product-pages) (19) | [Source code](#source-code) (100) | [Firmware files](#firmware-files) (4) | [Forums and community pages](#forums-and-community-pages) (41)
 
 ### Data sheets
 
@@ -259,6 +259,7 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 - [Lite board: circuits explained](https://github.com/OPEN-SOURCE-UPIITA/C-ROS-Automodel_Car/blob/main/documentacion/RRCLite%20Schematic%20Explanation.pdf) -- [details](#maker-rrc-lite-schematic-explanation)
 - [Lite board: hardware introduction](https://github.com/ZamesNg/Mentor_Pi_ROS2/blob/main/docs/hardware/%E7%AC%AC1%E8%8A%82%20RRCLite%E7%A1%AC%E4%BB%B6%E4%BB%8B%E7%BB%8D_V1.1.pdf) -- [details](#maker-rrc-lite-hardware-introduction)
 - [Lite board: schematic](https://github.com/OPEN-SOURCE-UPIITA/C-ROS-Automodel_Car/blob/main/documentacion/RRCLite%20Schematic.pdf) -- [details](#maker-rrc-lite-schematic)
+- [ROSOrin manual, chapter 1](https://github.com/Hiwonder-docs/ROSOrin-vite/blob/main/content/jetson-nano-version/docs/1_ROSOrin_User_Manual.md) -- [details](#maker-rosorin-manual)
 - [Servo bus protocol](https://drive.google.com/file/d/1wR6NWLr1TcPvh_012u4zjvfGjVVfKp0N/view) -- [details](#maker-servo-bus-protocol)
 - [Servo cable types](https://drive.google.com/drive/folders/1D73JTO6mecfFVXBRFmzTqvqdP-nhZKh3#Wire%20Specification.pdf) -- [details](#maker-servo-wire-specification)
 - [Servo debugging board manual](https://drive.google.com/drive/folders/1aN-HyCQpXY6WlqDwE30ecHcXu8R1BxdS#Servo%20Debugging%20Board%20User%20Manual.pdf) -- [details](#maker-servo-debug-board-manual)
@@ -1182,7 +1183,7 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 
 - **What:** [XH Connector, 2.5 mm pitch](https://www.jst-mfg.com/product/pdf/eng/eXH.pdf), published by J.S.T. Mfg. Co., Ltd.
 - **Edition read:** created 2025-07-30, 9 pages, sha256 9426b136902f11900825077535e5c65032b7fbc31ffb59c5e9e1f463bb20fb90, read on 2026-12-29
-- **Covers:** Current rating, wire range, order numbers and heights of the XH series, the 2.5 mm connector type that the display's socket and the white sockets of the expansion board look like.
+- **Covers:** Current rating, wire range, order numbers and heights of the XH series, the 2.5 mm connector type that the display's socket looks like.
 - **Terms found:** none found
 - **How this spec uses it:** restated
 - **Cited by:** [Wiring harness](../rebuild/wiring-harness.md)
@@ -2043,11 +2044,12 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 - **Describes:** Serial bus servos (24) ([Servos](../hardware/servos.md#more-about-each-model)); Servo position (one in each of the 24 servos) ([Sensors](../hardware/sensors.md#where-each-one-sits)); Servo temperature (one in each of the 24 servos) ([Sensors](../hardware/sensors.md#where-each-one-sits)); Servo voltage (one in each of the 24 servos) ([Sensors](../hardware/sensors.md#where-each-one-sits)); HX-35H ([Servos](../hardware/servos.md#models))
 
 <details>
-<summary>Cited by 15 pages</summary>
+<summary>Cited by 16 pages</summary>
 
 - [Servo bus protocol](../api/servo-bus-protocol.md)
 - [Servo control](../api/servo-control.md)
 - [Components](../hardware/components.md)
+- [Expansion board](../hardware/expansion-board.md)
 - [Mechanical](../hardware/mechanical.md)
 - [Sensors](../hardware/sensors.md)
 - [Servos](../hardware/servos.md)
@@ -2094,7 +2096,7 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 
 - **What:** [Hiwonder-docs/JetHexa-vite, JetHexa User Manual](https://github.com/Hiwonder-docs/JetHexa-vite), published by Hiwonder
 - **Edition read:** commit 8e65edc, 2026-12-02, read on 2026-12-29
-- **Covers:** The manual of the maker's older six-legged robot, which shows the same expansion board.
+- **Covers:** The manual of the maker's older six-legged robot, which shows the same expansion board. Its chapter 6 describes an older one, with sockets named 5264-4AW.
 - **Terms found:** none found
 - **How this spec uses it:** restated
 - **Cited by:** [Expansion board](../hardware/expansion-board.md)
@@ -2659,6 +2661,15 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 - [The maker's ROS 2 workspace](../software/ros2-workspace.md)
 
 </details>
+
+### maker-rosorin-manual
+
+- **What:** [1. ROSOrin User Manual (Jetson Nano version)](https://github.com/Hiwonder-docs/ROSOrin-vite/blob/main/content/jetson-nano-version/docs/1_ROSOrin_User_Manual.md), published by Hiwonder
+- **Edition read:** commit 23dbf8f, 2026-12-02, read on 2026-12-30
+- **Covers:** A close photograph of the expansion board JetsonAdapter V1.0 on which the shape of a white socket can be seen. Written for the ROSOrin, a wheeled Hiwonder robot.
+- **Terms found:** none found
+- **How this spec uses it:** restated
+- **Cited by:** [Expansion board](../hardware/expansion-board.md)
 
 ### maker-rosorin-pro-firmware
 

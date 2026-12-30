@@ -21,7 +21,7 @@ The drawing shows all parts in their places. The arm points straight up and the 
 
 ## How the arm holds together
 
-Follow the weight of an object from the jaws back to the body. Two toothed jaws, the finger tips, hold it, and each is pushed over the end of a pair of finger plates. A gear link and a parallel link carry each pair of plates, and all four links turn on the gripper plate. A small angle,
+Follow the weight of an object from the jaws back to the body. Two jaws, the finger tips, hold it, and each is pushed over the end of a pair of finger plates. A gear link and a parallel link carry each pair of plates, and all four links turn on the gripper plate. A small angle,
 the wrist bracket, screws the gripper plate to the horn of servo 23.
 
 From here on the weight passes through servos. The housing of servo 23 hangs under the top of the wrist yoke. A yoke is a fork with two arms, and this one grips the two horns of servo 22. That servo sits in the second arm box, which stands on the upper arm yoke, and this yoke grips servo 21 in the first arm box.
@@ -81,7 +81,7 @@ These parts follow on the horn of servo 23. The links and finger plates that mov
 | Right gear link, driven by the left one | 1 | 3 | 3.0 x 27.8 x 50.5 | 6.0 | turns on a pin in the gripper plate |
 | Parallel link | 2 | 3 | 3.0 x 7.2 x 37.0 | 1.1 | keeps the finger parallel |
 | Finger plate | 4 | 3 | 3.0 x 17.0 x 40.1 | 2.5 | two for each finger, side by side |
-| Finger tip | 2 | does not apply | 9.0 x 11.7 x 21.5 | does not apply | the toothed jaw |
+| Finger tip | 2 | does not apply | 9.0 x 11.7 x 21.5 | does not apply | the jaw, drawn with teeth |
 
 - **Wrist bracket, Gripper plate, Gripper servo bracket:** The model draws this part turned by 0.0144 rad (0.83 degrees) about y in its frame. The drawing and the list of holes are turned back by that, so that its faces lie along the axes. A point x, z of the drawing lies at x - 0.0144 z, z + 0.0144 x in the frame.
 <!-- END GENERATED -->
@@ -377,14 +377,16 @@ Both links of one side end at the finger. Each finger is two of these plates on 
 
 ### Finger tip
 
-The finger tip is the jaw that touches the object. It is 9.0 mm wide, is pushed over the end of the two finger plates and is held by two pins or screws of 2 mm. It is a solid block, not a sheet part. These are its shapes, in the coordinates of `l_out_link`, the left finger in the robot model:
+The finger tip is the jaw that touches the object. It is 9.0 mm wide, and is pushed over the end of the two finger plates. It is a solid block, not a sheet part. By the model only, two pins or screws of 2 mm hold it.
+
+**The delivered jaw may not be the drawn one.** The maker's photograph of the gripper shows a smooth, glossy black cap with a straight lower edge, where the model has a round end. No pin or screw can be seen on it, and whether it has teeth on the grip side cannot be made out. So look at a real jaw before you make one, and take the two holes of 2 mm as the model's only. The cap is most likely plastic or rubber (inferred).
+
+These are the shapes of the drawn jaw, in the coordinates of `l_out_link`, the left finger in the robot model:
 
 1. **A block** from x -1.5 to 7.5. Its outline is that of the cut in the drawing: y -6.30 to 5.39, z 4.12 to 25.58, with a round lower end of 4.06 mm radius around y 1.32, z 8.18.
-2. **A chamfer** of 1.0 mm at 45 degrees around both outer faces, at x -1.5 and 7.5. That is why the two faces in the drawing are 1.0 mm smaller all around than the cut.
-3. **A pocket for the two finger plates,** x 0 to 6.0, open below. It reaches in y from -2.10 to 4.74 and up to z 12.72. Above that follows a half circle of 3.42 mm radius around y 1.32, z 12.72, so its top is at z 16.14. On both sides of the pocket stand cheeks of 1.5 mm.
-4. **Nine notches** on the grip side, 1.0 mm deep and 1.0 to 1.2 mm apart, over 9 mm.
-
-In the maker's pictures the jaw is black, most likely plastic or rubber.
+2. **A rounding** of 1.0 mm radius around both outer faces, at x -1.5 and 7.5. That is why the two faces in the drawing are 1.0 mm smaller all around than the cut.
+3. **A pocket for the two finger plates,** x 0 to 6.0, open below. It reaches in y from -2.10 to 4.74 and up to z 12.72. Above that follows a half circle of 3.42 mm radius around y 1.32, z 12.72, so its top is at z 16.14. On both sides of the pocket stand cheeks of 1.5 mm. The wall behind it, on the side away from the grip, is only 0.65 mm thick.
+4. **Nine notches** on the grip side, V-shaped, 1.0 mm deep, 0.67 mm wide at the face and 1.0 to 1.2 mm apart, over 9 mm. Between them eight flat strips remain, 7.0 mm wide and spread over 8.3 mm. Only they touch a flat object.
 
 The right finger uses the same plates and the same tip. Only its frame in the robot model, `r_out_link`, lies differently: a point x, y, z of these drawings, for finger plate and tip alike, lies there at z, -y, x - 6.0 mm.
 
@@ -396,7 +398,7 @@ The right finger uses the same plates and the same tip. Only its frame in the ro
 | A, B | 1, 2 | round, 2.0 | 2 | 1.32, 8.18; 1.32, 12.72 | finger plate |
 <!-- END GENERATED -->
 
-How this is known: worked out in the same way from the shapes `arm/gripper_link.STL` and `gripper/*.STL`; not measured on a robot. The black color of the jaws was seen in the [manual, chapter 1](../overview/references.md#maker-manual-chapter-1) pages 10 and 36, their material is inferred from it.
+How this is known: worked out in the same way from the shapes `arm/gripper_link.STL` and `gripper/*.STL`; not measured on a robot. The black color of the jaws is from the [manual, chapter 1](../overview/references.md#maker-manual-chapter-1) pages 10 and 36, and the shape of the smooth cap from its photograph on page 36; the material is inferred from both.
 
 ## How the gripper moves
 
@@ -424,6 +426,20 @@ and the jaws reach `30.0 mm * cos(f)` further ahead than their pivots. In the ro
 On the real robot the count for a given gap differs, because the horn can sit on any of its 25 teeth. The maker asks for 20 to 30 mm at count 500 ([trim the zero](servo-setup.md#trim-the-zero)); then `f` is 0.39 to 0.57 rad at that count.
 
 The trim decides whether the gripper can close. The examined robot's servo 24 stores 380 as its lowest count. With 20 mm at 500 the gap at 380 would be below zero, so the jaws close fully; with the zero of the model they would stop 9 mm apart. The real relation is still to be measured.
+
+### How hard it grips
+
+The linkage also decides how hard the jaws press. The wider they stand, the less they move for each count, and the harder they press for the same torque. This is a calculation without friction, for the moment at which servo 24 is blocked and gives its stall torque of 1.18 N m (inferred):
+
+| Gap (mm) | Force of each jaw at stall (N) |
+|---|---|
+| 1.6 | 19.7 |
+| 36.0 | 25.6 |
+| 53.5 | 54.6 |
+
+In between, the force is, within one percent, the torque divided by `0.060 m * cos(f)`. The real force is smaller by the friction, and it was not measured. Do not hold a blocked grip for long, because the servo [can be ruined](../api/manipulator.md#opening-and-closing-the-gripper).
+
+How this is known: inferred. The change of the gap was worked out from the drawn jaws and the joints of the robot model, and the torque is the maker's figure for the [HX-12H](../hardware/servos.md#models), the model that servo 24 most likely is.
 
 ### How far you may open it
 
@@ -480,7 +496,7 @@ You can cut and bend every part without these answers. They concern screws, pins
 <details>
 <summary>Still to be entered on this page</summary>
 
-- TODO(teardown-photo): **Gripper:** the gear links, parallel links and jaws from the front and from the side beside a ruler; note what is metal and what is plastic, and what kind of pin sits in each pivot.
+- TODO(teardown-photo): **Gripper:** the gear links, parallel links and jaws from the front and from the side beside a ruler; note what is metal and what is plastic, what kind of pin sits in each pivot, whether the jaws are smooth caps or toothed blocks, and what holds them.
 - TODO(teardown-measure): **Upper arm and forearm:** thickness of one arm box and one cover, and the inside width of each fork.
 - TODO(teardown-photo): **Shoulder:** the screws between the two discs, from above with the arm taken off.
 

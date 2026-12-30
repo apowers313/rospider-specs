@@ -820,7 +820,7 @@ records:
     date_read: "2026-12-29"
     terms: none found
     how_used: restated
-    covers: Current rating, wire range, order numbers and heights of the XH series, the 2.5 mm connector type that the display's socket and the white sockets of the expansion board look like.
+    covers: Current rating, wire range, order numbers and heights of the XH series, the 2.5 mm connector type that the display's socket looks like.
 
   - id: jst-sm-connector-data-sheet
     title: SM Connector, 2.5 mm pitch, wire to wire
@@ -1267,7 +1267,19 @@ records:
     date_read: "2026-12-29"
     terms: none found
     how_used: restated
-    covers: The manual of the maker's older six-legged robot, which shows the same expansion board.
+    covers: The manual of the maker's older six-legged robot, which shows the same expansion board. Its chapter 6 describes an older one, with sockets named 5264-4AW.
+
+  - id: maker-rosorin-manual
+    title: 1. ROSOrin User Manual (Jetson Nano version)
+    short: ROSOrin manual, chapter 1
+    kind: maker-publication
+    publisher: Hiwonder
+    url: https://github.com/Hiwonder-docs/ROSOrin-vite/blob/main/content/jetson-nano-version/docs/1_ROSOrin_User_Manual.md
+    version: commit 23dbf8f, 2026-12-02
+    date_read: "2026-12-30"
+    terms: none found
+    how_used: restated
+    covers: A close photograph of the expansion board JetsonAdapter V1.0 on which the shape of a white socket can be seen. Written for the ROSOrin, a wheeled Hiwonder robot.
 
   - id: maker-jetson-nano-basic-lesson
     title: 1. Jetson Nano Basic Lesson (Jetson Nano Development Board manual)

@@ -82,7 +82,9 @@ the next three tilt it, the fifth rolls the wrist, and servo 24 moves the grippe
 <!-- END GENERATED -->
 
 For the tilting joints, "backward" means from upright toward the rear. So servo 20 leans the arm to the rear above 500 and to the front below 500, where the floor is
-within reach.
+within reach. **Do not send servo 20 above 875 while the arm is straight,** although the servo accepts 1000. By the robot model the arm is then level to the rear, and
+[at about 901 it hits the top plate](../rebuild/frame-and-legs.md#move-every-joint-by-hand). With the six-microphone array on the plate stay below 840, because the arm hits the array at about 858 and the model is good only to about 12 counts. With servo 21 or 22 bent
+down to the rear the arm hits earlier (worked out, not tried on the robot).
 
 The message below puts the arm in the pose in which the maker's programs carry it: folded back, with the camera looking ahead and down. After a normal start the arm already stands there; then change one number a
 little to see a joint move. The robot's programs must be running. Keep hands and objects out of the arm's way. Then type this in [a shell in the container](ros2-basics.md#get-a-shell), the Docker container in which
@@ -148,7 +150,7 @@ These are the lengths that the calculation uses, on the left of the first drawin
 | servo 22 to the point that is meant | 0.05186 + 0.115 |
 
 By these lengths the point reaches at most 0.327 m from the axis of servo 20, with the arm stretched out, and so up to 0.522 m high (inferred). Where the arm hits the body, the legs or
-the floor is not known. A place within reach can therefore still be one that the arm must not go to.
+the floor is not known, except for [each joint moved alone](../rebuild/frame-and-legs.md#move-every-joint-by-hand). A place within reach can therefore still be one that the arm must not go to.
 
 The services `/arm_kinematics/set_link` and `/arm_kinematics/set_joint_range` change the lengths and the joint ranges of the calculation until the program ends. They do
 not limit commands on `/servo_controller`.

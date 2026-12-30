@@ -106,7 +106,7 @@ or light is on while its pin is at ground level.
 | transistor | 1 | P-channel MOSFET that is fully on at 3.3 V between gate and source |
 | resistor | 4 | two of 4.7 kiloohm at the buttons, one of 10 kiloohm, one of 100 ohm at the light |
 | socket for the lidar | 1 | JST ZH, four contacts, 1.5 mm |
-| white sockets for added devices | 4, or none | JST XH, four contacts, 2.5 mm |
+| white sockets for added devices | 4, or none | Molex 5264 kind, upright, four contacts, 2.5 mm: 5267-04A (inferred; [compare a plug first](../hardware/expansion-board.md#sockets-and-pins)) |
 
 How this is known: the computer module, the radio card and the memory card were measured, that is, they named themselves to the running system. The control board is from the maker's schematic and the
 expansion board from the maker's code. The carrier board is inferred. The parts of the expansion board follow from this spec's circuit, and the two kinds of socket from a photograph of the maker's board.
@@ -203,7 +203,7 @@ Body, leg brackets and arm are what you make, and so are the finger tips and the
 | Ball bearing of the turntable | 1 | buying | Thin ball bearing, 45 mm inside, 55 mm outside, 6 mm high; this size is sold under the number 6709. | All three sizes. It carries the whole arm. |
 | Push rivets of the upper leg covers | 24 | buying | For holes of 3.2 mm and 3.0 mm of metal, head about 6 mm; four on each leg. | The hole size. Screws with nuts serve as well if they clear the servo. |
 | Foot tips | 6 | buying or making | Half balls of rubber, 18 mm in diameter, one on each foot. | The height, which is part of the 124.6 mm from the knee axis to the tip, and grip: the walk depends on it. |
-| Finger tips of the gripper | 2 | making | Toothed jaws of 9.0 x 11.7 x 21.5 mm, solid, with a pocket for the two finger plates and two cross holes of 2 mm; left and right are the same part. | The pocket and the face that touches the object, which sets the gap between the jaws. |
+| Finger tips of the gripper | 2 | making | Jaws of 9.0 x 11.7 x 21.5 mm, solid, with a pocket for the two finger plates; left and right are the same part. Teeth and two cross holes of 2 mm are by the robot model only; the maker's photograph shows a smooth cap. | The pocket and the face that touches the object, which sets the gap between the jaws. |
 | Black plate under the computer, and antenna plate | 1 each | making | Plate of about 94 x 76 mm with two windows and two hole patterns of 86.0 x 58.0 mm; narrow strip with two M2.5 holes 58 mm apart for the antennas. | Both hole patterns, room for the plugs of the control board below, and no metal around the antennas. |
 
 - **Body:** The maker publishes only the surface meshes of its robot model, no drawing of a plate.

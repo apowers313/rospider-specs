@@ -405,7 +405,7 @@ Behind the tower the boards stand in the open space between deck and top plate. 
 
 ### Back wall
 
-The back wall closes the space behind and holds up the rear edge of the top plate. Its foot is bent forward by 90 degrees and lies on the deck. From a height of 77.8 mm the wall leans forward by 18 degrees. Two ears at the top lie level under the top plate. The inside radius of all bends is 0.75 mm. The six slots let air through.
+The back wall closes the space behind and holds up the rear edge of the top plate. Its foot is bent forward by 90 degrees and lies on the deck. The upright part is 84.1 mm wide. Its outer face lies at x = -100.57, 2.0 mm behind the rear edge of the deck, and reaches from z 37.3 to 77.9. The lower corners are cut off at about 45 degrees, because the foot is only 66.5 mm wide. Above z 77.9 the wall leans forward by 18 degrees. Two ears at the top lie level under the top plate. The inside radius of all bends is 0.75 mm. The six slots let air through.
 
 ![Back wall: flat faces and cross-sections with lettered holes](../images/frame-and-legs/back-wall.svg)
 
@@ -444,6 +444,19 @@ The holes `B` take a six-microphone array, the voice device of the Ultimate kit,
 | C | round, 2.3 | 8 | -81.94, +/-23.08; -81.94, +/-7.08; -1.94, +/-23.08; -1.94, +/-7.08 | nothing in the robot model |
 | D | slot, 9.1 wide, 46.3 long, upright in the drawing | 2 | -69.17, 0; -9.51, 0 | does not apply |
 <!-- END GENERATED -->
+
+### Room under the arm
+
+The arm can lean back over the top plate, so what stands on the plate must stay below it. The table gives the free height over the bare plate, whose upper side is at z 94.2:
+
+| Pose of the arm, turntable straight ahead | Free height (mm) | Lowest part over the plate |
+|---|---|---|
+| the pose after a start: servos 20, 21 and 22 at 720, 130 and 150 | 45.6 | first arm box, over the front edge |
+| straight and level to the rear: 875, 500 and 500 | 17.2 | both arm boxes, over the whole length |
+
+A little beyond level the straight arm [meets the plate itself](frame-and-legs.md#move-every-joint-by-hand). The housing of the six-microphone array is 22.8 mm high, so the arm meets it before it is level.
+
+How this is known: worked out from the shapes and joints of the robot model, within about 1 mm; not measured on a robot. The pose after a start is from the [stored motions](../api/stored-motions.md).
 
 ### Two plates that the model lacks
 

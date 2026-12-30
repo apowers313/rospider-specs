@@ -184,18 +184,21 @@ If no pressed nut fits, glue a plain M3 nut to the inside of the sheet and leave
 | arm tower top to its sides | 1.5 + 1.5 | M3 x 8 | nut below |
 | clamp ring to arm tower top | 2.0 + 6.0 of air + 1.5 | M3 x 12 | nut below |
 | turntable discs | 2.0 + 6.0 of air + 1.5 | M3 x 12 | nut below, or pressed nut in the lower disc |
-| saddle to upper leg frame, knee bracket to shin, foot saddle to shin | 1.5 + 1.5 | M3 x 5 | the inner part, tapped M3 from its 2.5 or 2.6 mm |
+| saddle to upper leg frame, knee bracket to shin | 1.5 + 1.5 | M3 x 5 | the inner part, tapped M3 from its 2.5 or 2.6 mm |
+| foot saddle to shin | 1.5 + 1.5 | M3 x 5, head narrower than 5.0 mm | the saddle, tapped M3 from its 2.6 mm |
 | arm to turntable | 1.5 + 2.0 | **M3 x 6** | upper disc, tapped M3 |
 | forks to the arm boxes, through the 3.2 mm holes | 1.5 + 1.5 | M3 x 6 | nut inside the box |
 | arm box covers | 1.5 + 1.0 | M3 x 5 | pressed nut in the cover |
 | gripper plate, two middle screws | 1.5 + 1.5 + 4.0 of the wrist bracket with its boss | M3 x 10 | nut |
 | gripper plate, two outer screws | 1.5 + 1.5 | M3 x 6 | nut |
 
+**Measure the heads of the screws for the foot saddle before you buy them.** The two screws on each side of the saddle are 5.0 mm apart, so wider heads would overlap. The maker's picture of the leg ends shows small black heads with a cross, about 4.3 mm wide by the distance of the screws (inferred). Whether a nut sits inside the saddle on the original is not known.
+
 The two bosses of the wrist bracket are rings of 8.0 mm outside, 3.2 mm inside and 2.0 mm height. They keep the bracket away from the plate. How the maker made them is not known. Two washers of that size under the plate do the same (proposal).
 
 The push rivets of the upper leg covers are drawn in two pieces. A split sleeve of 3.0 mm with a collar of 4.0 mm goes through the metal, and a pin of 1.9 mm with a head of 6.2 mm spreads it. The rivet clamps 3.0 mm of metal. Its head stands 1.2 mm outside, and its end reaches 4 mm inside. So buy one for a hole of 3.2 mm and a grip of 3 mm, with no more than 7 mm below the head.
 
-How this is known: thicknesses, gaps, distances to the edge and the pieces of the rivet measured in the robot model; the glued nut is a proposal and was not tried; the bold screws from the [manual, chapter 1](../overview/references.md#maker-manual-chapter-1) section 1.2.1.
+How this is known: thicknesses, gaps, distances to the edge and the pieces of the rivet measured in the robot model; the glued nut is a proposal and was not tried; the bold screws from the [manual, chapter 1](../overview/references.md#maker-manual-chapter-1) section 1.2.1; the leg ends looked at in the picture on page 20 of the same chapter.
 
 ## Put the turntable together on the bench
 
@@ -274,6 +277,7 @@ The real screws, nuts and pins would replace every proposal on this page. What t
 <summary>Still to be entered on this page</summary>
 
 - TODO(teardown-photo): **Screws into servo housings:** which screws hold a hip servo from below and a saddle on the front side, short or 28 mm long.
+- TODO(teardown-measure): **Screws from sheet to sheet:** the four screws of one foot saddle: thread, length and width of the head, and whether a nut sits inside the saddle.
 - TODO(teardown-photo): **Put the turntable together on the bench:** what holds the bearing in the middle, and whether the lower disc has nuts or threads.
 - TODO(teardown-photo): **Pins of the gripper:** what fills the 2.2 mm between the right gear link and the plate.
 

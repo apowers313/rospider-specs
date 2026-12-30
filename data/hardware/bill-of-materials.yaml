@@ -302,7 +302,7 @@ records:
     group: mechanics
     quantity: "2"
     get_by: making
-    specification: "Toothed jaws of 9.0 x 11.7 x 21.5 mm, solid, with a pocket for the two finger plates and two cross holes of 2 mm; left and right are the same part."
+    specification: "Jaws of 9.0 x 11.7 x 21.5 mm, solid, with a pocket for the two finger plates; left and right are the same part. Teeth and two cross holes of 2 mm are by the robot model only; the maker's photograph shows a smooth cap."
     must_keep: "The pocket and the face that touches the object, which sets the gap between the jaws."
     page: rebuild/frame-arm-parts.md
     note: "The material is not known. A flexible plastic from a 3-D printer will do (a proposal)."

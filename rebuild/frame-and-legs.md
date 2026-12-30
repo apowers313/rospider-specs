@@ -310,7 +310,7 @@ All six legs are alike, so the numbers are for one leg. Look at the second row b
 | cover to upper leg frame | 4 rivets | 3.2 and 3.2 | push rivet |
 | knee bracket to knee servo | 8 | 2.2 and 2.4 on 1.6; two in front on 2.2 | self-tapping: 6 M2 x 4, and 2 M2 x 28 in front far from the shaft (inferred) |
 | knee bracket to shin | 5 | 3.2 on 2.5 | M3 (proposal) |
-| foot saddle to shin | 4 | 3.2 on 2.6 | M3 (proposal) |
+| foot saddle to shin | 4 | 3.2 on 2.6 | M3 (proposal), [heads narrower than 5.0](frame-screws-and-fits.md#screws-from-sheet-to-sheet) |
 
 ### Arm and gripper
 
@@ -448,11 +448,13 @@ Move each joint slowly by hand, without power and without force. If it stops wel
 | hip, left rear | -1.8 | 0.9 | as in front, mirrored |
 | upper leg | -2.1 | 2.1 | upper leg servo and hip bracket |
 | knee | -1.6 | 1.9 | knee bracket or shin and upper leg frame |
-| `joint2` | -2.1 | 1.5 with the microphone array, 2.1 without | arm box and array; fork and shoulder sleeve |
+| `joint2` | -2.1 | 1.5 with the microphone array, 1.68 without | arm box and array, or second arm box and top plate; at -2.1 fork and shoulder sleeve |
 | `joint3` | -2.1 | 2.1 | fork and arm box |
 | `joint4` | -1.9 | 2.2 | the same |
 
 Right legs have the mirrored signs at the hip. The values hold for one joint at a time with all others at zero, without cables, and to about 0.05 rad.
+
+**Do not lean the arm farther back than level, and with the microphone array on the plate no farther than 1.42 rad,** about 840 counts of servo 20. With the array the arm touches its housing at about 1.5 rad, before it is level. Without the microphone array the straight arm meets the rear edge of the top plate at about 1.68 rad. That is 96 degrees from upright, or about 901 counts of servo 20 with the zero of the model. Neither the servo, which accepts 1000, nor the limit of 2.09 rad in the robot model stops it before that. With the arm level, at 1.57 rad or 875 counts, [17 mm remain](frame-body-parts.md#room-under-the-arm). If `joint3` or `joint4` bends the arm down toward the rear, it meets the plate earlier.
 
 **Neighboring legs meet earlier than that,** because at the hips they are only 75 mm apart. The table gives the hip angle at which two legs on one side come within 1 mm of each other, in steps of 0.05 rad. It is the turn toward the neighbor, away from zero:
 
