@@ -142,13 +142,13 @@ A balance plug, a small plug that gives access to each cell, cannot be seen on t
 
 ### Do not start until
 
-You need every line of this list to bring the robot back, or to prove that it is back. **They cannot all be checked off yet.** No tested commands for a backup exist, a safe way to read every servo is not written,
+You need every line of this list to bring the robot back, or to prove that it is back. **They cannot all be checked off yet.** A backup can be made, but none was ever written back, a safe way to read every servo is not written,
 and turning off the start of the programs has not been tried ([operations](../software/operations.md)). So this work comes first, before the robot is opened.
 
 - [ ] Everything under [What to prepare](#what-to-prepare) is on the bench, and you have read [What to do at every layer](#what-to-do-at-every-layer) and
   [The layers and the sessions](#the-layers-and-the-sessions), which says where you may pause.
 - [ ] These procedures are written out and have been tried: [Save the state of the robot](../software/operations.md#save-the-state-of-the-robot), [Choose what starts at power-on](../software/operations.md#choose-what-starts-at-power-on) and [Shut down and switch off](../software/operations.md#shut-down-and-switch-off). You also have a tried way to read every servo that sends no movement and works while the robot's programs are not started.
-- [ ] A complete copy of the computer's storage exists and has been tested by opening it. Keep it private; it is never added to this repository.
+- [ ] A [complete copy of the computer's storage](../software/operations.md#back-up) exists and has been tested by opening it. Keep it private; it is never added to this repository.
 - [ ] The maker's [schematic](../overview/references.md#maker-schematic) and the assembly steps of [Hiwonder's manual, chapter 1](../overview/references.md#maker-manual-chapter-1) section 1.2 are at hand, and the maker's [wiring video](../overview/references.md#maker-assembly-videos) has been watched.
 
 ## What to do at every layer
@@ -496,16 +496,16 @@ Before session B, read the generated list once more: lines may have been added s
 
 ## Open questions
 
-Two gaps concern your safety and the robot's. It is not known whether a joint moves or stiffens at switch-on while the programs are kept from starting, so keep hands clear every time. And there is no tried way to fold
-the robot down before it is switched off, so support the body and the arm each time. The other lines are comparisons and a source still to be entered.
+Two gaps concern your safety and the robot's. About a minute after switch-on, with no program commanding them, all servos of the examined robot [were limp](../api/servo-control.md#holding-force); whether a joint twitches in the first seconds is not known, so keep hands clear every time. And with the maker's programs there is no tried way to fold
+the robot down before it is switched off, so support the body and the arm each time. A [posture in which the examined robot stayed](../rebuild/commissioning-joints.md#a-posture-in-which-the-robot-can-be-switched-off) is known, but another program brought it there. The other lines are comparisons and a source still to be entered.
 
 <details>
 <summary>Still to be entered on this page</summary>
 
 - TODO(part-document): **Do not start until:** watch the maker's three [assembly videos](../overview/references.md#maker-assembly-videos), above all the one about the wiring, and compare each cable's two ends with layer 6.
 - TODO(teardown-measure): **Layer 6:** the maker's manual names M3 x 6 for the top plate and M2.5 for the computer and its standoffs ([list of screws](../hardware/mechanical.md#plates-bearings-and-fasteners)); compare these first, and measure the screws that it does not name.
-- TODO(robot-on): establish a safe way to bring the robot into a folded posture before switching off, so that less has to be supported.
-- TODO(robot-on): with the robot on a stand and its programs kept from starting, find out whether any joint moves or stiffens at switch-on; item 1.8 and layer 10 rely on it.
+- TODO(robot-on): establish a safe way to bring the robot with the maker's programs into the [posture on its belly](../rebuild/commissioning-joints.md#a-posture-in-which-the-robot-can-be-switched-off) before switching off, so that less has to be supported. The positions and the way down are known from another program.
+- TODO(robot-on): with the robot on a stand and its programs kept from starting, find out whether any joint twitches in the first seconds after switch-on; item 1.8 and layer 10 rely on it. About a minute later all servos [were limp](../api/servo-control.md#holding-force).
 - TODO(part-document): enter one public battery-safety document in `data/references.yaml` and link the limits of layer 2 to it.
 
 </details>

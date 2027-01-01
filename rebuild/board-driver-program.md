@@ -18,7 +18,8 @@ without servo control.
 
 This page rests on the maker's code, read completely. The copy on the examined robot and
 [Hiwonder's code](../overview/references.md#maker-code) are the same, byte for byte. No fault described here was provoked on
-the robot, and how fast the examined board answers a servo read is not known.
+the robot. How fast the examined board answers a servo read was measured and is under
+[timing](../api/control-board-serial-protocol.md#timing).
 
 Read first: [control board serial protocol](../api/control-board-serial-protocol.md), which holds the packet layout and the
 checksum. If ROS is new to you, begin with [ROS 2 basics](../api/ros2-basics.md).
@@ -284,7 +285,7 @@ not used. Two of the fields, `target_id` and `enable_torque`, need care on a rea
 <!-- END GENERATED -->
 
 <!-- BEGIN GENERATED hazards id=enable-torque-releases-servo form=short -->
-- HAZARD: Setting `enable_torque` to 1 most likely makes the servo go limp; the name is the wrong way round. ([full text](../api/servo-control.md#holding-force))
+- HAZARD: Setting `enable_torque` to 1 makes the servo go limp; the name is the wrong way round. ([full text](../api/servo-control.md#holding-force))
 <!-- END GENERATED -->
 
 The order of the packets can be seen from outside, so follow these steps:
@@ -510,8 +511,9 @@ The other end of the serial line is on [control board firmware design](control-b
 
 ## Open questions
 
-What remains open is the behavior of the board at the other end, not of this program. The time a board takes to answer a servo read
-decides whether the limit of 0.1 s recommended here is long enough; it is asked for on
+What remains open is the behavior of the board at the other end, not of this program. The examined board answered a servo read within
+4.5 ms, and about 24 ms later when a move of all 24 servos went out just before it ([timing](../api/control-board-serial-protocol.md#timing)). So the limit of 0.1 s
+recommended here should leave room for about four such moves (inferred). A read directly behind three of them is still to be timed; that is asked for on
 [the protocol's page](../api/control-board-serial-protocol.md#open-questions).
 
 <details>

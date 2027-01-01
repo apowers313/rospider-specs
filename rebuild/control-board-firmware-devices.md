@@ -354,7 +354,7 @@ The gaps do not stop you from writing these jobs, but three of them can surprise
 - TODO(robot-on): **Light and buzzer:** with the robot supported and its programs stopped, send the light packet and the buzzer packet of "Check your copy" and time both with a sound and video recording. The light settles whether the examined board reads the times as the library sends them.
 - TODO(robot-on): **Display:** with the robot on, note whether the text on the display stands upright as seen from the front, and at which edge of the glass its cable leaves. Cover lines 1 and 2 in any picture.
 - TODO(robot-on): **Gamepad:** plug the receiver into a Linux computer and save `lsusb -v` and 20 raw reports: at rest, each stick at each end, each direction, each button, and with the gamepad switched off. This settles the places in the report and what byte 20 means.
-- TODO(robot-on): **Motion sensor:** record the control board's line from the moment of power-on for 5 seconds, on battery and on the USB cable alone, ten times each, and count how often no motion report comes.
+- TODO(robot-on): **Motion sensor:** record the control board's line from the moment of power-on for 5 seconds, on battery and on the USB cable alone, ten times each, and count how often no motion report comes and how often nothing comes at all.
 - TODO(robot-on): **Buttons:** with the robot on a stand and its programs stopped, listen on the control board's line while someone clicks K1 once, double-clicks it, and holds it for 3 seconds, and compare events and times with "Check your copy".
 
 </details>

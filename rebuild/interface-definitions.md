@@ -342,11 +342,11 @@ servos and a radio receiver have a place here too, but the robot has none of the
 In `BusServoState` every field is a list, because the same type serves to set a value and to report one. To set, the list holds a switch and then the
 value; in a report it holds the value alone.
 
-Three fields can do harm if you go by their names. The field `enable_torque` most likely does the opposite, and by the code `get_voltage` and `get_torque_state` in
+Three fields can do harm if you go by their names. The field `enable_torque` does the opposite, and by the code `get_voltage` and `get_torque_state` in
 `GetBusServoCmd` end the driver at any value but 0:
 
 <!-- BEGIN GENERATED hazards id=enable-torque-releases-servo form=short -->
-- HAZARD: Setting `enable_torque` to 1 most likely makes the servo go limp; the name is the wrong way round. ([full text](../api/servo-control.md#holding-force))
+- HAZARD: Setting `enable_torque` to 1 makes the servo go limp; the name is the wrong way round. ([full text](../api/servo-control.md#holding-force))
 <!-- END GENERATED -->
 
 <!-- BEGIN GENERATED hazards id=servo-state-request-ends-driver form=short -->
@@ -368,7 +368,7 @@ Three fields can do harm if you go by their names. The field `enable_torque` mos
 | ros_robot_controller_msgs/msg/BusServoState | message | 7 | position_limit | uint16[] | servo counts | Lowest and highest position. |
 | ros_robot_controller_msgs/msg/BusServoState | message | 8 | voltage_limit | uint16[] | mV | Lowest and highest supply voltage. |
 | ros_robot_controller_msgs/msg/BusServoState | message | 9 | max_temperature_limit | uint16[] | degrees Celsius | Highest temperature. |
-| ros_robot_controller_msgs/msg/BusServoState | message | 10 | enable_torque | uint16[] | does not apply | Holding force; most likely the opposite of its name. |
+| ros_robot_controller_msgs/msg/BusServoState | message | 10 | enable_torque | uint16[] | does not apply | Holding force, but the opposite of its name: 1 releases, 0 holds. |
 | ros_robot_controller_msgs/msg/BusServoState | message | 11 | save_offset | uint16[] | does not apply | Keep the offset. |
 | ros_robot_controller_msgs/msg/BusServoState | message | 12 | stop | uint16[] | does not apply | Stop the move under way. |
 | ros_robot_controller_msgs/msg/ButtonState | message | 1 | id | uint8 | does not apply | 1: button K1. 2: button K2. |
@@ -820,7 +820,7 @@ Keep the oddities of the meanings too, because the maker's programs fill and rea
 - `OLEDState` counts the lines of the display from 1.
 - `ApriltagInfo.d` is a distance in half marker widths.
 - `SetPoint` carries a share of the picture and not pixels.
-- `enable_torque` most likely works the opposite way of its name ([holding force](../api/servo-control.md#holding-force)).
+- `enable_torque` works the opposite way of its name ([holding force](../api/servo-control.md#holding-force)).
 
 ### May leave out
 
@@ -834,8 +834,9 @@ sets the fields `repeat` and `default_path`. They exist in `kinematics_msgs/msg/
 So by the code a call ends with an error. In your program, fill only `action_path` when you send `/controller/run_actionset`.
 
 How this is known: the maker's code
-([Hiwonder's code](../overview/references.md#maker-code) topic "src/driver/controller/controller/controller_client.py"), read and not run; what `enable_torque`
-does in the servo is from Hiwonder's firmware file, not tried on the robot.
+([Hiwonder's code](../overview/references.md#maker-code) topic "src/driver/controller/controller/controller_client.py"), read and not run. What the two
+packets behind `enable_torque` do is [measured](../evidence/2026-12-30-servo-holding/README.md); that the field sends them is read from the code, and the ROS message was
+not tried.
 
 **Next:** [third-party software](third-party-software.md), the programs of others that you fetch and build instead of writing. The first program of your own that is built on these types is
 [the board driver](board-driver-program.md).

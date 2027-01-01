@@ -13,8 +13,8 @@ Linux that starts and watches background programs, runs by itself. Walking, the 
 computer's own Ubuntu. The [robot's programs](../api/ros2-nodes.md) and ROS 2, the system that connects them, run one level further in, inside [the container](container.md), a second Linux system
 that a service keeps running. So look up what a service carries before you stop it, because the wrong one costs you the robot's motion or your way in.
 
-This page rests on the service files and the list of services read on the examined robot. What stopping a service does was worked out from its program and was not
-tried, so every "safe to stop" here is inferred.
+This page rests on the service files and the list of services read on the examined robot. What stopping a service does was worked out from its program. The one effect that was
+tried is that a stop of `button_scan.service` frees the control board's port, so every "safe to stop" here is inferred.
 
 One hazard comes with `start_app_node.service`, because starting or restarting it runs a launch file, a list of ROS 2 programs that start together:
 
@@ -95,7 +95,7 @@ How this is known: the services and their settings are measured. That `expand_ro
 ## Commands to inspect and control a service
 
 Once you know what a service carries, these ordinary systemd commands let you look at it and change it. Type them on the computer ([how to log in](network.md#connect-to-the-robot)), not in the container, and put the service's name in
-place of `<unit>`. What the last five do to the maker's services was not tried on the robot.
+place of `<unit>`. What the last five do to the maker's services was not tried on the robot, except [a stop of `button_scan.service`](#three-services-that-do-more-than-their-name-says).
 
 | Task | Command | Effect |
 |---|---|---|
@@ -134,7 +134,7 @@ because the maker's stop script does not end it ([steps](operations.md#free-the-
 
 The buttons depend on the control board as well. Without the board on USB the program behind `button_scan.service` ends at once, systemd starts it again every 5 seconds, and both buttons are dead (inferred).
 
-How this is known: the scripts and unit files on the robot; the restart of the first service from [Hiwonder's manual, chapter 1](../overview/references.md#maker-manual-chapter-1) page 90. The effects were not tried.
+How this is known: the scripts and unit files on the robot; the restart of the first service from [Hiwonder's manual, chapter 1](../overview/references.md#maker-manual-chapter-1) page 90. That the port is free once `button_scan.service` is stopped was [measured on 2026-12-29](../evidence/2026-12-29-makers-system-after-restarts/README.md). The other effects were not tried.
 
 ### Put the network and button services back
 
@@ -193,20 +193,21 @@ and [NVIDIA's packages of R32.7.6](../overview/references.md#nvidia-l4t-r3276-pa
 ### Failures that are normal
 
 If you look for failed services after a start, you will find some that you can ignore. `nv-l4t-bootloader-config.service` failed on the examined robot, and nobody noticed anything missing because of it. It is meant for a computer module that keeps its start-up code in a separate flash chip,
-and this module has built-in memory instead; that is the likely cause (inferred).
+and this module has built-in memory instead; that is the likely cause (inferred). Two readings fit it. The settings name `/dev/mtdblock0` as the chip's device file, and the maker's system has no such file. And [another system](../hardware/computer-under-another-system.md#switch-off-the-search-for-a-start-up-chip) that looked for the chip got no answer.
 
 Six services left over from another robot of the maker cannot run here either (inferred). They are under [services left over and not used](#services-left-over-and-not-used).
 
-How this is known: the failure was measured on 2026-12-29, but its messages were not read.
+How this is known: the failure was measured on 2026-12-29, but its messages were not read. The missing device file was measured on the same day, and the search by another system from 2026-12-29 to 2026-12-31 ([reading](../evidence/2026-12-29-computer-qspi-controller/README.md)).
 
 ## What survives a restart
 
 What you enable or disable stays so after a restart of the computer. What you only stop or start does not. Two things can undo your choice. An update of `nvidia-l4t-init` enables `nvgetty.service` again, and `install.sh` enables
 the four network and button services.
 
-Of the maker's services only the Wi-Fi program keeps a log file of its own on the computer. Whether the system journal is kept over a restart is not known. But Ubuntu's own `rsyslog.service` runs beside it, and by its stock settings it writes the system's messages to `/var/log/syslog`, which stays on the card (inferred). Copy messages that you need all the same, because Ubuntu deletes old ones after some days.
+Of the maker's services only the Wi-Fi program keeps a log file of its own on the computer. The system journal is not kept over a restart: afterwards `sudo journalctl --list-boots` listed the running start and no other. So to read what happened before a restart, do not look in the journal but in two text files, which stay on the card. Ubuntu's own `rsyslog.service` writes the system's messages to `/var/log/syslog` and the kernel's to
+`/var/log/kern.log`, and after a restart both still held messages from before it. Times in them are Hong Kong time. Copy messages that you need all the same, because Ubuntu deletes old ones after some days. The kernel itself can tell [why the computer last restarted](operating-system.md#why-the-computer-last-restarted), and after a restart by software also the last messages from before it.
 
-How this is known: the first two sentences are how systemd works. That `rsyslog.service` is enabled and runs was measured on 2026-12-29; its settings were not read. The log files were measured, and the two exceptions are read from the package and the script.
+How this is known: the first two sentences are how systemd works. That `rsyslog.service` is enabled and runs was measured on 2026-12-29; its settings were not read. The [journal and the two text files](../evidence/2026-12-29-makers-system-after-restarts/README.md) were read that day after restarts that a watchdog had forced. The log files were measured, and the two exceptions are read from the package and the script.
 
 ## Reference
 
@@ -230,7 +231,7 @@ Open the first list to see what systemd runs, and when it runs it again; open th
 | expand_rootfs.service | /home/ubuntu/software/.expand_rootfs.sh | NetworkManager.service, time-sync.target | first-boot-only (inferred) | none set (systemd's default is no restart) | nowhere: the unit throws away what its program prints |
 
 - **start_app_node.service:** To bring the robot's programs back after the stop script, Hiwonder's manual uses sudo systemctl restart start_app_node.service (chapter 1, page 90). HAZARD: the legs and the arm then move to the start pose, as after switching the robot on; put it on the floor or on a support first. The restart also starts Docker again, so every terminal that is open in the container ends (inferred from the start script). The manual also gives sudo systemctl stop start_app_node.service as a second way to stop the programs. Another source says: Hiwonder's public code has a unit of the same name (src/bringup/scripts/start_app_node.service) that starts the launch file directly and restarts it always. It is made for a robot without a container, so do not use it on this one.
-- **button_scan.service:** The program also opens the control board's serial port, to sound the buzzer, and keeps it open beside the robot's driver. A program of your own that needs the port alone must stop this service too. Without the control board on USB the program ends at once and is started again every 5 s, and both buttons are dead (inferred from its code).
+- **button_scan.service:** The program also opens the control board's serial port, to sound the buzzer, and keeps it open beside the robot's driver. A program of your own that needs the port alone must stop this service too. On 2026-12-29 no program held the port any more after the maker's stop script and a stop of this service, tried twice with the servos without power. Without the control board on USB the program ends at once and is started again every 5 s, and both buttons are dead (inferred from its code).
 - **expand_rootfs.service:** Hiwonder's public code has a unit of the same name that points at a script in the ROS 2 workspace instead.
 <!-- END GENERATED -->
 
@@ -287,7 +288,7 @@ Open the first list to decide about one service; the second leads to the page th
 - **docker.service:** The maker's start script restarts it at every power-on, so the container starts twice.
 - **jtop.service:** Installed with the Python package jetson-stats, not by NVIDIA.
 - **nvgetty.service:** Leave it disabled: the lidar is connected to a serial port of the computer, ttyTHS1. NVIDIA's script opens exactly that port on this processor, at 115200 baud, and NVIDIA's own image has the service enabled, so switch it off after a fresh installation, and again whenever the package nvidia-l4t-init was updated, because the package carries the link that enables it. The unit's description names another port, ttyTHS0, which this computer does not have.
-- **nv-l4t-bootloader-config.service:** It failed on 2026-12-29. Its description is about a flash chip of type QSPI. The settings file /etc/nv_boot_control.conf names the set-up for a module with such a chip and a memory card (jetson-nano-qspi-sd), while this module has built-in memory. By NVIDIA's script the service then asks that chip for the version of its start-up code and ends with an error when it gets none; so this is the likely cause, though the messages of the failure were not read.
+- **nv-l4t-bootloader-config.service:** It failed on 2026-12-29. Its description is about a flash chip of type QSPI. The settings file /etc/nv_boot_control.conf names the set-up for a module with such a chip and a memory card (jetson-nano-qspi-sd), while this module has built-in memory. By NVIDIA's script the service then asks that chip for the version of its start-up code and ends with an error when it gets none; so this is the likely cause, though the messages of the failure were not read. It fits that the device file the settings name for the chip, /dev/mtdblock0, does not exist under the maker's system, and that another system got no answer when it looked for the chip.
 - **ModemManager.service:** One of the maker's device rules is meant to keep it away from the control board's serial port.
 - **systemd-timesyncd.service:** At each start the clock is wrong until the network is up. On 2026-12-29 it jumped forward by 2 hours and 27 minutes between 20 and 40 seconds after the kernel started, so times in log files before and after the jump do not fit together. The package ntp is also installed; its service is enabled and was not running.
 - **apt-daily.timer:** The run after a start comes from a settings file of NVIDIA's package nvidia-l4t-configs (/etc/systemd/system/apt-daily.timer.d/override.conf); apt-daily-upgrade.timer has the same.
@@ -367,8 +368,9 @@ _No value in the records entered so far is marked unknown._
 <details>
 <summary>Still to be entered on this page</summary>
 
-- TODO(robot-on): **What survives a restart:** say whether the system journal is kept over a restart and how large it may grow (`journalctl --list-boots`, `journalctl --disk-usage`).
-- TODO(robot-on): stop each of the maker's services, one at a time, with the robot's body on a stand, its feet clear of the floor and the arm supported, and record what stops working and whether a joint goes limp.
+- TODO(robot-on): **Failures that are normal:** read why the service failed (`systemctl status nv-l4t-bootloader-config.service` and `journalctl -b -u nv-l4t-bootloader-config.service`, as administrator) and enter its message.
+- TODO(robot-on): **What survives a restart:** say how large the system journal may grow (`journalctl --disk-usage`).
+- TODO(robot-on): stop each of the maker's services, one at a time (of `button_scan.service` only the release of the port was tried), with the robot's body on a stand, its feet clear of the floor and the arm supported, and record what stops working and whether a joint goes limp.
 
 </details>
 

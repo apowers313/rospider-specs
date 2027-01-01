@@ -16,10 +16,10 @@ The control board passes its readings to the computer, where three programs conv
 Remember one consequence: the raw turning rate is not zero when the robot stands still. The robot measures that error anew at each start of its programs, so
 keep it still then. And check that the sensor sends at all, because no program reports when it is silent.
 
-This page rests on readings of the examined robot at rest and in three walks, and on the firmware file that the maker publishes for the control board.
+This page rests on readings of the examined robot at rest, in three walks and in later tilts and turns, and on the firmware file that the maker publishes for the control board.
 The examined board probably runs another version of it (inferred;
-[comparison](../software/control-board-firmware.md#the-published-file-and-the-examined-board)). Nobody has yet tilted or turned the examined robot by a
-known angle to test the axes and the scale.
+[comparison](../software/control-board-firmware.md#the-published-file-and-the-examined-board)). The axes and the scale were compared with
+ordered tilts and with the lidar, not with an angle measured by a tool.
 
 The drawing shows the way of a reading from the chip to a program. Watch where readings are dropped, and where the offset, the error that the chip shows at rest, is taken out.
 
@@ -92,8 +92,8 @@ ros2 topic hz /ros_robot_controller/imu_raw
 
 You should see about 45 messages a second at rest, and 36 to 39 while the robot walks. Stop it with Ctrl+C.
 
-If nothing comes, look at `/ros_robot_controller/battery` in the same way. If the battery messages go on, only the sensor is silent, as in
-[known limits](#the-motion-sensor-sent-nothing-while-the-board-ran-from-the-usb-cable). If they are missing too, the board driver may have
+If nothing comes, look at `/ros_robot_controller/battery` in the same way. If the battery messages go on, only the sensor is silent. Then support the robot and start it from the battery, as in
+[known limits](#the-motion-sensor-sent-nothing-while-the-board-ran-from-the-usb-cable). If they are missing too, see whether the power switch is on, because on USB power alone the board [can send nothing at all](power.md#with-the-power-switch-off-the-control-board-can-send-nothing-at-all). With the switch on, the board driver may have
 [stopped receiving](../api/control-board-serial-protocol.md#reports-from-the-control-board-can-end-for-good-after-five-quiet-seconds).
 
 For your own program, start from `/imu`, which holds the corrected readings and an orientation. The message and its fields are on [sensor interfaces](../api/sensor-interfaces.md#imu).
@@ -119,47 +119,79 @@ So a body leaning to its nose or tail shows in the sensor's y acceleration, not 
 The frame `imu_link`, whose name stands in every message, tells it how: the maker's robot model turns it by -90 degrees about z against the body's frame `base_link`.
 A program that uses [frames](../api/sensor-interfaces.md#coordinate-frames) gets the direction right by that.
 
+The signs follow the right-hand rule: with the thumb of your right hand along an axis, the fingers curl the way of a positive turning rate. The examined robot showed them when it tilted its body with its own legs and turned.
+Use the table to test a program of your own, or a board that you have mounted again:
+
+| Movement | Turning rate while it moves | Acceleration afterwards |
+|---|---|---|
+| nose up | x positive | y grows |
+| nose down | x negative | y falls |
+| right side down | y positive | x falls |
+| turn to the left, seen from above | z positive | no change |
+
+The acceleration grows on the side that goes up, because a sensor at rest shows the push of the ground and not the pull of gravity. The sizes agreed too: ordered tilts of 6.6, 6.8 and 7.9 degrees came out as 6.0, 6.6 and 7.5 by the acceleration.
+
 The robot model also gives the sensor a place, 4.8, 11.2, -5.7 mm from the origin of the body. Do not rely on it, because the shape drawn there was moved by hand. The true place has
 not been measured.
 
 How this is known: three of the maker's sources agree on the axes, namely the robot model, the arrows printed on the control board (photograph in the
 [manual](../overview/references.md#maker-manual-chapter-1) page 32) and the drawing in the calibration lesson
 ([chapter 2](../overview/references.md#maker-manual-chapter-2) page 64). A [student team](../overview/references.md#cosmo0511-rospider-measurements) found the same by tilting its own
-ROSpider. On the examined robot, standing level, z read +1 g, which confirms up; the other two have not been tried.
+ROSpider. On the examined robot all three axes and the signs in the second table were measured on 2026-12-31 ([tilts and turns](../evidence/2026-12-31-motion-sensor-tilts-and-turns/README.md)). It stood on carpet on its battery, and [another program
+than the maker's](../overview/as-examined.md#readings-under-another-system) gave the orders. Why the acceleration grows on the upper side is general physics.
 
 ## How far to trust the numbers
 
 With the axes clear, the next question is how good the numbers are. The raw readings of the examined robot were steady but not centered: at rest they barely changed, yet the turning rate stood several degrees per second
-off zero. The table shows both, and what walking adds. "Spread" and "shaking" are standard deviations, a measure of how far single readings lie from their average.
+off zero. The table shows both, and how fast the robot turned. It was first measured on 2026-12-28, and again on 2026-12-30 and 2026-12-31; the [reference](#reference) holds more rows and the conditions of each. "Spread", and "shaking" there, are standard deviations, a measure of how far single readings lie from their average.
 Compare your own robot with it, but expect another offset, because the offset belongs to the single chip.
 
-<!-- BEGIN GENERATED table file=data/hardware/sensor-specifications.yaml columns=quantity,measured_value,unit where=page:hardware/imu.md,kind:measured notes=no -->
+<!-- BEGIN GENERATED table file=data/hardware/sensor-specifications.yaml columns=quantity,measured_value,unit where=page:hardware/imu.md,kind:measured,open_table:shown notes=no -->
 | Quantity | Measured | Unit |
 |---|---|---|
-| Offset of the turning rate, x, y, z | -5.15, 3.26, -0.33 | degrees per second |
+| Offset of the turning rate, 2026-12-28, x, y, z | -5.15, 3.26, -0.33 | degrees per second |
+| Offset of the turning rate, 2026-12-30 and 2026-12-31, x, y, z | -5.05 to -4.73, 3.22 to 3.62, -0.41 to -0.36 | degrees per second |
+| Drift of a heading made by adding up the turning rate about z, robot lying still | 0.05 to 1.2, half of the rests below 0.5 | degrees per minute |
+| Time from one motion packet of the control board to the next, middle and longest | 8.8 and 14.5 | ms |
 | Spread of the turning rate at rest, x, y, z | 0.045, 0.046, 0.044 | degrees per second |
-| Acceleration at rest, x, y, z | -0.011, 0.057, 1.001 | g |
-| Spread of the acceleration at rest, x, y, z | 0.0002, 0.0002, 0.0002 | g |
-| Smallest step, turning rate and acceleration | 1/512 degrees per second and 1/8192 g | does not apply |
-| Fastest turning seen while walking, x, y, z | 22.0, 22.8, 44.9 | degrees per second |
-| Shaking of the turning rate while walking, x, y, z | 0.048 to 0.051, 0.059 to 0.061, 0.081 to 0.084 | rad/s |
-| Shaking of the acceleration while walking, x, y, z | 0.05 to 0.06, 0.27 to 0.29, 0.10 | m/s2 |
+| Fastest turning while walking, 2026-12-28, x, y, z | 22.0, 22.8, 44.9 | degrees per second |
+| Fastest turning by its own legs, 2026-12-30 and 2026-12-31, x, y, z | 33.0, 23.0, 45.2 | degrees per second |
+| Fastest turning while a person picked the robot up and moved it, x, y, z | 56.1, 44.8, 59.2 | degrees per second |
 <!-- END GENERATED -->
 
 The first row matters most. Somebody who adds up the raw x rate of this robot sees a turn of about 5 degrees every second while it stands still. `/imu_corrected` and
 `/imu` have that offset taken out, but only as it was at the start. The chip's offset also changes with temperature, and how much it does so on the robot has not been measured.
 
-The heading in `/imu` drifts all the same and starts at an arbitrary direction, because there is no compass in the robot to hold it. Tilt has a fixed reference, the direction
+So how long is an offset good for? Not from one day to the next: from 2026-12-28 to 2026-12-31 each of x and y moved by about 0.4 degrees per second, and z by less than 0.1. Within one run it can move too. After one start all three stayed within about 0.03 for the
+first 19 minutes, but y fell by 0.16 between 35 and 38 minutes. After another, the offset of y fell by 0.33 between 17 and 34 minutes after the start. The cause is not known, because the board's temperature was not recorded. Therefore never store an offset in a file. Take it at each start, and
+in a program of your own take it again whenever the robot rests.
+
+The heading in `/imu` drifts all the same and starts at an arbitrary direction, because there is no compass in the robot to hold it. How fast shows a calculation with the raw readings of the examined robot while it lay still. The average of 100
+readings, as many as `/imu_calib` takes, was subtracted, and the rest was added up. In most rests of a minute the heading moved by less than 0.6 degrees, and at most by 1.2, to either side. The offset taken from so few readings is itself off by up to 0.02 degrees per second, so average over some
+ten seconds or more if you can. For a walk of minutes, correct the heading with the lidar.
+
+Tilt has a fixed reference, the direction
 "down" from the acceleration. But the acceleration at rest holds both the chip's offset and any tilt of the robot. The two were not separated, so do not read the small x and y values
-in the table as errors of the chip.
+of the acceleration at rest, given in the [reference](#reference), as errors of the chip. They changed with place and stance: taken as an angle, readings at rest lay 1.1 to 3.3 degrees from upright. To take out the slope of the ground,
+turn the robot by 180 degrees on the same spot in the same stance and average the two readings (not tried on the robot). What is left is still the chip's offset together with any tilt of the body on its legs and of the board in the body.
 
 While the robot walks, the turning rate shakes about 60 to 110 times as much as at rest. So judge the chip only by readings taken at rest.
 
-Whether the scale is right has not been tested. The data sheet's table gives a typical error of 1.5 percent for the turning rate, so a turn of 90 degrees can come out about 1.4 degrees too large or too small.
+Walking does not bring the sensor to its limit of 64 degrees per second, but a hand nearly does. In about 54 minutes of later recordings the legs turned the body at up to 33 degrees per second about x, 23 about y and 45 about z.
+When a person once picked the robot up and moved it, the rates rose to 56 about x and 59 about z. A quicker grip can go past the limit, and then the added turn comes out too small. So you can add up the turning rate over a walk,
+but after somebody has lifted or knocked the robot, take the heading anew, for example from the lidar.
+
+About the vertical axis the scale is right to about 2 percent. In the four larger turns that were compared, 69 to 195 degrees to either side and not faster than 24 degrees per second, the added turning rate differed from the turn that the lidar showed by 0.1 to 2.7 degrees. Faster turns were not compared. The difference fits the data sheet, whose table
+gives a typical error of 1.5 percent, or about 1.4 degrees in a turn of 90. So you can measure a turn with z alone if you take the offset out first. For x and y only the small tilts [above](#mounting-and-axes) were compared.
+
+The readings come evenly. On the battery the board sent 113.9 packets a second, one every 8.8 ms, and no pause was longer than 14.5 ms, not even while the robot walked and its servos were read over the same line. A program that reads the board itself can therefore
+take a silence of some tens of milliseconds as a sign that it reads too late or that something is wrong. On the topic the gaps are longer, because the board driver drops more than half.
 
 How this is known: measured on 2026-12-28, straight from the control board at rest and from the recordings of three walks; conditions and evidence are in the
-[reference](#reference). The comparison of walking with rest is calculated from the table. The change with temperature and the error of the scale are from the
-[QMI8658A data sheet](../overview/references.md#qst-qmi8658a-data-sheet) table 9. That the heading drifts is inferred.
+[reference](#reference). The comparison of walking with rest is calculated from the values there. The change with temperature and the error of the scale are from the
+[QMI8658A data sheet](../overview/references.md#qst-qmi8658a-data-sheet) table 9. That the heading in `/imu` drifts is inferred.
+The later [offsets and drifts](../evidence/2026-12-30-motion-sensor-at-rest/README.md), [packet times](../evidence/2026-12-30-motion-sensor-rate/README.md), [turns](../evidence/2026-12-31-motion-sensor-tilts-and-turns/README.md) and [fastest turns](../evidence/2026-12-31-motion-sensor-fastest-turning/README.md) were measured on 2026-12-30 and
+2026-12-31 on the battery, while another system and another program than the maker's ran and walked the robot with a gait of its own. The maker's filter and the topic `/imu` were not running then. That a person picked the robot up was reported by its owner.
 
 ## What is fixed and what you can change
 
@@ -260,35 +292,35 @@ How this is known: the maker's manual, and the source of the package `imu_calib`
 
 ## Known limits
 
-The worst limit is silence: the sensor sent nothing in one reading of the examined robot, and then tilt and heading are missing too. The other two concern the numbers themselves.
+The worst limit is silence: the sensor sent nothing in one reading of the examined robot on USB power, and then tilt and heading are missing too. On the battery it sent again the next day, so the sensor was not broken. The other two concern the numbers themselves.
 
 <!-- BEGIN GENERATED problems page=hardware/imu.md -->
 ### The motion sensor sent nothing while the board ran from the USB cable
 
 - **Affects:** `/ros_robot_controller/imu_raw` and everything made from it
-- **What you see:** On 2026-12-29, with the control board fed only by the USB cable, no motion message came in 8 seconds while battery and gamepad messages did. On 2026-12-28, on battery, the sensor worked. Without it `/imu` and `/odom` are silent too.
+- **What you see:** On 2026-12-29, with the control board fed only by the USB cable, no motion message came in 8 seconds while battery and gamepad messages did. On battery the sensor worked, both on 2026-12-28 and again from 2026-12-30 on. Without it `/imu` and `/odom` are silent too.
 - **Why:** The firmware may have failed to set up the sensor at the start. (inferred)
-- **What to do:** Check that `/ros_robot_controller/imu_raw` sends before you rely on it. Whether a restart of the board (button RST, robot supported) brings it back has not been tried.
+- **What to do:** Check that `/ros_robot_controller/imu_raw` sends before you rely on it. If it does not, support the robot, switch it on and start it from the battery; the examined sensor sent again after such a start. Whether the button RST brings it back has not been tried.
 - **Known by:** measured
-- **Evidence:** [evidence/2026-12-29-computer-and-container/ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json) topics /ros_robot_controller/imu_raw, /imu, /odom, /ros_robot_controller/battery; pending: reading of 2026-12-28, control-board.json, packets per second
+- **Evidence:** [evidence/2026-12-29-computer-and-container/ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json) topics /ros_robot_controller/imu_raw, /imu, /odom, /ros_robot_controller/battery; pending: reading of 2026-12-28, control-board.json, packets per second; [evidence/2026-12-30-motion-sensor-at-rest/after-two-starts.txt](../evidence/2026-12-30-motion-sensor-at-rest/after-two-starts.txt); [evidence/2026-12-30-motion-sensor-rate/packets.csv](../evidence/2026-12-30-motion-sensor-rate/packets.csv)
 
 ### The raw turning rate is not zero at rest
 
 - **Affects:** `/ros_robot_controller/imu_raw`
 - **What you see:** With the robot at rest the raw values showed turning rates of about -5.2, 3.3 and -0.3 degrees per second.
 - **Why:** The control board sends the values of the sensor without correction. (inferred)
-- **What to do:** Use `/imu_corrected` or `/imu`, or subtract the mean of a few seconds at rest.
+- **What to do:** Use `/imu_corrected` or `/imu`, or subtract the mean of a few seconds at rest. Take that mean anew at every start and whenever the robot rests, because the offset moves by up to 0.4 degrees per second.
 - **Known by:** measured
-- **Evidence:** pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest
+- **Evidence:** pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest; [evidence/2026-12-30-motion-sensor-at-rest/rest-10-seconds.csv](../evidence/2026-12-30-motion-sensor-at-rest/rest-10-seconds.csv)
 
 ### Turns faster than 64 degrees per second are cut off
 
 - **Affects:** motion sensor
 - **What you see:** When the robot is turned by hand, falls or is bumped, the turning rate can stop at 64 degrees per second.
 - **Why:** The published firmware sets the sensor to a range of 64 degrees per second either way.
-- **What to do:** Do not add up turning rates over a quick turn. In the three recorded walks the largest rate was about 45 degrees per second.
+- **What to do:** Do not add up turning rates over a quick turn. Walking stays below the limit: the largest rate recorded in it was about 45 degrees per second. After the robot was picked up or knocked, take the heading anew, for example from the lidar.
 - **Known by:** Hiwonder's firmware file
-- **Evidence:** [maker-control-board-firmware](../overview/references.md#maker-control-board-firmware) address 0x0800FAB8; pending: reading of 2026-12-28, the recordings of the three walks, topic /ros_robot_controller/imu_raw
+- **Evidence:** [maker-control-board-firmware](../overview/references.md#maker-control-board-firmware) address 0x0800FAB8; pending: reading of 2026-12-28, the recordings of the three walks, topic /ros_robot_controller/imu_raw; [evidence/2026-12-31-motion-sensor-fastest-turning/largest.csv](../evidence/2026-12-31-motion-sensor-fastest-turning/largest.csv)
 <!-- END GENERATED -->
 
 The robot's odometry topic, its estimate of how far it has moved, rests on the IMU alone and does not follow the walking; see
@@ -339,7 +371,7 @@ QMI8658A can do, not how this robot sets it up: of the ranges and rates in it, t
 |---|---|---|---|---|---|
 | IMU (inertial sensor) | control-board | control-board-imu | [QMI8658A data sheet](https://www.qstcorp.com/upload/pdf/202512/13-52-25%20QMI8658A%20Datasheet%20Rev%20D.pdf) ([entry](../overview/references.md#qst-qmi8658a-data-sheet)); [Hiwonder's manual, chapter 2](https://wiki.hiwonder.com/projects/ROSpider/en/jetson-nano-version/docs/2_Motion_Control_Course.html) ([entry](../overview/references.md#maker-manual-chapter-2)); [Hiwonder's firmware file](https://drive.google.com/drive/folders/1x2RcuUkIEQYc_9_RidU_1wyH5PczCoSn#ROSpiderControllerM4.hex) ([entry](../overview/references.md#maker-control-board-firmware)); [SensorLib](https://github.com/lewisxhe/SensorLib/tree/v0.2.1) ([entry](../overview/references.md#lewisxhe-sensorlib-source)); [Second team's measurements](https://github.com/cosmo0511/hiwonder-rospider/blob/main/tasks/obstacle_rl/real/MEASURE.md) ([entry](../overview/references.md#cosmo0511-rospider-measurements)) | off the shelf | measured |
 
-- **IMU (inertial sensor):** The sensor's x axis points to the robot's right side, its y axis to the front and its z axis up, so its axes are not those of the body. The maker's robot model, the drawing in its manual and the arrows printed on the board agree, and a student team found the same by tilting its own ROSpider. It has not been tried on the examined robot.
+- **IMU (inertial sensor):** The sensor's x axis points to the robot's right side, its y axis to the front and its z axis up, so its axes are not those of the body. The maker's robot model, the drawing in its manual and the arrows printed on the board agree, and a student team found the same by tilting its own ROSpider. The examined robot agrees: on 2026-12-31 it tilted its body with its own legs by 6 to 8 degrees and turned, on its battery, with another program than the maker's in command, and all three axes and their signs came out so.
 - _This list is not complete yet; a missing row does not mean the robot lacks it._
 <!-- END GENERATED -->
 
@@ -376,10 +408,10 @@ QMI8658A can do, not how this robot sets it up: of the ranges and rates in it, t
 <!-- BEGIN GENERATED table file=data/hardware/sensor-streams.yaml columns=stream,read_through,size,format,unit,rate_hz,known_by where=page:hardware/imu.md -->
 | Stream | Read through | Size | Format | Unit | Rate at the sensor (Hz) | Known by |
 |---|---|---|---|---|---|---|
-| Acceleration, x, y, z | `/ros_robot_controller/imu_raw` | 3 values | sensor_msgs/msg/Imu, field linear_acceleration: 64-bit floating point; 32-bit in the board's packet | m/s2 | 114 (measured) | measured |
-| Turning rate, x, y, z | `/ros_robot_controller/imu_raw` | 3 values | sensor_msgs/msg/Imu, field angular_velocity: 64-bit floating point; 32-bit in the board's packet | rad/s | 114 (measured) | measured |
+| Acceleration, x, y, z | `/ros_robot_controller/imu_raw` | 3 values | sensor_msgs/msg/Imu, field linear_acceleration: 64-bit floating point; 32-bit in the board's packet | m/s2 | 113.9 (measured) | measured |
+| Turning rate, x, y, z | `/ros_robot_controller/imu_raw` | 3 values | sensor_msgs/msg/Imu, field angular_velocity: 64-bit floating point; 32-bit in the board's packet | rad/s | 113.9 (measured) | measured |
 
-- **Acceleration, x, y, z:** The control board sends both kinds in one packet, about 114 times a second. The topic passes on only about 45 a second at rest and 36 to 39 in the recordings with walking, because the program that reads the board looks once in 20 milliseconds or more and drops what came in between; what it takes is the first packet since its last look, not the newest. The board's own unit is g. With the control board on USB power only, on 2026-12-29, no IMU reading arrived at all. The cause is not known. By its firmware file the board sets the chip up once, when it starts, and neither checks the result nor tries again.
+- **Acceleration, x, y, z:** The control board sends both kinds in one packet, about 114 times a second and evenly (counted on the battery on 2026-12-30 over up to 370 seconds, with another program than the maker's at the serial port). The topic passes on only about 45 a second at rest and 36 to 39 in the recordings with walking, because the program that reads the board looks once in 20 milliseconds or more and drops what came in between; what it takes is the first packet since its last look, not the newest. The board's own unit is g. With the control board on USB power only, on 2026-12-29, no IMU reading arrived at all; on 2026-12-30, on the battery again, they came as before. The cause is not known. By its firmware file the board sets the chip up once, when it starts, and neither checks the result nor tries again.
 - **Turning rate, x, y, z:** Same packet and same topic as the acceleration. The board's own unit is degrees per second. The chip's offset is still in these values; it is taken out in `/imu_corrected`.
 - _This list is not complete yet; a missing row does not mean the robot lacks it._
 <!-- END GENERATED -->
@@ -399,24 +431,38 @@ QMI8658A can do, not how this robot sets it up: of the ranges and rates in it, t
 </details>
 
 <details>
-<summary>Measurements on the examined robot with conditions and evidence (8 rows)</summary>
+<summary>Measurements on the examined robot with conditions and evidence (15 rows)</summary>
 
 <!-- BEGIN GENERATED table file=data/hardware/sensor-specifications.yaml columns=quantity,measured_value,unit,conditions,known_by,evidence where=page:hardware/imu.md,kind:measured -->
 | Quantity | Measured | Unit | Conditions | Known by | Evidence |
 |---|---|---|---|---|---|
-| Offset of the turning rate, x, y, z | -5.15, 3.26, -0.33 | degrees per second | At rest, robot's programs stopped, 3.5 seconds (401 readings) on 2026-12-28, straight from the control board | measured | pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest |
+| Offset of the turning rate, 2026-12-28, x, y, z | -5.15, 3.26, -0.33 | degrees per second | At rest, robot's programs stopped, 3.5 seconds (401 readings) on 2026-12-28, straight from the control board | measured | pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest |
+| Offset of the turning rate, 2026-12-30 and 2026-12-31, x, y, z | -5.05 to -4.73, 3.22 to 3.62, -0.41 to -0.36 | degrees per second | At rest on the battery after three starts on 2026-12-30 and 2026-12-31, averages of 10 to 60 seconds, straight from the control board; another system than the maker's ran on the computer | measured | [evidence/2026-12-30-motion-sensor-at-rest/rest-10-seconds.csv](../evidence/2026-12-30-motion-sensor-at-rest/rest-10-seconds.csv); [evidence/2026-12-30-motion-sensor-rate/offset-by-minute.csv](../evidence/2026-12-30-motion-sensor-rate/offset-by-minute.csv) |
+| Drift of a heading made by adding up the turning rate about z, robot lying still | 0.05 to 1.2, half of the rests below 0.5 | degrees per minute | 17 rests of 51 to 60 seconds on 2026-12-30 and 2026-12-31, servos released, on the battery; the average of the first 100 packets was taken as the offset; another system than the maker's ran on the computer | measured | [evidence/2026-12-30-motion-sensor-at-rest/heading-at-rest.csv](../evidence/2026-12-30-motion-sensor-at-rest/heading-at-rest.csv) |
+| Turn about z, added up from the turning rate, against the same turn by the lidar | 77.6 against 77.5, -192.1 against -194.8, 69.2 against 69.7, -91.3 against -91.4 | degrees | The four walks of 2026-12-31 with a turn of more than 60 degrees that were compared with the lidar, on tiles and on carpet, on the battery, not faster than 24 degrees per second; plus is to the left; offset at rest taken out; another system than the maker's ran on the computer | measured | [evidence/2026-12-31-motion-sensor-tilts-and-turns/turns.csv](../evidence/2026-12-31-motion-sensor-tilts-and-turns/turns.csv) |
+| Time from one motion packet of the control board to the next, middle and longest | 8.8 and 14.5 | ms | 371748 packets on 2026-12-30 and 2026-12-31 on the battery, while the robot lay, stood and walked and its servos were read and commanded over the same line; times of arrival at the computer; another system than the maker's ran on the computer | measured | [evidence/2026-12-30-motion-sensor-rate/pauses-by-activity.csv](../evidence/2026-12-30-motion-sensor-rate/pauses-by-activity.csv); [evidence/2026-12-30-motion-sensor-rate/packets.csv](../evidence/2026-12-30-motion-sensor-rate/packets.csv) |
 | Spread of the turning rate at rest, x, y, z | 0.045, 0.046, 0.044 | degrees per second | At rest, robot's programs stopped, 3.5 seconds (401 readings) on 2026-12-28, straight from the control board; standard deviation | measured | pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest |
-| Acceleration at rest, x, y, z | -0.011, 0.057, 1.001 | g | At rest, robot's programs stopped, 3.5 seconds (401 readings) on 2026-12-28, straight from the control board | measured | pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest |
+| Acceleration at rest, 2026-12-28, x, y, z | -0.011, 0.057, 1.001 | g | At rest, robot's programs stopped, 3.5 seconds (401 readings) on 2026-12-28, straight from the control board | measured | pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest |
+| Acceleration at rest, 2026-12-30 and 2026-12-31, x, y, z | -0.044 to 0.016, 0.018 to 0.048, 1.002 to 1.005 | g | At rest on the battery on 2026-12-30 and 2026-12-31, lying or standing in ordinary stances on a box, on tiles and on carpet, averages of 10 to 60 seconds; another system than the maker's ran on the computer | measured | [evidence/2026-12-30-motion-sensor-at-rest/rest-10-seconds.csv](../evidence/2026-12-30-motion-sensor-at-rest/rest-10-seconds.csv); [evidence/2026-12-30-motion-sensor-rate/offset-by-minute.csv](../evidence/2026-12-30-motion-sensor-rate/offset-by-minute.csv); [evidence/2026-12-30-motion-sensor-at-rest/after-two-starts.txt](../evidence/2026-12-30-motion-sensor-at-rest/after-two-starts.txt) |
 | Spread of the acceleration at rest, x, y, z | 0.0002, 0.0002, 0.0002 | g | At rest, robot's programs stopped, 3.5 seconds (401 readings) on 2026-12-28, straight from the control board; standard deviation | measured | pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest |
 | Smallest step, turning rate and acceleration | 1/512 degrees per second and 1/8192 g | does not apply | All 16734 raw readings of three walks on 2026-12-28 are whole multiples of these steps | measured | pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /ros_robot_controller/imu_raw |
-| Fastest turning seen while walking, x, y, z | 22.0, 22.8, 44.9 | degrees per second | Largest raw reading without its sign in three walks on 2026-12-28, 16734 readings; the resting offset is still in it | measured | pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /ros_robot_controller/imu_raw |
+| Fastest turning while walking, 2026-12-28, x, y, z | 22.0, 22.8, 44.9 | degrees per second | Largest raw reading without its sign in three walks on 2026-12-28, 16734 readings; the resting offset is still in it | measured | pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /ros_robot_controller/imu_raw |
+| Fastest turning by its own legs, 2026-12-30 and 2026-12-31, x, y, z | 33.0, 23.0, 45.2 | degrees per second | Largest raw reading without its sign in 101714 packets on 2026-12-30 and 2026-12-31, standing, walking and turning on tiles and on carpet, on the battery; the resting offset is still in it; another system than the maker's ran on the computer and walked the robot with a gait of its own | measured | [evidence/2026-12-31-motion-sensor-fastest-turning/largest.csv](../evidence/2026-12-31-motion-sensor-fastest-turning/largest.csv); [evidence/2026-12-31-motion-sensor-fastest-turning/packets-at-the-peaks.csv](../evidence/2026-12-31-motion-sensor-fastest-turning/packets-at-the-peaks.csv) |
+| Fastest turning while a person picked the robot up and moved it, x, y, z | 56.1, 44.8, 59.2 | degrees per second | Largest raw reading without its sign in 1241 packets, 11 seconds on 2026-12-31, on the battery; the resting offset is still in it; another system than the maker's ran on the computer | measured | [evidence/2026-12-31-motion-sensor-fastest-turning/largest.csv](../evidence/2026-12-31-motion-sensor-fastest-turning/largest.csv); [evidence/2026-12-31-motion-sensor-fastest-turning/packets-at-the-peaks.csv](../evidence/2026-12-31-motion-sensor-fastest-turning/packets-at-the-peaks.csv) |
 | Shaking of the turning rate while walking, x, y, z | 0.048 to 0.051, 0.059 to 0.061, 0.081 to 0.084 | rad/s | Robot walking straight ahead, about 6500 readings of the topic in three walks on 2026-12-28; standard deviation of each walk | measured | pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /ros_robot_controller/imu_raw between walk_out_begin and walk_out_end |
 | Shaking of the acceleration while walking, x, y, z | 0.05 to 0.06, 0.27 to 0.29, 0.10 | m/s2 | Robot walking straight ahead, about 6500 readings of the topic in three walks on 2026-12-28; standard deviation of each walk | measured | pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /ros_robot_controller/imu_raw between walk_out_begin and walk_out_end |
 
-- **Offset of the turning rate, x, y, z:** A reading 12 minutes earlier gave the same within 0.02. The offset belongs to this unit; another robot will have another.
-- **Acceleration at rest, x, y, z:** Holds both the offset of the chip and any tilt of the robot; the two were not separated.
+- **Offset of the turning rate, 2026-12-28, x, y, z:** A reading 12 minutes earlier gave the same within 0.02. The offset belongs to this unit; another robot will have another. It is not constant on this one either; the later readings are in the next record.
+- **Offset of the turning rate, 2026-12-30 and 2026-12-31, x, y, z:** After one start the three offsets stayed within about 0.03 from 1 to 19 minutes after the start of the computer; later in the same run y fell from 3.62 to 3.46 between 35 and 38 minutes. After another the offset of y fell from 3.55 to 3.22 between 17 and 34 minutes after it. The temperature of the board was not recorded, so the cause is not known. One robot.
+- **Drift of a heading made by adding up the turning rate about z, robot lying still:** Calculated from the packets of the control board, not read from `/imu`; the maker's programs were not running. It went to either side. The average of 100 packets lay up to 0.021 degrees per second beside the average of the whole rest, and that difference makes the drift.
+- **Turn about z, added up from the turning rate, against the same turn by the lidar:** The lidar's turn comes from matching its scans and is right to about 1 degree in a short walk. No angle was measured with a tool. Faster turns of the same night, up to 45 degrees per second, were not compared. It says nothing about x and y.
+- **Time from one motion packet of the control board to the next, middle and longest:** 99.9 percent of the times were at most 10.4 ms. A slower reading program saw up to 39.8 ms, each time followed by packets in quick succession, so there the program was late and not the board.
+- **Acceleration at rest, 2026-12-28, x, y, z:** Holds both the offset of the chip and any tilt of the robot; the two were not separated. As an angle it is 3.3 degrees from upright (calculated).
+- **Acceleration at rest, 2026-12-30 and 2026-12-31, x, y, z:** As an angle it is 1.1 to 3.0 degrees from upright (calculated); within a minute of two starts it was 2.5 and 2.7 degrees. It changed with the place and the stance, so it is not a fixed error of the chip alone. How level the ground was is not recorded.
 - **Smallest step, turning rate and acceleration:** With 16-bit values these are the steps of the ranges +-64 degrees per second and +-4 g, which the control board's firmware file sets.
-- **Fastest turning seen while walking, x, y, z:** The range ends at 64 degrees per second. Walking did not reach it; turning the robot by hand can.
+- **Fastest turning while walking, 2026-12-28, x, y, z:** The range ends at 64 degrees per second. Walking did not reach it, here or in the longer recordings of the next record.
+- **Fastest turning by its own legs, 2026-12-30 and 2026-12-31, x, y, z:** Read from every packet of the control board, not from the topic. The highest about x and y came together at the end of a walk, the highest about z in a turn on the spot. The maker's gaits may give other values. One robot.
+- **Fastest turning while a person picked the robot up and moved it, x, y, z:** Once, and that it was picked up was reported by its owner. About z 5 degrees per second were left to the limit of 64. No value came at the limit, so this does not show the cut-off itself.
 <!-- END GENERATED -->
 
 </details>
@@ -441,7 +487,7 @@ QMI8658A can do, not how this robot sets it up: of the ranges and rates in it, t
 - **Range of the turning rate:** The recordings of 2026-12-28 agree with it. All their raw readings are whole multiples of 1/512 degrees per second, the step that belongs to this range.
 - **Output rate and filter of the chip:** By the data sheet of the QMI8658A, setting 6 gives 112.1 readings a second when both sensors are on. The examined board sent about 114, which fits; the C type would give 125 with the same setting, so the fitted chip is probably of the A type (inferred).
 - **Correction of the resting offset on the control board:** The firmware file never writes to the chip's command register, through which the chip could be told to calibrate itself, and it only turns the readings into g and degrees per second.
-- **Self-test bits of both sensors:** A user of a public library for this chip got half the true acceleration with these bits on and the turning rate switched off. Here both sensors run, and the acceleration at rest was 1.00 g on 2026-12-28, so the bits do not spoil its scale. The scale of the turning rate has not been checked against a known turn.
+- **Self-test bits of both sensors:** A user of a public library for this chip got half the true acceleration with these bits on and the turning rate switched off. Here both sensors run, and the acceleration at rest was 1.00 g on 2026-12-28, so the bits do not spoil its scale. Turns about z came out within about 2 percent of those that the lidar showed on 2026-12-31, so the scale of that axis is not spoiled either; x and y were compared only over tilts of 6 to 8 degrees.
 - **imu_calib.yaml:** The values in the examined robot's file differ from those in the maker's public code; whether they were made with this very unit is not known. The maker's manual, chapter 2, section 2.15, describes how to make new ones: the robot's programs are stopped first, the robot is held on each of its six sides, and the program do_calib writes the file. The file's format, the arithmetic and a neutral file are on rebuild/small-devices-integration.md. Rounded values, and how exact the positions must be, are on rebuild/settings-and-calibration.md.
 - _This list is not complete yet; a missing row does not mean the robot lacks it._
 <!-- END GENERATED -->
@@ -489,8 +535,8 @@ QMI8658A can do, not how this robot sets it up: of the ranges and rates in it, t
 
 ## Open questions
 
-The gaps do not hinder a program that reads tilt from `/imu`. They matter if you add up turning rates or rely on the heading: the scale of the turning rate, the drift of the heading and the change of the
-offsets as the board warms up have not been measured. Until the axes have been tried on the examined robot, test their signs on yours.
+The gaps do not hinder a program that reads tilt from `/imu`. They matter if you add up turning rates or rely on the heading. Three things have not been measured: the drift of the heading in `/imu` over
+more than a minute, the scale of x and y over large angles, and the change of the offsets with the board's temperature.
 
 <!-- BEGIN GENERATED unknowns files=data/hardware/sensors.yaml,data/hardware/sensor-streams.yaml,data/hardware/sensor-specifications.yaml,data/hardware/sensor-settings.yaml where=page:hardware/imu.md -->
 **Measure it during the teardown** (1)
@@ -505,13 +551,11 @@ offsets as the board warms up have not been measured. Until the axes have been t
 - TODO(teardown-photo): **At a glance:** the chip with a legible marking, and the control board with the chip's place and its pin 1 mark annotated.
 - TODO(teardown-measure): **Mounting and axes:** measure the chip's position on the board and the board's position in the body.
 - TODO(teardown-photo): **Mounting and axes:** show the chip's own axes, from its document, drawn on a photograph of the installed board.
-- TODO(robot-on): **Mounting and axes:** check each axis and sign by tilting and turning the robot by hand, and enter the result as a table of motion, axis and sign.
-- TODO(robot-on): **How far to trust the numbers:** measure how far the estimated heading drifts at rest over ten minutes or more.
-- TODO(robot-on): **How far to trust the numbers:** measure how the offsets change from switch-on until the board is warm.
+- TODO(robot-on): **How far to trust the numbers:** measure how far the heading in `/imu` drifts at rest over ten minutes or more, with the robot's programs running. So far it was only calculated from raw readings, over rests of up to one minute.
+- TODO(robot-on): **How far to trust the numbers:** record the offsets for an hour from switch-on of a board that has cooled down for some hours, with the temperature beside the board. In two runs without a temperature y moved by 0.16 and by 0.33 degrees per second, in one of them only after the first 19 minutes.
 - TODO(robot-on): **What is fixed and what you can change:** on a stand, turn the robot by hand faster than 64 degrees per second and watch `/ros_robot_controller/imu_raw`: the value should stop at about 1.12 rad/s. This confirms the range.
-- TODO(robot-on): **What is fixed and what you can change:** keep the robot still for 5 seconds, turn it by hand through a measured 90 degrees in about 5 seconds, keep it still again, and add up the turning rate less its value at rest. 90 confirms the scale.
-- TODO(robot-on): **Known limits:** with the robot's programs stopped, record the control board's serial line for 60 seconds with the time of every packet. This settles the true rate, counted so far only over 3.5 seconds (about 114 a second), and whether the packets come evenly.
-- TODO(robot-on): **Known limits:** with the board on USB power only and the robot supported, listen to `/ros_robot_controller/imu_raw`, press `RST` on the control board and listen again. Readings after the press mean that the sensor had not started well; none points to the USB supply.
+- TODO(robot-on): **How far to trust the numbers:** keep the robot still for 5 seconds, tilt it by hand through a measured 45 degrees about x in about 3 seconds, keep it still again, and add up the turning rate less its value at rest. Do the same about y. 45 confirms the scale of these two axes; that of z was compared with the lidar.
+- TODO(robot-on): **Known limits:** with the board on USB power only and the robot supported, listen to `/ros_robot_controller/imu_raw`, press `RST` on the control board and listen again. Readings after the press mean that the sensor had not started well; none, while battery messages come, points to the USB supply.
 
 </details>
 

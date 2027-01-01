@@ -1,0 +1,21 @@
+# Single readings of the computer's power monitor, 2026-12-31, UTC.
+# State: another system than the maker's; the computer on a wall supply, main switch off, robot still.
+# Cleaned as CONTRIBUTING.md says. A line [...] stands for lines left out.
+
+## 05:44. in1 to in3: the names of the three inputs, then a line for each: millivolts, milliamperes
+# cat in*_label; for i in 1 2 3; do cat in${i}_input curr${i}_input; done | paste - -   (in the folder of the power monitor under /sys/class/hwmon)
+[...]
+5V input
+GPU
+processor
+sum of shunt voltages
+4896	488
+4888	8
+4920	64
+[...]
+
+## 07:32. Reported by a program of that system, 2.5 seconds after the camera's pictures had been recorded for 66 seconds. Its output is left out; the values are given in words
+values: 4.88 V, 4.412 W
+
+## 12:10. The same, after another recording of 66 seconds
+values: 4.776 V, 3.668 W

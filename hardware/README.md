@@ -7,7 +7,7 @@ of the rest can be bought.
 
 The computer is a Jetson Nano. It takes pictures from the depth camera on the arm over USB and distances from the lidar through the expansion
 board, which sits on its 40-pin header. It reaches the servos only through the control board, over one USB cable. That
-cable also carries power, so the control board can stay alive with the power switch off.
+cable also carries power, so the control board can stay under voltage with the power switch off.
 
 The chapter takes the same way. After two pages on the whole robot it follows the current from the battery through the cables, then goes from board
 to board, on to the servos and the frame they move, and ends with the sensors. The drawing starts at the battery; thick arrows are power, thin ones data.
@@ -44,6 +44,7 @@ One chip, connector or register is found fastest in the [index from A to Z](../o
 ## Power and wiring
 
 - [Power](power.md) -- Charging, switching on and off, and every supply -- how the current reaches servos and computer, low-battery limits, reading the battery from a program, battery and charger, supply rails, what stays live with the switch off, what is protected, what was measured.
+- [Supply of the computer](computer-supply.md) -- How to feed the computer and test its supply -- a wall supply in place of the battery, what the computer draws at rest and under load, what arrives from a wall supply and from the battery, and how the kernel log shows a supply that is too weak.
 - [Wiring](wiring.md) -- Every cable of the robot and where its two ends go -- drawing, table of all cables, servo chains, wires, colors, lengths and plugs.
 
 ## Boards and buses
@@ -51,6 +52,7 @@ One chip, connector or register is found fastest in the [index from A to Z](../o
 - [Control board](control-board.md) -- The board that drives the servos -- its connectors with their pins, chips, power stage, buttons and lights, servo bus circuit, restart and loader, limits, and how it differs from the maker's general board.
 - [Control board microcontroller](control-board-microcontroller.md) -- Pins, built-in units and debug header of the control board's processor -- for firmware of your own: what each pin leads to, base addresses, clock, free pins, debugger connection.
 - [Computer](computer.md) -- The Jetson Nano module and the carrier board under it -- the 40-pin header, supply input, USB devices, connectors, free ports, chips, power modes, fan and temperatures, recovery mode, storage and identity.
+- [Computer under another system](computer-under-another-system.md) -- What a system of your own must set on the computer -- clock limit, memory ranges to leave alone, Wi-Fi power saving, bus numbers, and the temperatures that were seen.
 - [Expansion board](expansion-board.md) -- The board on the computer's 40-pin header -- its buttons and lights, its sockets with their pins and the header pin behind each one, rules for wiring to it, and how to recognize it.
 - [Display, buzzer, lights, buttons and gamepad](display-and-controls.md) -- What the robot shows, how it beeps, and what each button and stick does -- where each is, what it is wired to, what works from a program and what does nothing.
 - [Buses and registers](buses-and-registers.md) -- Every address on every data bus, and the registers in use -- drawing, how a reading crosses the buses, commands to list them, device names, speeds, link settings, base addresses, and what the robot's own software sets.
@@ -58,6 +60,7 @@ One chip, connector or register is found fastest in the [index from A to Z](../o
 ## Servos and mechanics
 
 - [Servos](servos.md) -- The 24 serial bus servos -- which ID drives which joint, their models, position units, what each reports, what makes one let go, stored limits, and how to replace one.
+- [Servos at work](servos-at-work.md) -- How closely the servos follow their targets, and how warm they get -- the delay, the distance that stays at rest and under the robot's weight, and the temperatures in standing and walking.
 - [Mechanical](mechanical.md) -- The robot's body, legs and arm -- joint axes and limits, link lengths, masses, sensor positions, sizes of the parts, fasteners -- and how the maker's robot model compares with the examined robot.
 
 ## Sensors

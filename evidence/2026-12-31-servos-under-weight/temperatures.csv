@@ -1,0 +1,39 @@
+# Temperatures that all 24 servos reported during four stands, in degrees C, 2026-12-31. From that program's recordings.
+# The examined robot on its battery. Another system than the maker's ran on the computer, and another program than the maker's
+# held the control board's serial port; it sent every servo a new target about 30 times a second.
+# seconds: from the order to stand up; the last row of each stand is when the robot had just lain down again. share_walking: part of the time since the row before spent walking.
+# The temperature of the room was not noted.
+# Cleaned as CONTRIBUTING.md says.
+stand,seconds,share_walking,servo_1,servo_2,servo_3,servo_4,servo_5,servo_6,servo_7,servo_8,servo_9,servo_10,servo_11,servo_12,servo_13,servo_14,servo_15,servo_16,servo_17,servo_18,servo_19,servo_20,servo_21,servo_22,servo_23,servo_24
+first walk on tiles,0,0.0,28,28,27,27,28,28,28,27,28,27,28,28,28,28,27,27,29,28,29,28,25,24,23,21
+first walk on tiles,30,0.6,34,36,37,33,36,35,35,35,34,35,35,34,36,35,37,35,35,35,29,30,25,25,23,22
+first walk on tiles,60,1.0,40,39,42,37,39,38,40,40,36,40,37,35,40,42,37,39,38,39,29,30,27,26,23,22
+first walk on tiles,90,0.9,44,43,44,39,41,41,42,40,39,41,38,37,43,44,41,41,40,41,29,31,28,26,23,22
+first walk on tiles,119,0.3,39,46,47,41,43,37,44,37,41,44,36,34,39,41,45,44,37,44,29,32,29,27,23,22
+standing on tiles,0,0.0,32,32,32,30,32,30,33,30,31,32,31,30,32,32,32,32,31,32,29,29,28,25,23,22
+standing on tiles,30,0.0,32,32,44,39,32,30,32,31,39,40,30,40,34,32,43,40,30,31,39,30,28,26,23,22
+standing on tiles,60,0.0,34,31,48,43,31,29,31,30,38,44,30,44,34,31,46,44,30,30,46,33,30,27,23,22
+standing on tiles,90,0.0,33,30,50,45,30,29,30,29,37,46,30,46,34,30,49,46,30,30,43,32,31,28,23,22
+standing on tiles,120,0.0,31,30,52,47,30,29,30,29,37,48,29,48,34,30,50,48,29,29,48,31,31,28,23,22
+standing on tiles,150,0.0,30,29,54,48,30,29,30,28,37,49,29,49,34,30,51,49,29,29,39,31,31,28,23,22
+standing on tiles,180,0.4,36,35,54,45,35,35,33,38,38,50,35,46,39,37,51,49,33,34,47,36,31,28,23,22
+standing on tiles,199,0.1,41,34,54,43,40,34,32,41,35,50,37,47,42,34,52,50,31,32,51,38,31,28,23,22
+standing and walking on tiles,0,0.0,31,31,37,32,30,29,33,33,32,35,30,31,34,32,36,35,32,31,40,29,26,25,23,21
+standing and walking on tiles,30,0.0,31,30,41,34,30,29,31,34,34,38,30,31,35,31,41,37,32,30,50,30,27,25,23,21
+standing and walking on tiles,60,0.8,38,37,45,37,36,36,38,40,39,43,37,38,41,40,44,42,37,37,54,29,28,25,23,21
+standing and walking on tiles,90,0.8,42,41,46,39,40,40,40,40,41,45,41,42,44,43,46,45,41,41,57,29,29,24,23,21
+standing and walking on tiles,120,0.4,38,46,49,37,44,37,39,45,38,47,38,38,46,47,49,46,38,37,59,32,30,24,23,21
+standing and walking on tiles,150,0.4,43,42,50,36,43,37,39,46,39,48,38,39,44,48,49,47,39,37,60,29,30,24,23,21
+standing and walking on tiles,172,0.1,46,38,52,35,39,34,37,48,36,48,35,36,41,49,43,48,42,35,61,29,31,24,23,21
+standing on carpet with a few movements,0,0.0,29,28,33,27,32,28,33,28,29,33,28,32,28,29,33,33,32,28,27,25,23,20,19,19
+standing on carpet with a few movements,30,0.3,36,31,41,34,36,35,35,35,35,39,35,33,36,31,40,39,33,30,28,25,23,20,20,19
+standing on carpet with a few movements,60,0.1,34,30,45,32,32,35,32,36,39,43,31,41,33,30,44,42,39,29,28,25,22,20,20,19
+standing on carpet with a few movements,90,0.0,34,28,47,31,30,32,30,37,41,45,30,45,31,29,46,45,42,28,28,25,22,20,20,19
+standing on carpet with a few movements,120,0.0,34,27,49,31,29,30,29,37,43,46,29,47,29,28,47,46,44,27,28,25,22,20,20,19
+standing on carpet with a few movements,150,0.1,38,33,48,34,33,32,32,37,42,45,31,45,34,33,45,46,43,31,28,25,22,20,20,19
+standing on carpet with a few movements,180,0.1,41,30,40,31,32,30,39,33,36,40,36,38,40,39,39,40,37,40,28,30,22,20,20,19
+standing on carpet with a few movements,210,0.0,44,29,36,29,31,29,38,31,33,37,40,35,44,43,35,36,34,44,28,28,23,21,20,19
+standing on carpet with a few movements,240,0.0,46,28,34,28,31,28,33,30,31,35,42,33,47,45,33,34,32,47,28,27,23,21,20,19
+standing on carpet with a few movements,270,0.0,47,27,33,27,30,28,31,29,30,35,44,31,48,47,31,32,31,49,28,26,23,20,20,19
+standing on carpet with a few movements,300,0.0,49,27,32,27,30,27,30,28,29,34,45,30,50,48,30,31,30,50,28,26,22,20,20,19
+standing on carpet with a few movements,326,0.0,49,27,33,27,30,27,29,28,30,35,45,30,49,48,32,31,29,51,28,26,22,20,20,19

@@ -12,8 +12,8 @@ A bus servo decides for itself how it carries out a command: when it starts, whe
 library, simulation or other servo model that takes the original's place. This page describes them, and two small circuits that reach a servo with the control board left out. The servos are bought; the circuit is what
 you may make. Remember two things: no write is ever answered, and a servo goes on pushing toward its last target until it is told otherwise.
 
-The rules come from the maker's documents and examples, from tests by other owners, and in two points from the examined robot. None was provoked there on purpose, and neither circuit was built for this page. What a blocked servo does,
-and how soon a servo answers, is [not known](#open-questions).
+The rules come from the maker's documents and examples, from tests by other owners, and, for work without faults, from readings on the examined robot. No fault was provoked there on purpose, and neither circuit was built for this page. What a blocked servo does
+is [not known](#open-questions), and how soon a servo answers was timed only through the control board, not on the wire.
 
 Read first: [servo bus protocol](../api/servo-bus-protocol.md) for the packets, and [servo set-up](servo-setup.md) for the settings that these rules speak of.
 
@@ -53,18 +53,18 @@ These six rules cover normal work, from power-on to standing still:
 
 1. **At power-on** the servo waits without holding force until it gets a command. It answers reads at once.
 2. **On a move command** (0x01) it starts at once and turns at even speed, so that it arrives after the given time. With time 0, or a time too short, it goes as fast as it can. The command also makes a released servo
-   hold again, and a new servo that never held takes hold in the same way.
+   hold again, and a servo that has not held since power-on takes hold in the same way.
 3. **On a second move command** it drops the first and goes to the new target. The robot relies on this: while it walks, a new target comes about every 22 ms with a move time of 20 ms.
-4. **Outside its position limits** it goes to the nearer limit and stays there. The limits bind commands, not readings: a shaft turned beyond the range by hand is still reported, and one HX-12H read -190.
+4. **Outside its position limits** it goes to the nearer limit and stays there. The limits bind commands, not readings: a shaft turned beyond the range by hand is still reported. A limp leg servo of the examined robot read about -9, and one HX-12H elsewhere read -190. A limp servo that lies beyond a limit turns to that limit as soon as it gets a move command, even one to the place where it lies.
 5. **Without further commands** it keeps its last target and pushes toward it. With all programs stopped, 23 of the 24 servos of the examined robot stood within 10 counts of the start pose, in each of two readings. The odd one was an arm servo some 120 counts away, 22 in the first reading and 20 in the second; why is not known. All 24 were holding.
 6. **On a stop** (0x0C) it halts at once and stays at the angle where it is. So a stopped servo holds; only 0x1F with 0 lets it go.
 
 How this is known, beside the [servo bus protocol](../overview/references.md#maker-servo-bus-protocol) section 4 and the [HX-35H manual](../overview/references.md#maker-hx-35h-user-manual) pages 18, 23 and 24:
 
-- Rule 1: the protocol gives 0 as the default of the holding state, and the maker's examples in the [servo folder](../overview/references.md#maker-servo-folder) print 0 for a servo that has not moved yet. Its guide for STM32 boards shows a servo with 1, and does not say whether it had moved.
-- Rule 2: the maker's teaching examples release a servo, let you turn it, and then only send positions.
+- Rule 1: [measured](../evidence/2026-12-30-servo-holding/README.md) on all 24 servos of the examined robot about a minute after power-on; the first seconds were not watched. The protocol gives 0 as the default of the holding state, and the maker's examples in the [servo folder](../overview/references.md#maker-servo-folder) print 0 for a servo that has not moved yet. Its guide for STM32 boards shows a servo with 1, and does not say whether it had moved.
+- Rule 2: that the command makes a limp servo hold is [measured](../evidence/2026-12-30-servo-holding/README.md) on all 24 servos. The maker's teaching examples count on it too: they release a servo, let you turn it, and then only send positions.
 - Rules 3 and 5: measured on the examined robot.
-- Rule 4: another owner saw an HX-12H with the limits 380 and 800 turn every lower command into 380 ([servo map](../overview/references.md#rospider-2nd-servo-map)). In a picture of the HX-35H manual a servo with the upper limit 750 stands at 742 after the command 1000.
+- Rule 4: [measured](../evidence/2026-12-31-servo-limits/README.md) on servos 21 to 24 of the examined robot, most likely HX-12H. They got to within 3 counts of the limit, except two that stopped 14 and 9 counts before the upper one ([farthest positions](../evidence/2026-12-31-arm-joint-ranges/motor-test.csv)). Another owner saw an HX-12H with the limits 380 and 800 turn every lower command into 380 ([servo map](../overview/references.md#rospider-2nd-servo-map)). In a picture of the HX-35H manual a servo with the upper limit 750 stands at 742 after the command 1000.
 - Rule 6: the protocol, command 12, says that it stops at the angle it has reached; that it goes on holding there is inferred.
 
 ### Faults and reads
@@ -80,7 +80,7 @@ In six cases it is not known what the servo does, so go around them in your own 
 | Case | What to do |
 |---|---|
 | a wrong checksum, an unknown command, or a value out of its range | expect silence, and never send such a value: refuse it before it goes out |
-| the bare hold command (0x1F with 1) after a release: the servo may stay or turn | [take hold](#take-hold-without-a-jump) by a move instead |
+| the bare hold command (0x1F with 1) after a release and a turn by hand: the servo may stay or turn back. Two servos that had moved by at most 2 counts stayed | [take hold](#take-hold-without-a-jump) by a move instead |
 | new limits that leave out the place where the servo stands: it may stay or turn | set limits only while the servo is off the robot |
 | an offset together with position limits and readings: both may count before or after the offset | keep offsets within 30 counts, and look at the end stops of servos 19 and 21 to 24 again after trimming |
 | the offset that a read (0x13) returns while a new one is tried but not yet saved: the one in use or the stored one | prove a saving by switching the servo off and on, not by a read alone |
@@ -90,15 +90,45 @@ How this is known: the same protocol and manual pages as for the six rules above
 
 ### Take hold without a jump
 
-After a release the joint may stand anywhere, and a target far away would make it jump. So read the position, then send exactly that position with a time of 1000 ms, and only then other targets (not tried on the robot). If you use the maker's library for releasing and holding, beware of its names:
+After a release the joint may stand anywhere, and a target far away would make it jump. So read the position, then send exactly that position with a time of 1000 ms, and only then other targets. On the examined robot all 24 limp servos took hold this way and stood within 1 count of their place about a second later ([measured](../evidence/2026-12-30-servo-holding/README.md)).
+
+<!-- BEGIN GENERATED hazards id=limp-joint-beyond-limit-moves form=short -->
+- HAZARD: A limp joint that lies beyond the limits stored in its servo turns to the limit by itself as soon as it is ordered to the place where it lies. ([full text](../api/servo-control.md#take-hold-again-without-a-jump))
+<!-- END GENERATED -->
+
+So compare the position with the stored limits before you send it, and keep hands clear of a joint that lies beyond one. In two trials servo 21 went from count 4 to 45 and 48 within a quarter of a second; its limit is 50.
+
+If you use the maker's library for releasing and holding, beware of its names:
 
 <!-- BEGIN GENERATED hazards id=enable-torque-releases-servo form=short -->
-- HAZARD: Setting `enable_torque` to 1 most likely makes the servo go limp; the name is the wrong way round. ([full text](../api/servo-control.md#holding-force))
+- HAZARD: Setting `enable_torque` to 1 makes the servo go limp; the name is the wrong way round. ([full text](../api/servo-control.md#holding-force))
 <!-- END GENERATED -->
 
 ### Figures for a simulation
 
-A simulated servo that follows the rules also needs delays and errors. Another team measured these with the legs in the air:
+A simulated servo that follows the rules also needs delays and errors. On the examined robot these were measured, with commands sent straight to the control board:
+
+<!-- BEGIN GENERATED table file=data/hardware/servo-measurements.yaml columns=name,state,result where=group:position notes=no -->
+| What was measured | Robot | Result |
+|---|---|---|
+| from a position command to the first movement seen, empty gripper (servo 24) | feet in the air | 41 to 59 ms, middle 49 |
+| the same, 20 other joints, one at a time | feet in the air | 17 to 261 ms, mean 110 |
+| distance from the target after a single move, 20 joints | feet in the air | 0 to 1.2 degrees (0 to 5 counts), mean 0.4 |
+| distance from the target at rest, 18 leg servos | feet in the air | median of each servo 0 to 0.6 degrees, largest 1.6 |
+| distance from the target at rest, the six upper leg servos | standing | median of each servo 0 to 2.3 degrees, largest 3.5 |
+| distance from the target at rest, hips and lower legs | standing | median of each servo 0 to 0.6 degrees, largest 2.8 |
+| how much nearer to the body the feet are than ordered | standing | median of each leg 0 to 3.9 mm, largest 5.6 |
+| delay behind a stream of targets, 18 leg servos, feet in the air | feet in the air | 80 to 100 ms; 0.4 to 0.8 degrees (root mean square) remain |
+| delay behind a stream of targets, 18 leg servos, walking | walking | 80 to 110 ms; 0.6 to 1.6 degrees (root mean square) remain |
+| lasting distance of the upper leg servos from their targets | walking | median of each servo 0.3 to 1.6 degrees, toward a lower body |
+| largest distance of a leg servo from its target in motion | walking | 4.1 degrees on tiles, 5.3 once on carpet; 95 percent below 2.1 |
+| farthest past the last target when a stream of targets stops, leg servos, feet in the air | feet in the air | 2.0 degrees (8 counts); 95 percent below 0.9 |
+| farthest past the last target when a stream of targets stops, leg servos, standing and walking | standing and walking | 1.1 degrees (5 counts); mostly the joint stops short |
+<!-- END GENERATED -->
+
+Let a simulated servo lag by 0.1 s, rest up to 6 counts beside its target, and give way by 1 to 2 degrees in a loaded upper leg. That comes close to the figures above (proposal). How each figure was measured is on [servos at work](../hardware/servos-at-work.md#how-closely-a-joint-follows-its-target).
+
+Another team measured single steps on its own robot, with the legs in the air:
 
 | Quantity | Value |
 |---|---|
@@ -110,9 +140,46 @@ A simulated servo that follows the rules also needs delays and errors. Another t
 | one read through the control board | 2.7 ms on average; the packets themselves take 1.2 ms on the servo wire |
 | reading 17 servos | 46 ms; with a move command to all in each round 62 ms |
 
-The stop short of the target matters on a standing robot too: a servo that rests a few counts away keeps pushing and grows hot. In that team's robot servo 19 rose from 64 to 67 degrees C while standing still, and cooled to 45 after its present position was sent as the new target.
+On the examined robot one read through the control board took 2.1 ms in the middle, 1.8 to 4.5 ms in all, and each servo in a move 1.00 ms. About one question in 4,700 brought no value although the servo was healthy. Let a simulation do the same, because a program that never
+meets a lost answer there fails on the robot; [all the figures](../api/control-board-serial-protocol.md#timing) are with the serial protocol.
 
-How this is known: [measurements of a student team](../overview/references.md#rospider-2nd-robot-measurements) section 14; the 1.2 ms computed.
+The stop short of the target matters on a standing robot too: a servo that rests a few counts away keeps pushing and grows hot. In that team's robot servo 19 rose from 64 to 67 degrees C while standing still, and cooled to 45 after its present position was sent as the new target.
+On the examined robot the same servo rose from 40 to 61 in three minutes, 3 counts short, and stayed below 30 in later stands in which it was sent its present position ([figures](../hardware/servos-at-work.md#how-warm-a-servo-gets)).
+
+The two lists do not contradict each other. The other team counted 6 to 13 counts of overshoot in steps of 80 counts at full speed; the 8 counts at most of the examined robot belong to a stream of small steps that stops.
+The first movement took 20 to 30 ms there and 41 to 59 ms here. What counted as first movement there, and with which move time, can explain this (inferred).
+
+How this is known: [measurements of a student team](../overview/references.md#rospider-2nd-robot-measurements) section 14; the 1.2 ms computed; on the examined robot measured on 2026-12-30 and
+2026-12-31 with [another program than the maker's](../overview/as-examined.md#readings-under-another-system), the times of reads and moves and the lost answers in [this capture](../evidence/2026-12-30-control-board-timing/README.md).
+
+### How much of a step the legs make
+
+In a walk these small errors add up, so a simulated leg should not make the whole step either. On the examined robot the joints made about 95 percent of an ordered step while the feet hung in the air. On tiles the
+weight hardly changed that. On carpet they made less, and least to the side.
+
+<!-- BEGIN GENERATED table file=data/hardware/servo-measurements.yaml columns=name,state,result where=group:step -->
+| What was measured | Robot | Result |
+|---|---|---|
+| share of an ordered step that the leg joints make | feet in the air | 94 to 95 percent |
+| the same, on tiles | walking | 93 to 96 percent |
+| the same, on carpet | walking | 87 to 90 percent; 78 percent sideways |
+| height to which the feet are lifted, by the angles read | walking | 17 to 24 mm where 25 were ordered; 6 to 10 mm where 12 were ordered |
+| fastest turn of a lower leg servo, mean over 0.1 to 0.17 s | walking | 2.0 to 2.8 rad/s, depending on servo and floor |
+| distance of the leg servos from a target that moves at 2 to 3.2 rad/s | walking | 3.4 degrees at most; 95 percent below 2.5 |
+
+- **the same, on tiles:** Uncertain by about 3 percent. At 0.11 and 0.15 m/s the joints were read too seldom for the quick steps: between 88 and 98 percent. The robot itself covered less of the ordered way, because more is lost between foot and floor (hardware/specifications.md, section "The floor decides too").
+- **the same, on carpet:** Uncertain by about 3 percent. The robot itself covered less of the ordered way, because more is lost between foot and floor (hardware/specifications.md, section "The floor decides too").
+- **height to which the feet are lifted, by the angles read:** Calculated from the servos' readings and the lengths of the maker's robot model, above the floor on which the other feet stand. With the feet in the air 21 to 24 and 11 mm.
+- **fastest turn of a lower leg servo, mean over 0.1 to 0.17 s:** Not the limit of the servo, which was not tried. Each joint was read only about 6 times a second, so a shorter peak does not show.
+- _This list is not complete yet; a missing row does not mean the robot lacks it._
+<!-- END GENERATED -->
+
+Two things follow. A model that lets each joint reach its target walks too far, already before a foot slips. And a foot clears less than ordered: at 12 mm some feet rose only 6, so order more where the floor is uneven or soft.
+
+The speeds say what a replacement servo must at least reach: 2.8 rad/s in a lower leg on a battery of 11 to 12 V. That is below the 3.0 to 3.6 rad/s that the other team measured, and the targets were followed.
+
+How this is known: worked out from the positions that the servos reported on 2026-12-31, while the computer ran another system than the maker's and another program than the maker's held the serial port
+([tables](../evidence/2026-12-31-servos-under-weight/README.md)). The gait was that program's own, so take the shares as figures for the servos and not for the maker's walk. That carpet holds the feet back is likely but not proven.
 
 ## Talking to a servo without the control board
 
@@ -145,8 +212,8 @@ control board waits 5 ms, as does the maker's example for the Raspberry Pi. Its 
 
 How this is known: the circuit is that of the control board ([servo bus circuit](../hardware/control-board.md#servo-bus-circuit)), and the maker's
 [driving circuit guide](../overview/references.md#maker-servo-driving-circuit-guide) pages 2 to 6 recommends the same buffer at 3.3 V; waiting times from the firmware file and the maker's examples in its
-[servo folder](../overview/references.md#maker-servo-folder). How soon a servo begins to answer was not measured; the 2.7 ms for a whole read leave it at most
-about 1.5 ms (inferred).
+[servo folder](../overview/references.md#maker-servo-folder). How soon a servo begins to answer was not measured; the 2.1 ms for a whole read leave it about
+0.9 ms or less in the middle case (inferred).
 
 ### Two output pins switch the gates
 
@@ -221,7 +288,6 @@ You can drive a servo without these answers. They matter if you want to imitate 
 - TODO(robot-on): **How a servo behaves:** with one spare servo off the robot: release it, turn the horn by 100 counts, send the bare hold command, and note whether it stays or turns back; then set position limits that leave out its present place, and note whether it turns.
 - TODO(robot-on): **How a servo behaves:** with one spare servo on a debugging board: read the last move (0x02) before any move; prepare a move (0x07), then send a stop, a release or another move before the start (0x0B), and note whether the prepared move still runs; send a start with none prepared.
 - TODO(robot-on): **How a servo behaves:** with one spare servo of each model on a debugging board, fixed to the bench and with nothing on its shaft: motor mode at speeds 100, 500 and 1000, in this order, for ten seconds each (to end it in any case, switch its supply off), counting turns and noting the sense of rotation seen from the driven side; whether position limits still hold; and what it does when it goes back to position mode.
-- TODO(robot-on): **How a servo behaves:** read the holding state (0x0D) of all servos after switching on and before any program starts, the robot lying on its belly.
 - TODO(ask-maker): **How a servo behaves:** what each model does when its shaft is blocked: whether it lowers its force or switches off, after how long, and how it recovers.
 
 </details>

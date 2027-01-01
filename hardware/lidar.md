@@ -14,7 +14,7 @@ body, under the arm. Its data goes through the expansion board to the computer. 
 that holds all distances of the turn. Remember its blind side: the maker's settings throw away the third of the circle behind the robot, so the lidar cannot
 warn you when the robot walks backward.
 
-This page rests on recordings of the examined robot (three walks and a reading at rest), the data sheets of the two models that the maker names, the source
+This page rests on recordings of the examined robot: three walks, a reading at rest, and later readings of the lidar's own bytes by [another system than the maker's](../overview/as-examined.md#readings-under-another-system). The other sources are the data sheets of the two models that the maker names, the source
 of both programs and the maker's robot model. On the lidar's label only the maker's name, LDROBOT, could be read in a photograph (2026-12-27, not published yet); the blurred model line looks like `STL-19P` (inferred). Its position and supply have not been measured, and no setting was
 changed to try it.
 
@@ -91,14 +91,14 @@ So the measurement speaks for the STL-19P, and only the label can settle it. Wha
 
 The maker's setting `LIDAR_TYPE` does not tell you the model either: none of the robot's ROS programs reads it ([configuration](../software/configuration.md)).
 
-How this is known: the names are Hiwonder's statements; the number of readings a second is worked out from measured scans; the outlines come from the [LD19 data sheet](../overview/references.md#ldrobot-ld19-data-sheet) and the
+How this is known: the names are Hiwonder's statements; the number of readings a second was counted in the lidar's own bytes on 2026-12-30 ([counts.csv](../evidence/2026-12-30-lidar-raw-bytes/counts.csv)); the outlines come from the [LD19 data sheet](../overview/references.md#ldrobot-ld19-data-sheet) and the
 [STL-19P data sheet](../overview/references.md#ldrobot-stl-19p-data-sheet). The shape without ears was read in the maker's robot model, not seen on the robot.
 
 ## What a scan holds
 
 Whichever model it is, a program gets the same kind of message, `sensor_msgs/msg/LaserScan`, about ten times a second. Its list `ranges` holds the distances in meters, and its list `intensities` holds the strength
 of the returned light for each of them. The first reading looks straight ahead, and each one after it looks 0.72 degrees farther to the left. A turn has about 504 readings, but the number
-changes from turn to turn (501 to 506 were seen).
+changes from turn to turn (501 to 506 were seen in scans, 499 to 510 in a much longer count without the maker's driver).
 
 Not every entry is a distance. This table tells what the others mean, so that your program can sort them out.
 
@@ -111,12 +111,16 @@ Not every entry is a distance. This table tells what the others mean, so that yo
 
 Test every entry with a function such as `isfinite`, and on `/scan_raw` ask for more than 0 as well, because `0.0` passes that test. Expect many gaps. A third of the circle is
 always blank, and in the other directions about a quarter of the readings had no distance either. So only about half of a raw scan holds distances. Of all readings
-12 to 13 percent lay nearer than 0.2 m, and `/scan` takes those out too.
+12 to 13 percent lay nearer than 0.2 m, and `/scan` takes those out too. Most of these are [the robot itself](#which-directions-the-robot-hides-from-itself) (inferred).
+
+**Most gaps outside the blank third are probably not the lidar's** (inferred). In its own bytes only 3.7 percent of the readings had no distance, in 10 seconds at rest in one place. So if your program needs the thin or dark things that the driver
+[drops](#the-lidar-driver-can-drop-thin-or-dark-objects-nearer-than-5-m), read the [bytes](../api/lidar-serial-protocol.md) instead of the scans.
 
 Do not take the limits from the message. Its fields `range_min` and `range_max` always say 0.02 and 25 m, for every lidar the driver knows. How to read a scan from a program is on
 [sensor interfaces](../api/sensor-interfaces.md#lidar).
 
-How this is known: measured, in 4443 scans of 2026-12-28, recorded in a home and mostly while walking; the figure of one half is worked out from them. What each entry means comes from the source of both programs.
+How this is known: measured, in 4443 scans of 2026-12-28, recorded in a home and mostly while walking; the figure of one half is worked out from them. What each entry means comes from the source of both programs. The 3.7 percent were counted on 2026-12-30
+in [counts.csv](../evidence/2026-12-30-lidar-raw-bytes/counts.csv), the 499 to 510 readings in [turns.csv](../evidence/2026-12-31-lidar-turns-and-own-body/turns.csv).
 
 ## Mounting and scan direction
 
@@ -124,15 +128,53 @@ To place a distance in the room you need to know where the lidar looks from. See
 An arrow on the lidar's top marks its front. The messages name the frame `lidar_frame` (a frame is a point with three axes from which positions are measured). In the maker's robot model it lies on the robot's center
 line, 101.6 mm ahead of and 35.2 mm above `base_link`, the reference point of the body.
 
+**The lidar itself counts the other way, clockwise,** so in its [own bytes](../api/lidar-serial-protocol.md) 90 degrees is right. A program that reads the bytes has to turn the sign round, as the maker's driver does. If it forgets, the picture of the room is mirrored: a turn to the
+left looks like one to the right. On the examined robot, turns of the lidar were laid one on another while it walked, with the angles read as clockwise from ahead. A turn to the left then came out as 69.4 degrees to the left, where the motion sensor gave 69.1. Walks ahead, backward, to the left and to the right came
+out in the ordered direction, nearly all within 3 degrees. So angle 0 points ahead to within a few degrees. How exactly, only an object at a known angle can tell.
+
 **The lidar sees at a height of about 140 mm above the floor** in the normal stance (inferred). It does not see anything lower or higher than that, so a door sill or a cable on the floor needs the
 [depth camera](depth-camera.md). Far from the robot the height is less sure, because both data sheets allow the plane to be tilted by up to 2 degrees. At a distance of 5 m that alone moves it up or down by as much as 17 cm.
 
 **The frame is lower than the scan plane,** because the model puts `lidar_frame` at the underside of the housing. The laser is 7.8 mm below the top. That is 27 mm above the underside of a housing with ears
 and about 26 mm without. So the scan plane lies 61 to 62 mm above `base_link` (inferred), and a program that needs the height has to add the 26 or 27 mm to that of the frame.
 
-How this is known: the direction was confirmed in the recordings, where the distance ahead changed as the robot walked forward. The arrow and the height of the laser come from the
+How this is known: the direction was confirmed in the recordings, where the distance ahead changed as the robot walked forward. The lidar's own counting was read in the driver's source and measured in 16 walks and turns on 2026-12-31, with another system than the maker's on the computer
+([walks-by-lidar-and-motion-sensor.csv](../evidence/2026-12-31-lidar-turns-and-own-body/walks-by-lidar-and-motion-sensor.csv)). The arrow and the height of the laser come from the
 [LD19 data sheet](../overview/references.md#ldrobot-ld19-data-sheet) page 7, the position from the maker's robot model. The heights and the 17 cm are worked out and were not measured on the robot. Size and mass of the lidar are on
 [mechanical](mechanical.md#size-and-mounting-of-boards-and-parts), the hole pattern on [lidar and depth camera integration](../rebuild/lidar-and-camera-integration.md#fasten-the-lidar).
+
+## Which directions the robot hides from itself
+
+The lidar sits low at the front, so the legs, the arm's base and the body stand in its view. Your program must not take them for obstacles, and it must know where it can see nothing behind them. The table gives how many of the readings in a
+direction were the robot itself, which means nearer than 0.2 m. The sides are alike, so each row holds for left and right, counted from straight ahead.
+
+| Direction, to each side | Standing | Walking | Lying, legs folded | How far away |
+|---|---|---|---|---|
+| 0 to 50 degrees | none | hardly any | none | |
+| 50 to 60 | 14 to 44 percent | 30 to 50 | 54 to 59 | 110 to 125 mm; lying 50 to 80 |
+| 60 to 70 | 84 to 99 | 94 to 98 | 99 to 100 | the same |
+| 70 to 80 | 51 to 87 | 61 to 70 | 99 to 100 | the same |
+| 80 to 90 | 0 to 16 | 1 to 5 | 98 to 99 | the same |
+| 90 to 100 | none | none | 4 to 24 | lying 70 to 85 mm |
+| 100 to 110 | 0 to 3 | 1 to 3 | none | mostly 25 to 180 mm |
+| 110 to 120 | 64 to 85 | 62 to 84 | 41 to 79 | mostly 25 to 45 mm |
+
+**Ahead the view is free,** from 50 degrees left to 50 degrees right. At 60 to 80 degrees legs stand in the way (most likely the front ones, inferred) and hide what comes from there, so do not read silence in that direction as free floor. When the robot walks they move to and fro, and a direction
+that was hidden in one turn can be open in the next. At 110 to 120 degrees a part close to the lidar shows in every posture.
+
+**To take the legs out, work out where they are.** A fixed limit such as the range filter's 0.2 m also hides a real thing that stands close. If your program knows the joint angles, draw a straight line from joint to joint and on to the tip of the foot, and drop each reading that lies near such a line. Allow
+**85 mm**: hits on the robot's own legs lay up to 84 mm from the line.
+
+**The rule has its price.** Something that touches a leg is dropped too. Nor does it catch everything: in one sitting, in which the arm moved, 3 percent of the turns kept near readings that nobody explained.
+The maker's joint topics give [commands, not measured angles](../api/servo-control.md), which adds an error of its own (not tried on the robot).
+
+**From 120 to 240 degrees only the robot showed, in the one posture that was looked at.** In the lidar's own bytes, where nothing is blanked, 94 percent of the readings in that third were 20 to 227 mm away. The other 6 percent had no distance. Not one came from the room behind.
+The servos were without power then, and nobody wrote down how the legs lay, most likely folded as when lying (inferred). Standing and walking were not looked at with nothing blanked. The sector that the maker's
+settings take out most likely holds nothing you could use when the robot stands either, and that is most likely why they do it (inferred). To see behind the robot, turn it or fit another sensor.
+
+How this is known: measured on the examined robot while another system than the maker's ran on its computer. The table was worked out from 7590 turns of 2026-12-31 on tiles and on carpet, in the stance and gait of that system and with the arm folded
+([own-body-by-direction.csv](../evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv)); the maker's stance may shift the legs a little. The third behind is from 10 seconds at rest on 2026-12-30, servos without power by the owner's report, posture not recorded ([near-readings-by-direction.csv](../evidence/2026-12-30-lidar-raw-bytes/near-readings-by-direction.csv)). That the near readings are the robot follows from their distance.
+The 84 mm come from 16049 turns of five sittings of 2026-12-30 and 2026-12-31, the robot standing or walking, on a box or on the floor ([own-legs-distance-from-middle-line.csv](../evidence/2026-12-31-lidar-turns-and-own-body/own-legs-distance-from-middle-line.csv)).
 
 ## How far and how exactly it measures
 
@@ -140,10 +182,11 @@ With direction and height known, the next question is how much to trust a distan
 
 | Quantity | LD19 | STL-19P | Examined lidar |
 |---|---|---|---|
-| Farthest distance, light surface | 12 m | 12 m | 10.5 m was the farthest seen |
-| Nearest distance | 0.02 m | 0.03 m | 0.024 m was the nearest seen |
+| Farthest distance, light surface | 12 m | 12 m | 10.5 m was the farthest in scans, 15.96 m in the raw bytes (not checked) |
+| Nearest distance | 0.02 m | 0.03 m | 0.020 m was the nearest seen |
 | Error of the average distance | up to 45 mm | up to 30 mm | not measured |
-| Readings in a second | 4500 | 5000 | about 5000 |
+| Scatter of single readings, standard deviation | 10 mm | 15 mm; less below 2 m | 2 to 27 mm, see below |
+| Readings in a second | 4500 | 5000 | 4995 |
 | Angle between two readings | 0.8 degrees | 0.72 degrees | 0.716 degrees |
 | Ambient light it tolerates | 30 klx | 60 klx | not tried |
 
@@ -151,9 +194,14 @@ Until the label is read, reckon with an error of 45 mm. That is the error of an 
 
 - **A dark surface shortens the range.** For the STL-19P the data sheet gives 8 m on black in place of 12 m on white.
 - **Nearer than 300 mm the LD19 promises nothing.** It still gives readings that follow the distance, but its data sheet states no accuracy for them.
-- **The 15 m of the range filter lie beyond both data sheets,** so plus infinity should hardly ever appear on `/scan` (inferred).
+- **The lidar also sends weak readings beyond the 12 m of both data sheets.** In 10 seconds 320 of 49920 raw readings lay between 14.7 and 15.96 m, in each of 99 turns, all in one narrow direction 7 to 10 degrees to the right of ahead. Their strength was 6 to 27 of 255, half of them 10 or less.
+  Whether a surface stood there or they were false echoes was not checked. So drop what lies beyond 12 m, and do not take it for a wall. 175 of them reached the 15 m of the range filter. So plus infinity can appear on `/scan` (inferred), and your program must be ready for it.
 
-How this is known: the data sheets' figures are the part maker's; the last column was measured, except that the readings in a second are worked out. All figures, with the conditions under which they hold, are in the [reference](#specified-performance) below.
+**At rest the examined lidar scattered little nearby and more farther away.** The standard deviation of the distance in one direction was 1.6 mm below 0.3 m, about 5 mm from 0.3 to 1 m, 12 mm from 1 to 2 m and 27 mm from 2 to 4 m. From 4 to 8 m
+it was 6 mm, but only 15 directions lay there. These are upper limits, because each direction moves a little from turn to turn and a slanted surface then gives another distance. So take the middle of several turns where a centimeter counts. That does not
+remove the error of the average, which has never been compared with a tape measure.
+
+How this is known: the data sheets' figures are the part maker's; the last column was measured, the raw bytes and the scatter in 10 seconds at rest on 2026-12-30, with another system than the maker's on the computer ([counts.csv](../evidence/2026-12-30-lidar-raw-bytes/counts.csv), [far-readings.csv](../evidence/2026-12-30-lidar-raw-bytes/far-readings.csv), [scatter-at-rest.csv](../evidence/2026-12-30-lidar-raw-bytes/scatter-at-rest.csv)). All figures, with the conditions under which they hold, are in the [reference](#specified-performance) below.
 
 ## Connector and cable
 
@@ -173,15 +221,17 @@ the socket with the lidar upright. In this table a direction is seen from the li
 [lidar and depth camera integration](../rebuild/lidar-and-camera-integration.md#wire-the-lidar).
 
 `PWM` sets the speed of the motor. Join it to ground when nothing drives it, because the lidar then holds 10 turns a second by itself. Whether the maker's cable does so has not been checked. A signal on this contact, of at most 3.3 V, is the only
-way to change the speed, because the lidar takes no commands over its serial line.
+way to change the speed, because the lidar takes no commands over its serial line. The examined lidar turned 9.91 to 9.92 times a second, and very evenly: no turn was more than 2 percent longer or shorter than the usual one.
 
-The supply may lie between 4.5 V and 5.5 V. The control board makes these 5 V, and they reach the lidar through the computer's header and the [expansion board](expansion-board.md) (inferred). The current has not been measured, so reckon with
+The supply may lie between 4.5 V and 5.5 V. The control board makes these 5 V, and they reach the lidar through the computer's header and the [expansion board](expansion-board.md) (inferred). **The robot's main switch does not stop the lidar while the computer has a supply of its own:**
+it then turned and sent with the switch off. So it hangs on the computer's 5 V (inferred, not traced with a meter), and it adds its current to what that supply must give. To stop the head before you reach into the robot, shut the computer down and take its supply away as well. The current has not been measured, so reckon with
 the higher figures of the data sheets: 300 mA while starting (LD19) and 290 mA while scanning (STL-19P). The robot's supplies are on [power](power.md), the cable on [wiring](wiring.md).
 
 At the computer's end, the serial port must be free of a login console. Keep `nvgetty.service` disabled, because it would open one on this very port ([background services](../software/systemd-services.md#keep-the-login-console-off-the-lidars-port)).
 
 How this is known: the part maker's documents ([LD19 development manual](../overview/references.md#ldrobot-ld19-development-manual) section 2 and
 [STL-19P data sheet](../overview/references.md#ldrobot-stl-19p-data-sheet) section 5.3), which agree on the socket and its contacts. The order at the expansion board is inferred from a photograph. Nothing was checked with a meter.
+The speed is measured over 32354 turns of 2026-12-30 and 2026-12-31 ([turns.csv](../evidence/2026-12-31-lidar-turns-and-own-body/turns.csv)). That the lidar runs with the switch off was measured on 2026-12-30 ([first-listening.txt](../evidence/2026-12-30-lidar-raw-bytes/first-listening.txt)); that the switch was off is reported by its owner.
 
 ## Check that it works
 
@@ -197,13 +247,17 @@ You should see a rate of about 10 a second. Ctrl+C ends the command.
   read the warning there first, because the legs and the arm move.
 - **If scans come here,** the lidar and its driver work. Give the same command with `/scan`. If nothing comes there, the fault lies with the range filter.
 
+**The lidar needs no program to run, and no order.** It turns and sends while nothing is sent to it, so it most likely begins by itself when it gets power (inferred; switching its supply on was not watched). The computer's own counter showed 255296 bytes received on that port and not one sent. The first program that opened the port soon after a restart of the computer, whose supply stayed on, on a system without a lidar driver, found it at full speed: about 19500 bytes a second. So when the driver stays silent
+although the lidar has power, [listen to the port itself](../api/lidar-serial-protocol.md#link-settings): bytes that begin with `54 2C` mean that the lidar and its cable are good and the fault lies in the software. No bytes at all mean the cable, the supply or the lidar.
+
 Do not take the name `/dev/lidar` for a sign of life. It exists also when no lidar is connected ([configuration](../software/configuration.md#stable-device-names)).
 
-How this is known: the rate was measured with another program; the end of the driver was read in its source, not provoked.
+How this is known: the rate was measured with another program; the end of the driver was read in its source, not provoked. That the lidar sends without a program was measured on 2026-12-30
+([first-listening.txt](../evidence/2026-12-30-lidar-raw-bytes/first-listening.txt)), with another system than the maker's on the computer.
 
 ## Change what is taken out
 
-A lidar that works still leaves out what the maker's settings tell it to. You may want to see behind the robot, or to keep readings nearer than 0.2 m. Of all the settings of the driver and the filter, these five are worth changing.
+A lidar that works still leaves out what the maker's settings tell it to. You may want to keep readings nearer than 0.2 m, or to open the blanked sector. Of all the settings of the driver and the filter, these five are worth changing.
 
 <!-- BEGIN GENERATED table file=data/api/parameters.yaml columns=name,shipped_value,unit,effect where=page:hardware/lidar.md,worth_changing:yes notes=no -->
 | Parameter | Value as shipped | Unit | Effect |
@@ -222,7 +276,8 @@ Two things can surprise you:
 
 - **The crop angles are counted clockwise,** as the lidar itself counts them, while a scan counts to the left. The shipped 120 to 240 is the same both ways. But 90 to 180 would blank the right rear, which is 180 to 270 in the
   scan (inferred).
-- **With the crop off, the robot sees itself.** Whatever stands behind the lidar on the robot will be in the scan too (inferred). Why the maker blanks this sector is not known.
+- **With the crop off, the robot most likely sees only itself there** (inferred). [Nothing of the room](#which-directions-the-robot-hides-from-itself) showed from 120 to 240 degrees in the one posture that was looked at. A few of these readings lay at 200 to 227 mm, just beyond the range filter's 0.2 m, so they would stay on `/scan` and look like
+  an obstacle right behind the robot (inferred). Leave the crop on, unless you study the robot's own parts.
 
 To make a change (not tried on the robot):
 
@@ -242,6 +297,16 @@ How this is known: the shipped values and the use of the switch from Hiwonder's 
 
 Of what the lidar misses, the worst is the blind third behind the robot, because the robot can walk backward into something that the lidar never reports.
 
+A second limit comes from the walk. **The scan plane is fixed to the body, so it tips with every step.** In the maker's tripod walk the body nods by 2.9 to 3.6 degrees from lowest to highest, and
+rolls by 1.3 to 2.0 degrees ([specifications](specifications.md#how-the-body-moves-while-it-walks)). Half of the nod, 1.5 to 1.8 degrees to each side, moves the plane ahead of the robot up and down by about 3 cm at a distance
+of 1 m and by 8 to 9 cm at 3 m (inferred). From about 4.5 m on, the lowest part of a nod can bring the plane down to the floor (inferred), which then looks like a wall. So do not take a far, low or short-lived
+reading during a walk for an obstacle; compare several scans, or look again when the robot stands.
+
+How this is known: the tilt was measured with the motion sensor in the walks of 2026-12-28 ([body-motion.csv](../evidence/2026-12-28-walking-body-and-camera/body-motion.csv)). The movement of the plane is
+worked out from it and from the height of 140 mm, and leaves out any rise and fall of the body; nobody has seen it in a scan.
+
+The other known problems of the lidar follow.
+
 <!-- BEGIN GENERATED problems page=hardware/lidar.md -->
 ### The maker's sources name two different lidar models
 
@@ -249,7 +314,7 @@ Of what the lidar misses, the worst is the blind third behind the robot, because
 - **What you see:** The manual and the driver's setting say LD19; the product page says STL-19P. The examined lidar gives about 504 readings a turn, about 5000 a second. The LD19 data sheet states 4500 a second, so the measurement speaks against the LD19.
 - **What to do:** None needed for software; count the readings of each scan instead of assuming a number. The label on the examined unit will settle the model.
 - **Known by:** Hiwonder's document
-- **Evidence:** [maker-manual-chapter-1](../overview/references.md#maker-manual-chapter-1) section 1.8.2.4; [maker-product-page](../overview/references.md#maker-product-page) section "Specifications"; [evidence/2026-12-29-computer-and-container/ros-nodes.txt](../evidence/2026-12-29-computer-and-container/ros-nodes.txt) the lidar program's node is named /LD19; [evidence/2026-12-29-computer-and-container/ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json) topic /scan_raw, angle_increment and scan_time; [ldrobot-ld19-data-sheet](../overview/references.md#ldrobot-ld19-data-sheet)
+- **Evidence:** [maker-manual-chapter-1](../overview/references.md#maker-manual-chapter-1) section 1.8.2.4; [maker-product-page](../overview/references.md#maker-product-page) section "Specifications"; [evidence/2026-12-29-computer-and-container/ros-nodes.txt](../evidence/2026-12-29-computer-and-container/ros-nodes.txt) the lidar program's node is named /LD19; [evidence/2026-12-29-computer-and-container/ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json) topic /scan_raw, angle_increment and scan_time; [evidence/2026-12-30-lidar-raw-bytes/counts.csv](../evidence/2026-12-30-lidar-raw-bytes/counts.csv) readings in a second; [ldrobot-ld19-data-sheet](../overview/references.md#ldrobot-ld19-data-sheet)
 
 ### The lidar reports nothing behind the robot
 
@@ -286,37 +351,74 @@ The complete tables follow, for looking up a name or a number. First comes what 
 ### Measured on the examined robot
 
 Everything that was counted in the scans of this one lidar, with the conditions. The accuracy of a distance is not among it, because it was never compared with a tape measure.
+The readings of 2026-12-30 and 2026-12-31 were made while another system than the maker's ran on the computer, so without the maker's driver and filter.
 
 <!-- BEGIN GENERATED table file=data/hardware/sensor-specifications.yaml columns=quantity,measured_value,unit,conditions,known_by where=page:hardware/lidar.md,kind:measured -->
 | Quantity | Measured | Unit | Conditions | Known by |
 |---|---|---|---|---|
-| Readings per turn | 504 (501 to 506) | readings | Counted in three recordings of 2026-12-28, 4443 scans | measured |
+| Readings per turn | 504 (499 to 510) | readings | 32354 turns of 2026-12-30 and 2026-12-31, read without the maker's driver; the 4443 scans of 2026-12-28 held 501 to 506 | measured |
 | Angle between two readings | 0.716 | degrees | Median of 4443 scans of 2026-12-28, as the scan message states it | measured |
-| Distance readings per second | about 5000 | readings per second | 504 readings per turn at about 10 turns per second | inferred |
+| Distance readings per second | 4995 | readings per second | 10 seconds of raw bytes on 2026-12-30, robot at rest, read without the maker's driver; by the lidar's own time stamps | measured |
 | Scans per second | 10.1 at rest, 9.9 in recordings with walking | Hz | 81 scans in 8 seconds on 2026-12-29; 4443 scans in three recordings on 2026-12-28 | measured |
 | Readings without a distance, 120 to 240 degrees (behind the robot) | 99.9 | percent | 4443 scans of 2026-12-28 | measured |
 | Readings without a distance, in all other directions | 24 to 26 | percent | Average of each of three recordings in a home, 4443 scans; mostly while walking | measured |
 | Readings nearer than 0.2 m | 12 to 13 | percent of all readings | Counted as minus infinity on `/scan`; three recordings of 2026-12-28 | measured |
+| Packets per second | 416 | packets per second | 10 seconds of raw bytes on 2026-12-30, robot at rest, read without the maker's driver; by the lidar's own time stamps | measured |
+| Turns per second | 9.91 to 9.92 | Hz | 61 recordings of 2026-12-30 and 2026-12-31, 32354 turns, robot lying, standing and walking on its battery; read without the maker's driver | measured |
+| Readings that the lidar itself sends as missing | 3.7 | percent of all readings | 10 seconds of raw bytes on 2026-12-30, robot at rest, read without the maker's driver; all 1839 had distance 0 and strength 0 | measured |
+| Nearest and farthest distance that the lidar sent | 0.020 and 15.958 | m | 10 seconds of raw bytes on 2026-12-30, robot at rest, read without the maker's driver; 320 of 49920 readings lay beyond 12 m, 175 of them at 15 m or more | measured |
+| Scatter of the distance in one direction, by distance | 1.6 below 0.3 m; 5 from 0.3 to 1 m; 12 from 1 to 2 m; 27 from 2 to 4 m; 6 from 4 to 8 m | mm (standard deviation) | 10 seconds of raw bytes on 2026-12-30, robot at rest, read without the maker's driver; the middle value of 292, 46, 85, 34 and 15 directions over 99 turns, surfaces not known | measured |
+| Distances from 120 to 240 degrees with nothing blanked | 0.020 to 0.227, or none | m | 10 seconds of raw bytes on 2026-12-30, robot at rest, read without the maker's driver; 16647 readings, 6 percent of them without a distance; servos without power by the owner's report; how legs and arm lay was not written down | measured |
+| Readings of the robot itself, 50 to 60 degrees to each side | standing 14 to 44, walking 30 to 50, lying 54 to 59 | percent of the readings there | Nearer than 0.2 m on 2026-12-31, on tiles and carpet, both sides; stance and gait of another program than the maker's | measured |
+| Readings of the robot itself, 60 to 70 degrees to each side | standing 84 to 99, walking 94 to 98, lying 99 to 100 | percent of the readings there | Nearer than 0.2 m on 2026-12-31, on tiles and carpet, both sides; stance and gait of another program than the maker's | measured |
+| Readings of the robot itself, 70 to 80 degrees to each side | standing 51 to 87, walking 61 to 70, lying 99 to 100 | percent of the readings there | Nearer than 0.2 m on 2026-12-31, on tiles and carpet, both sides; stance and gait of another program than the maker's | measured |
+| Readings of the robot itself, 80 to 90 degrees to each side | standing 0 to 16, walking 1 to 5, lying 98 to 99 | percent of the readings there | Nearer than 0.2 m on 2026-12-31, on tiles and carpet, both sides; stance and gait of another program than the maker's | measured |
+| Readings of the robot itself, 90 to 100 degrees to each side | standing 0, walking 0, lying 4 to 24 | percent of the readings there | Nearer than 0.2 m on 2026-12-31, on tiles and carpet, both sides; stance and gait of another program than the maker's | measured |
+| Readings of the robot itself, 100 to 110 degrees to each side | standing 0 to 3, walking 1 to 3, lying 0 | percent of the readings there | Nearer than 0.2 m on 2026-12-31, on tiles and carpet, both sides; stance and gait of another program than the maker's | measured |
+| Readings of the robot itself, 110 to 120 degrees to each side | standing 64 to 85, walking 62 to 84, lying 41 to 79 | percent of the readings there | Nearer than 0.2 m on 2026-12-31, on tiles and carpet, both sides; stance and gait of another program than the maker's | measured |
+| Hits on the robot's own legs: distance from the line between the joints | up to 84 | mm | 16049 turns of 2026-12-30 and 2026-12-31 in five sittings, standing and walking, on a box and on the floor; stance and gait of another program than the maker's | measured |
+| Direction of the lidar's own angle 0, and the way it counts | straight ahead to within about 3; clockwise seen from above | degrees | 16 walks and turns on carpet and tiles on 2026-12-31, by laying turns of the lidar one on another; read without the maker's driver | measured |
 
 - **Angle between two readings:** Another source says: The LD19 data sheet states 0.8 degrees at 10 turns per second.
-- **Distance readings per second:** Reasoning: Worked out from the number of readings in a scan and the time from one scan to the next. Another source says: The LD19 data sheet states a fixed 4500 readings per second, so the lidar behaves like another model than the LD19 of the manual; its label has not been read. A student team measured about 5000 on its own ROSpider as well and takes that for the figure of the STL-19P, the model on the maker's product page.
+- **Distance readings per second:** Another source says: The LD19 data sheet states a fixed 4500 readings per second, so the lidar behaves like another model than the LD19 of the manual; its label has not been read. A student team measured about 5000 on its own ROSpider as well and takes that for the figure of the STL-19P, the model on the maker's product page.
 - **Readings without a distance, 120 to 240 degrees (behind the robot):** The driver is set to leave out everything between 120 and 240 degrees, so the robot does not see behind itself. Both topics lack this part.
+- **Turns per second:** The turns are even: from its first to its last reading a turn took 100.7 to 100.9 ms in the middle of each recording, with a standard deviation of 0.3 to 0.5 ms and 98.9 and 102.1 ms at the extremes. The 10.1 scans per second at rest are a count of 81 messages in 8 seconds and do not mean a faster head.
+- **Nearest and farthest distance that the lidar sent:** No distance was compared with a tape measure; whether the readings beyond 12 m are true is not known. All 320 lay between 14.7 and 16 m in one narrow direction, 6.7 to 10.3 degrees to the right of ahead, and were weak: strength 6 to 27 of 255, half of them 10 or less. They came in each of 99 turns.
+- **Scatter of the distance in one direction, by distance:** An upper limit, because a direction moves by up to one step from turn to turn, so slanted and broken surfaces add to it.
+- **Distances from 120 to 240 degrees with nothing blanked:** One posture only, most likely with the legs folded as when lying (inferred). Standing and walking were not looked at with nothing blanked.
+- **Hits on the robot's own legs: distance from the line between the joints:** A hit 50 mm or farther from every line was still there in 41 to 74 percent of the turns of a sitting, one 85 mm or farther in only 2 of the 16049, and that was not a leg. In a sixth sitting, in which the arm moved, 103 of 3779 turns kept such near hits; what they were was not found out. The 84 mm are not the thickness of a leg: they also hold the errors of the model and the age of the joint angles.
+- **Direction of the lidar's own angle 0, and the way it counts:** In 12 of 13 straight walks the measured direction lay within 3 degrees of the ordered one; in the shortest, 90 mm long, 11 degrees beside it. A robot that walks a little askew would shift this, so an object at a known angle has still to settle the exact zero.
 - _This list is not complete yet; a missing row does not mean the robot lacks it._
 <!-- END GENERATED -->
 
 <details>
-<summary>Evidence of the 7 measured figures</summary>
+<summary>Evidence of the 22 measured figures</summary>
 
 <!-- BEGIN GENERATED table file=data/hardware/sensor-specifications.yaml columns=quantity,measured_value,evidence where=page:hardware/lidar.md,kind:measured notes=no -->
 | Quantity | Measured | Evidence |
 |---|---|---|
-| Readings per turn | 504 (501 to 506) | pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw; [evidence/2026-12-29-computer-and-container/ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json) topic /scan_raw |
+| Readings per turn | 504 (499 to 510) | [evidence/2026-12-31-lidar-turns-and-own-body/turns.csv](../evidence/2026-12-31-lidar-turns-and-own-body/turns.csv); pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw; [evidence/2026-12-29-computer-and-container/ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json) topic /scan_raw |
 | Angle between two readings | 0.716 | pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw; [evidence/2026-12-29-computer-and-container/ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json) topic /scan_raw, angle_increment |
-| Distance readings per second | about 5000 | pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw; [evidence/2026-12-29-computer-and-container/ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json) topic /scan_raw, scan_time and time_increment; [rospider-2nd-robot-measurements](../overview/references.md#rospider-2nd-robot-measurements) line 119 |
+| Distance readings per second | 4995 | [evidence/2026-12-30-lidar-raw-bytes/counts.csv](../evidence/2026-12-30-lidar-raw-bytes/counts.csv) readings in a second; [evidence/2026-12-29-computer-and-container/ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json) topic /scan_raw, scan_time and time_increment; [rospider-2nd-robot-measurements](../overview/references.md#rospider-2nd-robot-measurements) line 119 |
 | Scans per second | 10.1 at rest, 9.9 in recordings with walking | [evidence/2026-12-29-computer-and-container/ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json) topic /scan_raw; pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw |
 | Readings without a distance, 120 to 240 degrees (behind the robot) | 99.9 | pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw |
 | Readings without a distance, in all other directions | 24 to 26 | pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw |
 | Readings nearer than 0.2 m | 12 to 13 | pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan |
+| Packets per second | 416 | [evidence/2026-12-30-lidar-raw-bytes/counts.csv](../evidence/2026-12-30-lidar-raw-bytes/counts.csv) packets in a second |
+| Turns per second | 9.91 to 9.92 | [evidence/2026-12-31-lidar-turns-and-own-body/turns.csv](../evidence/2026-12-31-lidar-turns-and-own-body/turns.csv) |
+| Readings that the lidar itself sends as missing | 3.7 | [evidence/2026-12-30-lidar-raw-bytes/counts.csv](../evidence/2026-12-30-lidar-raw-bytes/counts.csv) readings with distance 0 and strength 0 |
+| Nearest and farthest distance that the lidar sent | 0.020 and 15.958 | [evidence/2026-12-30-lidar-raw-bytes/counts.csv](../evidence/2026-12-30-lidar-raw-bytes/counts.csv) smallest and largest distance; [evidence/2026-12-30-lidar-raw-bytes/far-readings.csv](../evidence/2026-12-30-lidar-raw-bytes/far-readings.csv) |
+| Scatter of the distance in one direction, by distance | 1.6 below 0.3 m; 5 from 0.3 to 1 m; 12 from 1 to 2 m; 27 from 2 to 4 m; 6 from 4 to 8 m | [evidence/2026-12-30-lidar-raw-bytes/scatter-at-rest.csv](../evidence/2026-12-30-lidar-raw-bytes/scatter-at-rest.csv) |
+| Distances from 120 to 240 degrees with nothing blanked | 0.020 to 0.227, or none | [evidence/2026-12-30-lidar-raw-bytes/counts.csv](../evidence/2026-12-30-lidar-raw-bytes/counts.csv) readings from 120 to 240 degrees |
+| Readings of the robot itself, 50 to 60 degrees to each side | standing 14 to 44, walking 30 to 50, lying 54 to 59 | [evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv](../evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv) |
+| Readings of the robot itself, 60 to 70 degrees to each side | standing 84 to 99, walking 94 to 98, lying 99 to 100 | [evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv](../evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv) |
+| Readings of the robot itself, 70 to 80 degrees to each side | standing 51 to 87, walking 61 to 70, lying 99 to 100 | [evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv](../evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv) |
+| Readings of the robot itself, 80 to 90 degrees to each side | standing 0 to 16, walking 1 to 5, lying 98 to 99 | [evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv](../evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv) |
+| Readings of the robot itself, 90 to 100 degrees to each side | standing 0, walking 0, lying 4 to 24 | [evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv](../evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv) |
+| Readings of the robot itself, 100 to 110 degrees to each side | standing 0 to 3, walking 1 to 3, lying 0 | [evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv](../evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv) |
+| Readings of the robot itself, 110 to 120 degrees to each side | standing 64 to 85, walking 62 to 84, lying 41 to 79 | [evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv](../evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv) |
+| Hits on the robot's own legs: distance from the line between the joints | up to 84 | [evidence/2026-12-31-lidar-turns-and-own-body/own-legs-distance-from-middle-line.csv](../evidence/2026-12-31-lidar-turns-and-own-body/own-legs-distance-from-middle-line.csv) |
+| Direction of the lidar's own angle 0, and the way it counts | straight ahead to within about 3; clockwise seen from above | [evidence/2026-12-31-lidar-turns-and-own-body/walks-by-lidar-and-motion-sensor.csv](../evidence/2026-12-31-lidar-turns-and-own-body/walks-by-lidar-and-motion-sensor.csv) |
 <!-- END GENERATED -->
 
 </details>
@@ -496,7 +598,7 @@ The parameters are what the launch file and the filter's file hand to the two pr
 | range_min and range_max in the scan message | 0.02 and 25 | m | does not apply | The message states these limits for every lidar the driver knows. They are not the limits of the lidar that is fitted. | measured |
 | Filter for single near readings | on | does not apply | does not apply | Nearer than 5 m, small groups of readings with weak returned light are dropped and show as NaN. A thin object can vanish that way. | part maker's document |
 
-- **Turning speed:** The lidar takes no commands over its serial line, so its speed can only be changed through the control pin.
+- **Turning speed:** The lidar takes no commands over its serial line, so its speed can only be changed through the control pin. Counted over 32354 turns it is 9.91 to 9.92.
 - **Millimeters to meters:** The driver's source file on the examined robot is identical to its manufacturer's public one.
 - **range_min and range_max in the scan message:** Another source says: The data sheet of the LD19 states 0.02 to 12 m.
 - **Filter for single near readings:** Groups of one or two readings are dropped when their strength is on average below 220 of 255, larger groups of up to 15 when it is not above 15. No parameter switches the filter off. Read from the driver's source, which is identical on the examined robot; the effect was not measured.
@@ -588,7 +690,7 @@ What is recorded about the part itself. No photograph of it is published yet.
 
 ## Open questions
 
-The label is the gap that matters most, because it settles the model and with it the accuracy and the current. The second is the lidar's surroundings: nobody has listed which directions the robot's own legs and arm block, or how the scan plane sways while the robot walks.
+The label is the gap that matters most, because it settles the model and with it the accuracy and the current. The second is the accuracy of a distance, which nobody has compared with a tape measure. How the scan plane tips while the robot walks is only worked out from the tilt of the body.
 
 <details>
 <summary>What has not been read or measured</summary>
@@ -617,16 +719,17 @@ The label is the gap that matters most, because it settles the model and with it
 - TODO(teardown-photo): **Mounting and scan direction:** the lidar installed, showing which way its front mark points and what stands in its view.
 - TODO(teardown-measure): **Mounting and scan direction:** measure the position of the scan plane on the body.
 - TODO(robot-on): **Mounting and scan direction:** in the default stance, measure with a ruler from the floor to the center of the lidar's window. About 140 mm confirms the height worked out above.
-- TODO(robot-on): **Mounting and scan direction:** check angle 0 and the direction of counting with an object placed at a known angle.
-- TODO(robot-on): **Mounting and scan direction:** list which angles the robot's own legs, arm and body block, in the standard stance and while walking.
+- TODO(robot-on): **Mounting and scan direction:** settle angle 0 to a degree with an object placed at a known angle. So far it is known to within about 3 degrees, and the direction of counting is settled.
+- TODO(robot-on): **Mounting and scan direction:** repeat the list of the directions that the robot hides with the maker's programs running, in their standard stance and while walking; the list above is from another program's stance.
+- TODO(robot-on): **Which directions the robot hides from itself:** look at 120 to 240 degrees with nothing blanked while the robot stands and walks.
 - TODO(teardown-measure): **Connector and cable:** check that the socket on the lidar has the 1.5 mm pitch of the data sheets. Its cable is an open point of [wiring](wiring.md).
-- TODO(teardown-measure): **Connector and cable:** name the supply that feeds the lidar and trace it to its source on [power](power.md).
+- TODO(teardown-measure): **Connector and cable:** trace the lidar's 5 V with a meter from the computer's header through the expansion board, and enter the supply on [power](power.md). So far it is only known that the lidar runs on what the computer gets.
 - TODO(robot-on): **Connector and cable:** measure the supply voltage at the lidar and the current it draws, at start and while scanning, with leads fitted while the battery was out and the computer without power, by the rules of [layer 11](../teardown/refitting-and-first-power-on.md#layer-11-powered-measurements-body-open).
-- TODO(robot-on): **How far and how exactly it measures:** measure accuracy and spread at several distances against a tape measure, on a light and on a dark surface.
+- TODO(robot-on): **How far and how exactly it measures:** measure the accuracy at several distances against a tape measure, and the spread too, on a light and on a dark surface that stand square to the beam. The spread above is from surfaces that nobody noted.
 - TODO(robot-on): **How far and how exactly it measures:** measure the shortest distance it reports correctly.
-- TODO(robot-on): **Check that it works:** say how you can see that the lidar works: whether its head turns, any light, and what it does when no program reads it.
+- TODO(robot-on): **Check that it works:** say how you can see that the lidar works: whether the turning of its head can be seen or heard from outside, and any light.
 - TODO(robot-on): **Limits and known problems:** describe what it does not see or sees wrongly: glass, mirrors, black surfaces, sunlight, and anything above or below the scan plane.
-- TODO(saved-files): **Limits and known problems:** describe how the body's sway while walking moves the scan plane.
+- TODO(saved-files): **Limits and known problems:** look in the scans recorded during the walks of 2026-12-28 for the movement of the scan plane, for example readings of the floor beyond about 4.5 m that come and go with the step.
 - TODO(not-findable): name the chips inside the sealed housing; opening it would likely spoil the lidar.
 - TODO(robot-on): **Limits and known problems:** with the robot still, stand a thin dark rod about 1 m in front of the lidar, record `/scan_raw`, and repeat with a wide pale board. This shows whether the driver drops thin dark objects.
 

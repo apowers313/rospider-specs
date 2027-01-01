@@ -38,8 +38,8 @@ computer starts from to the firmware. The second group is for work with a robot 
 ## From power-on to the last program
 
 - [Software stack](software-stack.md) -- All of the robot's software on one page -- the layers from start-up code to the maker's programs, which of the two systems each runs on, who made it, and where to read more.
-- [Storage and boot](storage-and-boot.md) -- The computer's memory devices and what is stored where -- which one holds the running system, the partitions, swap, what the computer starts from, and what a backup must hold.
-- [Operating system](operating-system.md) -- The computer's own operating system -- release, kernel and board support software, the commands to inspect it, the packages worth knowing, updates and the power mode.
+- [Storage and boot](storage-and-boot.md) -- The computer's memory devices and what is stored where -- which one holds the running system, the partitions, swap, what the computer starts from, how to start another system from a second card, what happens without a card, what to check after a loss of power, and what a backup must hold.
+- [Operating system](operating-system.md) -- The computer's own operating system -- release, kernel and board support software, the commands to inspect it, why it last restarted, the power mode, the packages worth knowing, updates, and a newer system in its place.
 - [Start-up](startup.md) -- What happens between switching the robot on and all of its programs running -- how to tell that it is ready, the chain from the first service to the last program, each step in order, and which file starts what.
 - [Systemd services](systemd-services.md) -- The background services on the computer -- what each one carries, which you can stop, the commands to control them, the stock ones that matter, and the ones that do nothing here.
 - [The container](container.md) -- The Docker container in which ROS 2 and all of the robot's programs run -- how to get a shell in it, how it is set up, what the maker added to the official ROS image, and what is lost when it is made again.

@@ -1,0 +1,89 @@
+# Every time the camera (usb 1-2.1) left the USB bus on 2026-12-31, and what the kernel wrote until it was back.
+# Command: journalctl -k. To 00:18:48 the lines of usb 1-2.1 and its port; from 16:15:37 the lines of all USB devices, at most the last 20 of each start of the computer.
+# Kept are losses, new starts and errors; [...] marks where lines are left out. Times in UTC.
+# State of the robot: on its battery, in use; another system than the maker's. See README.md.
+# Cleaned as CONTRIBUTING.md says.
+[...]
+2026-12-31T00:01:55  usb 1-2.1: USB disconnect, device number 4
+2026-12-31T00:01:55  usb 1-2.1: new high-speed USB device number 6 using tegra-xusb
+2026-12-31T00:01:55  usb 1-2.1: USB disconnect, device number 6
+2026-12-31T00:01:55  usb 1-2.1: new high-speed USB device number 7 using tegra-xusb
+2026-12-31T00:02:31  usb 1-2.1: USB disconnect, device number 7
+2026-12-31T00:02:31  usb 1-2.1: new high-speed USB device number 8 using tegra-xusb
+2026-12-31T00:03:08  usb 1-2.1: USB disconnect, device number 8
+2026-12-31T00:03:09  usb 1-2.1: new high-speed USB device number 9 using tegra-xusb
+2026-12-31T00:03:10  usb 1-2.1: USB disconnect, device number 9
+2026-12-31T00:03:10  usb 1-2.1: new high-speed USB device number 10 using tegra-xusb
+2026-12-31T00:10:06  usb 1-2.1: USB disconnect, device number 10
+2026-12-31T00:10:06  usb 1-2.1: new high-speed USB device number 11 using tegra-xusb
+2026-12-31T00:10:10  usb 1-2.1: new high-speed USB device number 12 using tegra-xusb
+2026-12-31T00:10:36  usb 1-2.1: USB disconnect, device number 12
+2026-12-31T00:10:36  usb 1-2.1: new high-speed USB device number 13 using tegra-xusb
+2026-12-31T00:10:41  usb 1-2.1: new high-speed USB device number 14 using tegra-xusb
+2026-12-31T00:16:50  usb 1-2.1: USB disconnect, device number 14
+2026-12-31T00:16:50  usb 1-2.1: new high-speed USB device number 15 using tegra-xusb
+2026-12-31T00:16:50  usb 1-2.1: USB disconnect, device number 15
+2026-12-31T00:16:50  usb 1-2.1: new high-speed USB device number 16 using tegra-xusb
+2026-12-31T00:16:51  usb 1-2.1: device descriptor read/64, error -71
+2026-12-31T00:16:51  usb 1-2.1: device descriptor read/64, error -71
+2026-12-31T00:16:51  usb 1-2.1: new high-speed USB device number 17 using tegra-xusb
+2026-12-31T00:16:52  usb 1-2.1: USB disconnect, device number 17
+2026-12-31T00:16:53  usb 1-2.1: new high-speed USB device number 18 using tegra-xusb
+2026-12-31T00:16:53  usb 1-2.1: USB disconnect, device number 18
+2026-12-31T00:16:53  usb 1-2.1: new high-speed USB device number 19 using tegra-xusb
+2026-12-31T00:16:54  usb 1-2.1: USB disconnect, device number 19
+2026-12-31T00:16:54  usb 1-2.1: new high-speed USB device number 20 using tegra-xusb
+2026-12-31T00:16:54  usb 1-2.1: Device not responding to setup address.
+2026-12-31T00:16:54  usb 1-2.1: Device not responding to setup address.
+2026-12-31T00:16:54  usb 1-2.1: device not accepting address 20, error -71
+2026-12-31T00:16:55  usb 1-2.1: new high-speed USB device number 21 using tegra-xusb
+2026-12-31T00:16:55  usb 1-2.1: USB disconnect, device number 21
+2026-12-31T00:16:55  usb 1-2.1: new high-speed USB device number 22 using tegra-xusb
+2026-12-31T00:16:56  usb 1-2.1: USB disconnect, device number 22
+2026-12-31T00:16:56  usb 1-2.1: new high-speed USB device number 23 using tegra-xusb
+2026-12-31T00:16:56  usb 1-2.1: device descriptor read/all, error -71
+2026-12-31T00:16:56  usb 1-2.1: new high-speed USB device number 24 using tegra-xusb
+2026-12-31T00:16:56  usb 1-2.1: Device not responding to setup address.
+2026-12-31T00:16:57  usb 1-2.1: Device not responding to setup address.
+2026-12-31T00:16:57  usb 1-2.1: device not accepting address 24, error -71
+2026-12-31T00:16:57  usb 1-2-port1: attempt power cycle
+2026-12-31T00:16:57  usb 1-2.1: new high-speed USB device number 25 using tegra-xusb
+2026-12-31T00:16:57  usb 1-2.1: USB disconnect, device number 25
+2026-12-31T00:16:58  usb 1-2.1: new high-speed USB device number 26 using tegra-xusb
+2026-12-31T00:16:58  usb 1-2.1: USB disconnect, device number 26
+2026-12-31T00:16:58  usb 1-2.1: new high-speed USB device number 27 using tegra-xusb
+2026-12-31T00:16:58  usb 1-2.1: USB disconnect, device number 27
+2026-12-31T00:16:59  usb 1-2.1: new high-speed USB device number 28 using tegra-xusb
+2026-12-31T00:16:59  usb 1-2.1: device descriptor read/64, error -71
+2026-12-31T00:17:00  usb 1-2.1: device descriptor read/64, error -71
+2026-12-31T00:17:00  usb 1-2.1: new high-speed USB device number 29 using tegra-xusb
+2026-12-31T00:18:48  usb 1-2.1: USB disconnect, device number 29
+2026-12-31T00:18:48  usb 1-2.1: new high-speed USB device number 30 using tegra-xusb
+2026-12-31T00:18:48  usb 1-2.1: device descriptor read/64, error -71
+[...]
+2026-12-31T16:15:37  usb 1-2: new high-speed USB device number 2 using tegra-xusb
+2026-12-31T16:15:37  usb 1-3: new full-speed USB device number 3 using tegra-xusb
+2026-12-31T16:15:37  usb 1-2.1: new high-speed USB device number 4 using tegra-xusb
+2026-12-31T16:15:37  usb 1-2.3: new full-speed USB device number 5 using tegra-xusb
+2026-12-31T16:41:10  usb 1-2.1: USB disconnect, device number 4
+2026-12-31T16:41:11  usb 1-2.1: new high-speed USB device number 6 using tegra-xusb
+2026-12-31T16:41:11  usb 1-2.1: device not accepting address 6, error -71
+2026-12-31T16:41:12  usb 1-2.1: new high-speed USB device number 7 using tegra-xusb
+2026-12-31T16:41:12  usb 1-2.1: USB disconnect, device number 7
+2026-12-31T16:41:12  usb 1-2.1: new high-speed USB device number 8 using tegra-xusb
+2026-12-31T16:41:24  usb 1-2.1: USB disconnect, device number 8
+2026-12-31T16:41:24  usb 1-2.1: new high-speed USB device number 9 using tegra-xusb
+2026-12-31T16:52:06  usb 1-2.1: USB disconnect, device number 9
+2026-12-31T16:52:06  usb 1-2.1: new high-speed USB device number 10 using tegra-xusb
+2026-12-31T16:52:09  usb 1-2.1: USB disconnect, device number 10
+2026-12-31T16:52:10  usb 1-2.1: new high-speed USB device number 11 using tegra-xusb
+[...]
+# The two starts of the computer after that, up to 18:52:20, asked with the same kind of command: no loss and no error.
+2026-12-31T17:10:09  usb 1-2.1: new high-speed USB device number 4 using tegra-xusb
+2026-12-31T17:10:09  usb 1-2.3: new full-speed USB device number 5 using tegra-xusb
+2026-12-31T17:10:09  usb 1-2: new high-speed USB device number 2 using tegra-xusb
+2026-12-31T17:10:09  usb 1-3: new full-speed USB device number 3 using tegra-xusb
+2026-12-31T17:17:08  usb 1-2.1: new high-speed USB device number 4 using tegra-xusb
+2026-12-31T17:17:08  usb 1-2: new high-speed USB device number 2 using tegra-xusb
+2026-12-31T17:17:08  usb 1-3: new full-speed USB device number 3 using tegra-xusb
+2026-12-31T17:17:09  usb 1-2.3: new full-speed USB device number 5 using tegra-xusb

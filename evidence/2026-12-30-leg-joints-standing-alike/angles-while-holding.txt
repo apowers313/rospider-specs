@@ -1,0 +1,7 @@
+# What a test script printed once it had brought all 18 leg joints into the standing pose, 2026-12-30.
+# State of the robot: body on a metal box, feet in the air, on its battery, all leg servos holding. Another system than the maker's ran on the computer, and another program than the maker's held the control board's serial port.
+# Names: l left, r right, then f front, m middle, r rear. Degrees that each servo reported, counted from 500; tilt is that of the body in degrees.
+# Cleaned as CONTRIBUTING.md says.
+volts 11.45 8 s
+[...]
+HOLDING {'lf_hip': 7.0, 'lf_upper': 43.4, 'lf_lower': -39.1, 'lm_hip': -0.2, 'lm_upper': 43.9, 'lm_lower': -39.1, 'lr_hip': -7.9, 'lr_upper': 43.9, 'lr_lower': -39.1, 'rf_hip': -7.4, 'rf_upper': 43.7, 'rf_lower': -39.4, 'rm_hip': -0.2, 'rm_upper': 43.7, 'rm_lower': -39.8, 'rr_hip': 7.0, 'rr_upper': 43.7, 'rr_lower': -39.4} tilt [1.6, 2.5]

@@ -508,11 +508,11 @@ How this is known: gaps computed from the shapes of the fingers, those of the fi
 
 What a servo that is set up and trimmed does with each command, beyond its limits, when it is hot and when it is blocked, is told on [servo behavior and bus adapter](servo-behavior-and-adapter.md#how-a-servo-behaves). You need that page if you write a bus library, simulate servos or use another model. For the set-up three of its rules matter:
 
-- **A servo holds no force after power-on** until it gets its first command (not tried on the robot).
+- **A servo holds no force after power-on** until it gets its first command.
 - **A command beyond the stored position limits stops at the nearer limit.** So limits that are too narrow show up as a joint that does not go far enough.
 - **After its last command a servo keeps pushing toward that target,** also when your program has ended.
 
-How this is known: the maker's documents and other owners' tests; the last rule measured on the examined robot.
+How this is known: all three measured on the examined robot, the first on [2026-12-30](../evidence/2026-12-30-servo-holding/README.md), the second only on [servos 21 to 24](../evidence/2026-12-31-servo-limits/README.md); the maker's documents agree.
 
 ## Check your copy
 
@@ -560,7 +560,7 @@ A copy must agree with the programs, not with every habit of the original. **Cop
 - the maker's name for the holding command: subcommand 0x0B releases and 0x0C holds, whatever the function that sends them [is called](../api/servo-control.md#holding-force);
 - endless waiting for an answer: give every read a time limit.
 
-How this is known: the maker's code; the two subcommands from the control board's published firmware file, not tried on the robot.
+How this is known: the maker's code; the two subcommands [measured](../evidence/2026-12-30-servo-holding/README.md) on the examined robot.
 
 **Next:** [servo behavior and bus adapter](servo-behavior-and-adapter.md), if you write programs for servos or want to reach one without the control board, or back to [putting the horns on](commissioning.md#5-put-the-horns-on-at-count-500) in the course of the whole build.
 

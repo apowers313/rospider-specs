@@ -228,6 +228,13 @@ The calculation counts the joints from 1 to 18: hip, upper leg, lower leg of leg
 In words: all six hips are -1, the other left joints are -1, the other right joints are +1. The servo program has [the other sign for servo 12](servo-program.md#the-right-middle-hip). That
 does not matter here, because counts are sent, not angles.
 
+For the hips -1 means that a rising count turns the leg clockwise, seen from above. So a larger count of servo 5 takes the left front leg to the front, and a larger count of servo 6 takes the right front leg to the rear.
+Walking on the examined robot agrees. With these signs it went ahead when told to, and while a foot was down the counts of servos 5, 11 and 17 fell and those of 6, 12 and 18 rose. A standing foot must go to the
+rear to push the body ahead, so falling counts mean rearward on the left. If your copy walks backward when told to go ahead, look at the signs of the hips first.
+
+How this is known: the signs are from Hiwonder's code. The walk was measured on 2026-12-31 on tiles, under [another program than the maker's](../overview/as-examined.md#readings-under-another-system) that uses the same signs ([counts and ways](../evidence/2026-12-31-hip-joint-signs/README.md)). What it says
+about servo 5 alone is inferred, because nobody has moved that servo by itself and looked at the leg.
+
 ### From an angle to a count
 
 An angle `q` in rad becomes a count in two steps. `W` is the whole travel of a servo, 240 degrees. Take it with all digits, as `math.radians(240)` = 4.1887902047863905 rad, because the count is cut and not rounded.
@@ -424,7 +431,7 @@ The calculation is complete. What stays open is how well its simple leg fits the
 <summary>Still to be entered on this page</summary>
 
 - TODO(robot-on): **Shifting and tilting the body:** on a stand, send the posture messages of [the page on commands](walking-program-commands.md#check-your-copy) with roll 0.1 and then pitch 0.1, and note which side of the body goes down. By the code the left side for roll and the rear for pitch.
-- TODO(robot-on): **Angles to servo positions:** on a stand, send servo 5 from 500 to 540 and note whether the left front leg swings to the front or to the rear. By the code it swings to the front.
+- TODO(robot-on): **Angles to servo positions:** on a stand, send servo 5 from 500 to 540 and note whether the left front leg swings to the front or to the rear. By the code it swings to the front, and the walks of the examined robot agree; this look at the single leg is still missing.
 
 </details>
 

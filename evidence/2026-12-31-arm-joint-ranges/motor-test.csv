@@ -1,0 +1,17 @@
+# The farthest position ordered and the farthest position reported at each end, in counts, 2026-12-31.
+# State of the robot: lying on the floor, legs without holding force, jaws empty, on its battery (11.7 to 11.8 V). Another system than the maker's ran on the computer, and another program than the maker's held the control board's serial port.
+# One joint at a time, in steps of at most 2.5 degrees. The other tilt joints of the arm stood near 500, except that servo 21 was turned
+# to the side opposite to servo 20 while that one turned: for the high end of servo 20 it lay at its low end.
+# Made by reading orders (serial servo command 0x01) and answers (0x05) out of the recorded packets.
+# Cleaned as CONTRIBUTING.md says.
+servo,end,farthest_order,farthest_position
+22,low,54,83
+22,high,988,966
+21,low,12,49
+21,high,988,951
+20,low,12,15
+20,high,956,923
+23,low,12,50
+23,high,977,941
+24,low,342,380
+24,high,833,799

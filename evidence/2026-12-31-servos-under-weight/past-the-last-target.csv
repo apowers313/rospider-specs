@@ -1,0 +1,10 @@
+# How far the leg servos run past the last target when a stream of targets stops, 2026-12-31. Worked out from that program's recordings.
+# The examined robot on its battery. Another system than the maker's ran on the computer, and another program than the maker's
+# held the control board's serial port; it sent every servo a new target about 30 times a second.
+# Every stop of a target that had moved faster than 17 degrees a second (0.3 rad/s): the farthest reading beyond the last target within the next 0.6 s.
+# Minus means that the joint stopped short. Each joint was read only about every 0.1 s, so a shorter peak can have been missed.
+# Cleaned as CONTRIBUTING.md says.
+place,stops,median_counts,p95_counts,largest_counts,largest_deg,servo_of_largest
+air,83,-0.4,+3.4,+8.4,+2.0,10
+tiles,109,-1.4,+1.6,+3.9,+0.9,5
+carpet,161,-1.4,+1.6,+4.6,+1.1,1

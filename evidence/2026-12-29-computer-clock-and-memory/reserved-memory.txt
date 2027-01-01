@@ -1,0 +1,36 @@
+# The ranges of the working memory that the maker's system sets aside, 2026-12-29.
+# State of the robot: computer on a wall supply, servos without supply, robot not moving; the maker's system, kernel 4.9.337-tegra, started from the maker's card.
+# Commands, as administrator: for each folder of /proc/device-tree/reserved-memory its name, its property reg in hexadecimal (16 digits for the address, 16 for the size) and the names of its properties;
+# lines of /proc/iomem; lines of dmesg about reserved memory; free -m.
+# Cleaned as CONTRIBUTING.md says.
+
+===== the device tree's list =====
+emc-table@83400000 00000000834000000000000000010000 compatible name phandle reg
+emc-table@83410000 00000000834100000000000000010000 compatible name phandle reg
+fb0_carveout 0000000000000000000000000000000000000000000000000000000000000000 linux,phandle name no-map phandle reg reg-names
+fb1_carveout 0000000000000000000000000000000000000000000000000000000000000000 linux,phandle name no-map phandle reg reg-names
+iram-carveout 0000000040001000000000000003f000 compatible linux,phandle name no-map phandle reg
+ramoops_carveout 00000000b00000000000000000200000 compatible linux,phandle name no-map phandle reg
+
+===== the map of the memory =====
+80000000-afffffff : System RAM
+b0000000-b000ffff : persistent_ram
+[...]
+b0180000-b01fffff : persistent_ram
+b0200000-fedfffff : System RAM
+100000000-17f1fffff : System RAM
+
+===== the kernel's messages =====
+[    0.000000] OF: reserved mem: initialized node vpr-carveout, compatible id nvidia,vpr-carveout
+[    0.000000] OF: reserved mem: initialized node iram-carveout, compatible id nvidia,iram-carveout
+[    0.000000] OF: reserved mem: initialized node ramoops_carveout, compatible id nvidia,ramoops
+[    0.000000] cma: Reserved 64 MiB at 0x00000000fac00000
+[...]
+[    0.676425] dma_declare_coherent_resizable_cma_memory:324: resizable heap=vpr, base=0x00000000d7000000, size=0x19000000
+[...]
+[    0.676638] dma_declare_coherent_resizable_cma_memory:373: resizable cma heap=vpr create successful
+[    0.676651] tegra-carveouts tegra-carveouts: assigned reserved memory node vpr-carveout
+
+===== free -m =====
+              total        used        free      shared  buff/cache   available
+Mem:           3963        1858         257          16        1847        1890

@@ -61,8 +61,8 @@ records:
     container_device: {value: "/dev/i2c-2", known_by: inferred, reason: "The container is given the computer's whole /dev folder, so the path is the same inside.", evidence: ["pending: settings of the container read on 2026-12-29 (docker inspect), the computer's /dev passed in whole"]}
     page: hardware/buses-and-registers.md
     known_by: measured
-    evidence: ["evidence/2026-12-29-computer-and-container/i2c-buses.txt i2c-2"]
-    note: No driver is attached to a device on this bus. NVIDIA places the module's identity memory here. The bus was not probed.
+    evidence: ["evidence/2026-12-29-computer-and-container/i2c-buses.txt i2c-2", "evidence/2026-12-30-computer-identity-memories/identity-memories.txt"]
+    note: Under the maker's system no driver is attached to a device on this bus. NVIDIA places the module's identity memory here. Under another system small memories answered at 0x50 and at 0x57 on 2026-12-30.
 
   - id: computer-i2c-3
     name: computer I2C bus 3
@@ -116,8 +116,8 @@ records:
     name: computer I2C bus 6
     kind: i2c
     controller: computer module, Tegra X1 processor
-    controller_port: {unknown: part-document, note: "the processor's reference manual"}
-    controller_address: {value: "0x546C0000", known_by: inferred, reason: "The system lists seven I2C controllers; six name their address as the bus name, and this is the only one left over.", evidence: ["evidence/2026-12-29-computer-and-container/i2c-buses.txt i2c-6", "evidence/2026-12-29-computer-and-container/platform-devices.txt 546c0000.i2c"]}
+    controller_port: {value: "VI_I2C, the I2C unit of the video input", known_by: part-datasheet, evidence: ["source:linux-tegra210-device-tree line 393"], note: "the name in Linux's description of the processor"}
+    controller_address: {value: "0x546C0000", known_by: measured, evidence: ["evidence/2026-12-30-computer-radio-slot-and-power-monitor/power-monitor-bus.txt", "evidence/2026-12-29-computer-and-container/platform-devices.txt 546c0000.i2c"]}
     speed_bps: {unknown: robot-on, note: "clock-frequency of the bus in the system's device tree"}
     settings: 7-bit addresses
     opened_by: the kernel's driver ina3221x
@@ -126,7 +126,7 @@ records:
     page: hardware/buses-and-registers.md
     known_by: measured
     evidence: ["evidence/2026-12-29-computer-and-container/i2c-buses.txt i2c-6", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt line 6-0040"]
-    note: Also feeds buses 7 and 8 through a selector switch.
+    note: Also feeds buses 7 and 8 through a selector switch. That the power monitor sits on the controller at 0x546C0000 was seen on 2026-12-30 under another system than the maker's, which looked for the chip there and read it.
 
   - id: computer-i2c-7
     name: computer I2C bus 7
@@ -182,7 +182,7 @@ records:
     controller: computer module, Tegra X1 processor
     controller_port: {value: "UART_2", known_by: inferred, reason: "The name comes from a pin list of NVIDIA's own carrier board.", evidence: ["source:jetsonhacks-jetson-nano-header-pinout"]}
     controller_address: "0x70006040"
-    speed_bps: {value: 230400, known_by: maker-code, evidence: ["source:maker-code src/peripherals/launch/include/ld19.launch.py port_baudrate", "robot:/home/ubuntu/ros2_ws/src/peripherals/launch/include/ld19.launch.py inside the container"]}
+    speed_bps: {value: 230400, known_by: measured, evidence: ["evidence/2026-12-30-lidar-raw-bytes/first-listening.txt", "evidence/2026-12-30-lidar-raw-bytes/counts.csv packets with a wrong checksum", "source:maker-code src/peripherals/launch/include/ld19.launch.py port_baudrate", "robot:/home/ubuntu/ros2_ws/src/peripherals/launch/include/ld19.launch.py inside the container"]}
     settings: {value: "8 data bits, no parity, 1 stop bit, no flow control; the lidar only sends", known_by: part-datasheet, evidence: ["source:ldrobot-ld19-development-manual section 2"]}
     voltage_mv: {value: 3300, known_by: part-datasheet, evidence: ["source:ldrobot-ld19-development-manual section 2"], note: "typical level of the lidar's output; at most 3.5 V"}
     host_device: /dev/lidar, a link to /dev/ttyTHS1
@@ -191,7 +191,7 @@ records:
     page: api/lidar-serial-protocol.md
     known_by: measured
     evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt serial ports, /dev/lidar and ttyTHS1"]
-    note: "The link works at these settings: scans arrived about 10 times a second on 2026-12-29. NVIDIA's data sheet warns that this processor's receiver tolerates little error in the speed when a sender uses only 1 stop bit, as the lidar does. No loss was seen: a lost packet leaves 12 readings out of its turn, and all 4443 scans of 2026-12-28 held 501 to 506."
+    note: "The link works at these settings: scans arrived about 10 times a second on 2026-12-29. NVIDIA's data sheet warns that this processor's receiver tolerates little error in the speed when a sender uses only 1 stop bit, as the lidar does. No loss was seen: a lost packet leaves 12 readings out of its turn, and all 4443 scans of 2026-12-28 held 501 to 506. On 2026-12-30, read by another system than the maker's, 10 seconds of raw bytes held 4160 packets without a gap or a wrong checksum, and the port had counted 1 byte with a wrong stop bit and 2 breaks in 255296 bytes. The same counters showed that the computer had sent nothing on this port since its start, so the lidar needs no order to keep sending, and most likely none to begin (inferred). The packets fill about 85 percent of the line."
 
   - id: control-board-serial-link
     name: control board serial link
@@ -214,7 +214,7 @@ records:
     name: computer serial console
     kind: uart
     controller: computer module, Tegra X1 processor
-    controller_port: {unknown: part-document}
+    controller_port: {value: UARTA, known_by: part-datasheet, evidence: ["source:linux-tegra210-device-tree line 615"]}
     controller_address: "0x70006000"
     speed_bps: {value: 115200, known_by: measured, evidence: ["pending: command line of the running kernel read on 2026-12-29, console=ttyS0,115200n8"]}
     settings: 8 data bits, no parity
@@ -230,7 +230,7 @@ records:
     name: computer serial port ttyTHS2
     kind: uart
     controller: computer module, Tegra X1 processor
-    controller_port: {unknown: part-document}
+    controller_port: {value: UARTC, known_by: part-datasheet, evidence: ["source:linux-tegra210-device-tree line 639"]}
     controller_address: "0x70006200"
     speed_bps: n/a
     host_device: /dev/ttyTHS2
@@ -323,7 +323,7 @@ records:
     kind: other
     controller: computer module, Tegra X1 processor
     controller_port: sdhci-tegra.3 (the system's name)
-    controller_address: {unknown: robot-on}
+    controller_address: {value: "0x700B0600", known_by: measured, evidence: ["evidence/2026-12-29-computer-fan-load-and-restarts/card-slot.txt sdhci@700b0600, built-in"]}
     settings: eMMC in the mode HS400 with enhanced strobe
     voltage_mv: {value: 1800, known_by: part-datasheet, evidence: ["source:nvidia-jetson-nano-module-data-sheet table 16"]}
     host_device: /dev/mmcblk0
@@ -339,7 +339,7 @@ records:
     kind: sdio
     controller: computer module, Tegra X1 processor
     controller_port: sdhci-tegra.2 (the system's name)
-    controller_address: {unknown: robot-on}
+    controller_address: {value: "0x700B0400", known_by: measured, evidence: ["evidence/2026-12-29-computer-fan-load-and-restarts/card-slot.txt sdhci@700b0400"]}
     settings: SD card in the mode SDR104
     voltage_mv: {value: 1800, known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt vddio-sdmmc3-ap"], note: "the supply of the card's signals as set in this mode"}
     host_device: /dev/mmcblk1
@@ -347,8 +347,8 @@ records:
     opened_by: the kernel
     page: software/storage-and-boot.md
     known_by: measured
-    evidence: ["pending: kernel messages of the computer read on 2026-12-29, mmc1 on sdhci-tegra.2", "evidence/2026-12-29-computer-and-container/storage.txt mmcblk1"]
-    note: Leads to the slot of the memory card from which the robot runs.
+    evidence: ["pending: kernel messages of the computer read on 2026-12-29, mmc1 on sdhci-tegra.2", "evidence/2026-12-29-computer-and-container/storage.txt mmcblk1", "evidence/2026-12-29-computer-fan-load-and-restarts/card-read-speed.txt", "evidence/2026-12-29-computer-fan-load-and-restarts/card-slot.txt"]
+    note: Leads to the slot of the memory card from which the robot runs. Under another system than the maker's, with the clock at 199.68 MHz, the maker's card was read here at 65 to 70 MB/s on 2026-12-29; at 35.84 MHz it gave 14 to 17 MB/s. The clock under the maker's system was not read. The slot's detect pin is gpio194, and its supply is the rail vdd-3v3-sys.
 
   - id: computer-spi-0
     name: computer SPI bus 0
@@ -379,6 +379,21 @@ records:
     known_by: measured
     evidence: ["evidence/2026-12-29-computer-and-container/platform-devices.txt spi"]
     note: Two devices (chip selects 0 and 1) are declared, but no program can open them until the kernel module `spidev` is loaded and the header pins are set to SPI. Pins 18 and 22 of the header, which belong to one of the two SPI ports, serve the light and a button of the expansion board.
+
+  - id: computer-qspi
+    name: computer QSPI bus
+    kind: spi
+    controller: computer module, Tegra X1 processor
+    controller_port: QSPI
+    controller_address: {value: "0x70410000", known_by: measured, evidence: ["evidence/2026-12-29-computer-qspi-controller/kernel-messages.txt tegra-qspi 70410000.spi"]}
+    speed_bps: n/a
+    host_device: none; /dev/mtd* does not exist
+    container_device: none
+    opened_by: none
+    page: hardware/buses-and-registers.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-qspi-controller/maker-system-flash-device.txt", "evidence/2026-12-29-computer-qspi-controller/kernel-messages.txt", "evidence/2026-12-29-computer-and-container/platform-devices.txt"]
+    note: "The module of NVIDIA's developer kit has its start-up flash chip here. On the examined robot no such chip was found. The maker's system does not list this controller. Another system than the maker's looked for the chip at four starts from 2026-12-29 to 2026-12-31, and each time the transfer ended with a timeout. A fault of the driver could give the same message, so the chip is not proved to be missing."
 
   - id: servo-bus
     name: servo bus

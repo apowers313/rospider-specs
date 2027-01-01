@@ -1,0 +1,33 @@
+# How long the control board takes to answer, and to pass on a move.
+# Made by: a test script, another program than the maker's, on the robot's computer, alone on the control board's port, 2026-12-30.
+# State of the robot: on its battery, body on a box, feet in the air; another system than the maker's, the maker's programs not running; servos released in the first run, holding from the second result on
+# "t" is the time in seconds on the computer's clock since its start; "out" is a packet sent, "in" a whole packet received, in hexadecimal.
+# Cleaned as CONTRIBUTING.md says. [...] marks lines left out. The names of the results are written in plain words here.
+# The numbers are in milliseconds: n tries, the least, the middle one, 95 percent within, the most.
+#
+# 2400 questions for a position, servos 1 to 24 in turn, 100 rounds; then 20 questions to servo 30, which does not exist;
+# then three questions sent at once, 20 times (1.0: always answered in order). Servos released.
+{"t": 78.309661, "result": "answer to a question for a position, ms", "value": {"n": 2400, "least": 1.77, "middle": 2.11, "p95": 2.75, "most": 4.35}}
+[...]
+{"t": 78.412564, "result": "answer for a servo that does not exist, ms", "value": {"n": 20, "least": 4.79, "middle": 4.98, "p95": 6.02, "most": 6.09}}
+[...]
+{"t": 78.528089, "result": "share of tries answered in order", "value": 1.0}
+#
+# The same again with all servos holding
+{"t": 460.56585, "result": "answer to a question for a position, ms", "value": {"n": 2400, "least": 1.79, "middle": 2.15, "p95": 2.97, "most": 4.49}}
+[...]
+{"t": 460.672544, "result": "answer for a servo that does not exist, ms", "value": {"n": 20, "least": 4.84, "middle": 5.04, "p95": 6.64, "most": 6.72}}
+[...]
+{"t": 460.789215, "result": "share of tries answered in order", "value": 1.0}
+#
+# A question for the position of servo 24 sent directly behind one move of 0, 1, 6, 12, 18 or 24 servos: middle of 20 tries each
+{"t": 138.856513, "result": "answer behind a move of so many servos, ms", "value": {"0": 1.95, "1": 2.97, "6": 7.81, "12": 14.62, "18": 20.1, "24": 26.05}}
+#
+# One of the 20 tries with all 24 servos: the move, the question, and what came until the answer
+{"t": 138.711069, "out": "aa55054c01640018056d01033e000138020be201091400071302110b020fa6000d8c02063f0204d1030273010c29020ac903084b0112d6011036030e500113f401143c0315680016750017f40118f4010f"}
+{"t": 138.711146, "out": "aa55050205186e"}
+{"t": 138.714046, "in": "aa550718008024bd0000e33c0060803f009099c0004062400000dbbe79"}
+{"t": 138.722768, "in": "aa550718008024bd0000e33c0060803f00e098c000805f400000cdbe8f"}
+{"t": 138.731511, "in": "aa550718008024bd0000e33c0060803f00e097c000e05d400000b8befe"}
+{"t": 138.732712, "in": "aa550807000000000000008d"}
+{"t": 138.737266, "in": "aa550505180500f4011d"}

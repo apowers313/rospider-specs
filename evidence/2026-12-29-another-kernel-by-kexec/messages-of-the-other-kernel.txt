@@ -1,0 +1,58 @@
+# Messages of Linux 7.2.11 after a handover by kexec from the maker's 4.9.337-tegra
+# 2026-12-29, times in UTC. State of the robot: computer on a supply of its own, main power switch off, so the servos had no power; robot not moving; the other system's card in a USB card reader
+# Commands: the first five parts are text that the new kernel had written into working memory and that was read there after the reset; the others are named in each part
+# Cleaned as CONTRIBUTING.md says.
+
+## 19:17, end of the text; the computer froze here
+[    0.419647] calling  tegra_clock_driver_init+0x0/0x30 @ 1
+[    0.419849] initcall tegra_clock_driver_init+0x0/0x30 returned 0 after 170 usecs
+[    0.419878] calling  tegra124_dfll_fcpu_driver_init+0x0/0x30 @ 1
+
+## 19:22, a second time, end of the text
+[    0.376588] calling  tegra_clock_driver_init+0x0/0x30 @ 1
+[    0.376750] initcall tegra_clock_driver_init+0x0/0x30 returned 0 after 142 usecs
+[    0.376774] calling  tegra124_dfll_fcpu_driver_init+0x0/0x30 @ 1
+
+## 19:24, with that driver switched off by the option initcall_blacklist; the kernel goes on, but waits for the card in the USB reader
+[    0.989410] Waiting for root device PARTUUID=[...]
+[...]
+[   31.200435] regulator: Not disabling unused regulators
+
+## 19:28, the same, and in addition the old address translation (SMMU) is switched off at the start of the new kernel; its system starts from the card
+[...]
+[    4.468352] systemd[1]: Started systemd-journald.service - Journal Service.
+[...]
+[    7.485271] cdc_acm: USB Abstract Control Model driver for USB modems and ISDN adapters
+
+## 19:42, a later trial
+[   21.544504] SError Interrupt on CPU0, code 0x00000000bf000002 -- SError
+[...]
+[   21.544628] Kernel panic - not syncing: Asynchronous SError Interrupt
+[...]
+[   21.544703]  el1h_64_error+0x6c/0x70
+[   21.544708]  tegra_pcie_isr+0x40/0x204 (P)
+[...]
+
+## 19:51, with repairs for the processor's clock (moved from the DFLL to PLLP) and the PCI Express interrupt: uname -r; seconds since its start; systemctl is-system-running
+7.2.11-[...]
+13.65
+[...]
+running
+[...]
+
+## 19:54, dmesg: the graphics processor's driver
+[  145.239220] nvgpu: 57000000.gpu   nvgpu_timeout_expired_msg_retry:118  [ERR]  No more retries @ gm20b_bus_bar1_bind+0xbc/0x140 [nvgpu]
+[  145.239261] nvgpu: 57000000.gpu            nvgpu_finalize_poweron:1095 [ERR]  Failed initialization for: g->ops.mm.init_mm_support
+
+## 19:54, two registers of the memory controller that block single parts: name, offset, value (bit 2 of the second is the graphics processor)
+reset ctrl0 0x200 0x160904
+[...]
+reset ctrl1 0x970 0x126
+
+## 19:58, with these blocks lifted at the start of the new kernel: the same registers, then a CUDA test program
+reset ctrl0 0x200 0x20000
+[...]
+reset ctrl1 0x970 0x0
+[...]
+200 rounds over 4194304 numbers in 0.609 s, wrong answers: 0
+code 0

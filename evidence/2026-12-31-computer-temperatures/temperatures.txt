@@ -1,0 +1,26 @@
+# Temperatures of the computer with little to do and with moderate work, 2026-12-31.
+# State of the robot: computer on a wall supply, servos without supply, robot not moving; another system than the maker's (Linux 7.3.11), started from a second card in the computer's slot.
+# Commands, first and last part: cat the files temp of /sys/class/thermal/thermal_zone*; thousandths of a degree Celsius, in the order processor, graphics unit, PLL, beside the memory. First part also: uptime.
+# Middle parts: a program of that system reported the clock of the processor, now and at most, and the temperatures. Its output is left out; the lines marked "values:" give its values in words, with their units. Before each the camera's pictures had been recorded for about a minute and sent over the network.
+# Cleaned as CONTRIBUTING.md says.
+
+===== 05:44 UTC, little to do =====
+ 05:44:18 up 29 min,  0 users,  load average: 0.52, 0.36, 0.31
+[...]
+39000 37000 36000 40000
+
+===== 07:33 UTC, after the camera's pictures had been recorded for 66 seconds =====
+processor busy 26 % of 4 cores
+[...]
+values: clock 1479 MHz, at most 1479 MHz; processor 46.0, graphics unit 43.5, PLL 43.5, beside the memory 47.0 degrees Celsius
+
+===== 12:11 UTC, after the camera's pictures had been recorded for 66 seconds =====
+values: clock 1479 MHz, at most 1479 MHz; processor 42.5, graphics unit 40.0, PLL 39.5, beside the memory 44.0 degrees Celsius
+
+===== 17:32 UTC, right after 12 minutes of building software =====
+45500
+44000
+43500
+47500
+17:32
+[...] Consumed 15min 56.432s CPU time over 12min 14.913s wall clock time, 2.5G memory peak.

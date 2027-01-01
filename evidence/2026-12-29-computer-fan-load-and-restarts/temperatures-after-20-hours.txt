@@ -1,0 +1,11 @@
+# Temperatures of the computer after 20 hours of the maker's programs, 2026-12-29.
+# State of the robot: computer on a wall supply, servos without supply, robot not moving; the maker's system, kernel 4.9.337-tegra, started from the maker's card.
+# The maker's programs had been running since the start. The depth camera and the lidar were plugged in. Just before the temperatures were read, all four processor cores had been kept busy for about 20 seconds.
+# Commands: uptime; cat /sys/class/thermal/thermal_zone*/type | paste -sd' '; cat /sys/class/thermal/thermal_zone*/temp | paste -sd' '
+# The last line gives thousandths of a degree Celsius, in the order of the names above it.
+# Cleaned as CONTRIBUTING.md says.
+
+ 01:39:55 up 20:18,  1 user,  load average: 3.61, 3.75, 3.93
+[...]
+AO-therm CPU-therm GPU-therm PLL-therm PMIC-Die thermal-fan-est
+46000 42500 42000 40000 50000 43500

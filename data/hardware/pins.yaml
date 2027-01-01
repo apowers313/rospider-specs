@@ -197,7 +197,7 @@ records:
     direction: both
     voltage_mv: 3300
     goes_to: signal GPIO12 of the module
-    used_by: {value: "no program seen", known_by: measured, evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt pins in use on the 40-pin header"]}
+    used_by: {value: "the kernel, to see whether a card is in the memory card slot; not free", known_by: inferred, reason: "The kernel holds gpio194 as the card slot's detect pin (measured), and NVIDIA's pin list leads the same signal to this pin. Whether this carrier board does so too has not been traced.", evidence: ["evidence/2026-12-29-computer-fan-load-and-restarts/card-slot.txt gpio-194", "source:nvidia-jetson-gpio-source lib/python/Jetson/GPIO/gpio_pin_data.py JETSON_NANO_PIN_DEFS"]}
     software_name: BCM 22 in Jetson.GPIO; gpio194 in the kernel
     known_by: inferred
     reason: Pin list of NVIDIA's own carrier board; this board has not been measured.
@@ -566,6 +566,7 @@ records:
     signal: GPIO08, fan speed input
     direction: in
     voltage_mv: 1800
+    goes_to: {value: "processor line Z.2, gpio202 in the kernel", known_by: inferred, reason: "The fan's speed signal was counted on this line, and NVIDIA's data sheet names this contact as its input.", evidence: ["evidence/2026-12-29-computer-fan-load-and-restarts/fan-speed.txt", "source:nvidia-jetson-nano-module-data-sheet table 25"]}
     known_by: part-datasheet
     evidence: ["source:nvidia-jetson-nano-module-data-sheet table 25"]
 

@@ -1,0 +1,18 @@
+# What the container costs: one small test program run on the computer's own system and in the container, and Docker's own programs
+# Read on 2026-12-29, 16:14 to 16:16 UTC. State of the robot: the maker's system, about 19 hours after its start, the maker's programs running; computer on a supply of its own, main power switch off, so the servos had no power; robot not moving
+# Commands: as named in each part; what the test program does is in README.md
+# Cleaned as CONTRIBUTING.md says.
+
+## 15 times in turn: the program on the computer as ubuntu, then the same file through docker exec -u ubuntu rospider
+## Worked out from the 15 and 15 results: smallest and median; in brackets how much more the container needed
+compute_ms             n=15,15 min host 376.27 container 386.20 (+2.6%)  median 385.53 409.94 (+6.3%)
+syscall_ns             n=15,15 min host 563.50 container 563.90 (+0.1%)  median 573.50 592.90 (+3.4%)
+page_fault_ns          n=15,15 min host 1881.60 container 2652.60 (+41.0%)  median 2066.30 3004.40 (+45.4%)
+memcpy_ms              n=15,15 min host 16.89 container 17.36 (+2.8%)  median 17.47 18.26 (+4.5%)
+message_roundtrip_us   n=15,15 min host 33.03 container 40.38 (+22.3%)  median 34.83 46.64 (+33.9%)
+
+## VmRSS and VmSwap of Docker's own processes on the computer, added up; in brackets the size of each in KiB, swap included
+docker itself  procs   4 rss   117 MB swapped    16 MB [...] [(75428, 'dockerd'), (34140, 'containerd'), (18784, 'docker'), (7928, 'containerd-shim')]
+
+## CPU used by docker daemons over 20 s, in clock ticks (100/s): the processes whose command line holds dockerd or containerd, read twice
+19292 -> 19293

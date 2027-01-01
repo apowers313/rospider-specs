@@ -243,7 +243,7 @@ The last group belongs to the computer's own system, outside the container. Most
 | `/etc/udev/rules.d/91-odrive.rules`, `99-obsensor-libusb.rules` | `udev` | nothing changes on this robot |
 | `/etc/docker/daemon.json` | Docker | Docker uses its built-in settings |
 | `/boot/extlinux/extlinux.conf` in the **built-in memory** | the start-up program U-Boot | the computer most likely does not start from the card (inferred, not tried) |
-| the same file on the card | nothing on this robot (inferred) | nothing changes |
+| the same file on the card | nothing on this robot (inferred) | nothing changes: the computer [starts from a card without it](../software/storage-and-boot.md#what-starts-from-where) |
 | `/etc/fstab` | `systemd`, at the start | no swap file; the system partition is named to the kernel already, so the computer most likely starts all the same (inferred, not tried) |
 | `/etc/hostname`, `/etc/hosts`, `/etc/default/locale` | the system, at the start and at a login | the computer has another name, or programs speak English in its simplest form; the robot's programs do not mind (inferred) |
 | `/etc/localtime` | every program on the computer | UTC is used |

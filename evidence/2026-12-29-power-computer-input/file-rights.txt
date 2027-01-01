@@ -1,0 +1,23 @@
+# Who may read the files of the power monitor: ls -l /sys/bus/iio/devices/iio:device0/
+# This folder is the same as /sys/bus/i2c/drivers/ina3221x/6-0040/iio:device0/.
+# Read on 2026-12-28 in UTC, which is 2026-12-29 by the computer's own clock. State: the maker's system.
+# Cleaned as CONTRIBUTING.md says. Only the files that give readings are shown.
+
+## in_ and name files
+-rw------- 1 root root 4096 Dec 29 02:21 in_current0_input
+-rw------- 1 root root 4096 Dec 29 02:23 in_current0_trigger_input
+-rw------- 1 root root 4096 Dec 29 02:21 in_current1_input
+-rw------- 1 root root 4096 Dec 29 02:23 in_current1_trigger_input
+-rw------- 1 root root 4096 Dec 29 02:21 in_current2_input
+-rw------- 1 root root 4096 Dec 29 02:23 in_current2_trigger_input
+-rw------- 1 root root 4096 Dec 29 02:23 in_current_sum_input
+-rw------- 1 root root 4096 Dec 29 02:21 in_power0_input
+-rw------- 1 root root 4096 Dec 29 02:23 in_power0_trigger_input
+-rw------- 1 root root 4096 Dec 29 02:21 in_power1_input
+-rw------- 1 root root 4096 Dec 29 02:23 in_power1_trigger_input
+-rw------- 1 root root 4096 Dec 29 02:21 in_power2_input
+-rw------- 1 root root 4096 Dec 29 02:23 in_power2_trigger_input
+-rw------- 1 root root 4096 Dec 29 02:21 in_voltage0_input
+-rw------- 1 root root 4096 Dec 29 02:21 in_voltage1_input
+-rw------- 1 root root 4096 Dec 29 02:21 in_voltage2_input
+-r--r--r-- 1 root root 4096 Dec 29 02:23 name

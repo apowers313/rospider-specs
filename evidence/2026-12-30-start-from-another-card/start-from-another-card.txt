@@ -1,0 +1,44 @@
+# The computer started from another memory card, which has no start-up partitions, no kernel and no extlinux.conf on its first partition
+# 2026-12-29 and 2026-12-30, times in UTC. State of the robot: computer on a supply of its own, main power switch off, so the servos had no power; robot not moving
+# Commands: as named in each part. The first three parts were run under the maker's system, with the new card in a USB card reader
+# A mark [...] stands for what was left out; <first partition> stands for the folder at which the new card's first partition was mounted
+# Cleaned as CONTRIBUTING.md says.
+
+## 2026-12-29 17:52, the new card is divided: parted mklabel gpt and four mkpart; then lsblk, its columns NAME, SIZE and FSTYPE (further columns left out)
+NAME     SIZE FSTYPE
+sdb    119.4G
+sdb1     4G ext4
+sdb2    40G ext4
+sdb3    40G ext4
+sdb4  35.4G ext4
+
+## 2026-12-29 23:41, the first partition before anything is put on it: ls -la
+drwxr-xr-x   3 root root  4096 Dec 30 01:53 .
+[...]
+drwx------   2 root root 16384 Dec 30 01:53 lost+found
+
+## 2026-12-29 23:43, every file on the first partition after the start program is put there: find -type f | xargs ls -l
+-rwxr-xr-x 1 root root  698944 Dec 30 07:43 <first partition>/bin/busybox
+-rwxr-xr-x 1 root root 1341248 Dec 30 07:43 <first partition>/lib/aarch64-linux-gnu/libc.so.6
+-rw-r--r-- 1 root root  116808 Dec 30 07:43 <first partition>/lib/aarch64-linux-gnu/libz.so.1
+-rwxr-xr-x 1 root root  129992 Dec 30 07:43 <first partition>/lib/ld-linux-aarch64.so.1
+-rwxr-xr-x 1 root root    1848 Dec 30 07:43 <first partition>/sbin/init
+-rwxr-xr-x 1 root root  117088 Dec 30 07:43 <first partition>/sbin/kexec
+
+## 2026-12-30 00:56, the maker's card taken out, the new card in the computer's own slot, computer started again: uname -r; uptime; findmnt -no SOURCE,FSTYPE /; lsblk, its columns NAME, SIZE and MOUNTPOINT (a further column left out); systemctl is-system-running (the clock in the output was not set yet, less than a minute after the start)
+7.2.11-[...]
+ 14:55:47 up 0 min,  0 users,  load average: 1.63, 0.38, 0.13
+/dev/mmcblk0p2 ext4
+NAME          SIZE MOUNTPOINT
+mmcblk0     119.4G
+mmcblk0p1     4G
+mmcblk0p2    40G /
+mmcblk0p3    40G
+mmcblk0p4  35.4G
+running
+
+## 2026-12-30 00:59, a second start, ordered over the network; nobody touched the robot
+back after 60 s (12 s of it waiting)
+up 12 s
+[...]
+running

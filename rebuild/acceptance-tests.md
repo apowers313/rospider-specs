@@ -79,20 +79,21 @@ Everything else rests on the control board, so its supply, its packets and its m
 | voltage of the computer's supply, computer running | 5.2 V by the schematic | 4.75 to 5.25 V at the computer's plug, the range of the module |
 | USB identity of the board | `1a86:55d4`, one port `ttyACM`, driver `cdc_acm` | exact |
 | battery packets, robot still | one each 1.05 s, value in millivolts | 0.9 to 1.2 s apart; within 5 percent of a meter at `J8`, the battery terminal |
-| motion packets | 114 a second, counted over 3.5 s; 112.1 by the data sheet of the sensor's A type | 108 to 118; about 125 if your board has the C type |
+| motion packets | 113.9 a second, 8.8 ms apart and never more than 14.5 ms on battery; 112.1 by the data sheet of the sensor's A type | 108 to 118; about 125 if your board has the C type |
 | step of the values | 1/8192 g and 1/512 degree per second | exact, else the range setting differs |
 | robot level and still: acceleration | x -0.01, y 0.06, z 1.00 g | z 0.95 to 1.05 g, x and y within 0.1 g |
 | the same: turning rate | within 5.2 degrees per second of zero | within 10 degrees per second and steady to 0.1 |
 | nose of the robot lifted | y grows | exact |
 | right side lifted | x grows | exact |
-| request to a servo number that does not exist | a reply with status -1 | exact, and the board goes on |
+| request to a servo number that does not exist | a reply with status -1, after 4.8 to 6.7 ms | the status exact, within 10 ms, and the board goes on |
+| position of servo 1 asked 100 times, nothing else sent | 2.1 ms in the middle, 4.5 ms at most | every answer within 10 ms |
 | the computer's data cable pulled while the servos hold the standing pose | servos keep their position | exact |
 | button `K1` on the control board pressed | event 0x01, one short beep at the click | exact |
 
 A turning rate that is not zero at rest is no fault, because the program `/imu_calib` takes it out later. Nor is another rate of the motion packets, if your firmware sets one of its own: a rate above 100 serves the maker's programs as well.
-Leave the robot on the stand for the last three rows, because nobody has provoked them on the original.
+Leave the robot on the stand for the last two rows. Nobody has pulled the cable on the original, and of `K1` only a report of a short press was seen. Do not hold `K2` on an original board, because [its legs can move](../software/control-board-firmware.md#what-the-board-does-by-itself).
 
-How this is known: USB, packets, rates and rest values measured on 2026-12-28 and 2026-12-29; supply from the schematic; the last three rows, and the period of 1.05 s, from the maker's published firmware file, never provoked on the robot.
+How this is known: USB, packets, rates and rest values measured on 2026-12-28 and 2026-12-29; supply from the schematic; the two rows on requests and the period of 1.05 s [measured](../evidence/2026-12-30-control-board-timing/README.md) on 2026-12-30; the last two rows from the maker's published firmware file.
 
 ## Servos
 
@@ -111,7 +112,7 @@ A board that passes can now be asked about its servos. Leave the robot as it is,
 | offset, the stored correction of the zero | -24 to +26 counts, set for each servo by itself | within -30 to 30 |
 | holding state after the programs were stopped | on, in all 24 | exact |
 | position reached, against the last command (see below) | the 18 leg servos within 9 counts and five of the six arm servos within 4, in each of two readings | all 24 within 10 |
-| supply reported by the servos, robot standing | 11.00 to 11.18 V while the board said 11.03 V | spread below 0.3 V |
+| supply reported by the servos, robot standing | 11.00 to 11.18 V while the board said 11.03 V; in [later readings](../hardware/sensors.md#how-far-the-servos-agree-on-the-voltage) up to 0.26 V between servos | spread below 0.3 V |
 | direction of each joint for 20 counts more | the column "Higher counts move it" on [first movements](commissioning-joints.md#reference) | all 24 |
 
 For the position, compare with the command that the robot got last, because two of them look alike. After a start it is the start pose, the column "Count when standing" on [first movements](commissioning-joints.md#reference). After a counted walk, and after `gait: -2`, it is the stance of the walking program, which lies up to 5 counts beside the start pose. The two readings of the original were made after walks, so they are held against the stance:
@@ -347,7 +348,7 @@ For the walk put a mark under the middle of the body, walk, mark again, and meas
 | hottest servo right after | 66 degrees C, servo 19; servos 21 to 24 at most 40 | below 75; servos 21 to 24 below 55 |
 | `/odom` during a walk | does [not follow the walk](../overview/known-problems.md#the-odometry-topic-does-not-follow-the-walking) | the same fault is expected; not a failure |
 
-If your robot falls short in both distance and turn, change the floor or the foot tips before you search the software. Feet slip, also those of the original: by its commands it should have gone 60 mm a step. It walked indoors on a floor of smooth wooden planks, with the foot tips it came with, whose material is not known.
+If your robot falls short in both distance and turn, change the floor or the foot tips before you search the software. With another walking program the original covered 85 to 92 percent of the ordered way on tiles, but only 72 to 79 on carpet and about half sideways ([specifications](../hardware/specifications.md#the-floor-decides-too)). Feet slip, also those of the original: by its commands it should have gone 60 mm a step. It walked indoors on a floor of smooth wooden planks, with the foot tips it came with, whose material is not known.
 
 How this is known: three recorded walks of 2026-12-28, out and back, with the distance taken from the lidar's scans, not with a tape; the floor seen in the pictures of the robot's own camera. The tilt is the commanded 0.1 rad, read from the code.
 
@@ -367,13 +368,13 @@ emptied lithium pack is damaged.
 | Test | Original | Passes if |
 |---|---|---|
 | camera program alone, 10 minutes | pictures get fewer after some minutes and stop | pictures keep coming |
-| standing still for 10 minutes, servo temperatures | not measured | no servo above 70, 21 to 24 above 55 degrees C |
+| standing still for 10 minutes, servo temperatures | not measured for 10 minutes; [54 degrees C](../hardware/servos-at-work.md#how-warm-a-servo-gets) after 2.5 and 51 after 5.5 minutes | no servo above 70, 21 to 24 above 55 degrees C |
 | bench supply lowered from 11.1 to 9.4 V, programs stopped | five beeps of 1900 Hz after about 10 s, again about every 10 s; nothing else | the beeps, if your firmware keeps them |
 | ten starts in a row | not measured | the start pose each time, all nodes each time |
 
 In the first row a copy must do better than the original. If your pictures stop too, the cure is on [operations](../software/operations.md#restart-the-camera-program-with-larger-shared-memory).
 
-How this is known: the camera's silence and its cure measured on 2026-12-28; the alarm from the maker's published firmware file.
+How this is known: the camera's silence and its cure measured on 2026-12-28; the servo temperatures on 2026-12-31, with [another program than the maker's](../overview/as-examined.md#readings-under-another-system); the alarm from the maker's published firmware file.
 
 ## What cannot be compared
 
@@ -406,7 +407,7 @@ Every "not measured" above can be settled on an original robot, which would make
 - TODO(robot-on): **Motion on the stand:** both stop messages, on a stand: how long until the feet are still.
 - TODO(robot-on): **Motion on the stand:** the gripper's opening at 380, 450, 500, 600 and 700 counts, in steps of 10, stopping if the jaws or the linkage push against a stop. Do not go above 700, because by the robot model the gear teeth can part.
 - TODO(robot-on): **Walking:** 49 steps measured with a tape, with a note of the floor and the foot tips.
-- TODO(robot-on): **Endurance:** temperatures of all servos after ten minutes of standing.
+- TODO(robot-on): **Endurance:** temperatures of all servos after ten minutes of standing in the start pose of the maker's programs, with the temperature of the room. Stands of up to 5.5 minutes in another stance have been measured.
 - TODO(teardown-measure): **Shape and size:** mass of the robot, of the battery and of one leg.
 
 </details>

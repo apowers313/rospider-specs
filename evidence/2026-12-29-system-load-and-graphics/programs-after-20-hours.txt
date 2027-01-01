@@ -1,0 +1,58 @@
+# The maker's programs and their ROS 2 nodes 19 hours and 53 minutes after the start of the computer
+# Read on 2026-12-29, 17:14 UTC. State of the robot: the maker's system, the maker's programs running as started at power-on; computer on a supply of its own, main power switch off, so the servos had no power; robot not moving
+# Commands: as named in each part
+# Cleaned as CONTRIBUTING.md says.
+
+## uptime; docker ps --format "{{.Names}} {{.Status}}"
+ 01:14:13 up 19:53,  1 user,  load average: 8.76, 5.93, 4.63
+rospider Up 22 hours
+
+## right after it, in the container: timeout 15 ros2 node list | wc -l
+7
+
+## about half a minute later: uptime
+ 01:14:41 up 19:53,  1 user,  load average: 9.13, 6.22, 4.77
+
+## docker exec rospider ps -eo etimes,comm --sort=etimes | awk "$1>3600" | wc -l      (the heading line of ps is counted too)
+30
+
+## docker exec rospider ps -eo etimes,args --sort=etimes | awk "$1<3600" | cut -c1-120 | head
+      0 ps -eo etimes,args --sort=etimes
+      9 /usr/bin/python3 -c from ros2cli.daemon.daemonize import main; main() --name ros2-daemon --ros-domain-id 14 --rm
+
+## in the container: timeout 40 ros2 node list --no-daemon --spin-time 10 2>&1 | sort | uniq; then the number of lines
+/LD19
+/arm_kinematics
+/aurora/aurora
+/controller
+/controller_client
+/controller_manager
+/ekf_filter_node
+/hand_gesture
+/hand_trajectory
+/imu_calib
+/imu_filter
+/init_pose
+/intelligent_kick
+/joint_control
+/joint_state_publisher
+/joystick_control
+/lidar_app
+/line_following
+/perform_actions
+/robot_state_publisher
+/ros_robot_controller
+/rosapi
+/rosapi_params
+/rosbridge_websocket
+/scan_to_scan_filter_chain
+/self_balancing
+/servo_manager
+/static_transform_publisher_Z5d8cVeL0UmOts9g
+/static_transform_publisher_wd7maOZH98XXIyI0
+/step_controller
+/transform_listener_impl_557cb5a710
+/web_video_server
+WARNING: Be aware that are nodes in the graph that share an exact name, this can have unintended side effects.
+33
+[...]

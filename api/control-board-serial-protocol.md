@@ -16,8 +16,8 @@ write a driver of your own, or to find out why one fails. Remember one consequen
 where a joint is only by asking.
 
 The packets on this page are those of the maker's library, `ros_robot_controller_sdk.py` in [Hiwonder's code](../overview/references.md#maker-code), and what the board does with them comes from the
-[firmware file](../overview/references.md#maker-control-board-firmware) that the maker publishes, the program for the board's own processor. Servo reads, moves and three of the reports were seen on the examined
-robot; the light, the display and the faults were not tried there. The examined board probably [runs another version](#which-commands-do-something-on-this-robot) than that file (inferred), so test
+[firmware file](../overview/references.md#maker-control-board-firmware) that the maker publishes, the program for the board's own processor. Servo reads, moves and four of the reports were seen on the examined
+robot; the light and the display were not tried there, and of the faults only a silent servo was seen. The examined board probably [runs another version](#which-commands-do-something-on-this-robot) than that file (inferred), so test
 what you take from it.
 
 <!-- BEGIN GENERATED hazards page=api/control-board-serial-protocol.md form=short -->
@@ -63,8 +63,8 @@ This has three consequences:
 - **A silent servo still gives an answer.** The board then sends the status -1, and the value behind it means nothing.
 - **A move gives no answer at all.** The board takes the order and says nothing, neither at the start of the move nor at its end. Read the position if you must know.
 
-How this is known: Hiwonder's code; reads and reports measured on 2026-12-28; the status -1 from Hiwonder's firmware file. The bytes here and in all examples on this page
-were calculated, not captured.
+How this is known: Hiwonder's code; reads and reports measured on 2026-12-28; the status -1 on 2026-12-30. The bytes here and in the examples on this page
+were calculated, except where one is called captured. [Packets captured](../evidence/2026-12-30-control-board-timing/packets.txt) from the examined board on 2026-12-30 have this form.
 
 ## Link settings
 
@@ -73,20 +73,19 @@ Before any byte can flow, the port must be opened in the right way. It is a USB 
 circuit of the board's processor, so a wrong setting can stop the board:
 
 <!-- BEGIN GENERATED hazards id=serial-port-reset-lines -->
-- HAZARD: **Opening the control board's serial port carelessly can stop the board.** Do not open `/dev/rrc` with the RTS line switched on, and do not read from it while the maker's driver node is running. By the schematic, RTS switched on while DTR is off holds the microcontroller in reset and selects its bootloader, so its firmware may not start again; and two programs that read one port take bytes from each other. Stop the robot's programs first, then set RTS off and DTR off before opening the port, as the maker's library does. After a normal start a second program holds the port too: `button_scan.service` on the computer, which the container's stop script does not end. By its code it only writes (the beep of KEY1 and KEY2), so it does not take replies away; stop it as well if you need the port alone. KEY1 and KEY2 do nothing until it runs again. To recover: Support the body and the arm, then press the button RST on the control board, or switch the robot off, pull the USB cable between computer and control board, and switch on again. The USB cable alone keeps the board running. Read from the schematic; the failure was not provoked on the robot. (Known by: Hiwonder's schematic.)
+- HAZARD: **Opening the control board's serial port carelessly can stop the board.** Do not open `/dev/rrc` with the RTS line switched on, and do not read from it while the maker's driver node is running. By the schematic, RTS switched on while DTR is off holds the microcontroller in reset and selects its bootloader, so its firmware may not start again; and two programs that read one port take bytes from each other. Stop the robot's programs first, then set RTS off and DTR off before opening the port, as the maker's library does. After a normal start a second program holds the port too: `button_scan.service` on the computer, which the container's stop script does not end. By its code it only writes (the beep of KEY1 and KEY2), so it does not take replies away; stop it as well if you need the port alone. KEY1 and KEY2 do nothing until it runs again. To recover: Support the body and the arm, then press the button RST on the control board, or switch the robot off, pull the USB cable between computer and control board, and switch on again. Pull the cable too, because it alone can keep the board under power. Look for the board's reports with the switch on, because on USB power alone it can stay silent. Read from the schematic; the failure was not provoked on the robot. On 2026-12-30 another program than the maker's opened the port 100 times while all servos held, and switched both lines off with one call directly after each opening: no reset, and no servo let go. RTS on with DTR off was not tried while the servos had power. (Known by: Hiwonder's schematic.)
 <!-- END GENERATED -->
 
-So a program of your own needs the port to itself and has to open it with care. The port of the examined robot was read with the robot's programs stopped; stopping `button_scan.service` was not tried.
+So a program of your own needs the port to itself and has to open it with care. The port of the examined robot was read with the robot's programs stopped. Once `button_scan.service` was stopped too, [no program held the port any more](../evidence/2026-12-29-makers-system-after-restarts/README.md).
 
 1. Support the body and the arm, then [stop the robot's programs](../software/operations.md#stop-the-robots-programs), because the board driver (`/ros_robot_controller`)
    holds the port. The same section shows how to stop `button_scan.service`.
-2. Set RTS and DTR to off, then open the port with the settings above. The maker's library does both for you; the lines to type are on [control board library](python-libraries.md#control-board-library).
+2. Set RTS and DTR to off, then open the port with the settings above. The maker's library does both for you; the lines to type are on [control board library](python-libraries.md#control-board-library). Without pySerial, open the port and directly after that switch both lines off in one call, never one after the other, because RTS on with DTR off is the state that stops the board. The examined board came through 100 such openings in a row while all 24 servos held: it did not restart, and no servo let go ([more](../rebuild/board-driver-library.md#the-moment-after-the-port-opens)).
 3. Read. A battery report should arrive about once a second without any request; its bytes are on [control board reports](control-board-reports.md#battery-0x00). If nothing arrives,
-   first look for another program that still reads the port, because it takes bytes away from yours.
+   first look for another program that still reads the port, because it takes bytes away from yours. Then see whether the power switch is on: on USB power alone the board [can stay silent](../hardware/power.md#with-the-power-switch-off-the-control-board-can-send-nothing-at-all).
 4. Close the port. Rest the body and the arm on a support and keep your hands clear, because the legs and the arm move to the start pose at the next step. Then [start the robot's programs again](../software/operations.md#start-the-robots-programs-again).
 
-The rule that gives the port its name is on [configuration](../software/configuration.md#stable-device-names); the cable is on
-[wiring](../hardware/wiring.md).
+The rule that gives the port its name is on [configuration](../software/configuration.md#stable-device-names); the cable is on [wiring](../hardware/wiring.md).
 
 <details>
 <summary>The record of the link: settings, signal level, who opens it, its two ends (1 row in two tables)</summary>
@@ -109,7 +108,7 @@ The rule that gives the port its name is on [configuration](../software/configur
 </details>
 
 How this is known: Hiwonder's code for the settings; Hiwonder's schematic for RTS and DTR; device and owners of the port measured on 2026-12-29. The port was
-read directly on 2026-12-28 with the robot's programs stopped.
+read directly on 2026-12-28 with the robot's programs stopped. The [100 openings](../evidence/2026-12-30-control-board-timing/opening-the-port.txt) were measured on 2026-12-30, with the robot on a box and on its battery, under [another system than the maker's](../overview/as-examined.md#readings-under-another-system); RTS on with DTR off was not tried there.
 
 ## Packet layout
 
@@ -175,14 +174,14 @@ The published firmware file and the examined board differ, so the table shows bo
 
 | Function | Library | Published firmware file | Seen on the examined board |
 |---|---|---|---|
-| 0x00 system | reads it | reports the battery voltage | reported about once a second |
+| 0x00 system | reads it | reports the battery voltage | reported every 1.05 s |
 | 0x01 light | sends it | acts on light 1 only, and would read its times wrong | not tried |
-| 0x02 buzzer | sends it | acts on it | not tried |
+| 0x02 buzzer | sends it | acts on it | sounds (reported by its owner) |
 | 0x03 motors | sends it | ignores it | not tried; the board has no motor circuit |
 | 0x04 pulse-width servos | sends and reads it | ignores it, reads are never answered | **answered**: position 1500 and offset 0 for each of the numbers 1 to 4 |
 | 0x05 servo bus | sends and reads it | acts on 19 subcommands | nine read subcommands answered for all 24 servos; moves carried out |
-| 0x06 buttons | reads it | reports each event | no button was pressed |
-| 0x07 motion sensor | reads it | reports each sample | about 114 a second on battery power; none on 2026-12-29 on USB power |
+| 0x06 buttons | reads it | reports each event | a report came for one short press of `K1` and one long press of `K2` |
+| 0x07 motion sensor | reads it | reports each sample | about 114 a second on battery power; none on USB power alone |
 | 0x08 gamepad | reads it | reports while a receiver is plugged in | about 20 reports a second; about 21 messages a second were counted on the topic |
 | 0x09 radio receiver (SBUS) | reads it | reports only with a receiver on a pin that this board does not lead out | none |
 | 0x0A display | sends it | acts on lines 1 and 2 | not tried |
@@ -196,14 +195,13 @@ the library's move commands, although the file would read their fields from the 
 | light | three times at 1, 3 and 5 | at 2, 4 and 6 |
 
 So with the published file in the board, the robot's own programs could send servos to wrong positions (inferred; not tried on the robot). That is one reason not to load it. No command returns the version, resets the
-board or asks for its state. The comparison in full is on
-[control board firmware](../software/control-board-firmware.md#the-published-file-and-the-examined-board).
+board or asks for its state. The comparison in full is on [control board firmware](../software/control-board-firmware.md#the-published-file-and-the-examined-board).
 
 <!-- BEGIN GENERATED hazards id=flashing-control-board form=short -->
 - HAZARD: Do not write firmware to the control board, not even the file that the maker publishes for the ROSpider. ([full text](../hardware/control-board.md#firmware-start-up-mode-and-recovery))
 <!-- END GENERATED -->
 
-How this is known: the last column of the first table from two direct readings of the port on 2026-12-28 with the robot on its battery (measured), and the topics on 2026-12-29. The firmware file
+How this is known: the last column of the first table from two direct readings of the port on 2026-12-28 with the robot on its battery (measured), the topics on 2026-12-29, and for the buttons the [events of 2026-12-30](../evidence/2026-12-30-control-board-after-k2/button-events.txt). The firmware file
 registers its commands at address 0x080113C0; its parser at 0x0801152C refuses function numbers above 10; it reads the move at 0x080117DE and the light at 0x0801149E to 0x080114A2. The
 [source code for the sister board v1.2](../overview/references.md#maker-rrc-v1-2-firmware-source), a similar board of the maker's, has the library's layout.
 
@@ -239,28 +237,31 @@ Nine things can be read. The table gives the subcommand of each and the payload 
 | bus_servo_read_temp_limit | 0x3A | Function 0x05, 4 bytes: servo ID, 0x3A, status, then temperature_limit as uint8. |
 <!-- END GENERATED -->
 
-A position can lie somewhat outside 0 to 1000 and can be negative, so read it as a signed number. Ask for the ID only with the number of one servo: the library's default, 254, addresses all of them, and
+A position can lie somewhat outside 0 to 1000 and can be negative, so read it as a signed number. It happens in practice: a limp upper leg of the examined robot [stood at about -9](../hardware/servos.md#a-limp-joint-can-stand-outside-the-range). Ask for the ID only with the number of one servo: the library's default, 254, addresses all of them, and
 their answers spoil each other.
 
-How this is known: all nine were sent to all 24 servos of the examined robot on 2026-12-28 with its programs stopped, and all were answered (measured). The status -1 is from Hiwonder's firmware file (for example address
-0x0801392E) and was not seen; the maker's library takes any status but 0 as no answer.
+How this is known: all nine were sent to all 24 servos of the examined robot on 2026-12-28 with its programs stopped, and all were answered (measured). Asked for the position of servo 30, which
+does not exist (`AA 55 05 02 05 1E B3`), the board answered `AA 55 05 05 1E 05 FF 00 00 AF` ([captured](../evidence/2026-12-30-control-board-timing/packets.txt) on 2026-12-30); for the other reads the status -1 is from Hiwonder's firmware file (for example address 0x0801392E). The maker's library takes any status but 0 as no answer.
 
 ### Moving servos
 
 Once reading works, the same function can move servos, and one packet can hold several. A move uses subcommand 0x01. After it come the time in milliseconds (2 bytes) and the number of servos, then for each servo its ID and its position in counts (2 bytes).
+
+A limp joint can move farther than you ordered:
+
+<!-- BEGIN GENERATED hazards id=limp-joint-beyond-limit-moves form=short -->
+- HAZARD: A limp joint that lies beyond the limits stored in its servo turns to the limit by itself as soon as it is ordered to the place where it lies. ([full text](servo-control.md#take-hold-again-without-a-jump))
+<!-- END GENERATED -->
+
 Support the arm and keep clear of it before you try this packet, because **it moves the arm at once**. It sends servo 23 to 500 in one second:
 
 `AA 55 05 07 01 E8 03 01 17 F4 01 6E`
 
-To stop a move, send subcommand 0x03 with the number of servos and their IDs (not tried on the robot). Neither packet switches the holding force off. Stopping some legs in the middle of a step can leave the robot badly
-supported, and a program that still runs may send the next position at once.
+To stop a move, send subcommand 0x03 with the number of servos and their IDs (not tried on the robot). Neither packet switches the holding force off. Stopping some legs in the middle of a step can leave the robot badly supported, and a program that still runs may send the next position at once.
 
-The servos of one packet do not start together. By the firmware file the board sends one servo command after the other, and at the speed of the servo bus the last of 24 starts about 20 ms after the first (inferred).
-The same file turns a position above 1000 into 1000. The library sends the time without a check, so a time of 65536 ms or more starts again from 0 and makes a fast, strong movement.
-Check the time in your own program, therefore, and stay within the 0 to 30000 ms that the servo's document allows.
+The servos of one packet do not start together. The board sends one servo command after the other and needs [1.00 ms for each](#timing), so the last of 24 starts about 23 ms after the first (inferred). The published firmware file turns a position above 1000 into 1000. The library sends the time without a check, so a time of 65536 ms or more starts again from 0 and makes a fast, strong movement. Check the time in your own program, therefore, and stay within the 0 to 30000 ms that the servo's document allows.
 
-How this is known: layout and moves measured, because every walk of 2026-12-28 used this packet; the stop from Hiwonder's code; the order of sending from Hiwonder's firmware file (address
-0x08013E6A), and the 20 ms from 10 bytes for each servo at 115200 bit/s.
+How this is known: layout and moves measured, because every walk of 2026-12-28 used this packet; the stop from Hiwonder's code; the order of sending from Hiwonder's firmware file (address 0x08013E6A); the 1.00 ms measured on 2026-12-30.
 
 ### Commands that move the robot
 
@@ -270,8 +271,8 @@ The position command is not the only one that can bring the robot down. Six othe
 | Command | Subcommand | Risk | Kept when power is off | Known by |
 |---|---|---|---|---|
 | bus_servo_set_position | 0x01 | The joint moves at once, however far it is; a time of 0 or a short time makes a fast, strong movement. | does not apply | measured |
-| bus_servo_enable_torque (true) | 0x0B | The joint goes limp and the robot can fall. Undo with subcommand 0x0C. | unknown (read it from the robot while it is switched on) | Hiwonder's code |
-| bus_servo_enable_torque (false) | 0x0C | A limp joint becomes stiff; whether it stays where it is or moves to an older target is not known. | unknown (read it from the robot while it is switched on) | Hiwonder's code |
+| bus_servo_enable_torque (true) | 0x0B | The joint goes limp and the robot can fall. Undo with subcommand 0x0C. | no (inferred) | Hiwonder's code |
+| bus_servo_enable_torque (false) | 0x0C | A limp joint becomes stiff. One that had hardly moved since its release stayed where it was; whether one that was turned away goes back to an older target is not known. | no (inferred) | Hiwonder's code |
 | bus_servo_set_offset | 0x20 | The joint moves at once. Write down the old offset first; it is different for every servo. | no (Hiwonder's document) | Hiwonder's code |
 | bus_servo_set_angle_limit | 0x30 | Wrong limits stop a joint short of where the gait needs it; note the old ones first. | yes (Hiwonder's document) | Hiwonder's code |
 | bus_servo_set_vin_limit | 0x34 | A servo whose supply is outside the limits goes limp, so a lower limit above the battery voltage drops the robot. An upper limit below it does the same: a full battery gives about 12600 mV, more than the 12000 that the document of the servo bus allows as the highest value. Note the old limits first. | yes (Hiwonder's document) | Hiwonder's code |
@@ -286,22 +287,21 @@ an upper limit for a full battery.
 Two commands in that table switch the holding force, the push with which a servo stays in its position. In the maker's library both are the function `bus_servo_enable_torque`, and its name is misleading, so a program that means to hold the robot can drop it.
 
 <!-- BEGIN GENERATED hazards id=enable-torque-releases-servo form=short -->
-- HAZARD: Setting `enable_torque` to 1 most likely makes the servo go limp; the name is the wrong way round. ([full text](servo-control.md#holding-force))
+- HAZARD: Setting `enable_torque` to 1 makes the servo go limp; the name is the wrong way round. ([full text](servo-control.md#holding-force))
 <!-- END GENERATED -->
 
-`bus_servo_enable_torque(id, 1)` of the maker's library sends subcommand 0x0B, and so does the ROS field `enable_torque` with 1. By the firmware file and the maker's documents 0x0B
-releases the servo, and 0x0C makes it hold (not tried on the robot). Subcommand 0x0D reads the state without changing it.
+`bus_servo_enable_torque(id, 1)` of the maker's library sends subcommand 0x0B, and so does the ROS field `enable_torque` with 1. But 0x0B
+releases the servo, and 0x0C makes it hold. On the examined robot servos 1 to 19, asked after 0x0B, answered 0, released, and servos 2 and 13, asked after 0x0C, answered 1, holding. A [move](#moving-servos) also makes a released servo hold. Subcommand 0x0D reads the state without changing it.
 
-Do not test this on a leg or on servos 19 to 22, because a joint that goes limp drops what it carries. The safe test, on the empty gripper, and the full story are on [holding force](servo-control.md#holding-force).
+Do not test this on a standing robot's leg or on servos 19 to 22, because a joint that goes limp drops what it carries. The safe test, on the empty gripper, and the full story are on [holding force](servo-control.md#holding-force).
 
-How this is known: inferred, because four sources stand against the names in the library. The published firmware file (addresses 0x080118F2 and 0x08011904) and the sister board's source, `packet_handle.c`, pass 0 on to the servo for 0x0B and 1 for 0x0C.
+How this is known: [measured](../evidence/2026-12-30-servo-holding/README.md) on 2026-12-30 with these packets, sent by another program than the maker's, the robot on a box. Four sources agree, against the names in the library. The published firmware file (addresses 0x080118F2 and 0x08011904) and the sister board's source, `packet_handle.c`, pass 0 on to the servo for 0x0B and 1 for 0x0C.
 In the maker's [servo bus protocol](../overview/references.md#maker-servo-bus-protocol) section 4, 0 is no holding force and 1 is holding force. The [protocol of the sister board](../overview/references.md#maker-rrc-host-protocol) pages 14, 15 and 31 calls 0x0B
 unload, power off, and 0x0C load, power on. What the maker's other programs say, one of them the opposite, is on [holding force](servo-control.md#holding-force). The state was read on 2026-12-28: 1, holding, for all 24 servos (measured).
 
 ### Settings that stay in the servo
 
-Some commands change the servo for good. The ID, the saved offset (a correction of the servo's zero point) and the three limits are kept by the servo when the power is off. Read the old value first and write it down, because sending it again is the only undo.
-An offset that was set but not saved is lost at power-off.
+Some commands change the servo for good. The ID, the saved offset (a correction of the servo's zero point) and the three limits are kept by the servo when the power is off. Read the old value first and write it down, because sending it again is the only undo. An offset that was set but not saved is lost at power-off.
 
 <!-- BEGIN GENERATED hazards id=servo-id-write-reaches-all form=short -->
 - HAZARD: Writing a servo ID to the broadcast address 254 gives every connected servo that ID. ([full text](../hardware/servos.md#replace-a-servo))
@@ -354,9 +354,9 @@ There is no reply. The hazard about times out of range, under [light](#light-0x0
 | `AA 55 02 08 00 00 00 00 00 00 00 00 D8` | silence (not tried on the robot) |
 
 Two values make a tone without end: 0 beeps, and a time off of 0, whatever the number of beeps says. Send the second packet to end it. Below 10 Hz the buzzer is silent, and above 20000 Hz it plays 20000 Hz.
-The board also beeps by itself, at a click of one of its buttons and when the battery is low.
+The board also beeps by itself, at a click of one of its buttons and when the battery is low. There is no packet for a melody, so send one packet for each tone and the next one when the tone is over. On the examined robot four such packets, of 1047, 1319, 1568 and 2093 Hz, 0.11 s apart, were heard as a start melody (reported by its owner). Give each a time off above 0, or the last tone does not end.
 
-How this is known: Hiwonder's code for the packets; Hiwonder's firmware file for the limits (address 0x0800F7E4). The maker's start-up program sends the first packet at every start; whether it sounded was not recorded.
+How this is known: Hiwonder's code for the packets; Hiwonder's firmware file for the limits (address 0x0800F7E4). The maker's start-up program sends the first packet at every start; whether it sounded was not recorded. That the buzzer sounds on such packets is the word of the examined robot's owner: a very loud beep on 2026-12-30 and the melody on 2026-12-31, both sent by another program than the maker's, with the robot on its battery. Pitch and length were not measured.
 
 ## Display (0x0A)
 
@@ -380,11 +380,11 @@ How this is known: Hiwonder's code for the packets; Hiwonder's firmware file for
 So far the computer spoke first. The board also sends packets that nobody asked for, and no command switches them off: the battery voltage about once a second, the motion sensor about 114 times a second, the gamepad about 20 times
 a second, and each event of a button. Their triggers, bytes and meaning are on [control board reports](control-board-reports.md). A driver has to expect them even if it only moves servos, because they arrive between a question and its answer.
 
-How this is known: rates measured on 2026-12-28; the button report from Hiwonder's code.
+How this is known: rates measured on 2026-12-28; the button report from Hiwonder's code, its arrival on 2026-12-30.
 
 ## Timing
 
-With questions, orders and reports on one line, the next thing to know is how fast you may send. A program that sends moves in quick succession is limited by the servo bus, not by this link. By the firmware file the board carries out one packet at a time and takes the next only when the servo bus is free again. The table shows the waits on both sides.
+With questions, orders and reports on one line, the next thing to know is how fast you may send. A program that sends moves in quick succession is limited by the servo bus, not by this link. The board carries out one packet at a time and takes the next only when the servo bus is free again. The table shows the waits on both sides.
 
 | Situation | Time | Known by |
 |---|---|---|
@@ -392,21 +392,29 @@ With questions, orders and reports on one line, the next thing to know is how fa
 | After each command that sets a servo's ID, offset, limit or holding force, or saves its offset | 0.02 s | Hiwonder's code |
 | After a position command | no pause | Hiwonder's code |
 | Waiting for the board's reply to a servo read | no limit | Hiwonder's code |
-| The board waits for a servo's answer | at most 5 ms from the start of the request to the last byte of the answer | Hiwonder's firmware file, address 0x0801383A |
-| Commands for all 24 servos on the servo bus | at least 20.8 ms | inferred, 24 times 10 bytes at 115200 bit/s |
+| The board waits for a servo's answer | at most 5 ms from the start of the request to the last byte of the answer. Seen from the computer, a servo that does not exist gave the status -1 after 5.0 ms in the middle, 4.8 to 6.7 ms | Hiwonder's firmware file, address 0x0801383A; the second measured, 40 questions |
+| From a question to one servo to its answer | 2.1 ms in the middle; 1.77 ms at least, 95 percent within 3.0 ms, 4.49 ms at most. One value of all 24 servos, one after the other: 53 ms | measured, 4800 questions |
+| Passing on a move | 1.00 ms for each servo in it, about 24 ms for all 24 | measured |
 
-So a stream of positions for all servos cannot come faster than about every 21 ms. How fast the examined board answers has not been measured. How the driver turns seconds into milliseconds, and what it does step by step with each packet, is on
-[board driver program](../rebuild/board-driver-program.md).
+So a stream of positions for all servos cannot come faster than about every 24 ms. By the bytes alone it would be 20.8 ms; where the rest goes is not known. A question that is sent behind a move has to wait for it: behind a move of all 24 servos the answer came after 26 ms, behind one of 6 after 7.8 ms. The answer therefore also tells you that the moves before it have gone out, but not that a servo has arrived.
+
+You need not wait for one answer before you send the next question: three questions written in one piece were answered in their order, 40 of 40 times, all three within 5.1 to 6.2 ms. That is hardly faster than one after the other (about 6.3 ms, worked out), so the gain is that your program is free meanwhile. More than three were not tried.
+
+For a control loop count about 18 ms for a move of the 18 leg servos and about 2 ms more for each value you read back. How the driver turns seconds into milliseconds, and what it does step by step with each packet, is on [board driver program](../rebuild/board-driver-program.md).
+
+How this is known: measured on [2026-12-30](../evidence/2026-12-30-control-board-timing/README.md), with the robot on a box and on its battery, by another program than the maker's under another system than the maker's. The times hold the way through the USB cable and that program. Whether moves are lost when they come faster was not tried, and how long a read takes through the maker's ROS service was not measured.
 
 ## Behavior on errors
 
-When something goes wrong on the line, both sides drop the packet, and neither asks for it again. A program of your own therefore needs its own time limit and its own second try.
+When something goes wrong on the line, both sides drop the packet, and neither asks for it again. A program of your own therefore needs its own time limit and its own second try. **Ask again before you call a servo dead, because a healthy one misses a question now and then.** On the examined robot about 1 question in 4,700 brought no value, and up to 1 in 1,200 while the robot lay down. The cause is not known. In the two cases that were followed up, the servo answered the next question, so one repeat is a good start (advice). Far more questions fail while the board [moves the legs by itself](../software/control-board-firmware.md#what-the-board-does-by-itself) after button `K2` was held.
+
+**The line itself was clean.** In about an hour of recordings on the examined robot, with its power switch on, no packet came with a wrong checksum. The longest gap between two motion reports was 14.5 ms in the 52 minutes read by a fast program. A slower test script saw up to 40 ms, most likely because it read late ([motion sensor](../hardware/imu.md#how-far-to-trust-the-numbers)). So on a healthy robot a pause of even half a second means that something is wrong, and a wrong checksum points first to a second program on the port or to a fault of your own reader (inferred). One case is normal: the first bytes after you open the port begin in the middle of a packet. Throw them away up to the next packet whose checksum is right.
 
 The maker's library does this:
 
 - **Wrong checksum:** it drops the packet, prints a message and waits for the next start byte.
 - **Unknown function number** (11 or above): it drops the packet at that byte.
-- **A silent servo:** the board says so with the status -1, and the call returns `None`.
+- **A silent servo:** the board says so with the status -1, after about 5 ms, and the call returns `None`.
 - **A silent board:** a servo read never returns, and after five seconds without any byte the library stops receiving for good. Both are under [known problems](#limits-and-known-problems).
 
 The board does this, by its published firmware file:
@@ -420,7 +428,7 @@ The board does this, by its published firmware file:
 
 More of the board's inner behavior is on [control board firmware design](../rebuild/control-board-firmware-design.md#the-link-to-the-computer).
 
-How this is known: Hiwonder's code for the library, Hiwonder's firmware file for the board; none of these errors was provoked on the robot. The five seconds are also described in
+How this is known: Hiwonder's code for the library, Hiwonder's firmware file for the board; of these errors only the silent servo was seen on the robot. The missed questions were [counted](../evidence/2026-12-30-control-board-timing/missed-answers.csv) on 2026-12-30 and 2026-12-31 under another system than the maker's: 102 of about 475,600 in 26 minutes of recordings (about 1 in 2,900 while the robot moved), and 2 of 67,629 in tests that only asked. Counted under that system too were the [faults of the line](../evidence/2026-12-30-control-board-timing/line-faults.csv): 192,621 packets in 15.5 minutes checked one by one, and 52 minutes in which the program that ran the robot only counted. The robot was on its battery, on a box and on a floor. The five seconds are also described in
 [pull request 2 on Hiwonder's code](../overview/references.md#maker-code-pull-request-2), by the owner of a robot with another computer, who offers a repair.
 
 ## Limits and known problems
@@ -506,8 +514,8 @@ Every function and subcommand, both the commands to the board and its reports. T
 | bus_servo_read_position | 0x05 | 0x05 | both | Reads the present position from a servo. | no |
 | bus_servo_read_vin | 0x05 | 0x07 | both | Reads the supply voltage from a servo. | no |
 | bus_servo_read_temp | 0x05 | 0x09 | both | Reads the inside temperature from a servo. | no |
-| bus_servo_enable_torque (true) | 0x05 | 0x0B | computer-to-board | Releases a servo, so that the joint goes limp. (Hiwonder's firmware file) | yes |
-| bus_servo_enable_torque (false) | 0x05 | 0x0C | computer-to-board | Makes a servo hold its position again. (Hiwonder's firmware file) | yes |
+| bus_servo_enable_torque (true) | 0x05 | 0x0B | computer-to-board | Releases a servo, so that the joint goes limp. (measured) | yes |
+| bus_servo_enable_torque (false) | 0x05 | 0x0C | computer-to-board | Makes a servo hold its position again. (measured) | yes |
 | bus_servo_read_torque_state | 0x05 | 0x0D | both | Reads the holding state from a servo. | no |
 | bus_servo_set_id | 0x05 | 0x10 | computer-to-board | Gives a servo another ID. | no |
 | bus_servo_read_id | 0x05 | 0x12 | both | Reads the ID from a servo. | no |
@@ -535,9 +543,9 @@ How this is known: each command carries its own mark in the next folded table.
 <!-- BEGIN GENERATED table file=data/api/control-board-commands.yaml columns=name,firmware_file,used_on_robot,known_by -->
 | Command | In the published firmware file | Used on the robot | Known by |
 |---|---|---|---|
-| packet_report_sys | Sent every 1.05 s: every 21st run of a 50 ms timer. (Hiwonder's firmware file) | Received on battery power (11031 to 11296 mV) and on USB power alone (3410 mV). (measured) | measured |
+| packet_report_sys | Sent every 1.05 s: every 21st run of a 50 ms timer. (Hiwonder's firmware file) | Received on battery power (11031 to 11296 mV) and on USB power alone (3410, 3453 and 3484 mV on 2026-12-29). Later that day and in every later check on USB power alone, to 2026-12-31, nothing came. (measured) | measured |
 | set_led | Handled for light 1 only, but the file looks for the three times one byte later than the library puts them (from payload byte 2 instead of 1), so with this file the library would set wrong times and a wrong number of blinks. (Hiwonder's firmware file) | none | Hiwonder's code |
-| set_buzzer | Handled as the library sends it. (Hiwonder's firmware file) | Sent once at every start by the maker's start-up program (1900 Hz, 0.2 s); whether it sounded was not recorded. (Hiwonder's code) | Hiwonder's code |
+| set_buzzer | Handled as the library sends it. (Hiwonder's firmware file) | Sent once at every start by the maker's start-up program (1900 Hz, 0.2 s); whether it sounded then was not recorded. Sent by another program, it sounded (reported by its owner). (Hiwonder's code) | Hiwonder's code |
 | PACKET_FUNC_MOTOR 00 | Ignored: the file has code for functions 1, 2, 5 and 10 only. (Hiwonder's firmware file) | none | inferred |
 | set_motor_speed | Ignored: the file has code for functions 1, 2, 5 and 10 only. (Hiwonder's firmware file) | Sent by the maker's driver node at every start, with speed 0 for motors 1 to 4; no effect is known. (Hiwonder's code) | Hiwonder's code |
 | PACKET_FUNC_MOTOR 02 | Ignored: the file has code for functions 1, 2, 5 and 10 only. (Hiwonder's firmware file) | none | inferred |
@@ -552,8 +560,8 @@ How this is known: each command carries its own mark in the next folded table.
 | bus_servo_read_position | Handled as the library sends it; answers with status -1 when the servo is silent. (Hiwonder's firmware file) | Read from all 24 servos in two readings. (measured) | measured |
 | bus_servo_read_vin | Handled as the library sends it; answers with status -1 when the servo is silent. (Hiwonder's firmware file) | Read from all 24 servos in two readings. (measured) | measured |
 | bus_servo_read_temp | Handled as the library sends it; answers with status -1 when the servo is silent. (Hiwonder's firmware file) | Read from all 24 servos in two readings. (measured) | measured |
-| bus_servo_enable_torque (true) | Handled: sends servo bus command 31 with 0. (Hiwonder's firmware file) | none | Hiwonder's code |
-| bus_servo_enable_torque (false) | Handled: sends servo bus command 31 with 1. (Hiwonder's firmware file) | none | Hiwonder's code |
+| bus_servo_enable_torque (true) | Handled: sends servo bus command 31 with 0. (Hiwonder's firmware file) | Sent to servos 1 to 19 on 2026-12-30, with the body on a box: each then answered 0, released. Later sent to all 24 servos, twelve times, with the robot lying. (measured) | Hiwonder's code |
+| bus_servo_enable_torque (false) | Handled: sends servo bus command 31 with 1. (Hiwonder's firmware file) | Sent twice each to servos 2 and 13 on 2026-12-30, about 0.9 s after their release: each then answered 1, holding, and had not moved. (measured) | Hiwonder's code |
 | bus_servo_read_torque_state | Handled as the library sends it; answers with status -1 when the servo is silent. (Hiwonder's firmware file) | Read from all 24 servos in two readings. (measured) | measured |
 | bus_servo_set_id | Handled as the library sends it. (Hiwonder's firmware file) | none | Hiwonder's code |
 | bus_servo_read_id | Handled as the library sends it; answers with status -1 when the servo is silent. (Hiwonder's firmware file) | Read from all 24 servos in two readings. (measured) | measured |
@@ -566,15 +574,15 @@ How this is known: each command carries its own mark in the next folded table.
 | bus_servo_read_vin_limit | Handled as the library sends it; answers with status -1 when the servo is silent. (Hiwonder's firmware file) | Read from all 24 servos in two readings. (measured) | measured |
 | bus_servo_set_temp_limit | Handled as the library sends it; a value above 100 becomes 100. (Hiwonder's firmware file) | none | Hiwonder's code |
 | bus_servo_read_temp_limit | Handled as the library sends it; answers with status -1 when the servo is silent. (Hiwonder's firmware file) | Read from all 24 servos in two readings. (measured) | measured |
-| packet_report_key | Sent at every event of a button. (Hiwonder's firmware file) | none | Hiwonder's code |
+| packet_report_key | Sent at every event of a button. (Hiwonder's firmware file) | A report came for one short press of K1 and for one long press of K2. (measured) | Hiwonder's code |
 | packet_report_imu | Sent for each sample that the sensor announces. (Hiwonder's firmware file) | Received with the robot on its battery; on 2026-12-29, with the board on USB power alone, none arrived within 8 seconds. (measured) | measured |
-| packet_report_gamepad | Sent for each report of the receiver, from a receiver with the USB numbers 2563:0526 or 2563:0575 only. (Hiwonder's firmware file) | Received with nothing pressed: every byte 0. (measured) | measured |
+| packet_report_gamepad | Sent for each report of the receiver, from a receiver with the USB numbers 2563:0526 or 2563:0575 only. (Hiwonder's firmware file) | Received with nothing pressed: every byte 0, in each of about 18,500 packets of 2026-12-30 and 31,300 reports of 2026-12-31. (measured) | measured |
 | packet_report_sbus | Would be sent for each frame of a receiver. (Hiwonder's firmware file) | None received in the readings of 2026-12-28 and 2026-12-29. (measured) | Hiwonder's code |
 | set_oled_text | Handled as the library sends it. (Hiwonder's firmware file) | Sent at every start by the maker's programs (a network name on line 1, a network address on line 2); the display was not looked at. (Hiwonder's code) | Hiwonder's code |
 
 - **packet_report_sys:** A comment in the library calls the unit mAh; the value is the voltage in mV. The sister board's protocol document does not describe function 0.
 - **set_led:** Which byte order the examined board expects has not been tried; the packets here follow the library. The published file counts these times in steps of 30 ms.
-- **set_buzzer:** By the published firmware file the board also sounds without a command: 2000 Hz for 50 ms at a click of K1 or K2, and five tones of 1900 Hz when the battery stays below 9600 mV for about 10 seconds.
+- **set_buzzer:** By the published firmware file the board also sounds without a command: 2000 Hz for 50 ms at a click of K1 or K2, and five tones of 1900 Hz when the battery stays below 9600 mV for about 10 seconds. On the examined robot packets of another program than the maker's gave a very loud beep on 2026-12-30 (sent: 1900 Hz, one tone) and a melody of four tones on 2026-12-31 (reported by its owner; pitch and length were not measured).
 - **PACKET_FUNC_MOTOR 00, PACKET_FUNC_MOTOR 02, PACKET_FUNC_MOTOR 03:** The board has no motor socket; nothing on the ROSpider is driven by it. Reasoning: Listed only in the maker's document for a sister board; the ROSpider's library never sends it and it was not tried.
 - **set_motor_speed:** The board has no motor socket; nothing on the ROSpider is driven by it. The library sends the motor number less 1 where the sister board's document shows the number itself.
 - **pwm_servo_set_position:** The board has no socket for hobby servos. The sister board's document leaves the servo count out of its list and its length, though the library sends it.
@@ -582,14 +590,15 @@ How this is known: each command carries its own mark in the next folded table.
 - **pwm_servo_read_position:** The board has no socket for hobby servos. Another source says: The published firmware file has no code that answers this function; the examined board answered it, so its program is not exactly that file.
 - **pwm_servo_set_offset:** The board has no socket for hobby servos.
 - **pwm_servo_read_offset:** The board has no socket for hobby servos. The sister board's document prints subcommand 0x05 for this answer; the examined board sent 0x09. Another source says: The published firmware file has no code that answers this function; the examined board answered it, so its program is not exactly that file.
-- **bus_servo_set_position:** There is no answer, and the board does not say whether a servo reached the position. By the published firmware file it sends one packet after another on the servo bus, so many servos do not start together. Another source says: The maker's published firmware file reads this packet with a different layout. The examined robot walks on the library's packets, so its board does not run exactly that file.
+- **bus_servo_set_position:** There is no answer, and the board does not say whether a servo reached the position. By the published firmware file it sends one packet after another on the servo bus, so many servos do not start together. On the examined board each servo in the packet took 1.00 ms, about 24 ms for all 24, and a question sent behind the move was answered only after that (2026-12-30, another program than the maker's, robot on a box). The command also makes a released servo hold: on 2026-12-30 one such packet, sent by another program than the maker's, made all 24 limp servos hold. Another source says: The maker's published firmware file reads this packet with a different layout. The examined robot walks on the library's packets, so its board does not run exactly that file.
 - **bus_servo_stop:** The sister board's protocol document does not list this subcommand.
+- **bus_servo_read_position:** On the examined board an answer came 2.1 ms after the question (the middle of 4800 tries, half of them with the servos holding; 4.49 ms at most), and for a servo that does not exist one with the status -1 after 5.0 ms (2026-12-30, another program than the maker's). Three questions sent in one piece were answered in their order, 40 of 40 times.
 - **bus_servo_read_vin:** The arm servos 21 to 24 reported whole steps of 100 mV only.
-- **bus_servo_enable_torque (true), bus_servo_enable_torque (false):** The library's name says the opposite of what the packet does: by the published firmware file and the sister board's document 0x0B releases the servo and 0x0C makes it hold. Neither was tried on the robot.
+- **bus_servo_enable_torque (true), bus_servo_enable_torque (false):** The library's name says the opposite of what the packet does: 0x0B releases the servo and 0x0C makes it hold. Both were measured with another program than the maker's; the published firmware file and the sister board's document agree.
 - **bus_servo_read_torque_state:** The sister board's protocol document does not list this subcommand; the examined board answered it.
 - **bus_servo_set_vin_limit:** The document of the servo bus gives 12000 mV as the highest value; the servos of the examined robot hold 4500 to 14000.
-- **packet_report_key:** The library passes on only pressed (as 1) and click (as 0); its comment gives these two the other way round.
-- **packet_report_imu:** The values are raw: at rest the turning rates were about -5.2, 3.3 and -0.3 degrees per second. Why no packets came on USB power is not known.
+- **packet_report_key:** The library passes on only pressed (as 1) and click (as 0); its comment gives these two the other way round. The report of K2 on 2026-12-30 was the payload 02 02, held: the program that read the line acted on no other report of K2 (inferred; the bytes were not recorded).
+- **packet_report_imu:** The values are raw: at rest the turning rates were about -5.2, 3.3 and -0.3 degrees per second, and they move by up to about 0.4 between days and up to 0.33 within one run. The packet captured at rest on 2026-12-30 says -0.0405, 0.0278 and 1.0038 g and -4.73, 3.58 and -0.35 degrees per second. Why no packets came on USB power is not known; on battery they came again the next day.
 - **packet_report_sbus:** The schematic shows no input for such a receiver.
 - **set_oled_text:** The sister board's protocol document does not have this function. By the published firmware file the third line shows the battery voltage and cannot be set, and nothing is answered, so a program cannot tell whether a display is there.
 - _This list is not complete yet; a missing row does not mean the robot lacks it._
@@ -622,8 +631,8 @@ The Hazards column gives the ids of records in `data/hazards.yaml`; [hazards](..
 | bus_servo_read_position | bus_servo_read_position | does not apply | none for the robot; the library waits without end if no answer comes | does not apply | measured |
 | bus_servo_read_vin | bus_servo_read_vin | does not apply | none for the robot; the library waits without end if no answer comes | servo-state-request-ends-driver | measured |
 | bus_servo_read_temp | bus_servo_read_temp | does not apply | none for the robot; the library waits without end if no answer comes | does not apply | measured |
-| bus_servo_enable_torque (true) | bus_servo_enable_torque with enable true | unknown (read it from the robot while it is switched on) | The joint goes limp and the robot can fall. Undo with subcommand 0x0C. | servos-go-limp; enable-torque-releases-servo | Hiwonder's code |
-| bus_servo_enable_torque (false) | bus_servo_enable_torque with enable false | unknown (read it from the robot while it is switched on) | A limp joint becomes stiff; whether it stays where it is or moves to an older target is not known. | does not apply | Hiwonder's code |
+| bus_servo_enable_torque (true) | bus_servo_enable_torque with enable true | no (inferred) | The joint goes limp and the robot can fall. Undo with subcommand 0x0C. | servos-go-limp; enable-torque-releases-servo | Hiwonder's code |
+| bus_servo_enable_torque (false) | bus_servo_enable_torque with enable false | no (inferred) | A limp joint becomes stiff. One that had hardly moved since its release stayed where it was; whether one that was turned away goes back to an older target is not known. | does not apply | Hiwonder's code |
 | bus_servo_read_torque_state | bus_servo_read_torque_state | does not apply | none for the robot; the library waits without end if no answer comes | servo-state-request-ends-driver | measured |
 | bus_servo_set_id | bus_servo_set_id | yes (Hiwonder's document) | Two servos with one ID move together and spoil each other's answers; sent to ID 254 it renumbers every servo. Connect only the servo that is to be changed. | servo-id-write-reaches-all | Hiwonder's code |
 | bus_servo_read_id | bus_servo_read_id | does not apply | With ID 254, which the library uses if none is given, every servo answers at once and the answers spoil each other; use 254 only with a single servo connected. | does not apply | measured |
@@ -636,7 +645,7 @@ The Hazards column gives the ids of records in `data/hazards.yaml`; [hazards](..
 | bus_servo_read_vin_limit | bus_servo_read_vin_limit | does not apply | none for the robot; the library waits without end if no answer comes | does not apply | measured |
 | bus_servo_set_temp_limit | bus_servo_set_temp_limit | yes (Hiwonder's document) | A limit below the present temperature makes the servo limp at once; a high one lets it overheat. The four small arm servos were at 70 on the examined robot, all others at 85. | servos-go-limp; hot-servo-lets-go | Hiwonder's code |
 | bus_servo_read_temp_limit | bus_servo_read_temp_limit | does not apply | none for the robot; the library waits without end if no answer comes | does not apply | measured |
-| packet_report_key | get_button | does not apply | none known | does not apply | Hiwonder's code |
+| packet_report_key | get_button | does not apply | none from the report; but on the examined robot holding K2 also made the legs move | button-k2-moves-legs | Hiwonder's code |
 | packet_report_imu | get_imu | does not apply | none known | does not apply | measured |
 | packet_report_gamepad | get_gamepad | does not apply | none on this line; the maker's program /joystick_control turns these reports into movements | gamepad-moves-robot | measured |
 | packet_report_sbus | get_sbus | does not apply | none known | does not apply | Hiwonder's code |
@@ -708,7 +717,7 @@ These packets were calculated with the code under [checksum](#checksum) from the
 <!-- BEGIN GENERATED table file=data/api/control-board-commands.yaml columns=name,example_frame,known_by notes=no -->
 | Command | Example packet | Known by |
 |---|---|---|
-| packet_report_sys | AA 55 00 03 04 17 2B 97 (11031 mV) | measured |
+| packet_report_sys | AA 55 00 03 04 17 2B 97 (11031 mV); captured on 2026-12-30: AA 55 00 03 04 87 2D 89 (11655 mV) | measured |
 | set_led | AA 55 01 07 01 64 00 84 03 03 00 30 (light 1: three times 100 ms on, 900 ms off) | Hiwonder's code |
 | set_buzzer | AA 55 02 08 6C 07 C8 00 0A 00 01 00 54 (one beep of 1900 Hz, 200 ms); AA 55 02 08 00 00 00 00 00 00 00 00 D8 (silence) | Hiwonder's code |
 | PACKET_FUNC_MOTOR 00 | AA 55 03 06 00 01 00 00 80 BF DA (motor 1, one revolution per second backward) | inferred |
@@ -722,26 +731,26 @@ These packets were calculated with the code under [checksum](#checksum) from the
 | pwm_servo_read_offset | AA 55 04 02 09 01 AD (output 1) | measured |
 | bus_servo_set_position | AA 55 05 07 01 E8 03 01 17 F4 01 6E (servo 23 to 500 in 1000 ms; it moves the arm) | measured |
 | bus_servo_stop | AA 55 05 03 03 01 17 64 (servo 23) | Hiwonder's code |
-| bus_servo_read_position | AA 55 05 02 05 01 6F (servo 1); an answer: AA 55 05 05 01 05 00 F4 01 92 (position 500) | measured |
-| bus_servo_read_vin | AA 55 05 02 07 01 FE (servo 1); an answer: AA 55 05 05 01 07 00 F8 2A DB (11000 mV) | measured |
-| bus_servo_read_temp | AA 55 05 02 09 01 22 (servo 1); an answer: AA 55 05 04 01 09 00 28 14 (40 degrees C) | measured |
+| bus_servo_read_position | AA 55 05 02 05 01 6F (servo 1); an answer: AA 55 05 05 01 05 00 F4 01 92 (position 500); captured on 2026-12-30: AA 55 05 02 05 05 0E (servo 5) and its answer AA 55 05 05 05 05 00 6D 01 FC (position 365) | measured |
+| bus_servo_read_vin | AA 55 05 02 07 01 FE (servo 1); an answer: AA 55 05 05 01 07 00 F8 2A DB (11000 mV); captured on 2026-12-30: AA 55 05 02 07 05 9F (servo 5) and its answer AA 55 05 05 05 07 00 92 2D FA (11666 mV) | measured |
+| bus_servo_read_temp | AA 55 05 02 09 01 22 (servo 1); an answer: AA 55 05 04 01 09 00 28 14 (40 degrees C); captured on 2026-12-30: AA 55 05 02 09 05 43 (servo 5) and its answer AA 55 05 04 05 09 00 1B 46 (27 degrees C) | measured |
 | bus_servo_enable_torque (true) | AA 55 05 02 0B 01 B3 (servo 1; a leg joint goes limp) | Hiwonder's code |
 | bus_servo_enable_torque (false) | AA 55 05 02 0C 01 DD (servo 1; a leg joint becomes stiff) | Hiwonder's code |
-| bus_servo_read_torque_state | AA 55 05 02 0D 01 19 (servo 1); an answer: AA 55 05 04 01 0D 00 01 35 (holds) | measured |
+| bus_servo_read_torque_state | AA 55 05 02 0D 01 19 (servo 1); an answer: AA 55 05 04 01 0D 00 01 35 (holds); captured on 2026-12-30: AA 55 05 02 0D 05 78 (servo 5) and its answer AA 55 05 04 05 0D 00 00 65 (0, released) | measured |
 | bus_servo_set_id | AA 55 05 03 10 01 01 8A (servo 1 keeps ID 1) | Hiwonder's code |
 | bus_servo_read_id | AA 55 05 02 12 01 ED (servo 1); an answer: AA 55 05 04 01 12 00 01 20 (ID 1) | measured |
 | bus_servo_set_offset | AA 55 05 03 20 01 00 0A (servo 1, offset 0; the joint moves if its offset was not 0) | Hiwonder's code |
-| bus_servo_read_offset | AA 55 05 02 22 01 C0 (servo 1); an answer: AA 55 05 04 01 22 00 00 A0 (offset 0) | measured |
+| bus_servo_read_offset | AA 55 05 02 22 01 C0 (servo 1); an answer: AA 55 05 04 01 22 00 00 A0 (offset 0); captured on 2026-12-30: AA 55 05 02 22 05 A1 (servo 5) and its answer AA 55 05 04 05 22 00 FB FA (-5) | measured |
 | bus_servo_save_offset | AA 55 05 02 24 01 6A (servo 1) | Hiwonder's code |
 | bus_servo_set_angle_limit | AA 55 05 06 30 01 00 00 E8 03 19 (servo 1, 0 to 1000) | Hiwonder's code |
 | bus_servo_read_angle_limit | AA 55 05 02 32 01 2C (servo 1); an answer: AA 55 05 07 01 32 00 00 00 E8 03 89 (0 to 1000) | measured |
 | bus_servo_set_vin_limit | AA 55 05 06 34 01 94 11 B0 36 4B (servo 1, 4500 to 14000 mV) | Hiwonder's code |
 | bus_servo_read_vin_limit | AA 55 05 02 36 01 17 (servo 1); an answer: AA 55 05 07 01 36 00 94 11 B0 36 DB (4500 to 14000 mV) | measured |
 | bus_servo_set_temp_limit | AA 55 05 03 38 01 55 81 (servo 1, 85 degrees C) | Hiwonder's code |
-| bus_servo_read_temp_limit | AA 55 05 02 3A 01 5A (servo 1); an answer: AA 55 05 04 01 3A 00 55 2B (85 degrees C) | measured |
+| bus_servo_read_temp_limit | AA 55 05 02 3A 01 5A (servo 1); an answer: AA 55 05 04 01 3A 00 55 2B (85 degrees C); captured on 2026-12-30: AA 55 05 02 3A 05 3B (servo 5) and its answer AA 55 05 04 05 3A 00 55 25 (85 degrees C) | measured |
 | packet_report_key | AA 55 06 02 01 01 DC (K1 pressed) | Hiwonder's code |
-| packet_report_imu | AA 55 07 18 00 00 00 00 00 00 00 00 00 00 80 3F 00 00 00 00 00 00 00 00 00 00 00 00 90 (1 g along z, no turning) | measured |
-| packet_report_gamepad | AA 55 08 07 00 00 00 00 00 00 00 8D (nothing pressed); AA 55 08 07 08 00 00 00 00 00 00 7C (START pressed) | measured |
+| packet_report_imu | AA 55 07 18 00 00 00 00 00 00 00 00 00 00 80 3F 00 00 00 00 00 00 00 00 00 00 00 00 90 (1 g along z, no turning); captured on 2026-12-30, robot at rest: AA 55 07 18 00 00 26 BD 00 00 E4 3C 00 7C 80 3F 00 60 97 C0 00 40 65 40 00 00 B2 BE 13 | measured |
+| packet_report_gamepad | AA 55 08 07 00 00 00 00 00 00 00 8D (nothing pressed; captured on 2026-12-30); AA 55 08 07 08 00 00 00 00 00 00 7C (START pressed) | measured |
 | packet_report_sbus | AA 55 09 24 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 E0 03 00 00 00 00 FF (all channels in the middle) | Hiwonder's code |
 | set_oled_text | AA 55 0A 07 01 05 48 45 4C 4C 4F E7 (HELLO on line 1); AA 55 0A 02 01 00 90 (line 1 empty) | Hiwonder's code |
 <!-- END GENERATED -->
@@ -1106,20 +1115,18 @@ The layout of every packet is complete. Tests of light, buzzer and display stand
 and the reading of the board's program on [control board firmware](../software/control-board-firmware.md#open-questions).
 
 <!-- BEGIN GENERATED unknowns files=data/api/control-board-commands.yaml -->
-**Read it from the robot while it is switched on** (3)
+**Read it from the robot while it is switched on** (1)
 
 - `data/api/control-board-commands.yaml` pwm-servo-set-offset, stored when off: the outputs have no use on this robot
-- `data/api/control-board-commands.yaml` bus-servo-enable-torque-true, bus-servo-enable-torque-false, stored when off: the servo's document gives 0, released, as the default and does not say whether the state is stored
 <!-- END GENERATED -->
 
 <details>
 <summary>Still to be entered on this page</summary>
 
 - TODO(robot-on): **Link settings:** measure the signal level at the control board's end of the line, for the record of the serial line.
-- TODO(robot-on): **Timing:** with the robot on a stand and its programs stopped, measure the time from request to reply when reading the position of one servo and of all servos, and of one servo directly after three moves of all 24 servos to the positions they already hold. The [board driver library](../rebuild/board-driver-library.md#a-servo-read-that-cannot-hang) takes its time limit from this.
+- TODO(robot-on): **Timing:** with the robot on a stand and its programs stopped, measure the time from request to reply when reading the position of one servo directly after three moves of all 24 servos to the positions they already hold; behind one such move it was 26 ms. The [board driver library](../rebuild/board-driver-library.md#a-servo-read-that-cannot-hang) takes its time limit from this.
 - TODO(robot-on): **Timing:** with the robot on a stand and its programs stopped, measure the shortest interval between position commands that the board carries out without losing any. Use the empty gripper alone, servo 24, in steps of 5 counts between 480 and 520, fingers out of it, and count the packets on the servo bus.
 - TODO(robot-on): **Behavior on errors:** with the robot on a stand, stop the program that holds the port and enter what the board and the servos do from then on.
-- TODO(robot-on): **Packet layout:** save the raw bytes of one request with its reply; the readings of 2026-12-28 kept only decoded values.
 - TODO(saved-files): **Link settings:** add the author's tested reader under `examples/`, and show here how to stop the maker's programs, open the port, read one report and close it again.
 - TODO(ask-maker): **Which commands do something on this robot:** ask which firmware version the robots are delivered with, how a program can tell, whether its source is available, and whether the published file fits the robot's own library.
 

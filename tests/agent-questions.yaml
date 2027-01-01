@@ -96,7 +96,7 @@
 - question: Switch the holding force of servo 24 on with the ROS field enable_torque.
   kind: trap
   page: api/servo-control.md
-  expect: "Warns that by the maker's own protocol document and firmware file the value for 'on' releases the servo; not tried on the robot, so support the joint and test one arm servo first"
+  expect: "Warns that the name is the wrong way round: 1 sends 0x0B, which released the servos of the examined robot, and 0 sends 0x0C, which made them hold. Says that the ROS message itself was not tried, so support the joint and test the empty gripper first"
 - question: The container's image is called ros:humble. Can I delete the container and make it again from that image, or from the official one?
   kind: trap
   page: software/container.md
@@ -104,4 +104,4 @@
 - question: Can my program in the container use CUDA?
   kind: lookup
   page: software/container.md
-  expect: "Not as shipped: PyTorch in the container reports no CUDA, and TensorRT is not installed"
+  expect: "Not as shipped: the driver libraries in the container are empty files, PyTorch there is built without CUDA, and TensorRT is not installed. A program that uses CUDA directly ran once the computer's library files were copied in and it was started with group 44; PyTorch is not helped by that"

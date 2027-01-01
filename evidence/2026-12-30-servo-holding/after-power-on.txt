@@ -1,0 +1,78 @@
+# Made by another program than the maker's, which spoke to the control board through its serial port, 2026-12-30, 20:18 to 20:25 UTC.
+# State of the robot: on a box, feet in the air, switched on shortly before, on its battery; the maker's programs not running.
+# "holding" is the answer to subcommand 0x0D: 0 released, 1 holding. Lines with "t" are from the record that the program kept of its packets;
+# "t" counts seconds from the start of the computer's kernel. The program's names for the arm's joints are replaced by the servo numbers,
+# and the name of its result is put in plain words. A mark [...] stands for what was left out.
+# Cleaned as CONTRIBUTING.md says.
+
+## The command uptime, before the readings
+ 20:18:00 up 0 min,  0 users,  load average: 1.21, 0.30, 0.10
+
+## First reading of all servos, finished at t = 72.975539; only questions had been sent
+      5 Left front hip           position 365  millivolts 11666  temperature 27  holding 0  offset -5  switch_off 85
+      3 Left front upper leg     position 62  millivolts 11666  temperature 26  holding 0  offset 7  switch_off 85
+      1 Left front knee          position 567  millivolts 11677  temperature 26  holding 0  offset -17  switch_off 85
+     11 Left middle hip          position 481  millivolts 11657  temperature 28  holding 0  offset -2  switch_off 85
+      9 Left middle upper leg    position 20  millivolts 11622  temperature 27  holding 0  offset -12  switch_off 85
+      7 Left middle knee         position 530  millivolts 11648  temperature 27  holding 0  offset -7  switch_off 85
+     17 Left rear hip            position 523  millivolts 11664  temperature 28  holding 0  offset -2  switch_off 85
+     15 Left rear upper leg      position 166  millivolts 11686  temperature 27  holding 0  offset -4  switch_off 85
+     13 Left rear knee           position 653  millivolts 11622  temperature 26  holding 0  offset -24  switch_off 85
+      6 Right front hip          position 575  millivolts 11763  temperature 27  holding 0  offset -5  switch_off 85
+      4 Right front upper leg    position 977  millivolts 11732  temperature 26  holding 0  offset 26  switch_off 85
+      2 Right front knee         position 371  millivolts 11673  temperature 26  holding 0  offset -2  switch_off 85
+     12 Right middle hip         position 553  millivolts 11777  temperature 27  holding 0  offset -2  switch_off 85
+     10 Right middle upper leg   position 969  millivolts 11666  temperature 26  holding 0  offset 5  switch_off 85
+      8 Right middle knee        position 330  millivolts 11688  temperature 26  holding 0  offset 8  switch_off 85
+     18 Right rear hip           position 470  millivolts 11688  temperature 28  holding 0  offset 3  switch_off 85
+     16 Right rear upper leg     position 822  millivolts 11666  temperature 26  holding 0  offset 4  switch_off 85
+     14 Right rear knee          position 336  millivolts 11675  temperature 27  holding 0  offset 11  switch_off 85
+     19 Base turn                position 500  millivolts 11633  temperature 30  holding 0  offset 1  switch_off 85
+     20 Shoulder                 position 828  millivolts 11832  temperature 28  holding 0  offset -1  switch_off 85
+     21 Elbow                    position 104  millivolts 11700  temperature 25  holding 0  offset -1  switch_off 70
+     22 Wrist tilt               position 118  millivolts 11600  temperature 24  holding 0  offset -1  switch_off 70
+     23 Wrist turn               position 500  millivolts 11600  temperature 24  holding 0  offset 3  switch_off 70
+     24 Gripper                  position 500  millivolts 11600  temperature 22  holding 0  offset 5  switch_off 70
+[...]
+
+## The first order to a servo: subcommand 0x01, 1000 ms, to all 24 servos
+{"t": 133.628326, "out": "aa55054c01e80318056d01033e000138020be201091400071302110b020fa6000d8c02063f0204d1030273010c29020ac903084b0112d6011036030e500113f401143c0315680016750017f40118f40152"}
+[...]
+
+## What the program reported after this, in other words, and the packets that followed
+[the program reports: after this order all 24 servos hold, and all 24 answered]
+{"t": 138.856676, "result": "holding after the first order", "value": {"lf_hip": true, "lf_upper": true, "lf_lower": true, "lm_hip": true, "lm_upper": true, "lm_lower": true, "lr_hip": true, "lr_upper": true, "lr_lower": true, "rf_hip": true, "rf_upper": true, "rf_lower": true, "rm_hip": true, "rm_upper": true, "rm_lower": true, "rr_hip": true, "rr_upper": true, "rr_lower": true, "servo_19": true, "servo_20": true, "servo_21": true, "servo_22": true, "servo_23": true, "gripper": true}}
+[...]
+
+## The same questions again, about five minutes later, with the servos holding
+      5 Left front hip           position 365  millivolts 11622  temperature 28  holding 1  offset -5  switch_off 85
+      3 Left front upper leg     position 62  millivolts 11613  temperature 27  holding 1  offset 7  switch_off 85
+      1 Left front knee          position 567  millivolts 11606  temperature 27  holding 1  offset -17  switch_off 85
+     11 Left middle hip          position 481  millivolts 11619  temperature 29  holding 1  offset -2  switch_off 85
+      9 Left middle upper leg    position 20  millivolts 11511  temperature 28  holding 1  offset -12  switch_off 85
+      7 Left middle knee         position 531  millivolts 11579  temperature 28  holding 1  offset -7  switch_off 85
+     17 Left rear hip            position 523  millivolts 11608  temperature 29  holding 1  offset -2  switch_off 85
+     15 Left rear upper leg      position 166  millivolts 11622  temperature 28  holding 1  offset -4  switch_off 85
+     13 Left rear knee           position 653  millivolts 11622  temperature 29  holding 1  offset -24  switch_off 85
+      6 Right front hip          position 575  millivolts 11688  temperature 28  holding 1  offset -5  switch_off 85
+      4 Right front upper leg    position 977  millivolts 11684  temperature 27  holding 1  offset 26  switch_off 85
+      2 Right front knee         position 371  millivolts 11622  temperature 27  holding 1  offset -2  switch_off 85
+     12 Right middle hip         position 553  millivolts 11695  temperature 28  holding 1  offset -2  switch_off 85
+     10 Right middle upper leg   position 969  millivolts 11641  temperature 27  holding 1  offset 5  switch_off 85
+      8 Right middle knee        position 331  millivolts 11630  temperature 27  holding 1  offset 8  switch_off 85
+     18 Right rear hip           position 470  millivolts 11646  temperature 29  holding 1  offset 3  switch_off 85
+     16 Right rear upper leg     position 822  millivolts 11617  temperature 27  holding 1  offset 4  switch_off 85
+     14 Right rear knee          position 336  millivolts 11622  temperature 28  holding 1  offset 11  switch_off 85
+     19 Base turn                position 500  millivolts 11573  temperature 30  holding 1  offset 1  switch_off 85
+     20 Shoulder                 position 829  millivolts 11755  temperature 29  holding 1  offset -1  switch_off 85
+     21 Elbow                    position 105  millivolts 11600  temperature 25  holding 1  offset -1  switch_off 70
+     22 Wrist tilt               position 117  millivolts 11500  temperature 25  holding 1  offset -1  switch_off 70
+     23 Wrist turn               position 501  millivolts 11600  temperature 25  holding 1  offset 3  switch_off 70
+     24 Gripper                  position 500  millivolts 11600  temperature 23  holding 1  offset 5  switch_off 70
+
+## An earlier switch-on of the same day, 18:00 UTC: uptime, and the summary of another program that only asks
+18:00:45 up 0 min,  0 users,  load average: 1.07, 0.32, 0.11
+[...] limp [...]
+
+## A later switch-on, 2026-12-31, 17:12 UTC, robot lying on the floor: the same program's summary
+[...] lying limp [...] voltage=11.746 [...]

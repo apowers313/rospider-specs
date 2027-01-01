@@ -70,8 +70,8 @@ records:
     references: [qst-qmi8658a-data-sheet, maker-manual-chapter-2, maker-control-board-firmware, lewisxhe-sensorlib-source, cosmo0511-rospider-measurements]
     origin: off-the-shelf
     known_by: measured
-    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest", 'source:maker-manual-chapter-2 page 64', 'source:maker-manual-chapter-1 section 1.2.2.4, page 32', 'source:cosmo0511-rospider-measurements line 146']
-    note: "The sensor's x axis points to the robot's right side, its y axis to the front and its z axis up, so its axes are not those of the body. The maker's robot model, the drawing in its manual and the arrows printed on the board agree, and a student team found the same by tilting its own ROSpider. It has not been tried on the examined robot."
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest", 'source:maker-manual-chapter-2 page 64', 'source:maker-manual-chapter-1 section 1.2.2.4, page 32', 'source:cosmo0511-rospider-measurements line 146', evidence/2026-12-31-motion-sensor-tilts-and-turns/tilts.csv, evidence/2026-12-31-motion-sensor-tilts-and-turns/turns.csv]
+    note: "The sensor's x axis points to the robot's right side, its y axis to the front and its z axis up, so its axes are not those of the body. The maker's robot model, the drawing in its manual and the arrows printed on the board agree, and a student team found the same by tilting its own ROSpider. The examined robot agrees: on 2026-12-31 it tilted its body with its own legs by 6 to 8 degrees and turned, on its battery, with another program than the maker's in command, and all three axes and their signs came out so."
 
   - id: battery-voltage
     name: Battery voltage measurement
@@ -90,7 +90,7 @@ records:
     origin: maker-custom
     known_by: maker-schematic
     evidence: ['source:maker-schematic sheet 2, R26 and R27, and sheet 1, net VBAT_DAC', 'source:maker-control-board-firmware address 0x0800F028', evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery]
-    note: With the computer on a wall supply and the control board fed only through the USB data cable, the reading was 3.41 V on 2026-12-29. That is not the battery's voltage.
+    note: With the computer on a wall supply and the control board fed only through the USB data cable, the reading was 3.41 to 3.48 V on 2026-12-29. That is not the battery's voltage.
 
   - id: servo-position
     name: Servo position (one in each of the 24 servos)
@@ -278,7 +278,7 @@ records:
   - id: computer-fan-speed
     name: Computer fan speed
     measures: Turning speed of the computer's fan.
-    fitted: {unknown: teardown-photo, note: whether the fan has a wire that reports its speed}
+    fitted: {value: fitted, known_by: measured, evidence: ['evidence/2026-12-29-computer-fan-load-and-restarts/fan-speed.txt']}
     component: computer-fan
     chip: n/a
     location: A signal of the fan, counted by the computer.
@@ -292,7 +292,7 @@ records:
     origin: off-the-shelf
     known_by: measured
     evidence: ['evidence/2026-12-29-computer-and-container/hardware-inventory.txt section "temperature, power and other kernel sensors", rpm_measured']
-    note: The system offers the reading but it was 0 every time, also while the fan was driven at 80 on 2026-12-29. Do not use it to tell whether the fan turns.
+    note: The maker's system offers the reading but it was 0 every time, also while the fan was driven at 80 on 2026-12-29. The fan does report its speed, because another system read 1114 turns a minute at the lower setting 64 the same day. Do not take the 0 for a fan that stands still.
 
   - id: wonderecho-pro-microphone
     name: Microphone of the WonderEcho Pro voice box

@@ -35,6 +35,31 @@ records:
     known_by: measured
     evidence: ["pending: recordings and notes of 2026-12-28"]
 
+  - id: camera-drops-off-usb
+    title: The camera drops off USB and comes back
+    kind: defect
+    affects: all pictures of the depth camera
+    page: hardware/depth-camera.md
+    symptom: "No picture comes for about 2 seconds. The maker's driver prints `DeviceConnectedCallback type:2` and once `Get frames error,139280`, and then goes on."
+    cause: "Not known. It happened under the maker's system and under another one with another kernel, so the maker's system alone is not the cause. Most losses fell into times when somebody was handling the robot, three while the arm moved or the robot turned on the spot. So a loose plug or a strained cable at the camera is suspected (inferred); nobody has looked. The camera itself probably kept running, because the counter of its starts read the same before and after the two losses under the maker's system (inferred)."
+    workaround: "Look at both plugs of the camera's cable, with the robot switched off, and see that the arm does not pull at it. With the maker's driver there is nothing to restart: pictures came again 2.0 and 2.3 seconds after the two losses seen. Let your program bear such a gap. A program of your own on the camera's library must ask for this recovery, or close the camera and open it again (rebuild/lidar-and-camera-camera-driver.md, section \"When the camera drops off USB\")."
+    known_by: measured
+    evidence: ["evidence/2026-12-28-camera-lost-on-usb/driver-output.txt", "evidence/2026-12-28-camera-start/driver-output.txt", "evidence/2026-12-31-camera-lost-on-usb/kernel-all-losses.txt", "evidence/2026-12-31-camera-lost-on-usb/robot-at-the-losses.csv"]
+    note: "Seen twice within 7 seconds on 2026-12-28 under the maker's system, and 23 times on 2026-12-31 under another system, always on battery. Ten of the 23 fell into 8 seconds in which a person had picked the robot up (reported by its owner). One robot, so it may be a fault of this one."
+
+  - id: camera-slowed-by-one-reader
+    title: One slow reader can slow every camera stream
+    kind: by-design
+    affects: all topics of the depth camera
+    page: hardware/depth-camera.md
+    symptom: "While a second computer received the camera pictures over USB, every camera topic fell to 1.2 messages a second, the small lens values and the points included. A student team saw this on its own ROSpider, with a faster computer, for 30 seconds. It was not tried on the examined robot."
+    cause: {value: "The driver publishes all streams one after another from one thread, reliably and with a queue of 1, and ROS 2's messaging library by default sends inside the thread that publishes. So while it is busy with one slow reader, everybody waits.", known_by: inferred, reason: "Both halves were read in the sources. That they explain the 1.2 a second is a conclusion; the student team marks its own explanation as a guess too.", evidence: ["source:deptrum-aurora-930-ros2-driver-source src/ros2_device.cc function FramePublisherThread", "source:ros2-rmw-fastrtps-source section \"Change publication mode\""]}
+    workaround: "Do not subscribe to the full pictures or the points from a second computer. Shrink or compress them in a program on the robot, and send that. If all camera topics are slow at once, end the readers one by one and watch the rate with `ros2 topic hz`."
+    known_by: inferred
+    reason: "Seen on another ROSpider, not on the examined one."
+    applies_to: "Another ROSpider, with an Orin Nano, measured on 2026-11-17; the driver's source is the same as on the examined robot."
+    evidence: ["source:rospider-2nd-robot-measurements section 13", "source:deptrum-aurora-930-ros2-driver-source src/ros2_device.cc function FramePublisherThread"]
+
   - id: joint-states-are-commands
     title: Joint and servo state topics report commands, not measurements
     kind: by-design
@@ -89,7 +114,7 @@ records:
     symptom: The manual and the driver's setting say LD19; the product page says STL-19P. The examined lidar gives about 504 readings a turn, about 5000 a second. The LD19 data sheet states 4500 a second, so the measurement speaks against the LD19.
     workaround: None needed for software; count the readings of each scan instead of assuming a number. The label on the examined unit will settle the model.
     known_by: maker-document
-    evidence: ["source:maker-manual-chapter-1 section 1.8.2.4", "source:maker-product-page section \"Specifications\"", "evidence/2026-12-29-computer-and-container/ros-nodes.txt the lidar program's node is named /LD19", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan_raw, angle_increment and scan_time", "source:ldrobot-ld19-data-sheet"]
+    evidence: ["source:maker-manual-chapter-1 section 1.8.2.4", "source:maker-product-page section \"Specifications\"", "evidence/2026-12-29-computer-and-container/ros-nodes.txt the lidar program's node is named /LD19", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan_raw, angle_increment and scan_time", "evidence/2026-12-30-lidar-raw-bytes/counts.csv readings in a second", "source:ldrobot-ld19-data-sheet"]
 
   - id: joint-controller-topic-breaks-servo-program
     title: "A message on /joint_controller breaks the servo program"
@@ -283,10 +308,10 @@ records:
     page: api/walking.md
     symptom: "With gait 2 and a stride of 40 mm the examined robot moved 56 to 57 mm for each counted step."
     cause: {value: "A counted step commands one and a half times the stride, 60 mm here; the rest is lost to slip.", known_by: inferred, reason: "The factor was read out of the maker's compiled leg library; that the difference is slip is a conclusion.", evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so"]}
-    workaround: "Measure the distance for the stride you use, or check it with the lidar."
+    workaround: "Measure the distance for the stride you use and on the floor you use, or check it with the lidar."
     known_by: measured
     evidence: ["pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), lidar scans matched against each other"]
-    note: "Three walks forward and back on one floor. Other gaits and strides were not measured."
+    note: "Three walks forward and back on one floor. Other gaits and strides of the maker's program were not measured. With another walking program the floor made a large difference (hardware/specifications.md)."
 
   - id: turning-ignores-direction
     title: "Turning while walking does not follow the numbers"
@@ -343,8 +368,8 @@ records:
     cause: "The settings of the servo program give this hip the opposite direction from the other five, while the walking code gives all six the same."
     workaround: "Reverse the sign of this joint in your own program after you have checked it on the robot."
     known_by: inferred
-    evidence: ["source:maker-code src/driver/servo_controller/config/servo_controller.yaml, coxa_RM_joint", "source:maker-code src/driver/kinematics/kinematics/config.py, coxa_joint_RM", "robot:/home/ubuntu/software/actionset_editor/ActionGroups/go_forward_high.d6a", "source:cosmo0511-rospider-measurements section 2", "source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]
-    reason: "The two files were compared; the stored walking motions swing servo 12 the same way as servos 6 and 18, which agrees with the walking code. The maker's robot model shows servo 12 built in the same way as the other five hip servos, and a second team saw the wrong direction on its own ROSpider. The effect was not looked at on the examined robot."
+    evidence: ["source:maker-code src/driver/servo_controller/config/servo_controller.yaml, coxa_RM_joint", "source:maker-code src/driver/kinematics/kinematics/config.py, coxa_joint_RM", "robot:/home/ubuntu/software/actionset_editor/ActionGroups/go_forward_high.d6a", "source:cosmo0511-rospider-measurements section 2", "source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL", "evidence/2026-12-31-hip-joint-signs/ordered-and-by-lidar.csv"]
+    reason: "The two files were compared; the stored walking motions swing servo 12 the same way as servos 6 and 18, which agrees with the walking code. The maker's robot model shows servo 12 built in the same way as the other five hip servos, and a second team saw the wrong direction on its own ROSpider. The examined robot walked in the ordered directions under another program than the maker's that gives all six hips the same sign. The reported angle itself was not looked at on it."
 
   - id: right-middle-foot-frame-misplaced
     title: "The foot frame of the right middle leg is misplaced in the robot model"
@@ -463,12 +488,26 @@ records:
     kind: defect
     affects: "`/ros_robot_controller/imu_raw` and everything made from it"
     page: hardware/imu.md
-    symptom: "On 2026-12-29, with the control board fed only by the USB cable, no motion message came in 8 seconds while battery and gamepad messages did. On 2026-12-28, on battery, the sensor worked. Without it `/imu` and `/odom` are silent too."
+    symptom: "On 2026-12-29, with the control board fed only by the USB cable, no motion message came in 8 seconds while battery and gamepad messages did. On battery the sensor worked, both on 2026-12-28 and again from 2026-12-30 on. Without it `/imu` and `/odom` are silent too."
     cause: {value: "The firmware may have failed to set up the sensor at the start.", known_by: inferred, reason: "The published firmware sets the sensor up once, does not check the result and then waits for its signal without a time limit.", evidence: ["source:maker-control-board-firmware address 0x0800FAB8"]}
-    workaround: "Check that `/ros_robot_controller/imu_raw` sends before you rely on it. Whether a restart of the board (button RST, robot supported) brings it back has not been tried."
+    workaround: "Check that `/ros_robot_controller/imu_raw` sends before you rely on it. If it does not, support the robot, switch it on and start it from the battery; the examined sensor sent again after such a start. Whether the button RST brings it back has not been tried."
     agent_trap: true
     known_by: measured
-    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topics /ros_robot_controller/imu_raw, /imu, /odom, /ros_robot_controller/battery", "pending: reading of 2026-12-28, control-board.json, packets per second"]
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topics /ros_robot_controller/imu_raw, /imu, /odom, /ros_robot_controller/battery", "pending: reading of 2026-12-28, control-board.json, packets per second", "evidence/2026-12-30-motion-sensor-at-rest/after-two-starts.txt", "evidence/2026-12-30-motion-sensor-rate/packets.csv"]
+    note: "So the silence was no lasting fault of the sensor. Whether the USB supply or a start that failed caused it is not known. The readings from 2026-12-30 on were made with another system and another program than the maker's. One robot."
+
+  - id: control-board-silent-on-usb-power
+    title: "With the power switch off the control board can send nothing at all"
+    kind: defect
+    affects: "`/ros_robot_controller` and every program that reads the control board"
+    page: hardware/power.md
+    symptom: "With the switch off and the computer on a supply of its own, `/dev/rrc` is there, but the control board sends not one byte: no battery, motion sensor or gamepad message, and no servo answers. It is not always so: earlier on 2026-12-29 the board still reported 3410 to 3484 mV in this state. A reset through RTS and DTR, switching the board's USB device off and on, and taking the computer's supply away until the board's lights went out did not help. The button RST was not tried."
+    cause: {unknown: robot-on}
+    workaround: "Do not take the board or its cable for broken. Support the body and the arm, switch the robot on, start the computer, and look again; the examined board answered after each start with the switch on."
+    agent_trap: true
+    known_by: measured
+    evidence: ["evidence/2026-12-29-control-board-on-usb-power/readings.txt"]
+    note: "It began at a restart of the computer after 18:12 UTC on 2026-12-29 and was found again in every later check in this state, to 2026-12-31: first under the maker's system, then under another one. One robot. The silent board still has voltage."
 
   - id: raw-turning-rate-has-offset
     title: "The raw turning rate is not zero at rest"
@@ -477,10 +516,10 @@ records:
     page: hardware/imu.md
     symptom: "With the robot at rest the raw values showed turning rates of about -5.2, 3.3 and -0.3 degrees per second."
     cause: {value: "The control board sends the values of the sensor without correction.", known_by: inferred, reason: "No correction was found in the published firmware file.", evidence: ["source:maker-control-board-firmware address 0x0800FAB8"]}
-    workaround: "Use `/imu_corrected` or `/imu`, or subtract the mean of a few seconds at rest."
+    workaround: "Use `/imu_corrected` or `/imu`, or subtract the mean of a few seconds at rest. Take that mean anew at every start and whenever the robot rests, because the offset moves by up to 0.4 degrees per second."
     agent_trap: true
     known_by: measured
-    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest"]
+    evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest", "evidence/2026-12-30-motion-sensor-at-rest/rest-10-seconds.csv"]
     note: "The offset belongs to the examined unit; another robot will show other values."
 
   - id: turning-rate-range-is-small
@@ -490,10 +529,10 @@ records:
     page: hardware/imu.md
     symptom: "When the robot is turned by hand, falls or is bumped, the turning rate can stop at 64 degrees per second."
     cause: "The published firmware sets the sensor to a range of 64 degrees per second either way."
-    workaround: "Do not add up turning rates over a quick turn. In the three recorded walks the largest rate was about 45 degrees per second."
+    workaround: "Do not add up turning rates over a quick turn. Walking stays below the limit: the largest rate recorded in it was about 45 degrees per second. After the robot was picked up or knocked, take the heading anew, for example from the lidar."
     known_by: maker-firmware
-    evidence: ["source:maker-control-board-firmware address 0x0800FAB8", "pending: reading of 2026-12-28, the recordings of the three walks, topic /ros_robot_controller/imu_raw"]
-    note: "All recorded samples are whole multiples of the step that belongs to this range, so the examined board uses it. The cut-off itself was not provoked."
+    evidence: ["source:maker-control-board-firmware address 0x0800FAB8", "pending: reading of 2026-12-28, the recordings of the three walks, topic /ros_robot_controller/imu_raw", "evidence/2026-12-31-motion-sensor-fastest-turning/largest.csv"]
+    note: "All recorded samples are whole multiples of the step that belongs to this range, so the examined board uses it. The cut-off itself was not provoked: the highest rate in about 54 minutes of recordings was 59.2 degrees per second, while a person picked the robot up."
 
   - id: battery-unit-comment-wrong
     title: "A comment in the maker's library gives the battery value a wrong unit"
@@ -613,12 +652,11 @@ records:
     affects: "`/depth_cam/depth/camera_info`"
     page: hardware/depth-camera.md
     symptom: "Points worked out from the depth picture with the values of `/depth_cam/depth/camera_info` are off by about 13 rows, about 1.8 degrees up or down on the examined camera."
-    cause: "The camera lines the depth picture up with the color picture (`align_mode`), but the driver goes on publishing the infrared lens's values beside it. The first points of three stored messages of `/depth_cam/points2` fall on whole pixels only with the color lens's values."
+    cause: "The camera lines the depth picture up with the color picture (`align_mode`), but the driver goes on publishing the infrared lens's values beside it. The first points of three stored messages of `/depth_cam/points2` fall on whole pixels only with the color lens's values, and in the recordings of two walks the edges of both pictures lie on each other, not 13 rows apart."
     workaround: "Use the values of `/depth_cam/rgb/camera_info` for the depth picture too, without lens distortion."
     agent_trap: true
-    known_by: inferred
-    reason: "Worked out from the first point of each of three messages and the two sets of lens values. The pictures were not compared with a pattern of known size."
-    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topics /depth_cam/points2, /depth_cam/rgb/camera_info and /depth_cam/depth/camera_info", "pending: reading of 2026-12-28, topics.json and topics-first.json, topic /depth_cam/points2", "source:deptrum-aurora-930-ros2-driver-source src/ros2_device.cc function FramePublisherThread"]
+    known_by: measured
+    evidence: ["evidence/2026-12-28-camera-pictures/color-against-depth.csv", "evidence/2026-12-29-computer-and-container/ros-graph.json topics /depth_cam/points2, /depth_cam/rgb/camera_info and /depth_cam/depth/camera_info", "pending: reading of 2026-12-28, topics.json and topics-first.json, topic /depth_cam/points2", "source:deptrum-aurora-930-ros2-driver-source src/ros2_device.cc function FramePublisherThread"]
 
   - id: depth-pictures-are-mono16
     title: "Depth pictures are labeled mono16"
@@ -773,6 +811,17 @@ records:
     known_by: measured
     evidence: ["evidence/2026-12-29-computer-and-container/container-python.txt cv2 and opencv-contrib-python", "evidence/2026-12-29-computer-and-container/container-python-added.txt opencv-contrib-python, twice", "robot:docker diff rospider, on the computer"]
 
+  - id: driver-libraries-in-container-are-empty
+    title: "As shipped, no program in the container can use the graphics processor"
+    kind: by-design
+    affects: "CUDA in the container"
+    page: software/container.md
+    symptom: "A program that loads `libcuda.so.1` stops with \"cannot open shared object file\", although files of NVIDIA's driver are in `/usr/lib/aarch64-linux-gnu/tegra`."
+    cause: "NVIDIA's driver libraries in that folder of the container are empty files of 0 bytes. The account `ubuntu` also lacks the group 44 (`video`) there, to which the devices of the graphics processor belong."
+    workaround: "Give the program the computer's own library files of the folder of the same name, and start it with group 44 (software/container.md, section \"No graphics processor as shipped\"). PyTorch and OpenCV in the container are built without CUDA and stay on the main processor."
+    known_by: measured
+    evidence: ["evidence/2026-12-29-system-load-and-graphics/graphics-processor-in-containers.txt"]
+
   - id: settings-without-effect
     title: "Several settings are never read"
     kind: defect
@@ -814,8 +863,8 @@ records:
     affects: "kernel of the computer"
     page: software/storage-and-boot.md
     symptom: "The running kernel was built on 2024-06-11, while the kernel file in `/boot` on the memory card is dated 2024-11-05."
-    cause: {value: "The start-up code seems to take the kernel from the built-in memory and only then change over to the card.", known_by: inferred, reason: "The kernel's start settings name the built-in memory as the system partition, although the system runs from the card.", evidence: ["robot:/proc/cmdline", "robot:/boot/extlinux/extlinux.conf"]}
-    workaround: "After a kernel update compare `uname -v` with what you installed."
+    cause: {value: "The start-up code takes the kernel and its options from the built-in memory, and only then does the kernel change over to the card. A card whose first partition holds no kernel, no device tree and no extlinux.conf starts the computer.", known_by: measured, evidence: ["evidence/2026-12-30-start-from-another-card/start-from-another-card.txt", "evidence/2026-12-29-start-up-settings/start-up-files-in-the-built-in-memory.txt"]}
+    workaround: "After a kernel update compare `uname -v` with what you installed. Another kernel can be started from a card without a change to the built-in memory, by a handover with `kexec` (software/storage-and-boot.md, section \"Start another system from a second card\")."
     known_by: measured
     evidence: ["evidence/2026-12-29-computer-and-container/kernel.txt", "robot:/boot/Image, file date"]
 
@@ -1430,3 +1479,15 @@ records:
     known_by: inferred
     evidence: ["source:nav2-source nav2_map_server/src/map_io.cpp", "robot:/home/ubuntu/ros2_ws/src/slam/maps/map_01.yaml"]
     reason: "Worked out from the source and the four map files; no map was loaded for it."
+
+  - id: weak-supply-shows-only-in-kernel-log
+    title: "A supply that is too weak for the computer shows only in the kernel log"
+    kind: by-design
+    affects: "the computer, mostly when it runs from a supply of its own"
+    page: hardware/computer-supply.md
+    symptom: "The kernel log holds the line `soctherm: OC ALARM 0x00000001` again and again: about once a second with the maker's programs on one weak supply, and thousands of times in a few seconds under full load with another system than the maker's. The computer runs on as if nothing were wrong."
+    cause: {value: "The supply cannot hold 5 V at the current that the computer takes.", known_by: inferred, reason: "The lines came on some supplies and not on others at the same load, and came by the thousand when the load was highest. The voltage of the first two supplies was not read.", evidence: ["evidence/2026-12-28-power-over-current-alarms/alarm-counts.txt", "evidence/2026-12-29-power-computer-input/another-system.txt"]}
+    workaround: "Count the lines with `dmesg | grep -c 'OC ALARM'`. If they go on, take a stronger supply or a shorter cable, or lighten the load, before you write much to the memory card."
+    known_by: measured
+    evidence: ["evidence/2026-12-28-power-over-current-alarms/alarm-counts.txt", "evidence/2026-12-29-power-computer-input/maker-system.txt", "evidence/2026-12-29-power-computer-input/another-system.txt", "evidence/2026-12-30-power-on-battery/alarm-counts.txt"]
+    note: "No such line does not prove a good supply: none was logged at 4.80 V on a wall supply, nor during dips to 4.66 V on the battery."

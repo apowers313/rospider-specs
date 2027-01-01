@@ -17,16 +17,16 @@ records:
     rail: VIN
     measured_at: reported by the control board, which measures VIN with the converter of its microcontroller
     state: computer-only
-    voltage_mv: 3410
-    voltage_low_mv: n/a
+    voltage_mv: 3453
+    voltage_low_mv: 3410
     ripple_mv: {unknown: robot-on}
     current_ma: {unknown: robot-on}
     current_peak_ma: {unknown: robot-on}
     instrument: the control board's own measurement, not compared with a meter
-    conditions: Computer on a wall supply, control board supplied only through its data cable, the maker's programs running; one value.
+    conditions: "Computer on a wall supply, control board supplied only through its data cable, the main power switch off, the maker's programs running. Three single values of 2026-12-29: 3410 mV at 00:17, 3453 mV at 17:40 and 3484 mV at 18:12 UTC."
     known_by: measured
-    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery, first_message"]
-    note: Not the battery's voltage. By the schematic, a current can flow backwards from the board's 5 V through the converter U7; that this is the cause has not been shown.
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery, first_message", "evidence/2026-12-29-control-board-on-usb-power/readings.txt"]
+    note: Not the battery's voltage, and not a fixed value. By the schematic, a current can flow backwards from the board's 5 V through the converter U7; that this is the cause has not been shown.
 
   - id: vin-walk-1
     name: Battery voltage in walk 1
@@ -121,3 +121,326 @@ records:
     known_by: measured
     evidence: ["pending: reading of 2026-12-28, control-board.json, bus_servos, voltage_mv"]
     note: The typical voltage is the mean of the 24 servos, which gave 11000 mV to 11178 mV.
+
+  - id: vin-after-charge
+    name: "Battery voltage after a full charge, servos limp"
+    rail: VIN
+    measured_at: reported by the control board, which measures VIN with the converter of its microcontroller
+    state: idle
+    voltage_mv: 12431
+    voltage_low_mv: n/a
+    ripple_mv: {unknown: robot-on}
+    current_ma: {unknown: robot-on}
+    current_peak_ma: {unknown: robot-on}
+    instrument: the control board's own measurement, not compared with a meter
+    conditions: "2026-12-30, less than a minute after switching on and about half an hour after the owner reported the battery charged. The computer ran on the battery, the robot lay with its servos limp. Under another system than the maker's; one value."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-power-on-battery/battery-readings.txt 2026-12-30 23:52"]
+    note: "Not at rest: the computer drew on the battery. Two and four minutes later the board reported 12369 mV and 12315 mV. The 24 servos reported 12376 mV to 12597 mV at the moment of the first value."
+
+  - id: vin-after-first-hour
+    name: "Battery voltage after an hour of light use, servos limp"
+    rail: VIN
+    measured_at: reported by the control board, which measures VIN with the converter of its microcontroller
+    state: idle
+    voltage_mv: 11676
+    voltage_low_mv: n/a
+    ripple_mv: {unknown: robot-on}
+    current_ma: {unknown: robot-on}
+    current_peak_ma: {unknown: robot-on}
+    instrument: the control board's own measurement, not compared with a meter
+    conditions: "2026-12-31, 60 minutes after the reading that followed the charge. In between the robot lay limp most of the time, stood, moved its arm and walked for some minutes; the computer ran all the time. Under another system than the maker's; one value."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-power-on-battery/battery-readings.txt 2026-12-31 00:52", "evidence/2026-12-30-power-on-battery/README.md"]
+
+  - id: vin-after-second-session
+    name: "Battery voltage after 54 minutes of light use, servos limp"
+    rail: VIN
+    measured_at: reported by the control board, which measures VIN with the converter of its microcontroller
+    state: idle
+    voltage_mv: 11746
+    voltage_low_mv: n/a
+    ripple_mv: {unknown: robot-on}
+    current_ma: {unknown: robot-on}
+    current_peak_ma: {unknown: robot-on}
+    instrument: the control board's own measurement, not compared with a meter
+    conditions: "2026-12-31, a second session that began at 12.4 V; use as in the first. Under another system than the maker's; one value."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-power-on-battery/battery-readings.txt 2026-12-31 16:18 and 17:12", "evidence/2026-12-30-power-on-battery/README.md"]
+    note: "That the battery was full at the start of this session is not recorded."
+
+  - id: vin-walk-tiles
+    name: "Battery voltage walking on tiles, other program"
+    rail: VIN
+    measured_at: reported by the control board, which measures VIN with the converter of its microcontroller
+    state: walking
+    voltage_mv: 11743
+    voltage_low_mv: 11634
+    ripple_mv: {unknown: robot-on}
+    current_ma: {unknown: robot-on}
+    current_peak_ma: {unknown: robot-on}
+    instrument: the control board's own measurement, not compared with a meter
+    conditions: "2026-12-31, a floor of polished stone tiles, 80 s of walking and turning within two minutes, ordered speeds 0.05 to 0.15 m/s. 12178 mV lying limp just before. Under another system than the maker's, with another walking program."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-power-on-battery/battery-while-walking.csv tiles, 00:04 to 00:06"]
+    note: "The typical voltage is the median of all readings while walking. Lying limp again the board reported up to 12060 mV half a minute later. In a second walk twelve minutes later, 72 s long, the median was 11595 mV and the lowest 11523 mV."
+
+  - id: vin-walk-carpet
+    name: "Battery voltage walking on carpet, other program"
+    rail: VIN
+    measured_at: reported by the control board, which measures VIN with the converter of its microcontroller
+    state: walking
+    voltage_mv: 11657
+    voltage_low_mv: 11586
+    ripple_mv: {unknown: robot-on}
+    current_ma: {unknown: robot-on}
+    current_peak_ma: {unknown: robot-on}
+    instrument: the control board's own measurement, not compared with a meter
+    conditions: "2026-12-31, carpet, four short walks and a turn, 59 s in all, ordered speeds 0.02 to 0.05 m/s. 12000 mV lying limp just before. Under another system than the maker's, with another walking program."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-power-on-battery/battery-while-walking.csv carpet, 16:53 to 16:55"]
+    note: "The typical voltage is the median of all readings while walking."
+
+  - id: vin-standing-carpet
+    name: "Battery voltage standing on carpet between those walks"
+    rail: VIN
+    measured_at: reported by the control board, which measures VIN with the converter of its microcontroller
+    state: standing
+    voltage_mv: 11759
+    voltage_low_mv: 11613
+    ripple_mv: {unknown: robot-on}
+    current_ma: {unknown: robot-on}
+    current_peak_ma: {unknown: robot-on}
+    instrument: the control board's own measurement, not compared with a meter
+    conditions: "The pauses of the same test, two of them 30 s long, with all servos holding."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-power-on-battery/battery-while-walking.csv carpet, 16:53 to 16:55"]
+    note: "The lowest value belongs to the end of the walk before, because the board smooths its reading."
+
+  - id: vin-after-box-session
+    name: "Battery voltage after 40 minutes on a box, servos limp"
+    rail: VIN
+    measured_at: reported by the control board, which measures VIN with the converter of its microcontroller
+    state: idle
+    voltage_mv: 11213
+    voltage_low_mv: n/a
+    ripple_mv: {unknown: robot-on}
+    current_ma: {unknown: robot-on}
+    current_peak_ma: {unknown: robot-on}
+    instrument: the control board's own measurement, not compared with a meter
+    conditions: "2026-12-30, 40 minutes after a reading of 11684 mV in the same state. In between the robot lay or held still on a box, its servos were tried one by one, and it stood and walked with the feet in the air for a few minutes; computer and lidar ran. Under another system than the maker's; one value."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-power-on-battery/battery-readings.txt 2026-12-30 20:17 and 20:57", "evidence/2026-12-30-power-after-servos-let-go/battery-on-the-box.csv"]
+    note: "The charge at the start of this session is not known. Six minutes before the end the board reported 11231 mV, and eleven minutes before it 11318 mV, each a minute after the servos had let go."
+
+  - id: vin-walk-in-the-air
+    name: "Battery voltage walking with the feet in the air, other program"
+    rail: VIN
+    measured_at: reported by the control board, which measures VIN with the converter of its microcontroller
+    state: walking
+    voltage_mv: 10996
+    voltage_low_mv: 10903
+    ripple_mv: {unknown: robot-on}
+    current_ma: {unknown: robot-on}
+    current_peak_ma: {unknown: robot-on}
+    instrument: the control board's own measurement, not compared with a meter
+    conditions: "2026-12-30, the body on a box, 35 s of walking in short pieces within two minutes. 11304 mV lying limp just before. Under another system than the maker's, with another walking program."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-power-after-servos-let-go/battery-on-the-box.csv 20:50 to 20:52", "evidence/2026-12-30-power-after-servos-let-go/README.md", "evidence/2026-12-30-power-on-battery/battery-while-walking.csv box, 2026-12-30 23:57 to 23:59 and 2026-12-31 16:30 to 16:32"]
+    note: "The typical voltage is the median of all readings while walking. In a first walk five minutes earlier, 18 s long, the median was 11066 mV and the lowest 10979 mV, after 11362 mV lying limp. In two later walks on a box, with a fuller battery, the reading fell by 0.48 V (12309 to 11833 mV) and 0.41 V (12192 to 11785 mV)."
+
+  - id: computer-wall-programs
+    name: "Maker's programs running"
+    rail: vdd-ac-bat
+    measured_at: the 5 V input of the computer's module, by the power monitor inside it, behind cable, plug and carrier board
+    state: computer-only
+    voltage_mv: 4831
+    voltage_low_mv: 4816
+    current_ma: {unknown: robot-on}
+    current_peak_ma: 912
+    instrument: the computer's own power monitor (INA3221), not compared with a meter
+    conditions: "2026-12-29, computer alone on a wall supply, main switch off, servos without supply. The maker's system with its programs running, robot still; 60 readings in about 6 s."
+    known_by: measured
+    evidence: ["evidence/2026-12-29-power-computer-input/maker-system.txt 17:39, as it runs now"]
+    note: "A second reading six hours later gave 4880 mV and 770 mA on average, 840 mA at most."
+
+  - id: computer-wall-four-cores
+    name: "Maker's programs, all four processor cores busy"
+    rail: vdd-ac-bat
+    measured_at: the 5 V input of the computer's module, by the power monitor inside it, behind cable, plug and carrier board
+    state: computer-only
+    voltage_mv: 4800
+    voltage_low_mv: 4792
+    current_ma: {unknown: robot-on}
+    current_peak_ma: 1072
+    instrument: the computer's own power monitor (INA3221), not compared with a meter
+    conditions: "2026-12-29, computer alone on a wall supply, main switch off, servos without supply. As before, with an endless loop on each of the four cores; 130 readings in about 13 s."
+    known_by: measured
+    evidence: ["evidence/2026-12-29-power-computer-input/maker-system.txt 17:39, all four cores busy"]
+
+  - id: computer-wall-rest
+    name: "At rest, other system"
+    rail: vdd-ac-bat
+    measured_at: the 5 V input of the computer's module, by the power monitor inside it, behind cable, plug and carrier board
+    state: computer-only
+    voltage_mv: 4916
+    voltage_low_mv: 4856
+    current_ma: 540
+    current_peak_ma: 700
+    instrument: the computer's own power monitor (INA3221), not compared with a meter
+    conditions: "2026-12-29, computer alone on a wall supply, main switch off, servos without supply. Under another system than the maker's (kernel 7.2), processor at most 1479 MHz, graphics processor at most 614 MHz. Nothing else running; 25 readings."
+    known_by: measured
+    evidence: ["evidence/2026-12-29-power-computer-input/another-system.txt 23:44, rest"]
+
+  - id: computer-wall-little
+    name: "With little to do, other system, two days later"
+    rail: vdd-ac-bat
+    measured_at: the 5 V input of the computer's module, by the power monitor inside it, behind cable, plug and carrier board
+    state: computer-only
+    voltage_mv: 4896
+    voltage_low_mv: n/a
+    current_ma: 488
+    current_peak_ma: n/a
+    instrument: the computer's own power monitor (INA3221), not compared with a meter
+    conditions: "2026-12-31, computer alone on a wall supply, main switch off. Under another system than the maker's, its own programs running but not used; one value."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-power-computer-without-battery/single-power-readings.txt 05:44"]
+    note: "The same moment gave 8 mA for the graphics processor and 64 mA for the processor cores."
+
+  - id: computer-wall-after-video
+    name: "Just after recording the camera's pictures, other system"
+    rail: vdd-ac-bat
+    measured_at: the 5 V input of the computer's module, by the power monitor inside it, behind cable, plug and carrier board
+    state: computer-only
+    voltage_mv: 4880
+    voltage_low_mv: n/a
+    current_ma: 904
+    current_peak_ma: n/a
+    instrument: the computer's own power monitor (INA3221), not compared with a meter
+    conditions: "2026-12-31, computer alone on a wall supply, main switch off. Under another system than the maker's, 2.5 s after the camera's pictures had been recorded for about a minute, and while they were being sent over the network; one value."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-power-computer-without-battery/single-power-readings.txt 07:32 and 12:10", "evidence/2026-12-30-power-computer-without-battery/README.md"]
+    note: "The current is worked out from the power, 4.41 W. After a second recording 4776 mV and 3.67 W were read."
+
+  - id: computer-wall-graphics
+    name: "Graphics processor busy, other system"
+    rail: vdd-ac-bat
+    measured_at: the 5 V input of the computer's module, by the power monitor inside it, behind cable, plug and carrier board
+    state: computer-only
+    voltage_mv: 4860
+    voltage_low_mv: 4800
+    current_ma: 1040
+    current_peak_ma: 1210
+    instrument: the computer's own power monitor (INA3221), not compared with a meter
+    conditions: "2026-12-29, computer alone on a wall supply, main switch off, servos without supply. Under another system than the maker's (kernel 7.2), processor at most 1479 MHz, graphics processor at most 614 MHz. 25 readings."
+    known_by: measured
+    evidence: ["evidence/2026-12-29-power-computer-input/another-system.txt 23:44, gpu"]
+
+  - id: computer-wall-processor
+    name: "Four processor cores busy, other system"
+    rail: vdd-ac-bat
+    measured_at: the 5 V input of the computer's module, by the power monitor inside it, behind cable, plug and carrier board
+    state: computer-only
+    voltage_mv: 4840
+    voltage_low_mv: 4784
+    current_ma: 1180
+    current_peak_ma: 1210
+    instrument: the computer's own power monitor (INA3221), not compared with a meter
+    conditions: "2026-12-29, computer alone on a wall supply, main switch off, servos without supply. Under another system than the maker's (kernel 7.2), processor at most 1479 MHz, graphics processor at most 614 MHz. 25 readings."
+    known_by: measured
+    evidence: ["evidence/2026-12-29-power-computer-input/another-system.txt 23:44, cpu"]
+
+  - id: computer-wall-all
+    name: "Processor, graphics processor and depth camera busy, other system"
+    rail: vdd-ac-bat
+    measured_at: the 5 V input of the computer's module, by the power monitor inside it, behind cable, plug and carrier board
+    state: computer-only
+    voltage_mv: 4778
+    voltage_low_mv: 4760
+    current_ma: 1690
+    current_peak_ma: 1720
+    instrument: the computer's own power monitor (INA3221), not compared with a meter
+    conditions: "2026-12-29, computer alone on a wall supply, main switch off, servos without supply. Under another system than the maker's (kernel 7.2), processor at most 1479 MHz, graphics processor at most 614 MHz. 35 readings."
+    known_by: measured
+    evidence: ["evidence/2026-12-29-power-computer-input/another-system.txt 23:44, all", "evidence/2026-12-29-power-computer-input/another-system.txt 20:51 to 21:15", "evidence/2026-12-29-computer-fan-load-and-restarts/load.txt processor 1479 MHz, graphics processor 614 MHz"]
+    note: "In a longer run at the same limits, nearly 20 minutes of it under this load, single readings fell to 4520 mV and the power peaked at 8.7 W. The computer ran on."
+
+  - id: computer-battery-limp
+    name: "Lying, servos limp, after the start"
+    rail: 5V5A
+    measured_at: the 5 V input of the computer's module, by the power monitor inside it, behind cable, plug and carrier board
+    state: idle
+    voltage_mv: 5184
+    voltage_low_mv: 4864
+    ripple_mv: {unknown: robot-on}
+    current_ma: {unknown: robot-on}
+    current_peak_ma: 1048
+    instrument: the computer's own power monitor (INA3221), not compared with a meter
+    conditions: "On the battery, fed by the control board; read about 50 times a second under another system than the maker's, with depth camera and lidar running for part of the time and the graphics processor without load. 2026-12-30, the first 343 s."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-power-on-battery/computer-input.csv 23:52:01 to 23:57:43"]
+    note: "The typical voltage is the median of the lowest voltages of each second; the average current was not kept. The highest of these voltages was 5264 mV. 15 seconds lay above 5250 mV."
+
+  - id: computer-battery-box
+    name: "Standing and walking on a box"
+    rail: 5V5A
+    measured_at: the 5 V input of the computer's module, by the power monitor inside it, behind cable, plug and carrier board
+    state: walking
+    voltage_mv: 4952
+    voltage_low_mv: 4864
+    ripple_mv: {unknown: robot-on}
+    current_ma: {unknown: robot-on}
+    current_peak_ma: 1016
+    instrument: the computer's own power monitor (INA3221), not compared with a meter
+    conditions: "On the battery, fed by the control board; read about 50 times a second under another system than the maker's, with depth camera and lidar running for part of the time and the graphics processor without load. 2026-12-30, feet in the air, 111 s."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-power-on-battery/computer-input.csv 23:57:49 to 23:59:39"]
+    note: "The typical voltage is the median of the lowest voltages of each second; the average current was not kept."
+
+  - id: computer-battery-camera-fault
+    name: "Lying, servos limp, while the depth camera failed"
+    rail: 5V5A
+    measured_at: the 5 V input of the computer's module, by the power monitor inside it, behind cable, plug and carrier board
+    state: idle
+    voltage_mv: 4952
+    voltage_low_mv: 4664
+    ripple_mv: {unknown: robot-on}
+    current_ma: {unknown: robot-on}
+    current_peak_ma: 984
+    instrument: the computer's own power monitor (INA3221), not compared with a meter
+    conditions: "On the battery, fed by the control board; read about 50 times a second under another system than the maker's, with depth camera and lidar running for part of the time and the graphics processor without load. 2026-12-31, 262 s between box and floor."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-power-on-battery/computer-input.csv 23:59:46 to 00:04:07"]
+    note: "The typical voltage is the median of the lowest voltages of each second; the average current was not kept. The lowest value fell into the seconds in which the depth camera stopped sending and was started again; which came first is not known. Four seconds lay below 4750 mV."
+
+  - id: computer-battery-tiles-1
+    name: "Standing and walking on tiles, first time"
+    rail: 5V5A
+    measured_at: the 5 V input of the computer's module, by the power monitor inside it, behind cable, plug and carrier board
+    state: walking
+    voltage_mv: 4888
+    voltage_low_mv: 4800
+    ripple_mv: {unknown: robot-on}
+    current_ma: {unknown: robot-on}
+    current_peak_ma: 1008
+    instrument: the computer's own power monitor (INA3221), not compared with a meter
+    conditions: "On the battery, fed by the control board; read about 50 times a second under another system than the maker's, with depth camera and lidar running for part of the time and the graphics processor without load. 2026-12-31, 109 s."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-power-on-battery/computer-input.csv 00:04:13 to 00:06:01"]
+    note: "The typical voltage is the median of the lowest voltages of each second; the average current was not kept."
+
+  - id: computer-battery-tiles-2
+    name: "Standing and walking on tiles, second time"
+    rail: 5V5A
+    measured_at: the 5 V input of the computer's module, by the power monitor inside it, behind cable, plug and carrier board
+    state: walking
+    voltage_mv: 4880
+    voltage_low_mv: 4744
+    ripple_mv: {unknown: robot-on}
+    current_ma: {unknown: robot-on}
+    current_peak_ma: 1032
+    instrument: the computer's own power monitor (INA3221), not compared with a meter
+    conditions: "On the battery, fed by the control board; read about 50 times a second under another system than the maker's, with depth camera and lidar running for part of the time and the graphics processor without load. 2026-12-31, 162 s."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-power-on-battery/computer-input.csv 00:16:40 to 00:19:21"]
+    note: "The typical voltage is the median of the lowest voltages of each second; the average current was not kept. One second lay below 4750 mV."

@@ -1,0 +1,44 @@
+# What another kernel than the maker's printed when it looked for a flash chip on the QSPI controller, four starts from 2026-12-29 to 2026-12-31, and one start without that search.
+# State of the robot: computer on a wall supply, servos without supply, robot not moving; another system than the maker's, on a second memory card (Linux 7.2.11 at the first two starts, 7.3.11 after that).
+# Commands, as administrator: dmesg -l err,crit,alert,emerg (first three starts); journalctl -b -p warning (fourth); the command of the last reading stands above it. The lines beginning with ===== were added here.
+# Cleaned as CONTRIBUTING.md says.
+
+===== read 2026-12-29, 19:36 UTC, Linux 7.2.11 =====
+[...]
+[    8.033775] tegra-qspi 70410000.spi: transfer timeout
+[    8.033795] tegra-qspi 70410000.spi: error in transfer, fifo status 0x00400005
+[    8.037137] spi_master spi0: failed to transfer one message from queue
+[    8.037162] spi_master spi0: noqueue transfer failed
+[    8.037185] spi-nor spi0.0: probe with driver spi-nor failed with error -5
+
+===== read 2026-12-30, 00:56 UTC, Linux 7.2.11 =====
+[...]
+[    6.251707] tegra-qspi 70410000.spi: transfer timeout
+[    6.251723] tegra-qspi 70410000.spi: error in transfer, fifo status 0x00400005
+[    6.254980] spi_master spi0: failed to transfer one message from queue
+[    6.254998] spi_master spi0: noqueue transfer failed
+[    6.255014] spi-nor spi0.0: probe with driver spi-nor failed with error -5
+[...]
+
+===== read 2026-12-30, 02:20 UTC, Linux 7.3.11 =====
+[...]
+[    6.637676] tegra-qspi 70410000.spi: transfer timeout
+[    6.637691] tegra-qspi 70410000.spi: error in transfer, fifo status 0x00400005
+[    6.640919] spi_master spi0: failed to transfer one message from queue
+[    6.640935] spi_master spi0: noqueue transfer failed
+[    6.640951] spi-nor spi0.0: probe with driver spi-nor failed with error -5
+[...]
+
+===== read 2026-12-31, 07:56 UTC, Linux 7.3.11; before these lines stood a warning of the kernel with a trace through tegra_qspi_driver_init =====
+[...]
+Dec 31 07:54:42 HOST kernel: tegra-qspi 70410000.spi: transfer timeout
+Dec 31 07:54:42 HOST kernel: tegra-qspi 70410000.spi: error in transfer, fifo status 0x00400005
+Dec 31 07:54:42 HOST kernel: spi_master spi0: failed to transfer one message from queue
+Dec 31 07:54:42 HOST kernel: spi_master spi0: noqueue transfer failed
+Dec 31 07:54:42 HOST kernel: spi-nor spi0.0: probe with driver spi-nor failed with error -5
+[...]
+
+===== 2026-12-31, 08:04 UTC, Linux 7.3.11, after a start with the line "blacklist spi_tegra210_quad" in a file of /etc/modprobe.d =====
+$ lsmod | grep -c tegra210_quad; journalctl -k -b --no-pager | grep -ci "spi-nor\|WARNING:"
+0
+0

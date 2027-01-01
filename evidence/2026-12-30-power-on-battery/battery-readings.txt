@@ -1,0 +1,41 @@
+# The battery voltage as the control board reports it, before and after a charge and at start and end of two sessions, 2026-12-30 and 2026-12-31, UTC.
+# Printed by a program that asks the program at the control board's serial port for its last reading; the time is that of the command.
+# State: another system than the maker's; computer and servos on the battery; all servos without holding force, except where it says standing.
+# Cleaned as CONTRIBUTING.md says. Of each output only the voltage is shown, in volts. A mark [...] stands for what was left out.
+
+## 2026-12-30 20:17, at a start
+[...] voltage=11.684 [...]
+
+## 2026-12-30 20:55, standing
+[...] voltage=11.179 [...]
+
+## 2026-12-30 20:57, just before the robot was switched off to be charged
+[...] voltage=11.213 [...]
+
+## 2026-12-30 23:52, switched on after the charge, less than a minute after the start
+[...] voltage=12.431 [...]
+
+## the same moment, the voltage that each of the 24 servos reports
+[...]
+       12.42 , 12.42 , 12.42 , 12.46 , 12.376, 12.42 , 12.42 , 12.427,
+       12.442, 12.502, 12.487, 12.42 , 12.553, 12.484, 12.464, 12.467,
+       12.42 , 12.433, 12.402, 12.597, 12.4  , 12.4  , 12.4  , 12.4
+[...]
+
+## 2026-12-30 23:54
+[...] voltage=12.369 [...]
+
+## 2026-12-30 23:56
+[...] voltage=12.315 [...]
+
+## 2026-12-31 00:52, end of the first session
+[...] voltage=11.676 [...]
+
+## 2026-12-31 16:18, start of the second session, from a log that gives one decimal; its words are left out
+[...] 12.4 V [...]
+
+## 2026-12-31 16:23
+[...] voltage=12.282 [...]
+
+## 2026-12-31 17:12, end of the second session
+[...] voltage=11.746 [...]

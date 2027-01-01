@@ -1,0 +1,12 @@
+# How far the robot was told to go and how far it went by its lidar, six walks, 2026-12-31.
+# State of the robot: walking on tiles, on its battery (11.6 to 12.2 V). Another system than the maker's ran on the computer, and another program than the maker's held the control board's serial port.
+# ahead and left in meters, seen from the robot at the start of the walk; turn in degrees, to the left positive.
+# Made by laying each scan of the lidar over those before it. A longer walk with a turn and a way back in one is left out.
+# Cleaned as CONTRIBUTING.md says.
+order,seconds,told_ahead,told_left,told_turn,lidar_ahead,lidar_left,lidar_turn
+ahead,11,0.85,0.00,0,0.74,0.06,10
+turn left,6,0.00,0.00,88,0.03,-0.03,77
+left,15,0.00,0.71,0,0.01,0.63,-2
+right,7,0.00,-0.33,0,0.00,-0.28,3
+ahead,5,0.53,0.00,0,0.49,0.03,4
+ahead,7,1.04,0.00,0,0.89,0.10,9

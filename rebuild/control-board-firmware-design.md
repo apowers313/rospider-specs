@@ -11,9 +11,9 @@ group: Control board firmware
 The firmware is the program inside the control board. It turns the computer's packets, short messages of bytes, into commands for the servos, and it reports
 battery, motion sensor, buttons and gamepad back to the computer. Everything that moves depends on it, because no servo is wired to the computer. It stands between
 the [board driver](board-driver-program.md) (`/ros_robot_controller`) on the computer and the 24 servos. You can take a finished real-time kernel, USB library and display library; you write
-the rest, about ten short jobs. Remember one consequence: the firmware knows nothing of walking, stores nothing, and never stops the robot by itself.
+the rest, about ten short jobs. Remember one consequence: the published firmware knows nothing of walking, stores nothing, and never stops the robot by itself.
 
-This page rests on the firmware file that the maker publishes, read by examining its machine code, and on what the examined board answered on 2026-12-28. Nothing here was tried by loading a
+This page rests on the firmware file that the maker publishes, read by examining its machine code, and on what the examined board did and answered from 2026-12-28 to 2026-12-31. Nothing here was tried by loading a
 program on a board. The examined board probably holds another version than the file, so each difference that is known is named.
 
 Read first: [control board serial protocol](../api/control-board-serial-protocol.md) and [servo bus protocol](../api/servo-bus-protocol.md), which give every packet. This page gives what happens between them. The jobs for
@@ -76,11 +76,13 @@ The table goes through the points where the two differ. Bytes are counted from 0
 | Move command (function 0x05, subcommand 0x01) | time at payload bytes 2 and 3, number of servos at 4, then 4 bytes per servo from byte 6 | time at 1 and 2, number at 3, then 3 bytes per servo from byte 4 | the examined board's |
 | Light command (0x01) | times at bytes 2, 4 and 6 | not tried; the maker's library sends them at 1, 3 and 5 | the library's |
 | Function 0x04 (hobby servos) | ignored | answers reads: position 1500, offset 0 | [as below](#hobby-servo-numbers) |
-| All other packets, texts, times, pitches and limits | as described here | the reports and all nine servo reads agree; the rest was not tried | the file's |
+| Button `K2` held for about 2 seconds | reported, nothing else | reported, and then the legs moved for about 7 seconds, most likely by the board's own order ([what was seen](../software/control-board-firmware.md#what-the-board-does-by-itself)) | the file's: a report and no motion |
+| All other packets, texts, times, pitches and limits | as described here | the reports, all nine servo reads, release and hold of a servo, and the status for a silent servo agree; the buzzer sounds on its packet (reported by the robot's owner), its pitch and times were not measured; the display and the rest were not tried | the file's |
 
 The two wrong layouts have one simple cause (inferred): the file's program rounds the place of each two-byte number up to an even byte, while the packet has no gaps. If you write in C, mark every packet structure as packed, or read numbers byte by byte.
 
 How this is known: the maker's firmware file (addresses 0x080117DE to 0x080117F8 for moves, 0x0801149E to 0x080114A2 for the light, 0x080113C0 for the functions it carries out); the examined board's answers, measured on 2026-12-28; that the robot walks on the library's packets.
+On the examined board, [button `K2`](../evidence/2026-12-30-control-board-after-k2/README.md) and [release and hold](../evidence/2026-12-30-servo-holding/README.md) were measured on 2026-12-30 with [another program than the maker's](../overview/as-examined.md#readings-under-another-system). `K2` was held once, and that the board ordered the motion is inferred.
 
 ## What you need
 

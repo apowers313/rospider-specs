@@ -1,0 +1,25 @@
+# The computer's power monitor and its kernel log under the maker's system, 2026-12-29, times in UTC (the computer's own clock shows 8 hours more).
+# Read as administrator from in_voltage0_input (mV) and in_current0_input (mA) in /sys/bus/i2c/drivers/ina3221x/6-0040/iio:device0/,
+# the names from rail_name_0 to rail_name_2; a script printed mean, lowest and highest. 'low-voltage warnings' counts the lines with OC ALARM in dmesg.
+# State: the computer alone on a wall supply, main switch off, servos without supply, the maker's programs running, robot still.
+# Cleaned as CONTRIBUTING.md says. A line [...] stands for lines left out.
+
+## 17:39. 60 readings in about 6 s, then 130 in about 13 s with an endless loop on each of the four cores
+ 01:39:55 up 20:18,  1 user,  load average: 3.61, 3.75, 3.93
+low-voltage warnings since start: 0
+rail 0: POM_5V_IN
+rail 1: POM_5V_GPU
+rail 2: POM_5V_CPU
+as it runs now: volts mean 4.83053 lowest 4.816, highest current 0.912 A
+all four cores busy: volts mean 4.79957 lowest 4.792, highest current 1.072 A
+low-voltage warnings after the load: 0
+Dec 28 14:36:38 <computer> kernel: [  187.695194] soctherm: OC ALARM 0x00000001
+Dec 28 14:36:43 <computer> kernel: [  192.588023] soctherm: OC ALARM 0x00000001
+[...]
+
+## 23:40. 50 readings at rest, then 45 each with two and with four copies of the command 'yes' running
+rest mean 4.880 V 0.77 A, lowest 4.872 V, most 0.84 A
+two mean 4.865 V 0.89 A, lowest 4.864 V, most 0.93 A
+four mean 4.868 V 0.87 A, lowest 4.864 V, most 0.90 A
+fit: 4.971 V open, 0.118 ohm, r -0.94
+[...]

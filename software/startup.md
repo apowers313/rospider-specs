@@ -103,7 +103,16 @@ Because no link of the chain reports a failure, you judge the start by two thing
 The list alone is not enough, because a name says only that the program runs. On the start with the servos without power all of these names were there,
 and yet nothing moved.
 
-How this is known: the movement and the beep from the manual, section 1.3.2.2, and from Hiwonder's code (`src/bringup/launch/bringup.launch.py` in
+A short list, on the other hand, does not prove that programs are missing. Once the command printed only 7 names, although all programs were running. It asks a helper process that collects the names. That helper had only just been started, so most
+likely it did not know the others yet (inferred). Before you look for a fault, ask again in this form, which does without the helper and listens for 10 seconds:
+
+```sh
+docker exec -u ubuntu rospider /bin/zsh -c 'source ~/.zshrc; ros2 node list --no-daemon --spin-time 10 | sort -u'
+```
+
+On the examined robot it found all of them half a minute later. Because `sort -u` leaves out repeated names, this form gives 32 names and not about forty.
+
+How this is known: the short and the full list were [measured on 2026-12-29](../evidence/2026-12-29-system-load-and-graphics/README.md), the second with `sort | uniq`, which does the same as `sort -u`; the movement and the beep from the manual, section 1.3.2.2, and from Hiwonder's code (`src/bringup/launch/bringup.launch.py` in
 [Hiwonder's code](../overview/references.md#maker-code), and `src/bringup/bringup/startup_check.py` in the workspace on the robot). The list
 of names was measured on 2026-12-29 (`evidence/2026-12-29-computer-and-container/ros-nodes.txt`), the time of the pose on 2026-12-28.
 
@@ -122,11 +131,26 @@ taken its pose, go through this table from the top and stop at the first check t
 The first row is a case of its own, because the script does not test whether the board is there. By the code, programs can then run and wait for the board
 driver without a message ([who waits for whom](../rebuild/ros-setup-processes.md#who-waits-for-whom-at-the-start)).
 
+Even a board that is plugged in can be silent, and none of the four checks shows it. On two starts of the examined robot on 2026-12-29 the control board sent nothing. The first followed a failed trial of another kernel; before the second the computer's supply had been pulled out and put back.
+Both times the main power switch was off, so the board had power from USB only. With that supply it had still answered earlier the same day.
+
+About four minutes after the first of these starts `/dev/rrc` was there, the launch file, the board driver and `imu_calib` were running, and the topics for the battery and the motion sensor existed. Only the messages were missing. So a program of yours should wait for a message and not for a topic. To check by hand, ask for one battery message, which normally comes about once a second. Type
+this on the computer (a short form of the command that was run); it moves nothing:
+
+```sh
+docker exec -u ubuntu rospider /bin/zsh -c 'source ~/.zshrc; timeout 15 ros2 topic echo --once /ros_robot_controller/battery'
+```
+
+If nothing is printed within the 15 seconds, the board does not answer or the board driver [no longer listens](../api/control-board-serial-protocol.md#reports-from-the-control-board-can-end-for-good-after-five-quiet-seconds). Check first that the main power switch is on; before you switch it on, put the robot on a stand, because its joints can then move.
+
+On both starts a direct reading of the port, with the robot's programs stopped, gave no byte either, so the fault was not in the robot's programs (inferred). The program that read the port had not been tried on a board that answers. Why the board was silent was not found.
+
 What to do about a failed check is on [recover from a fault](operations.md#recover-from-a-fault). How to check every other step is in the
 [reference part](#reference) of this page.
 
 How this is known: `/dev/rrc` and `docker ps` were read on 2026-12-29; the other two are ordinary commands of Ubuntu and Docker, and no run of them was recorded.
-What you see after a failure is read from the scripts (not tried on the robot).
+What you see after a failure is read from the scripts (not tried on the robot), except for the silent board: [measured on 2026-12-29](../evidence/2026-12-29-makers-system-after-restarts/README.md) on two starts, the robot's programs and topics only on the first, with the computer on a supply of its own and the main power switch off. That the board answered
+earlier that day is from the [reading of the computer](../evidence/2026-12-29-computer-and-container/README.md).
 
 ## The steps in order
 
@@ -243,7 +267,10 @@ they end, or are stopped, they stay stopped until you [start them again](operati
 A single program that ends by itself is not started again either, because the launch files ask for no restart. The others go on
 without it, so the robot can look healthy and lack one function.
 
-How this is known: measured, the unit file `/etc/systemd/system/start_app_node.service` on the robot; for single programs Hiwonder's code,
+Left alone, the programs last. On the examined robot all 26 that keep running were still there almost 20 hours after the start, and the list of nodes had the same names as 3 hours after it. The robot did not move in that
+time and its servos had no power. So if a program is missing on an idle robot, look for a cause and do not put it down to the long run.
+
+How this is known: the 20 hours were [measured on 2026-12-29](../evidence/2026-12-29-system-load-and-graphics/README.md) after one start; in the container were 29 processes, which are the 26 programs, two launch programs and the container's shell (the sharing out is inferred). Measured too is the unit file `/etc/systemd/system/start_app_node.service` on the robot; for single programs Hiwonder's code,
 `src/bringup/launch/bringup.launch.py` and the launch files it includes.
 
 ## Other ways in which programs start
@@ -296,7 +323,7 @@ These tables hold every recorded detail of the steps, for looking up.
 |---|---|---|---|---|---|
 | 1 | The control board's firmware | By the firmware file, the display shows `---.---.---.---` in two lines and, one to two seconds later, a third line such as `BAT:11031mv`, the battery voltage in millivolts, until the computer sends its own text. | not recorded | not recorded | Hiwonder's firmware file |
 | 2 | NVIDIA's start-up code: boot ROM, TegraBoot, CBoot and U-Boot, one after the other | unknown (read it from the robot while it is switched on) | The computer does not start at all. | not recorded | part maker's document |
-| 3 | The Linux kernel 4.9.337-tegra | uname -r prints 4.9.337-tegra | not recorded | dmesg | measured |
+| 3 | The Linux kernel 4.9.337-tegra | uname -r prints 4.9.337-tegra | Without the memory card the start stops with an error message after about 10 s, and nothing tries again. (inferred) | dmesg | measured |
 | 4 | systemd, which starts all services of the computer | systemd-analyze prints the time the start took: 39.2 s on 2026-12-29 | not recorded | journalctl -b | measured |
 | 5 | The serial port of the control board appears as /dev/rrc | ls -l /dev/rrc shows a link to ttyACM0 | /dev/rrc is missing: the board has no power or its USB cable is loose. | not recorded | measured |
 | 6 | The maker's services wifi, button_scan, find_device and remote | the blue network light flashes, then follows the state of the network | If your network cannot be joined, the hotspot opens. The other three services are started again by systemd after 5 s. | /home/ubuntu/wifi_manager/wifi.log for the network; the others throw their messages away | measured |
@@ -323,7 +350,7 @@ These tables hold every recorded detail of the steps, for looking up.
 |---|---|---|---|---|---|
 | 1 | the power switch (Hiwonder's schematic) | not recorded | not recorded | custom (Hiwonder) | Hiwonder's firmware file |
 | 2 | the power switch | not recorded | not recorded | off the shelf | part maker's document |
-| 3 | U-Boot | a file named Image in a folder /boot; software/storage-and-boot.md says which copy | the memory card, found after 2.3 s; its system partition is mounted after 3.1 s | off the shelf | measured |
+| 3 | U-Boot | the file /boot/Image of the built-in memory (inferred) | the memory card, found after 2.3 s; its system partition is mounted after 3.1 s | off the shelf | measured |
 | 4 | the kernel | not recorded | not recorded | off the shelf | measured |
 | 5 | the kernel, when it finds the board on USB | not recorded | not recorded | custom (Hiwonder) | measured |
 | 6 | systemd | the four scripts in /home/ubuntu/wifi_manager | NetworkManager.service | custom (Hiwonder) | measured |
@@ -340,14 +367,15 @@ These tables hold every recorded detail of the steps, for looking up.
 | 17 | the program startup_check, which started with the others | not recorded | a fixed 100 s; it checks nothing | custom (Hiwonder) | Hiwonder's code |
 
 - **1:** It runs side by side with the start of the computer and does not wait for it.
-- **2:** NVIDIA's description of the module, not a reading of this robot. It comes before the kernel, so the time is not in the kernel's records.
+- **2:** NVIDIA's description of the module; of these programs only U-Boot was read on the robot. By its built-in settings U-Boot waits 2 s before it looks for a kernel. All this comes before the kernel, so the time is not in the kernel's records.
 - **4:** The services below start side by side as soon as what they wait for is there. The whole start of the computer's own system was over after 39 s, before the robot's programs were running.
 - **5:** The control board's own firmware runs from the moment the board has power, before this port is there.
+- **6:** With an existing network chosen, the first login over SSH succeeded 22 to 33 s after the kernel started, in eleven starts on 2026-12-29. These are upper limits, because a login was tried only every few seconds. The computer was on a supply of its own; the robot's own hotspot was not timed.
 - **7:** It runs side by side with the four services above.
 - **8:** Only for a few seconds: the next step but one starts it again.
 - **9:** PulseAudio, which plays the container's sound, runs only while a session of the desktop is open.
 - **10:** The container's own first program ran at 20 s. It is only a shell; the robot's programs are not started by the container itself.
-- **12:** They start within 1 s of each other and get ready at different times. On 2026-12-28, when the launch file was started by hand on a computer that was already warm, the programs were started within 8 s; the control board driver was ready 29 s and the servo program 40 s after the launch. Some are not the maker's own work.
+- **12:** They start within 1 s of each other and get ready at different times. On 2026-12-28, when the launch file was started by hand on a computer that was already warm, the programs were started within 8 s; the control board driver was ready 29 s and the servo program 40 s after the launch. On 2026-12-29 all 26 were still running 19 hours and 53 minutes after the start of the computer; the robot had not moved and its servos had no power. Some are not the maker's own work.
 - **13:** On 2026-12-28 it ran from 27 s to 32 s after the launch. The robot must stand still while it runs, or its sense of turning is wrong until the next start. The program is a ROS 2 rewrite of a public ROS 1 package; who rewrote it is not known.
 - **14:** On 2026-12-28 the program had ended between 40 s and 43 s after the launch file was started by hand, just before the start pose. The display itself was not looked at.
 - **15:** On 2026-12-28 it was done 43 s after the launch file was started by hand. On 2026-12-29 the battery did not feed the servos, so nothing moved.
@@ -392,8 +420,8 @@ What a failed start looks like is not known from a trial either.
 - TODO(robot-on): **The steps in order:** measure the time of each step after the power switch, over three starts, and record the conditions.
 - TODO(robot-on): **How to tell that the robot is ready:** enter what a person sees and hears during a normal start (lights, sounds, movement of the legs and the arm), with the time of each and the step in which a joint first moves.
 - TODO(saved-files): **Changing what starts:** say where to add a program of your own so that it starts with the robot, and which of the maker's files an update would overwrite.
-- TODO(robot-on): list the running programs several times after one start, and explain any that appear or end later.
-- TODO(robot-on): record what happens when the control board, the lidar or the camera is not connected at power-on.
+- TODO(robot-on): **Changing what starts:** list the running programs several times while the robot is in use on its battery, and explain any that appear or end. On an idle robot without power for the servos none did between 3 and 20 hours after the start.
+- TODO(robot-on): record what happens when the control board, the lidar or the camera is not connected at power-on. A control board that was connected but silent is described on this page; one whose cable is out was not tried.
 - TODO(robot-on): **How to tell that the robot is ready:** measure the time from the power switch to the start pose, to the beep and to the full list of programs, on the battery.
 
 </details>
@@ -417,7 +445,9 @@ What a failed start looks like is not known from a trial either.
   - address 0x08019A98, the first text of the two lines
   - address 0x080198AB, the text of the voltage line
 - [WonderEcho Pro command words](https://drive.google.com/drive/folders/1uPCn1fHNMGI6yQcPxhgbKaGdD7EqH3RN#Command%20Word%20Broadcast%20Protocol%20English%20Template.xlsx) ([details](../overview/references.md#maker-wonderecho-pro-command-words))
-- [Jetson Linux developer guide](https://docs.nvidia.com/jetson/archives/l4t-archived/l4t-3276/index.html) ([details](../overview/references.md#nvidia-jetson-linux-developer-guide)): topic "Jetson Nano Boot Flow"
+- [Jetson Linux developer guide](https://docs.nvidia.com/jetson/archives/l4t-archived/l4t-3276/index.html) ([details](../overview/references.md#nvidia-jetson-linux-developer-guide))
+  - topic "Jetson Nano Boot Flow"
+  - topic "Partition Configuration", Jetson Nano Production Module (P3448-0002)
 - [imu_calib (ROS 1 original)](https://github.com/dpkoch/imu_calib/tree/master) ([details](../overview/references.md#dpkoch-imu-calib-source)): the names of files and settings
 
 Unofficial reference, not affiliated with Hiwonder; see the [notice](../NOTICE.md).

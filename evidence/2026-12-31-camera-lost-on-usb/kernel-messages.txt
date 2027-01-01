@@ -1,0 +1,14 @@
+# What the kernel wrote about the camera's USB place at the same moment, 2026-12-31.
+# Command: journalctl -k, lines of usb 1-2.1
+# State of the robot: on its battery, servos switched off, being moved by a person from a box to the floor about then; another system than the maker's.
+# Cleaned as CONTRIBUTING.md says.
+2026-12-31T00:01:55  usb 1-2.1: USB disconnect, device number 4
+2026-12-31T00:01:55  usb 1-2.1: new high-speed USB device number 6 using tegra-xusb
+2026-12-31T00:01:55  usb 1-2.1: New USB device found, idVendor=3251, idProduct=1930, bcdDevice= 4.19
+2026-12-31T00:01:55  usb 1-2.1: Product: Aurora 930
+2026-12-31T00:01:55  usb 1-2.1: Manufacturer: Linux Foundation
+2026-12-31T00:01:55  usb 1-2.1: USB disconnect, device number 6
+2026-12-31T00:01:55  usb 1-2.1: new high-speed USB device number 7 using tegra-xusb
+2026-12-31T00:01:55  usb 1-2.1: New USB device found, idVendor=3251, idProduct=1930, bcdDevice= 4.19
+2026-12-31T00:01:55  usb 1-2.1: Product: Aurora 930
+2026-12-31T00:01:55  usb 1-2.1: Manufacturer: Linux Foundation

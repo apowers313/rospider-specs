@@ -1,0 +1,23 @@
+# How far a heading made from the turning rate about z drifts while the robot lies still, 2026-12-30 and 2026-12-31.
+# State of the robot: lying with released servos, on its battery; the maker's programs not running, another program held the serial port.
+# Calculated from that program's recordings of every packet: the average of the first 100 packets of each rest is taken as the offset, and the rest of the turning rate is added up to the end of the rest.
+# Offset and average in degrees per second, drift in degrees; plus is to the left.
+# Cleaned as CONTRIBUTING.md says.
+start,utc,seconds,offset_from_first_100,average_of_the_rest,drift_at_the_end
+1,2026-12-30 20:41:15,59.9,-0.3721,-0.3755,-0.20
+1,2026-12-30 20:43:31,59.9,-0.3800,-0.3704,0.57
+1,2026-12-30 20:46:22,60.0,-0.3607,-0.3755,-0.88
+1,2026-12-30 20:52:05,60.0,-0.3631,-0.3785,-0.92
+1,2026-12-30 20:56:51,59.9,-0.3552,-0.3642,-0.54
+2,2026-12-30 23:59:45,59.9,-0.3742,-0.3807,-0.39
+2,2026-12-31 00:06:07,59.9,-0.3776,-0.3768,0.05
+2,2026-12-31 00:11:14,59.9,-0.3740,-0.3790,-0.30
+2,2026-12-31 00:19:27,59.9,-0.3778,-0.3754,0.14
+2,2026-12-31 00:25:33,59.9,-0.3538,-0.3688,-0.90
+3,2026-12-31 16:29:54,54.9,-0.4011,-0.3981,0.16
+3,2026-12-31 16:32:09,59.9,-0.3824,-0.3916,-0.55
+3,2026-12-31 16:37:25,59.9,-0.3831,-0.3839,-0.05
+3,2026-12-31 16:44:00,55.3,-0.3894,-0.3871,0.13
+3,2026-12-31 16:48:14,51.3,-0.3845,-0.4001,-0.80
+3,2026-12-31 16:49:53,59.9,-0.4137,-0.4052,0.51
+3,2026-12-31 16:55:21,59.9,-0.4067,-0.3861,1.24

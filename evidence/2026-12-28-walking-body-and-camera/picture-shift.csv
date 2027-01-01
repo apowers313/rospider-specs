@@ -1,0 +1,10 @@
+# How far the whole color picture shifts from one picture to the next while the robot walks, 2026-12-28. A table worked out from two recordings (README.md tells how).
+# State of the robot: on an indoor floor, on its battery, the maker's programs running; gait 2, stride 40, height 15, time 1.0.
+# Made by a script of the robot's owner that reads the recorded pictures of /depth_cam/rgb/image_raw; they are not published.
+# Cleaned as CONTRIBUTING.md says.
+# Arm angles sent, in radians, from /controller_manager/joint_states: "upper arm up" joint2 0.922, joint3 -1.550, joint4 -0.955; "upper arm low" joint2 1.424, joint3 -1.562, joint4 -1.466; joint1 and joint5 0 in both.
+walk,part,arm,pictures,seconds_between_pictures,up_down_median_px,up_down_95_percent_px,left_right_median_px,left_right_95_percent_px,up_down_median_deg,up_down_95_percent_deg,left_right_median_deg,left_right_95_percent_deg
+2,out,upper arm up,618,0.097,3.0,12.1,1.6,7.1,0.34,1.39,0.18,0.79
+2,back,upper arm up,616,0.096,3.2,11.2,1.8,8.3,0.36,1.28,0.20,0.92
+3,out,upper arm low,639,0.093,1.2,5.7,1.2,6.1,0.14,0.66,0.13,0.67
+3,back,upper arm low,634,0.094,1.3,5.9,1.2,6.5,0.16,0.68,0.14,0.72

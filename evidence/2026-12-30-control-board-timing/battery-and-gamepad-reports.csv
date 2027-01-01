@@ -1,0 +1,15 @@
+# How often the control board sent its battery report and its gamepad report. Counted from two sets of recordings; README.md tells how.
+# Made by other programs than the maker's, alone on the control board's port, 2026-12-30 and 2026-12-31.
+# State of the robot: on its battery. First eight rows: body on a box, test scripts that kept every packet. Last row: the program that ran the robot, on a box and on a floor.
+# An empty field: not counted there.
+# Cleaned as CONTRIBUTING.md says.
+recording,length_s,openings,battery_reports,battery_per_s,battery_shortest_distance_s,battery_middle_distance_s,battery_longest_distance_s,gamepad_reports,gamepad_per_s,gamepad_middle_distance_s,gamepad_reports_not_all_zero
+"test script, all steps, 20:18, 2026-12-30",484.0,163,457,0.94,1.007,1.050,1.088,9612,19.86,0.050,0
+"test script, each joint in turn, 20:26, 2026-12-30",57.2,1,54,0.94,1.022,1.050,1.076,1143,19.97,0.050,0
+"test script, warming, 20:27, 2026-12-30",40.2,1,38,0.94,1.013,1.050,1.081,804,19.98,0.050,0
+"test script, small swings, 20:28, 2026-12-30",28.9,1,27,0.94,1.020,1.050,1.080,578,20.02,0.050,0
+"test script, temperatures, 20:28, 2026-12-30",1.8,1,3,1.70,0.493,0.772,1.050,36,20.43,0.050,0
+"test script, resting, 20:29, 2026-12-30",25.4,1,25,0.98,1.023,1.050,1.077,510,20.06,0.050,0
+"test script, joints turned by hand, 20:30, 2026-12-30",99.0,1,94,0.95,1.006,1.050,1.088,1978,19.97,0.050,0
+"test script, slow sweeps, 20:33, 2026-12-30",191.8,1,183,0.95,1.010,1.050,1.083,3827,19.95,0.050,0
+"robot program, 30 recordings, 2026-12-31",1569.8,,,,,,,31318,19.95,0.050,0

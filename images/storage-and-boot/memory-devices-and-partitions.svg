@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 850" width="900" height="850" font-family="sans-serif" font-size="13" fill="#111">
 <title>The two memory devices of the computer and what each stage of the start reads from them</title>
-<desc>Top: two bars in true proportion, the built-in memory with 14.7 GiB and the memory card with 58.2 GiB. Below, left: the partitions of the built-in memory, /dev/mmcblk0. Right: those of the memory card, /dev/mmcblk1. Middle: five stages of the start. Stage 1, the first start-up code, comes from the start-up areas boot0 and boot1 of the built-in memory. Stage 2, later start-up code, reads the hardware description from partition p2 and loads the secure system from p3. Stage 3, U-Boot, comes from p5. Stage 4, the kernel, comes from the folder /boot of the large system partition p1 of the built-in memory. Stage 5, the running system, comes from the large system partition p1 of the memory card. Only stage 5 was measured; the others are inferred or come from NVIDIA's guide. The 13 small partitions of the card are not used on this module (inferred).</desc>
+<desc>Top: two bars in true proportion, the built-in memory with 14.7 GiB and the memory card with 58.2 GiB. Below, left: the partitions of the built-in memory, /dev/mmcblk0. Right: those of the memory card, /dev/mmcblk1. Middle: five stages of the start. Stage 1, the first start-up code, comes from the start-up areas boot0 and boot1 of the built-in memory. Stage 2, later start-up code, reads the hardware description from partition p2 and loads the secure system from p3. Stage 3, U-Boot, comes from p5. Stage 4, the kernel, comes from the folder /boot of the large system partition p1 of the built-in memory. Stage 5, the running system, comes from the large system partition p1 of the memory card. For stage 4 it was measured that the kernel comes from the built-in memory, and that it is the one in this folder is inferred. Stage 5 was measured; the others are inferred or come from NVIDIA's guide. The 13 small partitions of the card are not needed on this module (measured).</desc>
 <defs>
 <marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#222"/></marker>
 <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0050b0"/></marker>
@@ -106,11 +106,11 @@
 <text x="872" y="260" text-anchor="end">3.8 MiB</text>
 <text x="680" y="280">13 small partitions: start-up</text>
 <text x="680" y="297">code for another Jetson Nano</text>
-<text x="680" y="314">module, not used here</text>
-<text x="680" y="331">(inferred)</text>
+<text x="680" y="314">module (inferred); not</text>
+<text x="680" y="331">needed here (measured)</text>
 <rect x="672" y="570" width="208" height="190" rx="0" fill="#dcebfa" stroke="#333" stroke-width="1.2"/>
 <text x="680" y="592" font-weight="bold">p1</text>
-<text x="872" y="592" text-anchor="end">59597 MiB</text>
+<text x="872" y="592" text-anchor="end">59624 MiB</text>
 <text x="680" y="612" font-weight="bold">the running system, at /</text>
 <text x="680" y="634">Ubuntu 18.04</text>
 <text x="680" y="653">Docker with the container</text>

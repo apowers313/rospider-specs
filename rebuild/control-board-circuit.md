@@ -13,7 +13,7 @@ itself, so a rebuild has to make it. All its parts are catalog parts; only the b
 the USB serial link, the servo sockets, the 5 V for the computer, and the direction in which the motion sensor lies. The board carries battery voltage without a fuse, so one
 wrong connection can start a fire. Test your copy on a bench supply before it meets a battery.
 
-This page restates the [maker's schematic](../overview/references.md#maker-schematic) V1.0, and takes sizes and places from the maker's photograph of the board. Nothing was measured on a real board, and nobody has built a copy from this page.
+This page restates the [maker's schematic](../overview/references.md#maker-schematic) V1.0, and takes sizes and places from the maker's photograph of the board. Nobody has put a meter, an oscilloscope or a ruler to a real board. A few readings from the examined robot, all taken through its computer, are named where they stand. Nobody has built a copy from this page.
 Whether the examined robot's board equals the drawing is not known, and the copper layout, the number of copper layers and the underside are in no document. The complete lists are on [control board: nets and parts](control-board-nets-and-parts.md). Read first: [control board](../hardware/control-board.md).
 
 <!-- BEGIN GENERATED hazards id=battery-side-unprotected form=short -->
@@ -62,7 +62,7 @@ The battery's current passes only the switch `S1` before it reaches the servos. 
 itself. A third source joins behind `U7`, because the diode `D3` lets the USB cable feed the board's 5 V. From that the regulator `U11` makes 3.3 V for the microcontroller and its neighbors.
 
 This has three consequences. A short circuit at a servo socket meets no fuse. The computer can lose its supply while the board and the servos go on. And a board with only its USB cable plugged in
-is alive, which is handy for a first test ([what the cable keeps alive](../hardware/power.md#what-the-data-cable-keeps-alive)).
+is under voltage, which is handy for a first test, although the examined board did not always answer in that state ([what the cable keeps alive](../hardware/power.md#what-the-data-cable-keeps-alive)).
 
 How this is known: the maker's schematic, sheets 1 and 2; what the program does with the two gates from the maker's [firmware file](control-board-firmware-design.md#start).
 
@@ -143,7 +143,7 @@ How this is known: the circuit from the maker's schematic, sheet 2. The end that
 
 ## Supply for the computer
 
-Behind the switch the converter `U6` makes 5V5A for the computer from `VIN`. The resistors `R52` and `R53` set its voltage: V = 0.600 V x (1 + R52 / R53) = 0.600 V x (1 + 100 / 13) = **5.22 V**. Other pages call this supply 5 V; nobody has measured it.
+Behind the switch the converter `U6` makes 5V5A for the computer from `VIN`. The resistors `R52` and `R53` set its voltage: V = 0.600 V x (1 + R52 / R53) = 0.600 V x (1 + 100 / 13) = **5.22 V**. Other pages call this supply 5 V. At the socket nobody has measured it. Behind cable and plug, [inside the computer](../hardware/computer-supply.md#what-arrives-from-the-battery), up to 5.26 V arrived with little load, which fits.
 
 Take `R52` and `R53` with 0.1 percent. The drawing prints no tolerance for them, and with 1 percent the voltage can lie anywhere between 5.07 and 5.36 V ([what the computer bears](wiring-harness.md#supply-of-the-computer)). Order `U6` as SY8370TMC, the name under which its manufacturer sells it.
 
@@ -260,12 +260,12 @@ The transistors `Q5` and `Q4` turn them into levels on `NRST` and `BOOT0`:
 `Q5` conducts only when its base (DTR) is high and its emitter (RTS) is low. `Q4` conducts whenever RTS is low and gives (3.3 - 0.1) V x R6 / (R6 + R2) = 2.9 V. `NRST` ends at the sum of the low RTS pin, `Q5` and `D5`, about 0.7 V.
 That is close to the limit, because the chip takes only up to 0.8 V as low. So use a small-signal transistor and diode, and measure this level on your copy.
 
-HAZARD: while the board is in reset or in its loader, nothing commands the servos. Support the robot first. The two sequences were not tried on the robot.
+HAZARD: while the board is in reset or in its loader, nothing commands the servos. Support the robot first. The two sequences were not tried while the servos had power. On 2026-12-29 both were sent to the examined board while it was [silent on USB power](../hardware/power.md#what-the-data-cable-keeps-alive), and neither brought an answer.
 
 - **To restart:** RTS on with DTR off; wait 10 ms; RTS off. `BOOT0` falls at once, `NRST` rises within about 1 ms (`R9` x `C12`), so the board's own program starts.
 - **To enter the loader:** RTS on with DTR off; wait 10 ms; DTR on; wait 10 ms; RTS off. `NRST` rises while `BOOT0` is still high. The loader then speaks on the same two pins, 8 data bits with even parity. To come back, use the first sequence.
 
-How this is known: the maker's schematic, sheet 1; the levels were worked out here. The 0.8 V is from the [STM32F407 data sheet](../overview/references.md#st-stm32f407-data-sheet) table 51, the loader's settings from [ST's protocol](../overview/references.md#st-stm32-usart-bootloader-application-note).
+How this is known: the maker's schematic, sheet 1; the levels were worked out here. That the board runs on through both lines on, and then both off in one call, was [measured](../evidence/2026-12-30-control-board-timing/opening-the-port.txt) on 2026-12-30, in 100 openings of the port. The 0.8 V is from the [STM32F407 data sheet](../overview/references.md#st-stm32f407-data-sheet) table 51, the loader's settings from [ST's protocol](../overview/references.md#st-stm32-usart-bootloader-application-note).
 
 ## Servo bus circuit
 

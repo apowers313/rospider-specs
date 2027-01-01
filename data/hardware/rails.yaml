@@ -58,7 +58,7 @@ records:
     fed_from: vdd-5v0-sys
     known_by: measured
     evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.5 name=vdd-fan", "pending: kernel messages of the computer read on 2026-12-29, vdd-fan"]
-    note: Supply of a cooling fan. Whether the examined robot has one has not been seen; the system measured a speed of 0.
+    note: Supply of a cooling fan, by its name. The examined computer has a fan, but that it hangs on this rail has not been traced.
 
   - id: computer-vdd-usb-vbus
     name: vdd-usb-vbus
@@ -196,7 +196,8 @@ records:
     fed_from: vdd-5v0-sys
     feeds: [vdd-1v8-sys, vdd-3v3-sd]
     known_by: measured
-    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.21 name=vdd-3v3-sys", "pending: kernel messages of the computer read on 2026-12-29, vdd-3v3-sys"]
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.21 name=vdd-3v3-sys", "pending: kernel messages of the computer read on 2026-12-29, vdd-3v3-sys", "evidence/2026-12-29-computer-fan-load-and-restarts/card-slot.txt"]
+    note: "It also feeds the memory card slot and the built-in storage, so a program cannot switch off the card alone. The device tree names line 3 of another controller as its switch; by NVIDIA's public device tree that is the power management chip (inferred)."
 
   - id: computer-vdd-3v3-sd
     name: vdd-3v3-sd
@@ -205,8 +206,8 @@ records:
     source_part: {unknown: teardown-photo, note: "the system knows the rail but not the part that makes it"}
     fed_from: vdd-3v3-sys
     known_by: measured
-    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.22 name=vdd-3v3-sd", "pending: kernel messages of the computer read on 2026-12-29, vdd-3v3-sd"]
-    note: Supply of a memory card, by its name. The system lists it as switched off although it was running from the card, so this carrier board seems to feed the card in another way.
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.22 name=vdd-3v3-sd", "pending: kernel messages of the computer read on 2026-12-29, vdd-3v3-sd", "evidence/2026-12-29-computer-fan-load-and-restarts/card-slot.txt"]
+    note: Supply of a memory card, by its name, but nothing uses it here. The card slot takes its supply from vdd-3v3-sys. The switch of this rail is gpio203 (processor line Z.3). That line stood high on 2026-12-29 although the system lists the rail as disabled, so the rail was probably on (inferred).
 
   - id: computer-avdd-io-edp-1v05
     name: avdd-io-edp-1v05
@@ -215,8 +216,8 @@ records:
     source_part: {unknown: teardown-photo, note: "the system knows the rail but not the part that makes it"}
     fed_from: avdd-1v05-pll
     known_by: measured
-    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.23 name=avdd-io-edp-1v05", "pending: kernel messages of the computer read on 2026-12-29, avdd-io-edp-1v05"]
-    note: Switched off at the reading.
+    evidence: ["evidence/2026-12-29-computer-and-container/regulators.txt regulator.23 name=avdd-io-edp-1v05", "pending: kernel messages of the computer read on 2026-12-29, avdd-io-edp-1v05", "evidence/2026-12-29-computer-fan-load-and-restarts/card-slot.txt"]
+    note: Switched off at the reading. The device tree names line 7 of another controller as its switch; by NVIDIA's public device tree that is the power management chip (inferred).
 
   - id: computer-vdd-usb-hub-en
     name: vdd-usb-hub-en
@@ -275,7 +276,7 @@ records:
     measure_at: middle contact of a servo socket; ground lead on J8 pin 2
     known_by: maker-schematic
     evidence: ["source:maker-schematic sheet 2, S1 and VIN"]
-    note: "The supply of all servos. It follows the battery. With only the data cable plugged in, it is not at zero: the control board reported 3.41 V on 2026-12-29. Pull the data cable as well before you work on the servo wiring."
+    note: "The supply of all servos. It follows the battery. With only the data cable plugged in, it is not at zero: the control board reported 3.41 to 3.48 V on 2026-12-29. Pull the data cable as well before you work on the servo wiring."
 
   - id: control-board-5v5a
     name: 5V5A
@@ -291,7 +292,7 @@ records:
     measure_at: the plus end of the capacitor C1; ground lead on J8 pin 2
     known_by: maker-schematic
     evidence: ["source:maker-schematic sheet 2, U6", "source:maker-schematic sheet 1, PP1 and 5V5A-OUT"]
-    note: The supply of the computer; also named VBUS in the drawing, because the link PP1 joins the two. The resistors R52 (100 kohm) and R53 (13 kohm) with the converter's reference of 0.6 V give about 5.2 V. No program can switch it.
+    note: The supply of the computer; also named VBUS in the drawing, because the link PP1 joins the two. The resistors R52 (100 kohm) and R53 (13 kohm) with the converter's reference of 0.6 V give about 5.2 V. At the computer's module up to 5.26 V arrived with little load and about 4.9 V at work. No program can switch it.
 
   - id: control-board-5v
     name: 5V

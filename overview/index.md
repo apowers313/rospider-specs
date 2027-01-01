@@ -383,6 +383,7 @@ Everything else is in this list. Jump to a letter, or search the page for a part
 - **computer PCI Express, Ethernet** -- bus, [Buses and registers](../hardware/buses-and-registers.md#buses)
 - **computer PCI Express, radio** -- bus, [Buses and registers](../hardware/buses-and-registers.md#buses)
 - **Computer power monitor** -- sensor, [Sensors](../hardware/sensors.md#where-each-one-sits)
+- **computer QSPI bus** -- bus, [Buses and registers](../hardware/buses-and-registers.md#buses)
 - **computer SD card bus** -- bus, [Buses and registers](../hardware/buses-and-registers.md#buses)
 - **computer serial console** -- bus, [Buses and registers](../hardware/buses-and-registers.md#serial-ports-the-lidar-and-the-control-board)
 - **computer serial port ttyTHS2** -- bus, [Buses and registers](../hardware/buses-and-registers.md#serial-ports-the-lidar-and-the-control-board)

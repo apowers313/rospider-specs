@@ -1,0 +1,25 @@
+# U-Boot's version and built-in settings, read from the partitions of the built-in memory
+# Read on 2026-12-29, 23:40 UTC. State of the robot: the maker's system running; computer on a supply of its own, main power switch off, so the servos had no power; robot not moving
+# Command, as administrator and only reading, for every partition of /dev/mmcblk0:
+#   head -c 8M /dev/mmcblk0p5 | strings | grep -E "^boot_targets=|^U-Boot 20|^bootcmd=|^bootdelay=|^bootcmd_(mmc|usb)|^scan_dev_for|^boot_prefixes" | sort -u
+# Only partitions that hold such text are listed. Long lines are cut at 400 characters.
+# Cleaned as CONTRIBUTING.md says.
+
+/dev/mmcblk0p5
+[...]
+bootdelay=2
+boot_prefixes=/ /boot/
+boot_targets=mmc1 mmc0 usb0 nvme0 pxe dhcp
+scan_dev_for_boot=echo Scanning ${devtype} ${devnum}:${distro_bootpart}...; for prefix in ${boot_prefixes}; do run scan_dev_for_extlinux; run scan_dev_for_scripts; done;run scan_dev_for_efi;
+[...]
+U-Boot 2020.04-g4335beb692 (Jun 11 2024 - 16:04:16 -0700)
+/dev/mmcblk0p9
+[... the same settings as in /dev/mmcblk0p5]
+U-Boot 2020.04-g4335beb692 (Jun 11 2024 - 16:04:16 -0700)
+
+## the start-up areas: strings /dev/mmcblk0boot0 (and boot1) | grep -E "^boot_targets=|^bootcmd=|^bootdelay="; neither gave a line
+boot0
+boot1
+
+## cat /proc/version, 17:54 UTC the same day: the running kernel, for comparison
+[...] #1 SMP PREEMPT Tue Jun 11 16:07:05 PDT 2024

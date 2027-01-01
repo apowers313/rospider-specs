@@ -1,0 +1,7 @@
+# Brightness (0 to 255) of the infrared pictures of two walks, exposure 1.0 ms and gain 10 as the maker's launch file sets them, 2026-12-28.
+# Worked out from the recorded pictures as README.md says; no command output.
+# State of the robot: walking, turning and standing on an indoor floor on its battery, maker's programs running; see README.md.
+# Cleaned as CONTRIBUTING.md says.
+walk,pictures,share_of_pixels_0,percentile_1,percentile_10,percentile_50,percentile_90,percentile_99,percentile_99.9
+2,157,0.0601,40,43,44,48,53,128
+3,170,0.0600,40,43,44,48,54,128

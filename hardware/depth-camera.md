@@ -15,7 +15,7 @@ start, the pictures can stop arriving after some minutes. The camera is not brok
 [start its program again with more shared memory](../software/operations.md#restart-the-camera-program-with-larger-shared-memory).
 
 This page rests on readings and recordings of the examined robot, the public source of the camera's driver, the manufacturer's documents and the maker's
-robot model. The camera was not taken off or measured by hand, its accuracy was not tested, and most settings were not tried.
+robot model. The camera was not taken off or measured by hand, its distances were compared only with the lidar's, and most settings were not tried.
 
 <!-- BEGIN GENERATED hazards id=camera-firmware-parameter form=short -->
 - HAZARD: The depth camera's parameter `update_file_path` makes its driver write that file into the camera as firmware. ([full text](#settings))
@@ -50,7 +50,7 @@ flowchart TB
 ```
 
 Follow one distance. The camera projects a pattern of infrared dots onto whatever is in front of it. Its infrared lens sees the pattern, and the camera works out the distances
-itself. It sends a finished set of three pictures over the USB cable: color, infrared and distance. The distance picture is also called the depth picture.
+itself. It sends a finished set of three pictures over the USB cable: color, infrared and distance. Do not expect to see the dots clearly in the infrared picture that you receive ([why](#settings)). The distance picture is also called the depth picture.
 
 On the computer, a compiled library from the camera's manufacturer, Deptrum, takes the set. As shipped, it drops distances outside the chosen range, removes specks, and cuts a strip off
 each edge. Then it moves every distance to the pixel where the color lens sees the same spot. The library hands the finished set to the camera driver, a node (a running ROS 2 program) named
@@ -109,15 +109,26 @@ Four things matter to a program that reads them:
 - **The place of a point in the list does not tell its pixel,** because the driver leaves out points without a distance and moves the others up. Leave out the points at 0, 0, 0. The message says that every
   point is valid (`is_dense`), which is not so.
 - **The points are the largest message of the robot,** 8192000 bytes each. Subscribe to them only if you need them.
-- **The infrared picture is off after a normal start.** The launch file (the file that starts the driver with its settings) on the examined robot sets `ir_enable` to false. [Settings](#settings) says how to change that.
+- **The infrared picture is off after a normal start.** The launch file (the file that starts the driver with its settings) on the examined robot sets `ir_enable` to false. [Settings](#settings) says how to change that, and why
+  the picture is nearly blank if you change nothing else.
 
 A color picture and the distance picture that belongs to it carry the same time stamp, so match them by it. By these stamps the camera made 13.5 sets a second at rest and
 10.5 to 10.6 during walks, not the 15 that the launch file asks for. Single gaps lasted up to 1.0 s, so do not stop at the first late picture. Your program can receive fewer:
 the measured rate of each topic and code hints are on [sensor interfaces](../api/sensor-interfaces.md#depth-camera). The exact message formats are in the
 [reference section](#reference).
 
+The camera itself can do more. [Another program than the maker's](../overview/as-examined.md#readings-under-another-system) asked the camera's library for 15 pictures a second, without ROS, and got 14.7 for an hour, with none left out. Beside four programs that each
+kept a core busy it still got 14.2 to 14.6. That was with the robot still and the control board without power.
+So the camera and its USB link can give more than 13.5, and something else probably holds the rate back (inferred). What that is, is not known, because library version, kernel and programs
+all differed. Whether the camera can also give more than the 10.5 during walks was not tried.
+
+The pictures also cost the computer one of its four processor cores. The maker's driver used 94 percent of a core on average, the most of all the maker's programs. So plan
+a program of your own that computes much as if only three cores were there. The library alone is not that hungry: a small program on it used about 6 percent of a core. But it took only 10 sets a second, and it left out
+the lining up, the removal of specks and the points.
+
 How this is known: measured on 2026-12-28 and 2026-12-29; that 0 means no reading is inferred, as is the filling at the end of the point list. The units are the
-manufacturer's. The rate of the points and the range of their values have not been evaluated.
+manufacturer's. The driver's share of a core was measured on 2026-12-29, the rates without ROS on 2026-12-30 while the computer ran another system than the maker's. The rate of the points and the range of
+their values have not been evaluated.
 
 ## Mounting and axes
 
@@ -178,11 +189,15 @@ both shows about the same spot. With the other topic's values your points come o
 The values differ from camera to camera, so read them from the topic and never copy them from another robot. The pictures themselves are not corrected for distortion, the way in which a lens bends straight lines. Rounded values of the examined camera, to compare
 yours with, are on [camera calibrations](../rebuild/camera-calibrations.md).
 
+The lining up works well for near things. Up to 2.5 m away the edges of the color picture lay within 1 pixel of the outlines in the distance picture, in one case 3, and from 2.5 to 4 m they lay 3 to 4 pixels beside
+them. So if you find a thing by its outline in the color picture, take its distance from pixels some way inside that outline. An error of 13 rows would have shown, so these recordings confirm which lens values fit.
+
 Lining up also leaves the edges of the distance picture empty. In 3260 recorded pictures no distance stood outside the columns 6 to 615 and the rows 0 to 370
 ([why](../rebuild/depth-camera-library.md#from-message-to-picture)), so keep a thing that you want to measure away from the edge, above all the lower one.
 
 How this is known: the topics and the empty edges measured; `align_mode` from the
-[driver source](../overview/references.md#deptrum-aurora-930-ros2-driver-source), its usage document; the error of 13 rows inferred. How well edges of the two pictures meet has not been measured.
+[driver source](../overview/references.md#deptrum-aurora-930-ros2-driver-source), its usage document; the error of 13 rows worked out from the two sets of lens values.
+How well the edges meet was measured in ordinary scenes of two walks on 2026-12-28, not with a test object.
 
 ## What it can see
 
@@ -194,29 +209,73 @@ camera did. Look first at the pixels without a distance:
 |---|---|---|---|---|
 | Picture sizes that the camera offers | 320 x 200, 480 x 300, 640 x 400 | pixels | Listed by the driver when it was started on 2026-12-28; the sizes are numbered 0 to 2, and 2 is in use | measured |
 | Pictures per second | 13.5 at rest; 10.5 to 10.6 in recordings with walking | Hz | From the time stamps in the pictures: 134 color pictures in 10 seconds, and 1566 and 1693 in two walks, all on 2026-12-28 | measured |
+| Pictures per second through the camera's library, without the maker's programs | 14.7; 14.2 to 14.6 beside four busy programs | Hz | Color pictures of 640 x 400 on 2026-12-30, library 1.1.19, 15 a second asked for; 60 minutes undisturbed and twice 60 seconds under load | measured |
+| Processor time of the maker's camera driver | 94 | percent of one of the four cores | Average over the 18 h 52 min since the start of the computer, 2026-12-29: 17 h 44 min. All of the maker's programs running, infrared picture off, robot not moving | measured |
 | Field of view of the color picture | about 75 across, 51 up and down | degrees | Lens distortion not taken into account | inferred |
 | Field of view of the depth picture | about 74 across, 51 up and down | degrees | Lens distortion not taken into account | inferred |
 | Distance between the infrared and the color lens | about 10 | mm | From the calibration that the driver printed on 2026-12-28 | inferred |
-| Pixels without a distance | 65 and 67 on average (50 to 79 in single pictures) | percent | Two walks through a home on 2026-12-28, 327 pictures, pixels with the value 0 | measured |
-| Smallest and largest distance given | 489 and 4000 | mm | The same pictures; not a test of the limits. The unit is the one that the camera manufacturer's guide states | measured |
+| Pixels without a distance | 65 and 67 on average (49 to 81 in single pictures) | percent | Two walks through a home on 2026-12-28, all 3260 pictures, pixels with the value 0 | measured |
+| Pixels without a distance in a still view with near walls and floor | 29 to 35 | percent | Three single pictures on 2026-12-29 and 2026-12-30, library 1.1.19, infrared exposure as the camera has it; half of the distances below 0.87 to 0.95 m | measured |
+| Shift of the picture from one to the next while walking, upper arm up | 3.0 to 3.2 up and down, 1.6 to 1.8 sideways; 11 to 12 and 7 to 8 | pixels | Half of all shifts are smaller than the first figures, 95 of 100 smaller than the second. Color pictures of 640 x 400, about 0.095 s apart; maker's gait 2, stride 40, time 1.0, one walk out and back on 2026-12-28, camera level. Arm: joint2 0.922, joint3 -1.550, joint4 -0.955 rad | measured |
+| Shift of the picture from one to the next while walking, upper arm low | 1.2 to 1.3 up and down, 1.2 sideways; about 6 and 6 to 7 | pixels | Half of all shifts are smaller than the first figures, 95 of 100 smaller than the second. Color pictures of 640 x 400, about 0.095 s apart; maker's gait 2, stride 40, time 1.0, one walk out and back on 2026-12-28, camera level. Arm: joint2 1.424, joint3 -1.562, joint4 -1.466 rad | measured |
+| Smallest and largest distance given | 152 and 4000 | mm | The same pictures; not a test of the limits. The unit is the one that the camera manufacturer's guide states | measured |
+| Places with a distance, by how far away the lidar saw something | 45 to 63 at 1 to 3 m, 30 to 42 at 3 to 3.5 m, under 0.5 at 4.2 to 5 m | percent | Two walks through a home on 2026-12-28, at the level of the lidar, not while turning | measured |
+| Floor pixels without a distance | 7 to 8 at 0.8 to 1.0 m, 37 to 45 at 1.25 to 1.5 m, 88 and more beyond 1.5 m | percent | Two walks on one indoor floor on 2026-12-28, the camera level and about 0.35 m above it | measured |
+| Distance by the camera minus distance by the lidar, straight ahead | 3 to 11 at 1.2 to 2 m, 24 to 38 at 2 to 3 m, 89 to 103 at 3 to 4.1 m | mm | Medians of two walks on 2026-12-28, upright surfaces; the last figure rests on 38 and 36 readings | measured |
+| Spread of a distance from picture to picture | 2 at 0.7 to 1.0 m, 5 at 1.0 to 1.5 m, 15 to 16 at 2.0 to 2.5 m, 49 to 52 at 3 to 4 m | mm | Robot standing at the start of two walks on 2026-12-28; standard deviation, median of the pixels that always had a distance | measured |
+| Strip without distances beside a nearer thing | 7 on its right side, 16 to 17 on its left side | pixels | Median width along the rows of the picture, two walks on 2026-12-28 | measured |
+| Shift between the edges of the color picture and the outlines of the depth picture | 0 to 1 up to 2.5 m, once 3; 3 to 4 from 2.5 to 4 m | pixels | The larger of the shift sideways and the shift up or down; ordinary scenes of two walks on 2026-12-28, no test object | measured |
 
 - **Picture sizes that the camera offers:** Another source says: Hiwonder's page on the camera and its manual name 320 x 240 as the second size.
 - **Pictures per second:** Single gaps lasted up to 1.0 s. Color and depth pictures come in pairs with the same time stamp.
+- **Pictures per second through the camera's library, without the maker's programs:** Measured while the computer ran another system than the maker's, only the computer powered, robot not moving; one robot. In the two runs under load a second reader, which took color and depth unpacked, got 14.3 and 10.0 sets a second. The maker's driver was not tried with all other programs stopped.
+- **Processor time of the maker's camera driver:** For comparison, a small program on the library 1.1.19 used about 6 percent at 640 x 400 and 3 percent at 320 x 200. It did less: 10 sets a second, without lining up, removal of specks and points, and under another system than the maker's.
 - **Field of view of the color picture, Field of view of the depth picture:** Reasoning: Worked out from the focal length in the calibration that the camera reports and the size of the picture. Another source says: The table in the manufacturer's data sheet states 70 across and 48 up and down, each +-3 degrees; the drawing in section 4 of the same data sheet shows 74 and 51.
 - **Distance between the infrared and the color lens:** The maker's launch file nevertheless puts the frames of the two pictures at the same point. Reasoning: The driver prints the shift between the two lenses without a unit. Its source divides the same numbers by 1000 for a message that is in meters, so they are millimeters.
-- **Smallest and largest distance given:** Values above 3000, the end of the stated working distance, do occur; 4000 is where the driver is set to cut off.
+- **Pixels without a distance in a still view with near walls and floor:** Measured while the computer ran another system than the maker's, only the computer powered, robot not moving; one robot. The picture with 29 percent was not lined up with the color, so it lacks part of the empty edge that the other two have. Library and exposure differ from those of the walks.
+- **Smallest and largest distance given:** Values below 489 came only as 129 pixels in 6 pictures of one walk; the smallest in the other walk was 502. Values above 3000, the end of the stated working distance, do occur; 4000 is where the driver is set to cut off.
+- **Places with a distance, by how far away the lidar saw something:** In one walk the distances thinned out from 3 m on, in the other they ended at the driver's limit of 4 m.
+- **Floor pixels without a distance:** At 1.5 to 2 m the camera saw the floor at 11 to 12 degrees.
+- **Distance by the camera minus distance by the lidar, straight ahead:** In all directions and nearer than 2 m the median difference was at most 2.3 percent, and there the camera read up to 18 mm too short. The lidar's own error was not checked, and no tape was used.
+- **Strip without distances beside a nearer thing:** Its cause is not settled.
+- **Shift between the edges of the color picture and the outlines of the depth picture:** The last pixel with a distance on a nearer thing lay 1 pixel before the color edge on its right side and 2 to 3 on its left side (median).
 - _This list is not complete yet; a missing row does not mean the robot lacks it._
 <!-- END GENERATED -->
 
-About two of three pixels had no distance. A program that looks at one single pixel will therefore often find nothing there, so let it look at the pixels around it too.
-Where distances go missing, for example on glass, on dark things or in sunlight, has not been examined. The view itself is about 75 degrees across and 51 up and down, for color and distance nearly alike (inferred).
+On the walks about two of three pixels had no distance. With the robot standing still before near walls and floor it was only about one of three. So the share probably depends most on what stands in front of the camera (inferred). A program that looks at one single pixel will therefore often find nothing there, so let it look at the pixels around it too.
+The view itself is about 75 degrees across and 51 up and down, for color and distance nearly alike (inferred).
 What lies outside it you reach by moving the arm.
+
+### Where distances are missing
+
+The recordings of the two walks show four kinds of places that stay empty:
+
+- **Things beyond about 4 m.** Where the lidar saw something 4.2 to 5 m away, the camera gave practically nothing. In one walk the distances thinned out from 3 m on. In the other they ended at 4.000 m,
+  where the driver is set to cut, so a higher limit may gain you little (inferred).
+- **Floor farther than about 1.5 m.** With the camera level and about 0.35 m above the floor, at least 88 percent of these pixels had no distance. At 0.8 to 1.0 m it was only 7 to 8 percent. So an empty
+  patch of floor ahead does not mean that there is a hole.
+- **Dark wood, glass, sunlit glossy tiles, thin frames and legs.** Of the places where the lidar saw something 1 to 3 m away, only about half had a distance. **So never take an empty place for a free way,** and ask the
+  lidar too.
+- **A strip along outlines.** Beside a nearer thing the pixels are empty, about 7 wide on its right side and 16 to 17 on its left. What makes the strip is not settled.
+
+How this is known: measured in all 3260 pictures of two walks on 2026-12-28, in one home by daylight and with the maker's settings; the materials were named by looking at the pictures. No single surface was tested.
+
+### How far you can trust a distance
 
 The distances that do arrive are not all equally good. The manufacturer states a working distance of 150 to 3000 mm, and Hiwonder one of 300 to 3000 mm. But as shipped, the driver passes on distances up to
 4000 mm. So treat everything beyond 3000 mm as a hint, not as a measurement. At 1 m the manufacturer states an accuracy of 8 mm and a precision of 7 mm; at 0.5 m the precision is 3 mm. Nobody has checked
-these figures on the robot. All stated figures are in the [reference section](#reference).
+these figures with a tape measure. All stated figures are in the [reference section](#reference).
 
-How this is known: the table marks each row; the stated figures from the [Aurora 930 specification](../overview/references.md#deptrum-aurora-930-data-sheet) section 3 and the maker's
+A comparison with the robot's lidar fits that advice. On upright surfaces nearer than 2 m the two differed by at most 2.3 percent (median). Farther away the camera reads too long: straight ahead by 24 to 38 mm at 2 to
+3 m, and by 89 to 103 mm at 3 to 4.1 m, where there were few readings. The lidar's own error is in these numbers too. A single distance also jumps from picture to picture, while nothing moves: by about 2 mm
+at 0.7 to 1 m, 5 mm at 1 to 1.5 m, 15 mm at 2 to 2.5 m and 50 mm at 3 to 4 m. So let a program that reacts to a change ask for more change the farther away the thing is.
+
+**While the robot walks, the whole picture jumps.** The body nods and rolls in every step ([specifications](specifications.md#how-the-body-moves-while-it-walks)), and the arm carries the camera. With the upper arm up, half of all pictures
+were shifted by more than 3 pixels up or down against the one before, and one in twenty by more than 11. With the upper arm tipped low over the body, and the camera again level, it was about half as much or less up and
+down; sideways the gain was small. So a program that compares two pictures must take the shift of the whole picture out first, or the robot must stand. Keep the arm low while it walks if the
+pictures matter. This is one comparison of two walks, so take the direction from it and not the factor.
+
+How this is known: the table marks each row; the comparison and the spread from the two walks; the shift was measured in the recorded pictures of 2026-12-28 ([picture-shift.csv](../evidence/2026-12-28-walking-body-and-camera/picture-shift.csv)), and that the arm is the cause is inferred; the stated figures from the [Aurora 930 specification](../overview/references.md#deptrum-aurora-930-data-sheet) section 3 and the maker's
 [page on the camera](../overview/references.md#maker-aurora-930-introduction) section 1.3.
 
 ## Settings
@@ -246,6 +305,14 @@ Of the others, these are worth knowing. Look up in the first column what you wan
 | Nearest and farthest depth | `minimum_filter_depth_value`, `maximum_filter_depth_value` | 150, 4000 | in mm; the camera is specified only up to 3000 mm |
 | Strength of the dot projector | `laser_power` | 1 | 1 automatic, 2 indoors, 3 outdoors |
 
+**When you switch on the infrared picture, change the exposure too.** With the maker's 1.0 ms and gain 10 the picture was nearly blank on the examined robot, and the room could not be seen. Of the pixels that were not 0, 98 percent lay between 40 and 54
+of 255. Color and distances of the same moments were normal. Read through its library, in a program that set no exposure, the same camera gave a picture whose pixels spread from 37 to 136, though of another view at another
+time. So the fixed short exposure is the likely cause (inferred). Try `exposure_enable` false first (not tried on the robot). Look at the distances again afterwards, because they are made from the same lens.
+
+**In the one clear infrared picture there were no dots to see.** That picture, read through the library, was even and brightest on the floor just ahead, without any pattern. Yet 71 percent of the pixels in the depth picture of
+the same run had a distance. In the nearly blank pictures of the maker's driver a [faint grain](../evidence/2026-12-28-camera-pictures/README.md) is there, about as strong as the picture's own noise, which may be the dots (inferred). So an infrared picture without dots does not mean that the projector is broken, and you cannot work out distances of your own from it. Perhaps the camera lights this picture with its
+[infrared lamp](../rebuild/lidar-and-camera-integration.md#where-the-lenses-are) and takes the dots in a second exposure that it keeps to itself (inferred).
+
 A smaller picture or a lower rate has a price: at any other size or rate than the shipped one, the library [no longer removes specks](../rebuild/depth-camera-library.md#from-message-to-picture) from the
 distance picture (inferred).
 
@@ -257,7 +324,8 @@ renamed is on [lidar and depth camera integration](../rebuild/lidar-and-camera-i
 [Hiwonder's guide to the camera driver](../overview/references.md#maker-aurora-930-ros-guide). Where it comes from is on [software stack](../software/software-stack.md).
 
 How this is known: the shipped values from Hiwonder's code and the running robot; what each parameter does inferred from the
-[driver's public source](../overview/references.md#deptrum-aurora-930-ros2-driver-source), whose files are the same as the robot's; the picture sizes measured. The price of another size or rate was
+[driver's public source](../overview/references.md#deptrum-aurora-930-ros2-driver-source), whose files are the same as the robot's; the picture sizes measured. The brightness of the infrared picture was
+measured on 2026-12-28 and, through the library, on 2026-12-29. That it shows no dots was [seen in one picture](../evidence/2026-12-29-camera-public-library/README.md), while the computer ran another system than the maker's. The price of another size or rate was
 read in the machine code of the library, in a version slightly older than the robot's.
 
 ## Connector and cable
@@ -266,6 +334,10 @@ When no picture comes at all, look at the cable before you look at the settings,
 
 To see whether the computer finds the camera, run `lsusb -d 3251:1930` on the computer. One line means that supply and data arrive. No line means that the computer does not see the camera, so check
 the cable and both of its ends.
+
+A line now does not prove a good contact. The examined camera left USB 23 times on one day and came back by itself each time, mostly at times when somebody was handling the robot, and ten times within 8 seconds while it was picked up ([what to do](#known-limits)). So if pictures
+have short gaps, move the cable gently near each plug while `dmesg -w` runs on the computer. Every `USB disconnect` of the camera's line is one loss. Whether the plug or the cable is at fault on the examined robot is not
+known, because nobody has looked.
 
 You need the contacts of the camera's socket only if you make or repair that cable. VBUS is the 5 V of a USB cable, and D+ and D- are its two data lines. Seen from the front of the camera with the socket on the lower edge, pin 1 is at the left end:
 
@@ -289,12 +361,14 @@ The family of the plug is not known, and the pitch of 1.25 mm (inferred) comes f
 bracket, are on [lidar and depth camera integration](../rebuild/lidar-and-camera-integration.md#wire-the-camera).
 
 How this is known: the contacts and the supply from the [Aurora 930 specification](../overview/references.md#deptrum-aurora-930-data-sheet) sections 3 and 5; the cable from Hiwonder's manual; the USB address
-measured. The 1 A is NVIDIA's statement about its own board, not measured on the robot's.
+measured. The 1 A is NVIDIA's statement about its own board, not measured on the robot's. The losses were [read in the kernel's messages](../evidence/2026-12-31-camera-lost-on-usb/README.md) of 2026-12-31, on battery, while
+the computer ran another system than the maker's.
 
 ## Known limits
 
-With cable and settings in order, three known problems remain. The worst is the first: the pictures stop, while the small messages beside them go on. No message says that something is wrong, so let your
-program note the time of the last picture. The other two put points in the wrong place, also without any warning.
+Five problems are known. The worst is the first: the pictures stop, while the small messages beside them go on. No message says that something is wrong, so let your
+program note the time of the last picture. The second makes a gap of about 2 seconds, which ends by itself. It was seen on the examined robot only, mostly while somebody handled it, and may be a fault of that one. The third concerns
+you only if a second computer reads the pictures. The other two put points in the wrong place, also without any warning.
 
 <!-- BEGIN GENERATED problems page=hardware/depth-camera.md -->
 ### Camera pictures stop arriving after some minutes
@@ -305,6 +379,24 @@ program note the time of the last picture. The other two put points in the wrong
 - **What to do:** Start the camera program again with a Fast DDS settings file that asks for a 64 MB block (software/operations.md, section "Restart the camera program with larger shared memory").
 - **Known by:** measured
 - **Evidence:** pending: recordings and notes of 2026-12-28
+
+### The camera drops off USB and comes back
+
+- **Affects:** all pictures of the depth camera
+- **What you see:** No picture comes for about 2 seconds. The maker's driver prints `DeviceConnectedCallback type:2` and once `Get frames error,139280`, and then goes on.
+- **Why:** Not known. It happened under the maker's system and under another one with another kernel, so the maker's system alone is not the cause. Most losses fell into times when somebody was handling the robot, three while the arm moved or the robot turned on the spot. So a loose plug or a strained cable at the camera is suspected (inferred); nobody has looked. The camera itself probably kept running, because the counter of its starts read the same before and after the two losses under the maker's system (inferred).
+- **What to do:** Look at both plugs of the camera's cable, with the robot switched off, and see that the arm does not pull at it. With the maker's driver there is nothing to restart: pictures came again 2.0 and 2.3 seconds after the two losses seen. Let your program bear such a gap. A program of your own on the camera's library must ask for this recovery, or close the camera and open it again (rebuild/lidar-and-camera-camera-driver.md, section "When the camera drops off USB").
+- **Known by:** measured
+- **Evidence:** [evidence/2026-12-28-camera-lost-on-usb/driver-output.txt](../evidence/2026-12-28-camera-lost-on-usb/driver-output.txt); [evidence/2026-12-28-camera-start/driver-output.txt](../evidence/2026-12-28-camera-start/driver-output.txt); [evidence/2026-12-31-camera-lost-on-usb/kernel-all-losses.txt](../evidence/2026-12-31-camera-lost-on-usb/kernel-all-losses.txt); [evidence/2026-12-31-camera-lost-on-usb/robot-at-the-losses.csv](../evidence/2026-12-31-camera-lost-on-usb/robot-at-the-losses.csv)
+
+### One slow reader can slow every camera stream
+
+- **Affects:** all topics of the depth camera
+- **What you see:** While a second computer received the camera pictures over USB, every camera topic fell to 1.2 messages a second, the small lens values and the points included. A student team saw this on its own ROSpider, with a faster computer, for 30 seconds. It was not tried on the examined robot.
+- **Why:** The driver publishes all streams one after another from one thread, reliably and with a queue of 1, and ROS 2's messaging library by default sends inside the thread that publishes. So while it is busy with one slow reader, everybody waits. (inferred)
+- **What to do:** Do not subscribe to the full pictures or the points from a second computer. Shrink or compress them in a program on the robot, and send that. If all camera topics are slow at once, end the readers one by one and watch the rate with `ros2 topic hz`.
+- **Known by:** inferred
+- **Evidence:** [rospider-2nd-robot-measurements](../overview/references.md#rospider-2nd-robot-measurements) section 13; [deptrum-aurora-930-ros2-driver-source](../overview/references.md#deptrum-aurora-930-ros2-driver-source) src/ros2_device.cc function FramePublisherThread
 
 ### The color camera frame is published with two different places
 
@@ -319,10 +411,10 @@ program note the time of the last picture. The other two put points in the wrong
 
 - **Affects:** `/depth_cam/depth/camera_info`
 - **What you see:** Points worked out from the depth picture with the values of `/depth_cam/depth/camera_info` are off by about 13 rows, about 1.8 degrees up or down on the examined camera.
-- **Why:** The camera lines the depth picture up with the color picture (`align_mode`), but the driver goes on publishing the infrared lens's values beside it. The first points of three stored messages of `/depth_cam/points2` fall on whole pixels only with the color lens's values.
+- **Why:** The camera lines the depth picture up with the color picture (`align_mode`), but the driver goes on publishing the infrared lens's values beside it. The first points of three stored messages of `/depth_cam/points2` fall on whole pixels only with the color lens's values, and in the recordings of two walks the edges of both pictures lie on each other, not 13 rows apart.
 - **What to do:** Use the values of `/depth_cam/rgb/camera_info` for the depth picture too, without lens distortion.
-- **Known by:** inferred
-- **Evidence:** [evidence/2026-12-29-computer-and-container/ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json) topics /depth_cam/points2, /depth_cam/rgb/camera_info and /depth_cam/depth/camera_info; pending: reading of 2026-12-28, topics.json and topics-first.json, topic /depth_cam/points2; [deptrum-aurora-930-ros2-driver-source](../overview/references.md#deptrum-aurora-930-ros2-driver-source) src/ros2_device.cc function FramePublisherThread
+- **Known by:** measured
+- **Evidence:** [evidence/2026-12-28-camera-pictures/color-against-depth.csv](../evidence/2026-12-28-camera-pictures/color-against-depth.csv); [evidence/2026-12-29-computer-and-container/ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json) topics /depth_cam/points2, /depth_cam/rgb/camera_info and /depth_cam/depth/camera_info; pending: reading of 2026-12-28, topics.json and topics-first.json, topic /depth_cam/points2; [deptrum-aurora-930-ros2-driver-source](../overview/references.md#deptrum-aurora-930-ros2-driver-source) src/ros2_device.cc function FramePublisherThread
 <!-- END GENERATED -->
 
 ## Reference
@@ -334,13 +426,13 @@ stream, with its rate by the time stamps. All of it was measured, unless a cell 
 | Stream | Read through | Format | Rate at the sensor (Hz) | Range as delivered |
 |---|---|---|---|---|
 | Color picture | `/depth_cam/rgb/image_raw` | sensor_msgs/msg/Image, bgr8: 8 bits each of blue, green and red, 768000 bytes | 13.5 (measured) | 0 to 255 |
-| Distance picture | `/depth_cam/depth/image_raw` | sensor_msgs/msg/Image, mono16: 16-bit whole numbers, low byte first, 512000 bytes | 13.5 (measured) | 489 to 4000 seen in walks 2 and 3 |
+| Distance picture | `/depth_cam/depth/image_raw` | sensor_msgs/msg/Image, mono16: 16-bit whole numbers, low byte first, 512000 bytes | 13.5 (measured) | 152 to 4000 seen in walks 2 and 3, below 489 only a few specks |
 | Infrared picture | `/depth_cam/ir/image` | sensor_msgs/msg/Image, mono8: 8 bits of brightness, 256000 bytes | 13.5 (measured) | 0 to 255 |
 | Colored points in space | `/depth_cam/points2` | sensor_msgs/msg/PointCloud2, 32 bytes a point: x, y, z and the color as 32-bit floating point at bytes 0, 4, 8 and 16; the color's four bytes are blue, green, red and 0 | unknown (read it from the robot while it is switched on) | unknown (read it from the robot while it is switched on) |
 
-- **Color picture:** A color picture and the depth picture that belongs to it carry the same time stamp. By their time stamps the pictures came 13.5 times a second in ten seconds at rest and 10.5 to 10.6 times a second during the walks of 2026-12-28; the 15 that the launch file asks for was not reached.
-- **Distance picture:** The camera lines this picture up with the color picture before it sends it (align_mode is on), so pixel for pixel it belongs to the color lens, not to the infrared lens whose values are on /depth_cam/depth/camera_info. To turn a pixel into a point use the values of /depth_cam/rgb/camera_info; the camera's own points are made that way. How well edges of the two pictures meet has not been measured.
-- **Infrared picture:** Not there after a normal start: the launch file on the examined robot switches this stream off. It was switched on for the reading of 2026-12-28. Another source says: The public version of the launch file (src/peripherals/launch/include/aurora930.launch.py) switches the infrared stream on.
+- **Color picture:** A color picture and the depth picture that belongs to it carry the same time stamp. By their time stamps the pictures came 13.5 times a second in ten seconds at rest and 10.5 to 10.6 times a second during the walks of 2026-12-28; the 15 that the launch file asks for was not reached. The camera itself comes close to it. Read through its library, without the maker's programs, it gave 14.7.
+- **Distance picture:** The camera lines this picture up with the color picture before it sends it (align_mode is on), so pixel for pixel it belongs to the color lens, not to the infrared lens whose values are on /depth_cam/depth/camera_info. To turn a pixel into a point use the values of /depth_cam/rgb/camera_info; the camera's own points are made that way. Edges of the two pictures meet within about 1 pixel up to 2.5 m and within 3 to 4 farther away.
+- **Infrared picture:** Not there after a normal start: the launch file on the examined robot switches this stream off. It was switched on for the reading of 2026-12-28. With the maker's exposure it was then nearly blank: 98 percent of the pixels that were not 0 lay between 40 and 54. Another source says: The public version of the launch file (src/peripherals/launch/include/aurora930.launch.py) switches the infrared stream on.
 - **Colored points in space:** By far the largest message of the robot. Points without a distance are left out and the others moved up, so the place of a point in the list does not tell its pixel. The points are measured from the color lens although the message names the frame depth_camera_link. The message says that every point is valid (is_dense), which is not so; leave out the points at 0, 0, 0.
 - _This list is not complete yet; a missing row does not mean the robot lacks it._
 <!-- END GENERATED -->
@@ -504,11 +596,22 @@ Look here if one of the figures under "What it can see" does not fit your robot.
 |---|---|
 | Picture sizes that the camera offers | pending: reading of 2026-12-28, camera-restarted.log, the list "device supported frame_mode" |
 | Pictures per second | pending: reading of 2026-12-28, probe-pictures-2, time stamps of the pictures; pending: reading of 2026-12-28, recorded pictures of walks 2 and 3, their time stamps |
+| Pictures per second through the camera's library, without the maker's programs | [evidence/2026-12-30-camera-rates/one-hour.txt](../evidence/2026-12-30-camera-rates/one-hour.txt); [evidence/2026-12-30-camera-rates/undisturbed.txt](../evidence/2026-12-30-camera-rates/undisturbed.txt); [evidence/2026-12-30-camera-rates/four-busy-programs-first.txt](../evidence/2026-12-30-camera-rates/four-busy-programs-first.txt); [evidence/2026-12-30-camera-rates/four-busy-programs-second.txt](../evidence/2026-12-30-camera-rates/four-busy-programs-second.txt) |
+| Processor time of the maker's camera driver | [evidence/2026-12-29-camera-driver-load/processes.txt](../evidence/2026-12-29-camera-driver-load/processes.txt); [evidence/2026-12-29-camera-public-library/640x400.txt](../evidence/2026-12-29-camera-public-library/640x400.txt); [evidence/2026-12-29-camera-public-library/320x200.txt](../evidence/2026-12-29-camera-public-library/320x200.txt) |
 | Field of view of the color picture | [evidence/2026-12-29-computer-and-container/ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json) topic /depth_cam/rgb/camera_info |
 | Field of view of the depth picture | [evidence/2026-12-29-computer-and-container/ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json) topic /depth_cam/depth/camera_info |
 | Distance between the infrared and the color lens | pending: reading of 2026-12-28, camera-restarted.log, "Ir to Rgb Extrinsic"; [deptrum-aurora-930-ros2-driver-source](../overview/references.md#deptrum-aurora-930-ros2-driver-source) src/camera_parameters.cc function PublishDepthToRgbTf |
-| Pixels without a distance | pending: reading of 2026-12-28, recorded pictures of walks 2 and 3, depth values, every tenth picture |
-| Smallest and largest distance given | pending: reading of 2026-12-28, recorded pictures of walks 2 and 3, depth values, every tenth picture; [deptrum-aurora-900-sdk-guide](../overview/references.md#deptrum-aurora-900-sdk-guide) section 4.3 |
+| Pixels without a distance | [evidence/2026-12-28-camera-pictures/summary.csv](../evidence/2026-12-28-camera-pictures/summary.csv) |
+| Pixels without a distance in a still view with near walls and floor | [evidence/2026-12-29-camera-public-library/pixels-without-a-distance.csv](../evidence/2026-12-29-camera-public-library/pixels-without-a-distance.csv); [evidence/2026-12-30-camera-library/still-view.txt](../evidence/2026-12-30-camera-library/still-view.txt) |
+| Shift of the picture from one to the next while walking, upper arm up | [evidence/2026-12-28-walking-body-and-camera/picture-shift.csv](../evidence/2026-12-28-walking-body-and-camera/picture-shift.csv) |
+| Shift of the picture from one to the next while walking, upper arm low | [evidence/2026-12-28-walking-body-and-camera/picture-shift.csv](../evidence/2026-12-28-walking-body-and-camera/picture-shift.csv) |
+| Smallest and largest distance given | [evidence/2026-12-28-camera-pictures/summary.csv](../evidence/2026-12-28-camera-pictures/summary.csv); [deptrum-aurora-900-sdk-guide](../overview/references.md#deptrum-aurora-900-sdk-guide) section 4.3 |
+| Places with a distance, by how far away the lidar saw something | [evidence/2026-12-28-camera-pictures/share-by-lidar-distance.csv](../evidence/2026-12-28-camera-pictures/share-by-lidar-distance.csv) |
+| Floor pixels without a distance | [evidence/2026-12-28-camera-pictures/floor.csv](../evidence/2026-12-28-camera-pictures/floor.csv) |
+| Distance by the camera minus distance by the lidar, straight ahead | [evidence/2026-12-28-camera-pictures/difference-from-lidar.csv](../evidence/2026-12-28-camera-pictures/difference-from-lidar.csv) |
+| Spread of a distance from picture to picture | [evidence/2026-12-28-camera-pictures/spread-while-standing.csv](../evidence/2026-12-28-camera-pictures/spread-while-standing.csv) |
+| Strip without distances beside a nearer thing | [evidence/2026-12-28-camera-pictures/strip-at-outlines.csv](../evidence/2026-12-28-camera-pictures/strip-at-outlines.csv) |
+| Shift between the edges of the color picture and the outlines of the depth picture | [evidence/2026-12-28-camera-pictures/color-against-depth.csv](../evidence/2026-12-28-camera-pictures/color-against-depth.csv); [evidence/2026-12-28-camera-pictures/strip-at-outlines.csv](../evidence/2026-12-28-camera-pictures/strip-at-outlines.csv) |
 <!-- END GENERATED -->
 
 </details>
@@ -654,18 +757,19 @@ You can use the camera without these answers. What is missing matters if you wan
 - TODO(robot-on): **Picture streams:** measure the time between a color picture and the depth picture that belongs to it.
 - TODO(robot-on): **Lens calibration:** check the calibration with a printed pattern of known size.
 - TODO(robot-on): **What it can see:** measure the field of view of each stream with an object of known size at a known distance.
-- TODO(robot-on): **What it can see:** measure accuracy and spread of depth at several distances against a tape measure.
+- TODO(robot-on): **What it can see:** measure the accuracy of depth at several distances against a tape measure. So far it was compared only with the lidar.
 - TODO(robot-on): **What it can see:** measure the shortest and longest distance at which depth is given, on light, dark and shiny surfaces.
 - TODO(robot-on): **What it can see:** measure the delay from an event to the picture that shows it.
-- TODO(robot-on): **What it can see:** measure the share of one processor core that the driver uses with each stream on.
+- TODO(robot-on): **What it can see:** measure how the [94 percent](../software/operations.md#what-the-programs-use-of-the-computer) of a processor core that the driver uses with the streams as shipped divide among the streams: switch one off at a time.
 - TODO(robot-on): **At a glance:** describe any light on the camera and what it means, and when any infrared light source is on.
-- TODO(robot-on): **Known limits:** describe where depth is missing or wrong: sunlight, glass, dark or shiny surfaces, edges of objects.
-- TODO(saved-files): **Known limits:** describe how walking shakes the picture, with the recording that shows it.
+- TODO(robot-on): **What it can see:** put single surfaces at a known distance, in and out of the sun: glass, dark wood, glossy tiles. The recordings show that such places can be empty, not how often.
+- TODO(robot-on): **Settings:** switch on the infrared picture with `exposure_enable` false, and note how bright it is, whether it shows dots, and whether more or fewer pixels have a distance.
+- TODO(robot-on): **Known limits:** find out why the camera drops off USB: look at both plugs, then move the cable, the plugs and the arm one at a time while the kernel's messages run.
 - TODO(ask-maker): ask whether the model that the product page names differs from the model name that the camera reports.
 - TODO(not-findable): name the chips inside the sealed housing; opening it would likely spoil the camera.
-- TODO(robot-on): **Picture streams:** hold an object with sharp edges in front of the camera and compare a color picture with the depth picture that belongs to it. This shows how well the two line up.
+- TODO(robot-on): **Picture streams:** hold an object with sharp edges in front of the camera and compare a color picture with the depth picture that belongs to it. This checks the 1 to 4 pixels found in ordinary scenes.
 - TODO(robot-on): **Frames of the camera:** start `ros2 run tf2_ros tf2_echo depth_camera_link rgb_camera_link` several times with the camera running, before and after the camera program, and note whether it shows about 10 mm or 0.
-- TODO(robot-on): **What it can see:** find out with all other programs stopped whether the camera reaches the 15 pictures a second it is set to.
+- TODO(robot-on): **What it can see:** stop all programs but the camera's driver and count the pictures. The camera reaches 14.7 a second without the maker's programs, so this shows whether the driver or the other programs hold it back.
 
 </details>
 
@@ -673,7 +777,7 @@ You can use the camera without these answers. What is missing matters if you wan
 
 <!-- BEGIN GENERATED references -->
 <details>
-<summary>12 documents cited on this page</summary>
+<summary>14 documents cited on this page</summary>
 
 - [Hiwonder's code](https://github.com/Hiwonder/ROSpider) ([details](../overview/references.md#maker-code))
   - src/peripherals/launch/include/aurora930.launch.py static_transform_publisher
@@ -747,9 +851,11 @@ You can use the camera without these answers. What is missing matters if you wan
   </details>
 
 - [Fast DDS shared memory](https://fast-dds.docs.eprosima.com/en/v2.6.8/fastdds/transport/shared_memory/shared_memory.html) ([details](../overview/references.md#eprosima-fast-dds-shared-memory-documentation)): section "Shared Memory Transport", default of segment_size
+- [rmw_fastrtps](https://github.com/ros2/rmw_fastrtps/tree/humble) ([details](../overview/references.md#ros2-rmw-fastrtps-source)): section "Change publication mode"
 - [tf2](https://github.com/ros2/geometry2/tree/0.25.6) ([details](../overview/references.md#ros2-geometry2-source))
   - tf2/src/static_cache.cpp, insertData
   - file tf2_ros/src/static_transform_broadcaster_node.cpp at tag 0.25.6
+- [Student project: measurements](https://github.com/rospider/rospider-2nd/blob/main/docs/experiments/2026-11-17-robot-readonly-measurement.md) ([details](../overview/references.md#rospider-2nd-robot-measurements)): section 13
 - [Community copy of the camera driver](https://github.com/SaiOogcn/dev_ws_DanZhao) ([details](../overview/references.md#saioogcn-aurora-930-driver-copy))
 
 </details>

@@ -1,0 +1,70 @@
+Temperature and position of servo 19, which turns the arm; output of four test programs, 2026-12-30.
+The examined robot on its battery (11.3 to 12.3 V), its body on a box; the maker's system and programs not running. "yaw" is servo 19.
+# Cleaned as CONTRIBUTING.md says.
+
+20:27 UTC. The servo had held for some minutes and was let go; every 10 seconds after that
+[...]
+yaw C 44 mV 11462
+yaw C 41 mV 11449
+yaw C 39 mV 11435
+yaw C 37 mV 11464
+[...]
+
+20:45 to 20:47 UTC. Time, temperature, position and target in radians, and whether the servo held. The robot stood and stepped with its feet in the air, then lay down
+[...]
+yaw: time temp measured commanded
+20:45:25 39.0 -0.0126 0.0 False
+20:45:30 38.0 -0.0126 0.0 True
+20:45:35 40.0 -0.0126 0.0 True
+20:45:40 43.0 -0.0126 0.0 True
+20:45:45 45.0 -0.0126 0.0 True
+20:45:50 47.0 -0.0084 0.0 True
+20:45:55 48.0 -0.0084 0.0 True
+20:46:00 50.0 -0.0126 0.0 True
+20:46:05 51.0 -0.0084 0.0 True
+20:46:10 52.0 -0.0126 0.0 True
+20:46:15 53.0 -0.0126 0.0 True
+20:46:20 53.0 -0.0084 0.0 True
+20:46:25 53.0 -0.0126 0.0 False
+20:46:30 50.0 -0.0126 0.0 False
+20:46:35 48.0 -0.0126 0.0 False
+20:46:40 46.0 -0.0084 0.0 False
+20:46:45 44.0 -0.0126 0.0 False
+20:46:50 43.0 -0.0126 0.0 False
+20:46:55 42.0 -0.0084 0.0 False
+20:47:00 41.0 -0.0126 0.0 False
+[...]
+
+20:47 to 20:50 UTC. First with no force; then told to hold at, 3 counts beside and again at its place, each for 35 s. In the brackets: degrees C, position in counts, millivolts
+[...]
+limp (38, 497, 11298)
+target 498 (0 beside 498): [(37, 497, 11311), (37, 497, 11311), (37, 498, 11315), (36, 497, 11284), (36, 498, 11287)]
+target 501 (3 beside 498): [(37, 500, 11315), (36, 500, 11315), (36, 500, 11322), (35, 500, 11320), (35, 500, 11309)]
+target 500 (0 beside 500): [(35, 500, 11322), (35, 500, 11315), (35, 500, 11315), (34, 500, 11322), (34, 500, 11320)]
+[...]
+
+23:53 UTC. 26 s with the target at its place, then 26 s with the target 3 counts beside it. off: how far it stands from its target
+[...]
+on target       2.4 s   off +1 counts   27 C
+on target       4.8 s   off +1 counts   27 C
+on target       7.2 s   off +1 counts   27 C
+on target       9.6 s   off +0 counts   28 C
+on target      12.0 s   off +1 counts   28 C
+on target      14.4 s   off +1 counts   28 C
+on target      16.8 s   off +1 counts   28 C
+on target      19.2 s   off +0 counts   28 C
+on target      21.6 s   off +1 counts   28 C
+on target      24.0 s   off +1 counts   28 C
+on target      26.4 s   off +1 counts   29 C
+3 counts off    2.4 s   off +1 counts   29 C
+3 counts off    4.8 s   off +1 counts   30 C
+3 counts off    7.2 s   off +1 counts   31 C
+3 counts off    9.6 s   off +2 counts   31 C
+3 counts off   12.0 s   off +1 counts   32 C
+3 counts off   14.4 s   off +1 counts   33 C
+3 counts off   16.8 s   off +1 counts   33 C
+3 counts off   19.2 s   off +1 counts   34 C
+3 counts off   21.6 s   off +1 counts   34 C
+3 counts off   24.0 s   off +1 counts   34 C
+3 counts off   26.4 s   off +1 counts   35 C
+[...]

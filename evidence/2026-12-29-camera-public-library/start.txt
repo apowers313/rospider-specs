@@ -1,0 +1,10 @@
+# What the library 1.1.19 wrote from the start of the small program to the first picture, in the run of 320x200.txt, 2026-12-29.
+# The output was cut to 160 characters a line, so the line with the counters ends early.
+# State of the robot: the computer alone on its own supply and run by another system than the maker's.
+# Cleaned as CONTRIBUTING.md says.
+[...]
+2026-12-29 20:04:36.800 (   0.006s) [        84766020]   custom_usb_device.cc:101   INFO| bulk in endpoint addr:129
+[...]
+2026-12-29 20:04:36.807 (   0.012s) [        84766020]deptrum_camera_aurora93:53    INFO| doe_broken:0 ito_support:1 crash_count:0 wdt_count:1 hard_reset_count:
+2026-12-29 20:04:37.143 (   0.348s) [        84766020]      aurora900_impl.cc:578   INFO| stream_mask_:0, rgb_stream_count_:1
+2026-12-29 20:04:37.618 (   0.824s) [        737E78A0]deptrum_camera_aurora93:407    ERR| recv first frame time is 1798574677618

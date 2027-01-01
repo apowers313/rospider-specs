@@ -161,6 +161,9 @@ example, runs RViz, a viewer for maps and sensor data, on a second computer for 
 
 A lost connection ends your messages, not what they started. So do not walk the robot by velocity from here. [Walk a counted number of steps](walking.md#walk-a-few-steps) instead, because that ends by itself.
 
+Do not subscribe to the full camera pictures or the camera's points from here either. On another ROSpider [every camera topic fell to 1.2 messages a second](../overview/known-problems.md#one-slow-reader-can-slow-every-camera-stream) while a second computer
+did so, and the robot's own programs may then wait too. Make the pictures smaller on the robot first.
+
 <!-- BEGIN GENERATED hazards id=velocity-command-never-ends form=short -->
 - HAZARD: A velocity command (`/controller/cmd_vel`) makes the robot walk until it is told to stop; a velocity of zero does not stop it. ([full text](walking.md#walk-at-a-velocity))
 <!-- END GENERATED -->
@@ -177,7 +180,7 @@ A lost connection ends your messages, not what they started. So do not walk the 
 To undo it, close that shell; nothing on the robot was changed. A program without ROS 2 uses the
 [bridge for web clients](network-services.md#bridge-for-web-clients) instead.
 
-How this is known: the domain number, and that the message packages are the same in both places, are measured; the number 12 is from the maker's published file.
+How this is known: the domain number, and that the message packages are the same in both places, are measured; the number 12 is from the maker's published file; the slow camera topics were measured by a student team on its own robot.
 
 ## Delivery settings
 

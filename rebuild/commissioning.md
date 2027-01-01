@@ -161,7 +161,7 @@ Switch the bench supply on at 11.1 V. Open the port at 1000000 baud, with the li
 | look at a display in `P02` | two lines of dashes and dots, a third with `BAT:` and millivolts |
 | plug in one servo, as [stage 4](#4-give-each-servo-its-number-and-its-limits) tells | it does not move until you command it |
 
-If no motion packets come while the board has only USB power, repeat the test on the bench supply. The examined robot's sensor was silent on USB power too, and the cause is [not known](../hardware/imu.md#known-limits).
+If no motion packets come while the board has only USB power, or no packets at all, repeat the test on the bench supply. The examined robot's sensor was silent on USB power too, and later [its whole board](../hardware/power.md#with-the-power-switch-off-the-control-board-can-send-nothing-at-all); on its battery both worked. The cause is not known.
 
 How this is known: packets, rate and axes from the examined robot's readings and the maker's documents; the display and the silence on the servo
 bus from the maker's published firmware file. The battery packet is computed.
@@ -360,7 +360,7 @@ How this is known: device names, settings and the numbers of the calibration fil
 
 ## 8. Join everything with the programs off
 
-This is the first moment at which battery, servos and computer meet. The robot's programs stay off, so that a fault shows at one joint and not at 24. Put the robot on the stand, feet free, arm supported, no cover over the boards. By the maker's documents a servo [holds no force](servo-behavior-and-adapter.md#moving-and-holding) until its first command. Nobody has checked that on this robot, so keep your hands clear.
+This is the first moment at which battery, servos and computer meet. The robot's programs stay off, so that a fault shows at one joint and not at 24. Put the robot on the stand, feet free, arm supported, no cover over the boards. A servo [holds no force](servo-behavior-and-adapter.md#moving-and-holding) until its first command; on the examined robot all 24 were limp a minute after switching on. Nobody has watched the first seconds, so keep your hands clear.
 
 1. Bring the joints by hand near the shape of stage 5, so that no leg starts from under the body.
 2. Leave the computer's supply cable open. Look for a short in the whole robot by [step 1 of the harness tests](wiring-harness-tests.md#check-your-copy): less than 100 ohm between the robot's red and black battery wires counts as one (advice). What a good robot shows is not known, so write your value down.
@@ -509,7 +509,7 @@ The open points below change single steps, not the order. Whoever builds a robot
 - TODO(robot-on): **4. Give each servo its number and its limits:** with one spare servo alone on the bus, send the setting packets of the table, and note for each whether it reads back, before and after the supply was switched off and on.
 - TODO(robot-on): **5. Put the horns on at count 500:** with one spare servo holding 500, set the offset +10 without storing it, and note which way the driven horn turns, seen from the front, and whether the position that it reports changes.
 - TODO(teardown-measure): **5. Put the horns on at count 500:** compare the side and the thickness of the driven horn at a hip, a leg joint and each joint of the arm with the table.
-- TODO(robot-on): **8. Join everything with the programs off:** robot on a stand, arm supported, hands clear, programs kept from starting: does a servo hold, move or hang loose between power-on and its first command.
+- TODO(robot-on): **8. Join everything with the programs off:** robot on a stand, arm supported, hands clear, programs kept from starting: does any joint twitch in the first seconds after power-on. About a minute later all servos of the examined robot were limp.
 - TODO(robot-on): **10. First start on the stand:** the times of light, start pose and beep, taken from the power switch with a stop watch, on the battery.
 - TODO(ask-maker): **6. Assemble the robot:** the maker's own order of assembly for body, legs and boards; its guide begins at the top plate.
 

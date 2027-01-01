@@ -1,0 +1,61 @@
+# How far each leg servo rests from its target while the robot stands still, 2026-12-31. Worked out from that program's recordings.
+# The examined robot on its battery. Another system than the maker's ran on the computer, and another program than the maker's
+# held the control board's serial port; it sent every servo a new target about 30 times a second.
+# Position read minus target, in degrees; only readings taken more than 1 second after the last target of any leg had changed.
+# Upper leg: plus means that the knee stands higher than ordered, so the body hangs lower. p5, p95: 5 and 95 percent of the readings lie below.
+# Cleaned as CONTRIBUTING.md says.
+place,servo,part,readings,median_deg,p5_deg,p95_deg,largest_deg,largest_counts
+air,1,left front lower leg,249,-0.33,-0.57,-0.33,1.05,4
+air,2,right front lower leg,249,-0.57,-0.57,-0.57,1.29,5
+air,3,left front upper leg,251,-0.34,-0.34,-0.34,0.44,2
+air,4,right front upper leg,251,-0.58,-0.83,-0.34,1.55,6
+air,5,left front hip,250,-0.26,-0.26,+0.22,0.50,2
+air,6,right front hip,251,+0.02,-0.22,+0.26,0.41,2
+air,7,left middle lower leg,257,-0.33,-0.33,-0.33,0.57,2
+air,8,right middle lower leg,249,-0.57,-0.81,-0.33,1.53,6
+air,9,left middle upper leg,255,+0.14,-0.14,+0.37,0.38,2
+air,10,right middle upper leg,256,-0.58,-0.83,-0.58,1.55,6
+air,11,left middle hip,249,+0.00,-0.24,+0.24,0.24,1
+air,12,right middle hip,251,-0.24,-0.24,+0.24,0.24,1
+air,13,left rear lower leg,249,-0.33,-0.33,-0.09,0.74,3
+air,14,right rear lower leg,247,-0.57,-0.57,-0.57,0.71,3
+air,15,left rear upper leg,253,-0.10,-0.34,+0.14,0.34,1
+air,16,right rear upper leg,249,-0.10,-0.34,-0.10,0.58,2
+air,17,left rear hip,249,+0.26,-0.22,+0.50,0.50,2
+air,18,right rear hip,250,-0.02,-0.26,+0.22,0.34,1
+tiles,1,left front lower leg,3841,+0.05,-1.56,+0.39,2.03,8
+tiles,2,right front lower leg,3819,-0.33,-1.05,+0.22,2.01,8
+tiles,3,left front upper leg,3840,+2.30,+1.09,+2.77,3.50,15
+tiles,4,right front upper leg,3835,+0.61,-0.23,+1.09,1.58,7
+tiles,5,left front hip,3815,+0.22,-0.44,+0.83,1.79,7
+tiles,6,right front hip,3816,+0.02,-0.22,+0.42,1.01,4
+tiles,7,left middle lower leg,3834,-0.09,-0.42,+0.15,1.15,5
+tiles,8,right middle lower leg,3840,-0.09,-1.35,+0.11,2.42,10
+tiles,9,left middle upper leg,3842,+0.37,-0.10,+0.85,1.82,8
+tiles,10,right middle upper leg,3869,+1.33,+0.55,+1.82,2.15,9
+tiles,11,left middle hip,3817,+0.00,-0.29,+0.24,1.01,4
+tiles,12,right middle hip,3818,+0.60,-0.24,+0.72,1.44,6
+tiles,13,left rear lower leg,3817,+0.39,-1.13,+0.39,1.61,7
+tiles,14,right rear lower leg,3841,-0.33,-1.01,+0.15,1.58,7
+tiles,15,left rear upper leg,3818,+1.33,+0.49,+1.82,2.77,12
+tiles,16,right rear upper leg,3840,+1.09,+0.34,+1.33,1.58,7
+tiles,17,left rear hip,3815,+0.50,-0.73,+0.50,1.22,5
+tiles,18,right rear hip,3817,-0.02,-0.26,+0.73,1.56,7
+carpet,1,left front lower leg,5025,-0.26,-0.90,+0.87,1.83,8
+carpet,2,right front lower leg,5042,+0.11,-0.70,+0.76,1.61,7
+carpet,3,left front upper leg,5027,+1.30,+0.10,+2.53,3.25,14
+carpet,4,right front upper leg,5046,+0.02,-0.34,+1.09,1.64,7
+carpet,5,left front hip,5024,-0.12,-0.52,+0.65,2.24,9
+carpet,6,right front hip,5027,+0.53,-0.22,+1.08,2.05,9
+carpet,7,left middle lower leg,5026,-0.05,-0.44,+0.66,1.79,7
+carpet,8,right middle lower leg,5039,-0.33,-0.81,-0.09,1.77,7
+carpet,9,left middle upper leg,5045,+0.39,+0.01,+1.09,2.06,9
+carpet,10,right middle upper leg,5040,+0.96,+0.17,+1.82,2.31,10
+carpet,11,left middle hip,5025,-0.32,-0.68,+1.18,2.38,10
+carpet,12,right middle hip,5023,+0.18,+0.00,+1.36,2.32,10
+carpet,13,left rear lower leg,5027,+0.00,-0.59,+1.11,1.83,8
+carpet,14,right rear lower leg,5026,-0.15,-0.65,+0.14,2.04,8
+carpet,15,left rear upper leg,5060,+1.21,+0.14,+1.78,2.74,11
+carpet,16,right rear upper leg,5023,+1.09,+0.10,+1.68,2.28,10
+carpet,17,left rear hip,5021,-0.24,-1.50,+0.50,1.98,8
+carpet,18,right rear hip,5025,+0.47,-0.27,+1.83,2.79,12

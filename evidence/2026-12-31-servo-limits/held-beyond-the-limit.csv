@@ -1,0 +1,39 @@
+# Servo 21 ordered to hold where it lay limp, at count 4, below its stored limit of 50, 2026-12-31: run 1 at 16:28:52, run 2 at 16:42:41 UTC.
+# State of the robot: on its battery (12.2 and 12.1 V), run 1 on a box, run 2 lying on the floor; the maker's programs not running.
+# From the recording of another program than the maker's, 30 times a second; each run ends where that program changed its order.
+# Time 0 is the first record of the run, in which the servo already answered that it was holding.
+# Cleaned as CONTRIBUTING.md says.
+run,seconds,holding,ordered_count,read_count
+1,0.00,1,4,4
+1,0.04,1,4,4
+1,0.07,1,4,4
+1,0.10,1,4,10
+1,0.13,1,4,10
+1,0.17,1,4,10
+1,0.20,1,4,41
+1,0.23,1,4,45
+1,0.27,1,4,45
+1,0.30,1,4,45
+1,0.33,1,4,45
+1,0.37,1,4,45
+1,0.40,1,4,45
+1,0.43,1,4,45
+1,0.47,1,4,45
+2,0.00,1,4,4
+2,0.03,1,4,4
+2,0.07,1,4,4
+2,0.10,1,4,8
+2,0.13,1,4,8
+2,0.17,1,4,42
+2,0.20,1,4,45
+2,0.23,1,4,48
+2,0.27,1,4,48
+2,0.30,1,4,48
+2,0.33,1,4,48
+2,0.37,1,4,48
+2,0.40,1,4,48
+2,0.43,1,4,48
+2,0.47,1,4,48
+2,0.50,1,4,48
+2,0.53,1,4,48
+2,0.57,1,4,48

@@ -292,11 +292,15 @@ The driver needs these ROS packages: `rclcpp`, `std_msgs`, `sensor_msgs`, `geome
 
 The library's folder name says Ubuntu 18.04, but version 1.1.22 of it runs in the robot's Ubuntu 22.04 container.
 
-**You get another version number than the robot's, but the same driver source.** Between 0.2.11 and the public 0.2.1001 only version numbers, the package name, release notes, samples and the library differ. The release note of 0.2.11 names one change, better depth of small objects, and that lies in the library. Whether the older library behaves the same with firmware 2.0.8 was not tried.
+**A newer system does not stand in the library's way.** The robot's 1.1.22 loaded without a missing library on Ubuntu 24.04 and 26.04, but there it was only loaded and took no picture. The public 1.1.19 delivered pictures on Ubuntu 26.04, under the kernels 7.2.11 and 7.3.11. In a bare system install `libusb-1.0-0`, `libudev1`, `libstdc++6` and `libgomp1` first, as was done there. This says nothing about the ROS driver around the library.
+
+**If systemd starts your camera program and limits its sockets,** allow `AF_NETLINK` in `RestrictAddressFamilies`. With `AF_UNIX` alone the library found no camera, although the camera was on USB and the program was allowed to open it. The reason is most likely that the USB library asks the kernel for the devices through such a socket (inferred).
+
+**You get another version number than the robot's, but the same driver source.** Between 0.2.11 and the public 0.2.1001 only version numbers, the package name, release notes, samples and the library differ. The release note of 0.2.11 names one change, better depth of small objects, and that lies in the library. The older library [works with the examined camera](third-party-software.md#the-camera-driver) when a small program calls it. Nobody has run the public driver around it, or compared its depth with that of the newer one.
 
 **If the maker's folder is gone,** a [community copy](../overview/references.md#saioogcn-aurora-930-driver-copy) on GitHub holds the same source with the same library 1.1.19. It differs from the archive in the package's name, which is already right there, in its launch file, and in two files that the build does not need. The same terms hold for it.
 
-How this is known: the build files of the public archive, compared with the robot's and with the community copy by checksum; the changed line from the state of the robot's copy on 2026-12-29; versions from the [container's package list](../evidence/2026-12-29-computer-and-container/container-packages.txt).
+How this is known: the build files of the public archive, compared with the robot's and with the community copy by checksum; the changed line from the state of the robot's copy on 2026-12-29; versions from the [container's package list](../evidence/2026-12-29-computer-and-container/container-packages.txt). The newer systems: [1.1.22 loaded](../evidence/2026-12-29-camera-library-on-newer-ubuntu/README.md) under the maker's kernel, 1.1.19 with pictures on [2026-12-29](../evidence/2026-12-29-camera-public-library/README.md) and [2026-12-30](../evidence/2026-12-30-camera-library/README.md), where the sockets were tried too.
 
 ## Start the camera
 
@@ -401,7 +405,7 @@ You can repeat this with your own camera ([test 4](#check-your-copy)). Keep all 
 
 **Expect empty strips at the edges of the depth picture.** They come from the warping and from a cut of 15 pixels at each edge ([why](depth-camera-library.md#from-message-to-picture)). In 3260 depth pictures of 2026-12-28 every distance lay in the columns 6 to 615 and the rows 0 to 370. The infrared picture is not cut, only moved: its 16 lowest rows and at least its 5 rightmost columns stayed 0.
 
-How this is known: measured in the messages; that the first point is the first pixel with a distance is inferred from whole numbers in both directions. How sharply edges of the two pictures meet was not measured.
+How this is known: measured in the messages; that the first point is the first pixel with a distance is inferred from whole numbers in both directions. The pictures themselves agree: in the recordings of two walks their edges lay within [1 to 4 pixels](../hardware/depth-camera.md#lens-calibration) of each other, not 13 rows apart.
 
 ## Check your copy
 

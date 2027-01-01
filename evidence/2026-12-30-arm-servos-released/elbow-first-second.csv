@@ -1,0 +1,62 @@
+# Servo 21 in the first second of the twelve releases of releases.csv; a row for each change of its count, 2026-12-30 and 2026-12-31.
+# State of the robot: lying, on a box or on a tiled floor, arm folded, gripper empty, on its battery; the maker's programs not running.
+# From the recordings of another program than the maker's, 30 times a second, in counts. It released all servos with subcommand 0x0B, one after the other.
+# Time 0 is the last record in which all servos held.
+# Cleaned as CONTRIBUTING.md says.
+release,seconds,servo_21
+1,0.00,123
+1,0.10,124
+1,0.20,123
+1,0.27,124
+1,0.37,122
+1,0.43,115
+1,0.50,105
+2,0.00,121
+2,0.40,115
+2,0.50,105
+3,0.00,121
+3,0.43,115
+3,0.53,105
+4,0.00,121
+4,0.33,119
+4,0.40,109
+4,0.50,104
+5,0.00,121
+5,0.33,117
+5,0.43,105
+5,0.50,104
+6,0.00,120
+6,0.17,121
+6,0.23,120
+6,0.40,115
+6,0.50,104
+7,0.00,123
+7,0.40,115
+7,0.47,104
+7,0.53,101
+8,0.00,126
+8,0.13,121
+8,0.20,108
+8,0.30,100
+9,0.00,128
+9,0.40,127
+9,0.47,115
+9,0.53,102
+9,0.63,100
+10,0.00,126
+10,0.03,123
+10,0.13,111
+10,0.20,101
+10,0.30,100
+11,0.00,129
+11,0.33,128
+11,0.43,116
+11,0.50,102
+11,0.60,99
+12,0.00,125
+12,0.10,124
+12,0.20,125
+12,0.37,124
+12,0.43,114
+12,0.53,101
+12,0.60,99

@@ -1,0 +1,25 @@
+# How far each leg servo rests from its target while the robot stands still, 2026-12-30. Worked out from that program's recordings.
+# The examined robot on its battery. Another system than the maker's ran on the computer, and another program than the maker's
+# held the control board's serial port; it sent every servo a new target about 30 times a second.
+# Position read minus target, in degrees; only readings taken more than 1 second after the last target of any leg had changed.
+# Upper leg: plus means that the knee stands higher than ordered, so the body hangs lower. p5, p95: 5 and 95 percent of the readings lie below.
+# Cleaned as CONTRIBUTING.md says.
+place,servo,part,readings,median_deg,p5_deg,p95_deg,largest_deg,largest_counts
+air,1,left front lower leg,2758,-0.33,-0.57,+0.39,1.05,4
+air,2,right front lower leg,2773,-0.57,-0.64,+0.57,1.53,6
+air,3,left front upper leg,2755,-0.34,-0.34,+0.45,0.60,2
+air,4,right front upper leg,2793,-0.34,-0.58,+0.32,1.05,4
+air,5,left front hip,2760,-0.26,-0.34,+0.40,0.74,3
+air,6,right front hip,2757,+0.05,-0.22,+0.60,0.70,3
+air,7,left middle lower leg,2772,-0.33,-0.37,+0.50,1.05,4
+air,8,right middle lower leg,2757,-0.57,-0.81,+0.37,1.53,6
+air,9,left middle upper leg,2772,+0.14,-0.33,+0.58,0.81,3
+air,10,right middle upper leg,2780,-0.58,-0.83,+0.22,1.55,6
+air,11,left middle hip,2759,+0.00,-0.27,+0.48,0.96,4
+air,12,right middle hip,2758,-0.24,-0.24,+0.57,0.81,3
+air,13,left rear lower leg,2780,-0.33,-0.57,+0.10,1.25,5
+air,14,right rear lower leg,2759,-0.57,-0.57,+0.03,1.53,6
+air,15,left rear upper leg,2780,+0.14,-0.10,+0.54,0.61,3
+air,16,right rear upper leg,2756,-0.10,-0.53,+0.14,1.23,5
+air,17,left rear hip,2760,-0.22,-0.37,+0.41,0.89,4
+air,18,right rear hip,2759,-0.02,-0.02,+0.46,0.83,3

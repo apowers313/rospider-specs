@@ -1,0 +1,33 @@
+# The folded arm while the robot stood up, walked ahead, turned, walked sideways and back, and lay down, one row every 5 seconds, in counts, 2026-12-31.
+# State of the robot: on a carpet, on its battery (11.5 to 12.0 V), jaws empty. Another system than the maker's ran on the computer, and another program than the maker's held the control board's serial port.
+# Over all readings (15 a second) with the servos holding, the largest distance between order and position was 3 (servo 19), 0 (servo 20), 1 (servo 21), 0 (servo 22), 0 (servo 23) counts.
+# Cleaned as CONTRIBUTING.md says.
+seconds,state,order_19,position_19,order_20,position_20,order_21,position_21,order_22,position_22,order_23,position_23
+0,watching,500,498,896,896,62,62,167,167,500,500
+5,ready,500,498,896,896,62,62,167,167,500,500
+10,moving,500,498,896,896,62,62,167,167,500,500
+15,moving,500,498,896,896,62,63,167,167,500,500
+20,ready,500,498,896,896,62,62,167,167,500,500
+25,ready,500,498,896,896,62,62,167,167,500,500
+30,ready,500,498,896,896,62,63,167,167,500,500
+35,ready,500,498,896,896,62,63,167,167,500,500
+40,ready,500,497,896,896,62,62,167,167,500,500
+45,ready,500,498,896,896,62,62,167,167,500,500
+50,moving,500,498,896,896,62,63,167,167,500,500
+55,moving,500,498,896,896,62,62,167,167,500,500
+60,ready,500,498,896,896,62,63,167,167,500,500
+65,ready,500,498,896,896,62,62,167,167,500,500
+70,ready,500,498,896,896,62,63,167,167,500,500
+75,ready,500,498,896,896,62,63,167,167,500,500
+80,ready,500,498,896,896,62,62,167,167,500,500
+85,ready,500,498,896,896,62,62,167,167,500,500
+90,moving,500,497,896,896,62,63,167,167,500,500
+95,ready,500,498,896,896,62,63,167,167,500,500
+100,moving,500,498,896,896,62,63,167,167,500,500
+105,ready,500,497,896,896,62,63,167,167,500,500
+110,moving,500,498,896,896,62,63,167,167,500,500
+115,moving,500,497,896,896,62,63,167,167,500,500
+120,moving,500,498,896,896,62,63,167,167,500,500
+125,moving,500,498,896,896,62,63,167,167,500,500
+130,moving,500,498,896,896,62,63,167,167,500,500
+135,lying_down,500,498,896,896,62,63,167,167,500,500

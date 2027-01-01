@@ -103,7 +103,7 @@ The next list tells for each file which program loads it and where a copy is off
 | libAngstrongCameraSdk.so and others | the package ascamera_listener, which the robot does not use | Nothing on the ROSpider; its camera is of another make. | none found | measured |
 | libOrbbecSDK.so.1.10.8 | the package orbbec_camera, which the robot does not use | Nothing on the ROSpider; its camera is of another make. | in Orbbec's public repository | measured |
 | libaiui.so | nothing on the robot | nothing | the same file is in Hiwonder's code on GitHub, folder src/xf_mic_asr_offline/lib/x64 | measured |
-| libdeptrum_stream_aurora900.so.1.1.22 | the depth camera's driver, package deptrum-ros-driver-aurora930 | The depth camera. | this version: none found; version 1.1.19 is in a public folder of Hiwonder, for 64-bit ARM and for 64-bit PCs, see Documents | measured |
+| libdeptrum_stream_aurora900.so.1.1.22 | the depth camera's driver, package deptrum-ros-driver-aurora930 | The depth camera. | this version: none found from its publisher; version 1.1.19 is in a public folder of Hiwonder, for 64-bit ARM and for 64-bit PCs, see Documents | measured |
 | libmsc.so | liboffline_record_lib.so | Spoken commands with the six-microphone array without a language model. | the same files are in Hiwonder's code on GitHub, folder src/xf_mic_asr_offline/lib, and in its download for the array | measured |
 | liboffline_record_lib.so | the program voice_control of the package xf_mic_asr_offline | Spoken commands with the six-microphone array without a language model. | the same files are in Hiwonder's code on GitHub, folder src/xf_mic_asr_offline/lib | measured |
 | nanotrack_backbone_exam.engine, nanotrack_backbone_temp.engine and nanotrack_head.engine | nothing that can run on the robot | nothing | files of the same names but other sizes are in Hiwonder's public code | measured |
@@ -159,7 +159,7 @@ How this is known: the files on the robot and the maker's programs that name the
 
 ## The depth camera's library
 
-The first part of the list with a page of its own is the camera's library. `libdeptrum_stream_aurora900` stands between the camera's driver and the USB cable, so without it no program gets a color picture or a distance. Public archives hold version 1.1.19 for 64-bit ARM processors and for [64-bit PCs](third-party-software.md#build-it-on-a-64-bit-pc), while the robot has 1.1.22.
+The first part of the list with a page of its own is the camera's library. `libdeptrum_stream_aurora900` stands between the camera's driver and the USB cable, so without it no program gets a color picture or a distance. Public archives hold version 1.1.19 for 64-bit ARM processors and for [64-bit PCs](third-party-software.md#build-it-on-a-64-bit-pc), while the robot has 1.1.22. That version is public only in [the code of another robot](third-party-software.md#the-camera-driver), without a license.
 
 If your computer has one of these two processors, take the ready library; which version of the driver goes with it is under [the camera driver](third-party-software.md#the-camera-driver). For any other computer you must write it. The driver's calls, the packets on the cable, the calibration and the treatment of the pictures are on [depth camera library and USB protocol](depth-camera-library.md), which also says how all this is known.
 
@@ -527,7 +527,7 @@ _No value in the records entered so far is marked unknown._
 
 <!-- BEGIN GENERATED references -->
 <details>
-<summary>22 documents cited on this page</summary>
+<summary>23 documents cited on this page</summary>
 
 - [Hiwonder's code](https://github.com/Hiwonder/ROSpider) ([details](../overview/references.md#maker-code))
 
@@ -568,6 +568,7 @@ _No value in the records entered so far is marked unknown._
 - [Hand gesture recognition with ONNX](https://github.com/PINTO0309/hand-gesture-recognition-using-onnx) ([details](../overview/references.md#pinto0309-hand-gesture-source)): section "model"
 - [NanoTrack](https://github.com/HonglinChu/SiamTrackers/tree/master/NanoTrack) ([details](../overview/references.md#siamtrackers-nanotrack-source)): section "NanoTrack/models/nanotrackv2"
 - [Orbbec camera driver](https://github.com/orbbec/OrbbecSDK_ROS2/tree/main) ([details](../overview/references.md#orbbec-sdk-ros2-source))
+- [Community copy with the camera library 1.1.22](https://github.com/gitwangkai/Haier_robot_ws) ([details](../overview/references.md#gitwangkai-aurora-930-library-copy)): folder samples/bin
 - [MicroROS code](https://github.com/Hiwonder/MicroROS/tree/main/large_models/speech_pkg) ([details](../overview/references.md#maker-microros-source))
   - section "large_models/speech_pkg/speech/jetson_orin"
   - section "large_models/speech_pkg/speech/x86"

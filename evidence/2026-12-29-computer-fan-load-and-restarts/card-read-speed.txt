@@ -1,0 +1,25 @@
+# Reading speed of the maker's memory card (58.2 GiB) in the computer's own slot, 2026-12-29.
+# State of the robot: computer on a wall supply, servos without supply, robot not moving; another system than the maker's (Linux 7.2.11), started from a memory card in a USB reader.
+# The maker's card stood in the slot and was only read.
+# Commands, as administrator: cat /sys/kernel/debug/mmc0/ios; then a few lines of Python that read /dev/mmcblk0 (the card, under this system) without a file system, in pieces of 4 MiB,
+# for 3 seconds (first part) or 4 seconds (second part) at each place. "20 GB" is 20 GiB from the beginning. Between the two parts only the clock of the card's controller was set otherwise.
+# Cleaned as CONTRIBUTING.md says.
+
+===== with the clock at 35.84 MHz =====
+clock:		35840000 Hz
+[...]
+bus width:	2 (4 bits)
+timing spec:	6 (sd uhs SDR104)
+signal voltage:	1 (1.80 V)
+[...]
+[    1.465187] mmcblk0: mmc0:0001 SD 58.2 GiB
+[...]
+0 GB: 15 MB/s
+2 GB: 14 MB/s
+20 GB: 17 MB/s
+
+===== with the clock at 199.68 MHz =====
+clock:		199680000 Hz
+timing spec:	6 (sd uhs SDR104)
+0 GB: 65 MB/s
+20 GB: 70 MB/s

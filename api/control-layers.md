@@ -123,9 +123,13 @@ that comes in over the [network](network-services.md). Below them is the servo b
 directly, because the control board passes on 19 kinds of command and nothing else. So a servo's light, its alarms and its motor mode
 can be reached only with a separate [debugging board](../overview/references.md#maker-servo-debug-board-manual), on the unplugged servo.
 
+Each layer also adds time. In the third layer, a position command sent straight to the serial port moved the empty gripper after about 50 ms. Other joints, ordered to move more slowly, showed their first
+movement after about 110 ms on average ([figures](../hardware/servos-at-work.md#how-closely-a-joint-follows-its-target)). What the two ROS 2 layers add has not been measured.
+
 How this is known: Hiwonder's code (`step_controller.py`, `x_joint_control.py`, `controller_manager.py`, `servo_controller.py`,
 `ros_robot_controller_sdk.py`); for the control board, Hiwonder's firmware file. How often the leg positions go out is
-[measured](../evidence/2026-12-28-walks/README.md). What follows from a refused position was found by carrying the code out in simulated
+[measured](../evidence/2026-12-28-walks/README.md). The two delays were [measured](../evidence/2026-12-30-servos-following-in-the-air/README.md) on 2026-12-30 with
+[another program than the maker's](../overview/as-examined.md#readings-under-another-system). What follows from a refused position was found by carrying the code out in simulated
 time.
 
 ## When two sources command at once
@@ -172,15 +176,17 @@ part of one, under the name that ROS 2 knows:
 The gamepad is easy to forget, because it is live whenever the robot's programs run
 ([hazard](using-display-and-controls.md#gamepad)). Switch it off while a program of yours commands the robot.
 
-**The control board commands no servo by itself:** not at power-on, not at a low battery, not when the gamepad is used, and not when the
-computer falls silent. In that last case the servos keep their last position. So with the robot's programs stopped, the board alone
-starts no motion.
+**By the published firmware file the control board commands no servo by itself:** not at power-on, not at a low battery, not when the
+gamepad is used, and not when the computer falls silent. In that last case the servos keep their last position. The examined robot
+showed one exception: after button `K2` had been held, [its legs moved](../software/control-board-firmware.md#what-the-board-does-by-itself)
+although no program had ordered it. So stopping the robot's programs does not rule out every motion while the servos have power.
 
 The longer lists of topics and nodes that can move the robot are under [reference](#reference). Services and
 actions are on [services and actions](ros2-services.md#services-that-can-move-the-robot).
 
 How this is known: Hiwonder's code; for the control board, Hiwonder's firmware file. That the servos keep their position when the
-programs end was also measured on 2026-12-28.
+programs end was also measured on 2026-12-28. The motion after `K2` was [measured](../evidence/2026-12-30-button-k2/README.md) once, on
+2026-12-30; that the board itself ordered it is inferred.
 
 ## Taking control and giving it back
 
@@ -223,7 +229,7 @@ file, which was read.
 ## Stopping, layer by layer
 
 Taking control includes being able to stop. **No single call stops everything,** and nothing on the robot is an emergency stop. The last
-resort is the power switch, and then the robot drops:
+resort is the power switch, and then the robot drops. The switch is large and easy to reach on the examined robot, while button `K1` sits [out of reach inside the chassis](../hardware/display-and-controls.md#buttons-and-switches) (both reported by its owner):
 
 <!-- BEGIN GENERATED hazards id=servos-go-limp form=short -->
 - HAZARD: A robot whose servos lose power or holding force drops to the floor. ([full text](servo-control.md#holding-force))
@@ -258,9 +264,9 @@ topic or link between two programs, and what is done on arrival.
 | `/controller`, or your program | `/controller_manager` | `/servo_controller` | Converts angles to servo counts, leaves out servo IDs it does not know, limits positions to 0 to 1000 and the move time to 0.02 to 30 s |
 | `/controller_manager` | `/ros_robot_controller` | `/ros_robot_controller/bus_servo/set_position` | Passes the positions on without a check of its own |
 | `/ros_robot_controller` | control board | [serial link](control-board-serial-protocol.md) | Drops a packet with a wrong checksum, without an answer; lowers a position above 1000 to 1000 |
-| control board | servos | [servo bus](servo-bus-protocol.md) | One packet for each servo, one after the other: about 20 ms for all 24 (inferred). Each servo keeps to the limits stored in it |
+| control board | servos | [servo bus](servo-bus-protocol.md) | One packet for each servo, one after the other: about 24 ms for all 24. Each servo keeps to the limits stored in it |
 
-The 20 ms are worked out from the speed of the bus. The sources of the other cells are under
+The 24 ms come from the measured [1.00 ms for each servo](control-board-serial-protocol.md#timing). The sources of the other cells are under
 [how a command reaches the servos](#how-a-command-reaches-the-servos).
 
 The two folded lists name the topics and nodes recorded so far that can set a joint in motion. In the first, "other publishers" are the robot's own nodes that can
@@ -420,13 +426,13 @@ send on the same topic, and the hazards are ids, printed in full on [hazards](..
 
 ## Open questions
 
-How long a command takes to start or to stop a motion is not known for any layer, and no two sources have been watched at once. Until
+How long a command takes to start a motion is known only for the serial port, and how long a stop takes for no layer. Also, no two sources have been watched at once. Until
 that is tested, rely on counted walks and free space, not on a stop that arrives in time.
 
 <details>
 <summary>Still to be entered on this page</summary>
 
-- TODO(robot-on): **What each layer does and checks:** for each ROS 2 and serial layer, measure the time from sending a command to the first motion.
+- TODO(robot-on): **What each layer does and checks:** for both ROS 2 layers, measure the time from sending a command to the first motion. For the serial port it has been measured.
 - TODO(robot-on): **When two sources command at once:** test on a stand, with the legs clear of the ground, the arm free and a hand at the power switch, each pair that the code does not settle. Use a counted walk of a few steps as the first source, and stop at once if legs touch each other. Leave out a stored motion during a walk, because both pull at all legs.
 - TODO(robot-on): **Stopping, layer by layer:** measure for each layer the time from the stop command to standstill.
 - TODO(robot-on): **Taking control and giving it back:** on a stand, start the robot's programs with the legs in another pose, and see how fast the robot moves to its start pose.

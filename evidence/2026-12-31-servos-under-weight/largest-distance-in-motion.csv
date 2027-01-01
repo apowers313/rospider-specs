@@ -1,0 +1,16 @@
+# Distance of the leg servos from their targets in motion, with a delay of 100 ms taken out, 2026-12-31. Worked out from that program's recordings.
+# The examined robot on its battery. Another system than the maker's ran on the computer, and another program than the maker's
+# held the control board's serial port; it sent every servo a new target about 30 times a second.
+# Each reading is compared with the target of 100 ms before it; only joints whose target had moved by more than 1.1 degrees within the last second.
+# other: a few small steps after a walk, raising or lowering the body, or lifting one leg.
+# Cleaned as CONTRIBUTING.md says.
+place,movement,readings,median_deg,p95_deg,largest_deg,largest_counts,servo_of_largest
+air,walking,8323,0.37,1.54,2.94,12,1
+air,standing up or lying down,5048,0.35,1.02,3.65,15,16
+air,other,2535,0.34,0.90,2.85,12,13
+tiles,walking,19301,0.68,2.07,4.13,17,1
+tiles,standing up or lying down,4585,0.60,2.25,3.97,17,3
+tiles,other,5766,0.54,1.86,3.80,16,3
+carpet,walking,11650,0.70,2.07,5.29,22,8
+carpet,standing up or lying down,4747,0.62,2.13,3.71,15,3
+carpet,other,10433,0.51,2.30,4.41,18,7

@@ -48,7 +48,7 @@ A third part becomes a second 5 V, for the control board itself. The display and
 This has three consequences:
 
 - The first cable of a servo chain carries the current of every servo behind it.
-- A computer that runs from a wall supply keeps the control board awake through the data cable, even with the battery out ([why](power.md#what-the-data-cable-keeps-alive)).
+- A computer that runs from a wall supply keeps the control board under voltage through the data cable, even with the battery out, although the board may not answer then ([why](power.md#what-the-data-cable-keeps-alive)).
 - A servo cable works in any servo socket that its plug fits, because all ten sockets are joined.
 
 How this is known: the circuit from the [maker's schematic](../overview/references.md#maker-schematic) sheets 1 and 2; the cables from the [maker's manual, chapter 1](../overview/references.md#maker-manual-chapter-1) section 1.2.1.2, section 1.2.2 and section 1.8.2.1. A chain's order inside the leg is inferred.
@@ -65,7 +65,7 @@ been carried out on the examined robot.
 1. Unplug the charger. Set the robot on a stand and support the arm.
 2. Shut the computer down and switch the robot off, as [operations](../software/operations.md#shut-down-and-switch-off) describes. If the computer runs from a wall supply, unplug that too.
 3. Take the battery off as layer 2 of the [teardown plan](../teardown/teardown-plan.md#layer-2-the-battery-and-power-gate) describes in its steps 4 to 8.
-4. Pull the data cable between the computer and the control board, because a running computer [keeps the board alive](power.md#what-the-data-cable-keeps-alive) through it.
+4. Pull the data cable between the computer and the control board, because a running computer [keeps the board under voltage](power.md#what-the-data-cable-keeps-alive) through it.
 5. Prove with a meter that no voltage is left. Steps 9 to 11 of the same layer say where to measure and how the power switch must stand. Every reading must be below 0.5 V. If one is not, wait a minute and measure again.
 
 Now you may pull the plug you came for. Mark it first, because the wires of the servo cables are all black and do not tell you what went where.
@@ -92,7 +92,7 @@ Two cables bring nothing but a supply. The first feeds the computer, the second 
 | computer supply cable | control-board | 5V5A-OUT | computer-carrier | round supply socket (barrel jack) |
 | battery cable | battery | plug between the battery and the robot | control-board | J8 |
 
-- **computer supply cable:** A cable from USB-C to a round plug. Not the socket that the manual lists for Jetson Orin computers. At the reading of 2026-12-29 this cable did not feed the computer; a wall supply did.
+- **computer supply cable:** A cable from USB-C to a round plug. Not the socket that the manual lists for Jetson Orin computers. At the reading of 2026-12-29 the control board did not feed the computer; a wall supply did, through a cable that is not recorded. On 2026-12-28 the USB-C end of this cable was moved to an outside supply. A USB-C source gave nothing, a USB-A socket with an adapter started the computer (reported by its owner).
 - **battery cable:** The manual's photographs show the red wire at the screw next to the charger jack and the black one at the other screw. The pictures are of the maker's robots, not of the examined one.
 - _This list is not complete yet; a missing row does not mean the robot lacks it._
 <!-- END GENERATED -->
@@ -159,7 +159,7 @@ The display hangs on the control board. The manual's block diagram joins the two
 
 The voice device needs one cable, in the Advanced and in the Ultimate kit alike. The housing of the microphone array has one USB-C socket underneath, although its bare boards have two USB connections. On the examined robot the device was not plugged in.
 
-The antenna lead is a conclusion, not something seen. The maker mounts an antenna plate beside the computer, and the only radio of the robot is the card in the carrier board, so a lead must join the two (inferred). Whether there are one or two is not known.
+The antenna lead is a conclusion, not something seen. The maker mounts an antenna plate beside the computer, and the only radio of the robot is the card in the carrier board, so a lead must join the two (inferred). There are most likely two, because the radio [received and sent two streams at once](../evidence/2026-12-30-computer-radio-slot-and-power-monitor/wifi-link-and-delay.txt), and that takes two antenna paths (inferred).
 
 How each cable runs through the body, and how to make it, is on [wiring harness](../rebuild/wiring-harness.md).
 
@@ -234,9 +234,9 @@ The first cable of a leg carries the current of three servos. A single blocked s
 - HAZARD: **A joint that is held fast can overheat its cable.** Do not hold a joint against its command, and do not let a leg, the arm or the gripper go on pressing against a stop. By the maker's figures a blocked HX-35H or HTS-20H servo draws 3 A and a blocked leg about 9 A, while the first plug of a leg is made for about 3 A and that of the arm for about 2 A. Plug and wire get hot long before the fuse of 15 A that this spec advises would open, and the original shows no fuse at all. Move new or refitted joints one at a time and slowly, and send a joint back as soon as it no longer follows. To recover: Send the joint to a position that it can reach. If you cannot, support the body and the arm and switch the robot off. Let the plug cool, and look at it before you go on. (Known by: inferred.)
 <!-- END GENERATED -->
 
-Which cables are tight at the ends of a joint's travel is not known. So after any work on a cable, move the joint slowly by hand through its whole travel, with the battery out, before you switch on.
+Which cables are tight at the ends of a joint's travel is not known. For the turntable one trial is known: with all cables fitted and the arm near its carrying pose, servo 19 of the examined robot turned to both its limits, 20 and 980 counts, and nothing held it back. Nobody looked at the cables there, and another pose of the arm may pull more. So after any work on a cable, move the joint slowly by hand through its whole travel, with the battery out, before you switch on.
 
-How this is known: the currents were worked out from the maker's documents; none was measured. That the arm's cable has a PH plug at the board, and that the chains run in this order, is inferred.
+How this is known: the currents were worked out from the maker's documents; none was measured. The turn of servo 19 was measured on 2026-12-31, robot standing, under [another program than the maker's](../overview/as-examined.md#readings-under-another-system) ([turntable-and-gripper.csv](../evidence/2026-12-31-arm-joint-ranges/turntable-and-gripper.csv)). That the arm's cable has a PH plug at the board, and that the chains run in this order, is inferred.
 
 ## Reference
 
@@ -331,7 +331,7 @@ tag on the cable in the teardown photographs, which have not been taken yet.
 | arm, servo 21 to servo 22 | 3 | straight (inferred) | black; black; black (Hiwonder's document) | unknown (measure it during the teardown) | not recorded | not recorded |
 | arm, servo 22 to servo 23 | 3 | straight (inferred) | black; black; black (Hiwonder's document) | unknown (measure it during the teardown) | not recorded | not recorded |
 | arm, servo 23 to servo 24 | 3 | straight (inferred) | black; black; black (Hiwonder's document) | unknown (measure it during the teardown) | not recorded | not recorded |
-| antenna lead of the radio card | unknown (photograph it during the teardown) | does not apply | unknown (photograph it during the teardown) | unknown (measure it during the teardown) | not recorded | not recorded |
+| antenna lead of the radio card | 2 (inferred) | does not apply | unknown (photograph it during the teardown) | unknown (measure it during the teardown) | not recorded | not recorded |
 <!-- END GENERATED -->
 
 </details>
@@ -347,14 +347,13 @@ robot before you unplug one.
 <summary>Values still unknown in the tables above</summary>
 
 <!-- BEGIN GENERATED unknowns files=data/hardware/connections.yaml -->
-**Photograph it during the teardown** (16)
+**Photograph it during the teardown** (15)
 
 - `data/hardware/connections.yaml` computer-supply-cable, control-board-data-cable, depth-camera-cable, voice-device-cable, wires
 - `data/hardware/connections.yaml` computer-supply-cable, control-board-data-cable, depth-camera-cable, display-cable, voice-device-cable, antenna-cable, wire colors
 - `data/hardware/connections.yaml` lidar-cable, route: from the left end of the expansion board forward to the lidar behind the front of the body
 - `data/hardware/connections.yaml` display-cable, antenna-cable, to connector
 - `data/hardware/connections.yaml` display-cable, route: from the rear edge of the control board down through the deck and forward to the front plate; the display's socket is at its end on the robot's right
-- `data/hardware/connections.yaml` antenna-cable, wires: number of leads: one or two
 - `data/hardware/connections.yaml` antenna-cable, plug shapes
 
 **Measure it during the teardown** (33)

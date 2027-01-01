@@ -34,6 +34,7 @@ fields:
   first_account: {type: string, label: First program runs as, meaning: "Account and folder of the container's first program, and of docker exec when none is named."}
   device_rule: {type: string, meaning: "Extra rule for device access given when it was made, in Docker's form: kind, numbers, rights."}
   other_settings: {type: string, meaning: "What was found at Docker's own defaults."}
+  cost: {type: list, label: Slower than on the computer itself, meaning: "How much longer a test program took in it than on the computer's own system, by the smallest and by the median of 15 runs on each side."}
 records:
   - id: rospider
     name: "rospider"
@@ -67,6 +68,7 @@ records:
     first_account: "root, in the folder /; the image names no account, folder, entry point or variable"
     device_rule: "a *:* rmw"
     other_settings: "Log driver json-file without a size limit; private IPC; own process numbers; no health check, labels, extra groups, extra hosts, DNS servers, resource limits, added or removed capabilities. The record also has the entry label=disable, which Docker adds to every privileged container by itself."
+    cost: {value: ["computing 3 and 6 percent", "calls of the kernel 0 and 3 percent", "copying memory 3 and 5 percent", "first use of a memory page 41 and 45 percent", "a message of 1 KB to another process and back 22 and 34 percent"], known_by: measured, evidence: ["evidence/2026-12-29-system-load-and-graphics/cost-of-the-container.txt"]}
     note: "It is a shell that stays open; the robot's programs are started in it from outside. It also has one unnamed, empty storage volume, mounted at a folder named `:`; Docker lists 19 more such volumes that nothing uses. Nothing needs it: a sharing option of the creating command most likely held an empty variable twice, which leaves only the colon (inferred). It has no access to CUDA: PyTorch and OpenCV in it report no such device."
     origin: "maker-custom"
     known_by: "measured"

@@ -1,0 +1,55 @@
+# The computer under load, under another system than the maker's (kernel 7.2), 2026-12-29, times in UTC.
+# Voltage and current from the same power monitor, through the kernel's folder /sys/class/hwmon (in1_input in mV, curr1_input in mA).
+# State: the computer alone on a wall supply, main switch off, servos without supply, the maker's programs not running.
+# Cleaned as CONTRIBUTING.md says. A line [...] stands for lines left out.
+
+## 20:02. Alarm lines and alarm interrupts in 9 s for each load. 'GPU full' is 921 MHz; the processor cores were allowed up to 1555 MHz
+processor only: alarms 0, interrupts 0;
+GPU full only: alarms 0, interrupts 0; 6 passes in 8.8 s, 171 billion operations a second, passes with wrong answers: 0
+GPU 768 + processor: alarms 0, interrupts 0; 5 passes in 8.8 s, 143 billion operations a second, passes with wrong answers: 0
+GPU 614 + processor: alarms 0, interrupts 0; 4 passes in 8.8 s, 115 billion operations a second, passes with wrong answers: 0
+GPU full + processor: alarms 5461, interrupts 18593; 5 passes in 8.6 s, 146 billion operations a second, passes with wrong answers: 0
+[...]
+
+## 20:29. Alarm interrupts in about 12 s, four cores busy and the depth camera streaming, by the highest clock of the graphics processor
+GPU 768 MHz: 1826 alarm interrupts, 139 billion
+GPU 691 MHz: 344 alarm interrupts, 128 billion
+GPU 614 MHz: 227 alarm interrupts, 114 billion
+GPU 460 MHz: 197 alarm interrupts, 86 billion
+GPU 76 MHz: 1 alarm interrupts, no GPU work
+[...]
+
+## 20:51 to 21:15. Cores at most 1479 MHz and graphics processor at most 614 MHz, both busy with the camera streaming for 1182 s, until shortly before the line '17 min'. A line that says 'min' stands for about 70 s
+1 min: peak 7987 mW, lowest input so far 4536 mV, alarms 575, temp 49, fan 1055
+2 min: peak 7769 mW, lowest input so far 4528 mV, alarms 1314, temp 53, fan 1025
+3 min: peak 7845 mW, lowest input so far 4528 mV, alarms 2186, temp 54, fan 1054
+4 min: peak 7922 mW, lowest input so far 4528 mV, alarms 3114, temp 57, fan 1025
+5 min: peak 8151 mW, lowest input so far 4528 mV, alarms 4132, temp 58, fan 1025
+6 min: peak 8266 mW, lowest input so far 4528 mV, alarms 5160, temp 60, fan 1025
+7 min: peak 8100 mW, lowest input so far 4528 mV, alarms 6207, temp 61, fan 1053
+8 min: peak 8291 mW, lowest input so far 4528 mV, alarms 7270, temp 62, fan 1026
+9 min: peak 8138 mW, lowest input so far 4520 mV, alarms 8359, temp 63, fan 1024
+10 min: peak 8138 mW, lowest input so far 4520 mV, alarms 9463, temp 63, fan 1026
+11 min: peak 8343 mW, lowest input so far 4520 mV, alarms 10575, temp 64, fan 1025
+12 min: peak 8391 mW, lowest input so far 4520 mV, alarms 11725, temp 64, fan 1026
+13 min: peak 8405 mW, lowest input so far 4520 mV, alarms 12879, temp 65, fan 1025
+14 min: peak 8291 mW, lowest input so far 4520 mV, alarms 14025, temp 65, fan 1025
+15 min: peak 8315 mW, lowest input so far 4520 mV, alarms 15168, temp 65, fan 1025
+16 min: peak 8687 mW, lowest input so far 4520 mV, alarms 16306, temp 66, fan 997
+[...]
+17 min: peak 8239 mW, lowest input so far 4520 mV, alarms 16670, temp 58, fan 1055
+18 min: peak 3883 mW, lowest input so far 4520 mV, alarms 16670, temp 53, fan 1054
+19 min: peak 4165 mW, lowest input so far 4520 mV, alarms 16670, temp 50, fan 1085
+20 min: peak 3890 mW, lowest input so far 4520 mV, alarms 16670, temp 48, fan 0
+[...]
+
+## 23:44. The same limits. rest: 25 readings; gpu: graphics processor busy, 25; cpu: four cores busy, 25; all: both and the camera, 35
+rest mean 4.916 V 0.54 A 2.6 W; lowest 4.856 V, most 0.70 A
+gpu mean 4.860 V 1.04 A 5.0 W; lowest 4.800 V, most 1.21 A
+cpu mean 4.840 V 1.18 A 5.7 W; lowest 4.784 V, most 1.21 A
+all mean 4.778 V 1.69 A 8.1 W; lowest 4.760 V, most 1.72 A
+fit: 4.979 V open, 0.118 ohm, r -0.969
+[...]
+614400000
+1479000
+[...]

@@ -24,7 +24,7 @@ are tested here.
 <!-- END GENERATED -->
 
 <!-- BEGIN GENERATED hazards id=enable-torque-releases-servo form=short -->
-- HAZARD: Setting `enable_torque` to 1 most likely makes the servo go limp; the name is the wrong way round. ([full text](../api/servo-control.md#holding-force))
+- HAZARD: Setting `enable_torque` to 1 makes the servo go limp; the name is the wrong way round. ([full text](../api/servo-control.md#holding-force))
 <!-- END GENERATED -->
 
 The drawing shows the test set-up: you see both ends of your copy, and no control board is there.

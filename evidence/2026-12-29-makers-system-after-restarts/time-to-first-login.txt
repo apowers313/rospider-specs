@@ -1,0 +1,58 @@
+# How long the maker's system had been up when the first login over the existing Wi-Fi network succeeded, eleven starts
+# 2026-12-29, times in UTC. State of the robot: the maker's system starting; computer on a supply of its own, main power switch off, so the servos had no power; robot not moving
+# Read over the network at the first login that succeeded, tried again every few seconds: the kernel version, the seconds since the kernel started (/proc/uptime), and the kernel's line about the cause of the last reset
+# (the first part has no kernel version; the last two parts have only the seconds, in whole numbers)
+# Cleaned as CONTRIBUTING.md says.
+
+## tried from 19:04:21 on, after the computer's supply had been pulled out and put back
+27.34
+[    0.459590] tegra-pmc: ### PMC reset source: TEGRA_POWER_ON_RESET
+
+## handover to another kernel at 19:13:25, which failed
+4.9.337-tegra
+22.00
+[    2.034142] last reset is due to pmic watchdog timeout
+
+## handover at 19:17:27, which failed
+4.9.337-tegra
+32.49
+[    0.455979] tegra-pmc: ### PMC reset source: TEGRA_WATCHDOG
+
+## handover at 19:22:14, which failed
+4.9.337-tegra
+33.22
+[    0.463752] tegra-pmc: ### PMC reset source: TEGRA_WATCHDOG
+
+## handover at 19:24:32, which failed
+4.9.337-tegra
+31.20
+[    0.455459] tegra-pmc: ### PMC reset source: TEGRA_WATCHDOG
+
+## handover at 19:28:38, which failed
+4.9.337-tegra
+29.74
+[    0.459731] tegra-pmc: ### PMC reset source: TEGRA_WATCHDOG
+
+## handover at 19:32:10; the other system ran and was not recognized, and the watchdog ended it
+4.9.337-tegra
+32.48
+[    0.454845] tegra-pmc: ### PMC reset source: TEGRA_WATCHDOG
+
+## handover at 19:43:36, which failed
+4.9.337-tegra
+25.07
+[    0.459349] tegra-pmc: ### PMC reset source: PMIC_WATCHDOG_POR
+
+## handover at 19:46:51, which failed
+4.9.337-tegra
+28.89
+[    0.455514] tegra-pmc: ### PMC reset source: TEGRA_WATCHDOG
+
+## restart ordered at 23:45:34 under another system than the maker's ("old" is the maker's system)
+23:45:34 back to the old system
+23:46:18 answered: old 33 s after its start
+
+## handover at 23:46:31 with a system partition that does not exist, so it had to fail
+23:46:31 broken start: root partition that does not exist
+[...]
+23:48:27 answered: old 29 s after its start

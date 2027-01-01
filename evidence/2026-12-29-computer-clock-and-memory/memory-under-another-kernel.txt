@@ -1,0 +1,27 @@
+# The working memory under another kernel that the maker's kernel had started, 2026-12-29.
+# State of the robot: computer on a wall supply, servos without supply, robot not moving; another system than the maker's (Ubuntu 26.04, Linux 7.2.11), on a memory card in a USB reader. The maker's kernel had loaded its kernel and handed the computer over to it (kexec).
+# That kernel's device tree told it to leave the range from 0xD7000000, 0x19000000 bytes long, and the range from 0xB0000000, 0x200000 bytes long, alone.
+# Commands: free -m, within the first minute after the start; then, in a later start and as administrator, grep -iE "System RAM|reserved" /proc/iomem
+# Cleaned as CONTRIBUTING.md says.
+
+===== free -m =====
+               total        used        free      shared  buff/cache   available
+Mem:            3472         163        3202           0         148        3308
+
+===== the map of the memory =====
+80000000-afffffff : System RAM
+  82700000-829fffff : reserved
+  83130000-83145fff : reserved
+b0000000-b01fffff : reserved
+b0200000-d6ffffff : System RAM
+d7000000-efffffff : reserved
+f0000000-fedfffff : System RAM
+  f6e00000-fedfffff : reserved
+100000000-17f1fffff : System RAM
+  17a2b4000-17e9fffff : reserved
+  17ea44000-17ea44fff : reserved
+  17ea47000-17ea48fff : reserved
+  17ea49000-17ea49fff : reserved
+  17ea4a000-17ea5bfff : reserved
+  17ea5c000-17ead3fff : reserved
+  17ead4000-17f1fffff : reserved

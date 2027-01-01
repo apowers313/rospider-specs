@@ -1,0 +1,18 @@
+# Speed of the computer's fan at three settings, and the processor's temperature with the fan on and off, 2026-12-29.
+# State of the robot: computer on a wall supply, servos without supply, robot not moving; another system than the maker's (Linux 7.2.11), started from a memory card in a USB reader.
+# Command, first part, as administrator: for p in 255 128 64; do echo $p > $H/pwm1; sleep 4; echo "fan $(cat $H/pwm1): $(cat $H/fan1_input) turns a minute"; done, where $H is the folder of the kernel's fan driver (pwmfan) under /sys/class/hwmon.
+# That driver counts the falling edges on the processor's line Z.2 (gpio202); two pulses a turn were set in the device tree, not measured.
+# Command, second part, as administrator: four equal runs of a program that packs files on all cores; the fan was left at 64 for the first two and set to 0 before the third.
+# "temp" is CPU-therm in whole degrees Celsius at the end of the run.
+# Cleaned as CONTRIBUTING.md says.
+
+===== fan speed at three settings =====
+fan 255: 5888 turns a minute
+fan 128: 2903 turns a minute
+fan 64: 1114 turns a minute
+
+===== temperature with the fan at 64 and at 0 =====
+run 1 code 0 101 s fan 64 temp 53
+run 2 code 0 99 s fan 64 temp 54
+run 3 code 0 99 s fan 0 temp 59
+run 4 code 0 99 s fan 0 temp 61

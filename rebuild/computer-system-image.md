@@ -53,7 +53,7 @@ The card also holds the kernel's modules, the drivers that are loaded only when 
 
 This has three consequences for your copy. With NVIDIA's stock device tree the kernel never finds the card. With the stock options it runs the system of the built-in memory instead of the card's. And with modules of another version it starts, but without Wi-Fi, graphics and Docker (inferred).
 
-How this is known: the options of the running kernel and the root on the card measured on 2026-12-29; that kernel, device tree and options come from the built-in memory is inferred ([the reasons](../software/storage-and-boot.md#what-starts-from-where)).
+How this is known: the options of the running kernel and the root on the card measured on 2026-12-29; that kernel, device tree and options come from the built-in memory on 2026-12-30, with a card that has none of them on its first partition ([the trial](../software/storage-and-boot.md#what-starts-from-where)).
 
 ## How the system came to be
 
@@ -116,9 +116,9 @@ The table compares the two. The slot is the entry ("node") `/sdhci@700b0400` of 
 | Property | In NVIDIA's file | On the robot | How known |
 |---|---|---|---|
 | `status` | `disabled` | `okay` | measured: the kernel registers the slot |
-| `cd-gpios` | missing | present, so that the kernel sees a card being put in | measured: the kernel reports a card-detect pin; which pin is not known |
+| `cd-gpios` | missing | `5b c2 0`: line 194 of the main pin controller, signal `GPIO12`, low with a card in | measured |
 | `vqmmc-supply` | regulator `sd3`, 1.8 V fixed | regulator `ldo6` (`vddio-sdmmc3-ap`), 1.8 to 3.3 V | measured: that regulator has one user and stands at 1.8 V |
-| `vmmc-supply` | `vdd-3v3-sys` | the same | inferred: the other candidate, `vdd-3v3-sd`, is off while the card works |
+| `vmmc-supply` | `vdd-3v3-sys` | the same | measured; nothing uses the other candidate, `vdd-3v3-sd` |
 | `sd-uhs-sdr12`, `-sdr25`, `-sdr50`, `-sdr104` | missing | present | measured: the card runs in the mode SDR104 |
 
 You have to change only the first two, because `vmmc-supply` stays as it is and the start-up code adds the others. NVIDIA's file carries a list of additions (`/plugin-manager`), and the start-up code applies those that fit the module's number. The addition for `3448-0002` from revision 300 on sets `vqmmc-supply`, the four speed properties, `no-sdio` and `no-mmc`. The robot's module is revision 402, so it gets them.
@@ -135,7 +135,7 @@ If the maker of your carrier board publishes a finished device tree, prefer that
    ```
 
 3. Tell the kernel how to learn that a card is there. Choose one way:
-   - **You know the carrier's detect pin:** add `cd-gpios` with three numbers: the reference number of the main pin controller `/gpio@6000d000` (its property `phandle`, `0x5b` in this file), the pin's number, and `0`. The node already says `cd-inverted`. The command is `fdtput -t x FILE /sdhci@700b0400 cd-gpios 5b PIN 0`, with the device tree for `FILE` and the pin's number in hexadecimal for `PIN`.
+   - **You know the carrier's detect pin:** add `cd-gpios` with three numbers: the reference number of the main pin controller `/gpio@6000d000` (its property `phandle`, `0x5b` in this file), the pin's number, and `0`. The node already says `cd-inverted`. The command is `fdtput -t x FILE /sdhci@700b0400 cd-gpios 5b PIN 0`, with the device tree for `FILE` and the pin's number in hexadecimal for `PIN`. On the examined robot it is 194, so `PIN` is `c2`. Use that number only if your carrier is the same board; another carrier can have its switch on another pin.
    - **You do not know it:** add the empty property `non-removable`, which `fdtput FILE /sdhci@700b0400 non-removable` does, because without a value the command makes an empty property. The kernel then looks for the card once, at the start, which is enough for a card that holds the system. NVIDIA's staff give the same advice for a fixed card.
 4. If your carrier board has a switch for the card's supply, make the property `vmmc-supply` name it.
 
@@ -143,7 +143,7 @@ This one file is enough. `flash.sh` writes it into the partitions from which the
 
 ### How far the robot's own device tree is known
 
-The robot's file was not read as a whole, but the kernel reports much of what it found in it. Apart from the card slot, all of that agrees with NVIDIA's stock file:
+The robot's file was not read as a whole. But its entries for the card slot were, and the kernel reports much of the rest. Apart from the card slot, all of that agrees with NVIDIA's stock file:
 
 - the same 24 supplies with voltages inside the same limits, and the same two unused ones;
 - the same fixed outputs of the pin controller, 6, 151 and 152, and the same ten steps of the fan;
@@ -151,16 +151,16 @@ The robot's file was not read as a whole, but the kernel reports much of what it
 
 So a copy with only the slot changed should behave the same (inferred). One thing says that the file is not simply NVIDIA's with a value changed: it states that it was built on 27 June 2024, 16 days after NVIDIA's own (11 June 2024, 16:09:23). Who built it is not known.
 
-The kernel also found no identification chip of a carrier board; it lists only the module, `3448-0002-402`. So nothing on the robot names the carrier, and you have to look at the board itself.
+The maker's kernel also lists no carrier board by its number, only the module, `3448-0002-402`. A second small memory does answer at 0x57 of [I2C bus 2](../hardware/buses-and-registers.md#devices-and-addresses), where NVIDIA's kit most likely keeps the number of its carrier (inferred), but nobody has read it yet. Until then you have to look at the board itself.
 
-How this is known: NVIDIA's files of R32.7.5 and R32.7.6 taken apart, equal except for the build time; the robot's side from its kernel messages, [identifiers](../evidence/2026-12-29-computer-and-container/board-device-tree.txt), [devices](../evidence/2026-12-29-computer-and-container/platform-devices.txt) and [regulators](../evidence/2026-12-29-computer-and-container/regulators.txt). NVIDIA's staff confirm node and method in a
+How this is known: NVIDIA's files of R32.7.5 and R32.7.6 taken apart, equal except for the build time; the robot's side from its kernel messages, [identifiers](../evidence/2026-12-29-computer-and-container/board-device-tree.txt), [devices](../evidence/2026-12-29-computer-and-container/platform-devices.txt), [regulators](../evidence/2026-12-29-computer-and-container/regulators.txt) and [card slot](../evidence/2026-12-29-computer-fan-load-and-restarts/card-slot.txt). NVIDIA's staff confirm node and method in a
 [forum thread](../overview/references.md#nvidia-forum-nano-card-slot). The changed file was not tried.
 
 ## Write the built-in memory
 
 With the changed device tree in place, NVIDIA's own flashing tool can write the memory that starts the computer. Nothing here was tried on the robot.
 
-**HAZARD:** Writing erases everything in the built-in memory, and a wrong device tree leaves a computer that does not start. The way back is to put the computer into recovery mode ([how](../hardware/computer.md#recovery-mode)) and write it again. Never do it on a working robot without a copy of that memory. Do it with the computer outside the robot, on a 5 V supply of its own whose voltage and polarity you [have measured](commissioning.md#7-prepare-the-computer-outside-the-robot), and do not cut that supply or pull the USB cable while the tool writes. If the writing breaks off, put the computer into recovery mode again and begin anew.
+**HAZARD:** Writing erases everything in the built-in memory, and a wrong device tree leaves a computer that does not start. The way back is to put the computer into recovery mode ([how](../hardware/computer.md#recovery-mode)) and write it again. Never do it on a working robot without [a copy of that memory](../software/operations.md#back-up). Do it with the computer outside the robot, on a 5 V supply of its own whose voltage and polarity you [have measured](commissioning.md#7-prepare-the-computer-outside-the-robot), and do not cut that supply or pull the USB cable while the tool writes. If the writing breaks off, put the computer into recovery mode again and begin anew.
 
 1. Put the computer into [recovery mode](../hardware/computer.md#recovery-mode), in which a PC can write its memory, and join it to the PC by USB. Where the pins for this mode are depends on the carrier board. If you cannot find them and the module still starts a Linux, `sudo reboot forced-recovery` on it does the same. Go on when `lsusb` on the PC lists a device `0955:7f21`.
 2. Run in the folder `Linux_for_Tegra` on the PC:
@@ -189,7 +189,7 @@ The computer now starts, but it still needs the system that the robot runs from.
    NVIDIA's first set-up on the card also asks for the size of this partition and proposes the largest one, because `APP` is the last on the disk.
 3. Copy the folder `/lib/modules/4.9.337-tegra` from the root file system that you flashed (`Linux_for_Tegra/rootfs/lib/modules/4.9.337-tegra`) to the same place on the card. Mount the card under a folder such as `/mnt` and write that folder in front of the target, because `/lib/modules` alone is the PC's own. Unmount the card afterwards. The image holds only the modules of 4.9.253, and the running kernel cannot load those (inferred). Without this step there are no graphics and no Wi-Fi at the first start.
 
-Partitions 2 to 14 hold start-up code for the developer kit's module, which has no built-in memory. Nothing reads them on this robot (inferred), so a card with one ext4 partition numbered 1 would do as well. The folded table is for a copy that shall match the original in this too.
+Partitions 2 to 14 hold start-up code for the developer kit's module, which has no built-in memory. This robot does not need them: it [started from a card that has none](../software/storage-and-boot.md#what-starts-from-where). So a card with one ext4 partition numbered 1 would do as well (inferred; the card that was tried had three more). The folded table is for a copy that shall match the original in this too.
 
 <details>
 <summary>The 14 partitions of the card image, in the order of the disk: number, name, start and size</summary>
@@ -215,7 +215,7 @@ Start counts sectors of 512 bytes.
 
 </details>
 
-How this is known: the table read from NVIDIA's image; that number, order and sizes agree with the robot's card is measured ([storage](../evidence/2026-12-29-computer-and-container/storage.txt)). Names and start sectors were not read on the robot.
+How this is known: the table read from NVIDIA's image; that number, order, start sectors and sizes agree with the robot's card is measured ([storage](../evidence/2026-12-29-computer-and-container/storage.txt), [copy of the card](../evidence/2026-12-28-storage-backup/checking-the-copies.txt)). Of the names, `TBC`, `RP1`, `EBT`, `WB0`, `BPF`, `BPF-DTB` and `FX` were [read on the robot](../evidence/2026-12-29-makers-system-after-restarts/names-of-the-partitions.txt), in a list without their numbers; the others were not read on its card.
 
 ## Start from the card
 
@@ -475,7 +475,7 @@ A copy that passes these checks need not be the same in everything, because the 
 
 **Copy exactly** what the robot's programs rely on: the account name `ubuntu` with number 1000, the paths under `/home/ubuntu`, the names `wlan0`, `/dev/rrc` and `/dev/lidar`, the kernel version on both memories, and the disabled `nvgetty.service`.
 
-NVIDIA and Ubuntu have ended or are ending support for this base; see [operating system](../software/operating-system.md#support-and-updates). A newer system for this module does not exist from NVIDIA, which is why the robot runs its ROS 2 in a container.
+NVIDIA and Ubuntu have ended or are ending support for this base; see [operating system](../software/operating-system.md#support-and-updates). A newer system for this module does not exist from NVIDIA, which is why the robot runs its ROS 2 in a container. The hardware can do more: a system of 2026 with a patched kernel [ran on the examined robot](../software/operating-system.md#a-newer-system-on-this-computer), but the maker's programs are not part of it.
 
 **Next:** the [start-up chain](start-up-chain.md), which makes this computer start the robot's programs, and [the container](../software/container.md), in which they run. Read [computer system packages](computer-system-packages.md) first only if you want the maker's whole set of packages.
 
@@ -486,10 +486,10 @@ The recipe leads to a system that the robot's programs cannot tell from the orig
 <details>
 <summary>Still to be entered on this page</summary>
 
-- TODO(robot-on): **Switch on the card slot:** read the robot's own device tree with `dtc -I fs /proc/device-tree` and compare it with NVIDIA's file of R32.7.5: first `cd-gpios` and `vmmc-supply` of `sdhci@700b0400`, then every other difference. The first alone: `xxd /proc/device-tree/sdhci@700b0400/cd-gpios`, whose second four bytes are the pin.
+- TODO(robot-on): **Switch on the card slot:** read the robot's own device tree with `dtc -I fs /proc/device-tree` and compare it with NVIDIA's file of R32.7.5 for every difference outside the card slot. Detect pin and supply of the slot are known.
 - TODO(teardown-photo): **Switch on the card slot:** read the name of the carrier board, and look for its maker's device tree.
 - TODO(robot-on): **Start from the card:** read `/etc/nv_tegra_release` and the checksum of `/boot/initrd` in the system partition of the built-in memory, `/dev/mmcblk0p1`.
-- TODO(robot-on): **Write the card:** print names and start sectors with `sudo sfdisk -d /dev/mmcblk1`.
+- TODO(robot-on): **Write the card:** print the names of the partitions with their numbers, `sudo sfdisk -d /dev/mmcblk1`. Seven of the names were read; the order, and the names that the built-in memory has too, are open.
 - TODO(robot-on): **Swap and power:** find what holds the processor clock at 1200 MHz or more: read the lower limit, stop `nvphs.service` for a minute, read it again, and start the service.
 - TODO(robot-on): **Account, names and places:** print `/etc/default/locale`, and look whether any file sets `LC_ALL`: `grep -r LC_ALL /etc/default /etc/environment /etc/profile.d ~/.zshrc ~/.profile`.
 - TODO(robot-on): **Bring the packages up to date:** on a second computer with this module, note whether the update without the empty file ends with the errors described, and look in `/opt/ota_package/bl_update_payload.log`.

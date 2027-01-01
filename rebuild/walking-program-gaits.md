@@ -161,7 +161,7 @@ The next table says how far along its way a foot is, from 0 to 1. Pick the row b
 
 The function returns one list of `6 n` places: first the `n` places of leg 1, then those of leg 2, and so on.
 
-A foot in the air so draws half an ellipse, with its top at the middle of its way, where it is also fastest. On the floor it does not move evenly either: it speeds up in phases 4 and 0 and slows down in 5 and 1. In the third and the last sixth of a tripod step all feet stand, but one group slows down while the other speeds up. The two groups then pull against each other a little, and the body moves in soft jerks.
+A foot in the air so draws half an ellipse, with its top at the middle of its way, where it is also fastest. On the floor it does not move evenly either: it speeds up in phases 4 and 0 and slows down in 5 and 1. In the third and the last sixth of a tripod step all feet stand, but one group slows down while the other speeds up. The two groups then pull against each other a little, and the body moves in soft jerks. On the examined robot the motion sensor showed 1.15 to 1.31 m/s2 ahead and back from peak to peak, strongest about four times in each step in five of six walks. Part of it is gravity, because the body also nods ([specifications](../hardware/specifications.md#how-the-body-moves-while-it-walks)).
 
 ### The sign of zero in a turn
 

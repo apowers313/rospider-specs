@@ -14,8 +14,8 @@ depth camera on the arm. The motion sensor and the battery measurement sit on th
 the [computer](computer.md). Remember what is missing: the robot cannot feel the floor, its lidar reports nothing behind it, and the joint positions that its programs publish are the last
 commands, not measurements.
 
-What the sensors delivered was read on the examined robot on two days; what they can do at best comes from documents. No reading was compared with a meter or another
-instrument, the computer's power monitor has not given a value yet, and the sensors of other kits were not there to try.
+What the sensors delivered was read on the examined robot from 2026-12-28 to 2026-12-31; what they can do at best comes from documents. No reading was compared with a meter or another
+instrument from outside the robot, the computer's power monitor was read more than once only at its whole input, and the sensors of other kits were not there to try.
 
 ## How a reading reaches your program
 
@@ -94,7 +94,7 @@ Not every robot has the same set, because the sensors depend on the [kit](compon
 
 The complete list, with the exact place of each sensor, is under [where each one sits](#where-each-one-sits).
 
-How this is known: the sensors in the table were seen at work on the examined robot, except the power monitor, which was only found, and the gamepad. Reports show that its receiver is plugged
+How this is known: the sensors in the table were seen at work on the examined robot, except the gamepad. Reports show that its receiver is plugged
 in (inferred), but no gamepad was used. The kits are from the maker's manual.
 
 ## What the robot cannot sense
@@ -128,15 +128,16 @@ millivolts, not a charge in percent. The manual says to stop and charge at 10 V,
 
 Three things keep you from misreading the number:
 
-- **It sags while the robot walks,** by some tenths of a volt, and recovers when the robot stops. On the battery it lay between 10753 and 11866 mV on the examined robot.
+- **It sags while the robot walks,** by some tenths of a volt, and recovers when the robot stops. On the battery it lay between 10753 and 12062 mV on the examined robot on 2026-12-28; a freshly charged battery [shows more](power.md#battery-and-charger).
 - **It follows a sudden change only after about a second,** because the control board smooths it. A short dip hardly shows.
-- **A value near 3400 is not the battery.** The board gave 3410 mV when only the USB data cable fed it. The [likely cause](power.md#what-the-data-cable-keeps-alive) is on the power page.
+- **A value near 3400 is not the battery.** The board gave 3410 to 3484 mV when only the USB data cable fed it. The [likely cause](power.md#what-the-data-cable-keeps-alive) is on the power page.
 
 The number can be wrong by 4.3 percent either way (inferred), about half a volt at 11 V. The reason is that the board takes its internal voltage reference and the two resistors for exact, which they are not. The error of the
-measuring circuit itself would come on top. In one comparison the board reported 11031 mV, and the servos, read one after the other, reported 11000 to 11178 mV. The two agree, but neither was checked with a meter.
+measuring circuit itself would come on top. In one comparison the board reported 11031 mV, and the servos, read one after the other, reported 11000 to 11178 mV. The two agree, but neither was checked with a meter. Later comparisons are under
+[servo readings](#how-far-the-servos-agree-on-the-voltage).
 The steps of the calculation are under [settings](#settings).
 
-How this is known: the values measured on 2026-12-28, the 3410 mV on 2026-12-29; the smoothing from Hiwonder's firmware file; the error worked out from the
+How this is known: the values measured on 2026-12-28, the 3410 to 3484 mV on 2026-12-29; the smoothing from Hiwonder's firmware file; the error worked out from the
 [data sheet of the microcontroller](../overview/references.md#st-stm32f407-data-sheet) table 72 and the tolerance of the two resistors in the [schematic](../overview/references.md#maker-schematic) sheet 2. The 10 V are from the
 maker's manual, and what the robot does when the battery runs low is told, with its sources, on [power](power.md#voltages-at-which-something-happens).
 
@@ -152,13 +153,41 @@ The way you ask matters, because a request through ROS, while the robot's progra
 So support the body and the arm, stop the robot's programs, and ask through the control board, as [servo control](../api/servo-control.md#ask-a-servo-where-it-really-is) describes. Ask in a separate process that you can end,
 because by the code of the maker's [control board library](../api/python-libraries.md#control-board-library) the call [waits without end](../api/control-board-serial-protocol.md#reading-a-servo-has-no-time-limit) if the answer is lost.
 
-A position comes in servo counts, where 1000 counts are 240 degrees, so 1 count is 0.24 degrees. While the robot stood, the 24 servos gave 126 to 841 counts. By the servo protocol a position can also be below 0, so read it as a
+A position comes in servo counts, where 1000 counts are 240 degrees, so 1 count is 0.24 degrees. While the robot stood, the 24 servos gave 126 to 841 counts. A position can also be below 0, and a limp leg [did read so](servos.md#a-limp-joint-can-stand-outside-the-range), so read it as a
 number with sign. Which temperatures and voltages are normal, and what a hot servo does, is on [servos](servos.md#what-a-servo-reports).
 
 The servos' manuals state an accuracy of 0.3 degrees for the models HX-35H and HX-12H and of 0.2 degrees for the HTS-20H. They do not say whether this is the accuracy of the reading or of reaching a position.
 No document states how exact the temperature and the voltage are.
 
-How this is known: the values measured in two readings on 2026-12-28; that a servo can report a position below 0 from the servo protocol; that a request through ROS ends the program from Hiwonder's code, deliberately not tried.
+A reading seldom equals the command. On the examined robot a leg joint in motion was about 0.1 s late. At rest most stood within about 1 degree of their target, but under the robot's weight an upper leg stood up
+to 3.5 degrees off. The figures are on [servos at work](servos-at-work.md#how-closely-a-joint-follows-its-target).
+
+How this is known: the values measured in two readings on 2026-12-28, the distances from the target on 2026-12-30 and 2026-12-31 with [another program than the maker's](../overview/as-examined.md#readings-under-another-system); a position below 0 measured on 2026-12-30, and named by the servo protocol; that a request through ROS ends the program from Hiwonder's code, deliberately not tried.
+
+### How far the servos agree on the voltage
+
+Twenty-four servos on one battery give 24 different voltages. At one moment the highest and the lowest lay more than 0.2 V apart, and each servo keeps its own difference from the control board's value, whether it holds or not.
+So the differences are most likely errors of their meters. The mean of all 24, however, came within 0.02 V of the board.
+
+<!-- BEGIN GENERATED table file=data/hardware/servo-measurements.yaml columns=name,state,result where=group:voltage -->
+| What was measured | Robot | Result |
+|---|---|---|
+| each servo's reading minus the battery voltage that the control board reports | not moving | from 0.10 V below to 0.17 V above; the mean of all 24 is 0.012 to 0.016 V above |
+| between the highest and the lowest servo at one moment | not moving | 0.22 to 0.26 V |
+| change of a leg servo's average against the board, from let go to standing | standing | 0.012 V lower to 0.009 V higher |
+| change of a leg servo's average against the board, from let go to walking | walking | 0.018 V lower to 0.025 V higher; single readings up to 0.41 V below the board |
+
+- **each servo's reading minus the battery voltage that the control board reports:** Servo 20 read highest in all four, by about 0.16 V. Neither side was compared with a meter.
+- **between the highest and the lowest servo at one moment:** As large with the servos let go as with all holding. A servo that is let go should draw very little, so the differences are most likely errors of the servos' meters and no losses in the cables (inferred).
+- **change of a leg servo's average against the board, from let go to walking:** Stepping with the feet in the air, from far fewer readings, the leg servos read 0.01 to 0.07 V higher against the board than let go. All this bounds the average only. The board smooths its value over about a second and the servos do not, so single readings scatter widely and a short dip at one servo would not stand out. No voltmeter was used.
+- _This list is not complete yet; a missing row does not mean the robot lacks it._
+<!-- END GENERATED -->
+
+For the battery voltage, take the mean of the servos or the board's value, never one servo. To find a poor plug or a thin wire, write down each servo's usual difference from the board and look for a change. Standing and walking on the floor
+moved the average of a leg servo by less than 0.03 V, and stepping on a stand by up to 0.07 V in a short test. So a lasting change of more than 0.1 V is worth a look at the cable (limit is advice).
+
+How this is known: measured on 2026-12-30 and 2026-12-31 on one robot, on its battery, while the computer ran another system than the maker's and another program than the maker's held the serial port
+([at rest](../evidence/2026-12-30-servos-following-in-the-air/README.md), [standing and walking](../evidence/2026-12-31-servos-under-weight/README.md)). That the meters are at fault is inferred.
 
 ## Gamepad
 
@@ -182,14 +211,23 @@ These last sensors need neither the control board nor ROS. The operating system 
 The files give five temperatures. The two to watch are `CPU-therm`, of the processor cores, and `GPU-therm`, of the graphics unit. They stayed between 26.5 and 52.5 degrees Celsius, far from the
 97.0 degrees at which the computer [begins to slow itself down](computer.md#temperature-sensors-and-cooling). The readings move in steps of 0.5 degrees.
 
-Other files give the voltage, current and power of three supplies, measured by a chip of the type INA3221: the module's whole input (`VDD_IN`), the graphics unit (`VDD_GPU`) and the processor cores (`VDD_CPU`). The files are
-under `/sys/bus/i2c/drivers/ina3221x/6-0040/iio:device0/`. Only read them: NVIDIA warns that writing to any file in this folder can damage the module. A first attempt without administrator rights
-[got no value](computer.md#chips-of-the-module).
+Other files give the voltage, current and power of three supplies, measured by a chip of the type INA3221: the module's whole input (`POM_5V_IN`), the graphics unit (`POM_5V_GPU`) and the processor cores (`POM_5V_CPU`). The files are
+under `/sys/bus/i2c/drivers/ina3221x/6-0040/iio:device0/`. Only read them: NVIDIA warns that writing to any file in this folder can damage the module. They belong to the administrator, and without these rights you
+get no value. These lines print name, millivolts and milliamperes of the whole input (a script read the same files on the examined robot; the lines as they stand here were not run there):
 
-Two readings are of no use. The fan speed (`rpm_measured`) was 0 every time, also while the computer was driving its fan output, so it does not tell whether the fan turns. The temperature `PMIC-Die` was exactly 50.0 degrees Celsius every time, whatever the
+```sh
+cd /sys/bus/i2c/drivers/ina3221x/6-0040/iio:device0
+sudo cat rail_name_0 in_voltage0_input in_current0_input
+```
+
+Put 1 or 2 in place of 0 for the other two. On the examined robot those were read only once, under another system than the maker's and with little to do: [8 and 64 mA](../evidence/2026-12-30-power-computer-without-battery/single-power-readings.txt). With the maker's programs running the whole input gave 4.83 V and up to 0.91 A, on a wall supply. What the input showed under load and on the battery, and what follows from it, is on
+[supply of the computer](computer-supply.md). Another system than the maker's offers the same values in another folder, `/sys/class/hwmon`, as `in1_input` and `curr1_input`.
+
+Two readings are of no use. The fan speed (`rpm_measured`) was 0 every time, also while the computer was driving its fan output, so it does not tell whether the fan turns. The fan itself [does report its speed](computer.md#temperature-sensors-and-cooling); the maker's system does not count it (inferred). The temperature `PMIC-Die` was exactly 50.0 degrees Celsius every time, whatever the
 others were. The entry `thermal-fan-est` is not a sensor either, but an average of `CPU-therm` and `GPU-therm` from which the fan is controlled.
 
-How this is known: the temperatures and the two useless readings measured on 2026-12-28 and 2026-12-29, at rest and walking; the limit and the power monitor's files from NVIDIA's
+How this is known: the temperatures and the two useless readings measured on 2026-12-28 and 2026-12-29, at rest and walking; names, rights and values of the power monitor measured on 2026-12-29
+([readings](../evidence/2026-12-29-power-computer-input/README.md)); the limit and the meaning of the power monitor's files from NVIDIA's
 [Jetson Nano power guide](../overview/references.md#nvidia-jetson-nano-power-guide), and the chip's own figures from the [INA3221 data sheet](../overview/references.md#ti-ina3221-data-sheet).
 
 ## Time stamps
@@ -224,12 +262,12 @@ Each row is one kind of reading, so a sensor with several kinds has several rows
 | lidar | Distances of one turn | `/scan_raw` | m | 0.024 to 10.5 seen, besides the few 0.0; the message states 0.02 to 25 | measured |
 | lidar | Strength of the returned light, one value for each distance | `/scan_raw` | does not apply | 6 to 255 seen | measured |
 | depth-camera | Color picture | `/depth_cam/rgb/image_raw` | does not apply | 0 to 255 | measured |
-| depth-camera | Distance picture | `/depth_cam/depth/image_raw` | mm (part maker's document) | 489 to 4000 seen in walks 2 and 3 | measured |
+| depth-camera | Distance picture | `/depth_cam/depth/image_raw` | mm (part maker's document) | 152 to 4000 seen in walks 2 and 3, below 489 only a few specks | measured |
 | depth-camera | Infrared picture | `/depth_cam/ir/image` | does not apply | 0 to 255 | measured |
 | depth-camera | Colored points in space | `/depth_cam/points2` | m (part maker's document) | unknown (read it from the robot while it is switched on) | measured |
 | imu | Acceleration, x, y, z | `/ros_robot_controller/imu_raw` | m/s2 | -39.2 to 39.2, which is +-4 g (Hiwonder's firmware file) | measured |
 | imu | Turning rate, x, y, z | `/ros_robot_controller/imu_raw` | rad/s | -1.117 to 1.117, which is +-64 degrees per second (Hiwonder's firmware file) | measured |
-| battery-voltage | Supply voltage | `/ros_robot_controller/battery` | mV | 10753 to 11866 seen on the battery on 2026-12-28; 3410 on USB power alone | measured |
+| battery-voltage | Supply voltage | `/ros_robot_controller/battery` | mV | 10753 to 12062 seen on the battery on 2026-12-28; 3410 to 3484 on USB power alone on 2026-12-29 | measured |
 | servo-position | Position of one servo | control board function 5 (bus servo), subcommand 0x05 | servo counts; 1000 counts are 240 degrees | 126 to 841 seen, standing; by the servo protocol it can also be below 0 | measured |
 | servo-temperature | Temperature of one servo | control board function 5 (bus servo), subcommand 0x09 | degrees Celsius | 23 to 66 seen, standing after a walk | measured |
 | servo-voltage | Supply voltage at one servo | control board function 5 (bus servo), subcommand 0x07 | mV | 11000 to 11422 seen, standing | measured |
@@ -239,8 +277,8 @@ Each row is one kind of reading, so a sensor with several kinds has several rows
 | computer-gpu-therm | Temperature | /sys/class/thermal/thermal_zone2/temp | thousandths of a degree Celsius | 26.5 to 49.5 degrees Celsius seen | measured |
 | computer-pll-therm | Temperature | /sys/class/thermal/thermal_zone3/temp | thousandths of a degree Celsius | 24.5 to 49.0 degrees Celsius seen | measured |
 | computer-pmic-die | Temperature | /sys/class/thermal/thermal_zone4/temp | thousandths of a degree Celsius | always 50.0 degrees Celsius seen | measured |
-| computer-power-monitor | Voltage of three supplies | /sys/bus/i2c/drivers/ina3221x/6-0040/iio:device0/in_voltage0_input, and the same with 1 and 2 | mV | unknown (read it from the robot while it is switched on) | part maker's document |
-| computer-power-monitor | Current of three supplies | /sys/bus/i2c/drivers/ina3221x/6-0040/iio:device0/in_current0_input, and the same with 1 and 2 | mA | unknown (read it from the robot while it is switched on) | part maker's document |
+| computer-power-monitor | Voltage of three supplies | /sys/bus/i2c/drivers/ina3221x/6-0040/iio:device0/in_voltage0_input, and the same with 1 and 2 | mV | 4520 to 5264 seen at input 0 (measured) | part maker's document |
+| computer-power-monitor | Current of three supplies | /sys/bus/i2c/drivers/ina3221x/6-0040/iio:device0/in_current0_input, and the same with 1 and 2 | mA | up to 1720 seen at input 0 (measured) | part maker's document |
 | computer-power-monitor | Power of three supplies | /sys/bus/i2c/drivers/ina3221x/6-0040/iio:device0/in_power0_input, and the same with 1 and 2 | mW | unknown (read it from the robot while it is switched on) | part maker's document |
 | computer-fan-speed | Fan speed | /sys/devices/pwm-fan/rpm_measured | turns per minute, by the name of the file | always 0 seen | measured |
 | wonderecho-pro-microphone | Recorded sound | sound card listed as "USB PnP Audio Device", device 0 (Hiwonder's document) | does not apply | unknown (read it from the robot while it is switched on) | Hiwonder's document |
@@ -269,10 +307,10 @@ To decode a reading you also need its format, and the value that marks a missing
 | computer-gpu-therm | Temperature | does not apply | whole number as text, in steps of 500 | does not apply | unknown (read it from the robot while it is switched on) |
 | computer-pll-therm | Temperature | does not apply | whole number as text, in steps of 500 | does not apply | unknown (read it from the robot while it is switched on) |
 | computer-pmic-die | Temperature | does not apply | whole number as text | does not apply | unknown (read it from the robot while it is switched on) |
-| computer-power-monitor | Voltage of three supplies | 3 values: 0 is the module's input (VDD_IN), 1 the graphics unit (VDD_GPU), 2 the processor cores (VDD_CPU) | whole number as text | does not apply | unknown (read it from the robot while it is switched on) |
-| computer-power-monitor | Current of three supplies | 3 values: 0 is the module's input (VDD_IN), 1 the graphics unit (VDD_GPU), 2 the processor cores (VDD_CPU) | whole number as text | does not apply | unknown (read it from the robot while it is switched on) |
-| computer-power-monitor | Power of three supplies | 3 values: 0 is the module's input (VDD_IN), 1 the graphics unit (VDD_GPU), 2 the processor cores (VDD_CPU) | whole number as text | does not apply | unknown (read it from the robot while it is switched on) |
-| computer-fan-speed | Fan speed | does not apply | whole number as text | does not apply | unknown (read it from the robot while it is switched on) |
+| computer-power-monitor | Voltage of three supplies | 3 values: 0 is the module's input (POM_5V_IN), 1 the graphics unit (POM_5V_GPU), 2 the processor cores (POM_5V_CPU) | whole number as text | does not apply | unknown (read it from the robot while it is switched on) |
+| computer-power-monitor | Current of three supplies | 3 values: 0 is the module's input (POM_5V_IN), 1 the graphics unit (POM_5V_GPU), 2 the processor cores (POM_5V_CPU) | whole number as text | does not apply | unknown (read it from the robot while it is switched on) |
+| computer-power-monitor | Power of three supplies | 3 values: 0 is the module's input (POM_5V_IN), 1 the graphics unit (POM_5V_GPU), 2 the processor cores (POM_5V_CPU) | whole number as text | does not apply | unknown (read it from the robot while it is switched on) |
+| computer-fan-speed | Fan speed | does not apply | whole number as text | does not apply | 0 (inferred) |
 | usb-camera | Color picture | 640 x 480 | sensor_msgs/msg/Image, made from YUYV pictures | 30 | none |
 
 - **battery-voltage:** The value falls by some tenths of a volt while the robot walks and recovers when it stops. It is smoothed on the control board, so it follows a sudden change only after about a second. A comment in the maker's library calls the unit mAh; it is mV.
@@ -282,7 +320,7 @@ To decode a reading you also need its format, and the value that marks a missing
 - **gamepad:** The rate is that of the reports from the control board; fewer messages leave on the topic (hardware/display-and-controls.md, Gamepad). No gamepad was used in any reading, so only the zero state has been seen. The control board's packet also tells when a stick is pressed down and when the direction pad is pushed to a corner; the maker's library does not pass these on.
 - **computer-ao-therm:** Read the file on the computer whenever a value is wanted.
 - **computer-cpu-therm, computer-gpu-therm, computer-pll-therm, computer-pmic-die:** Read in the same way as AO-therm.
-- **computer-power-monitor:** By NVIDIA's guide. That the monitor and its driver are there was seen on the examined robot. NVIDIA warns that writing to any of the files in this folder can damage the module.
+- **computer-power-monitor:** By NVIDIA's guide. The names of the three inputs are those that the maker's system gives in the files rail_name_0 to rail_name_2. Only an administrator can read the files. Inputs 1 and 2 were read only once, under another system than the maker's with little to do: 4888 mV and 8 mA at input 1, 4920 mV and 64 mA at input 2. NVIDIA warns that writing to any of the files in this folder can damage the module. The lowest and the highest values were read under another system than the maker's; under the maker's system input 0 gave 4792 mV to about 4880 mV and up to 1072 mA.
 - **usb-camera:** What the maker's settings ask of the camera; the examined robot does not have it. The topic has the same name as the depth camera's, but the picture is 80 rows higher.
 - _This list is not complete yet; a missing row does not mean the robot lacks it._
 <!-- END GENERATED -->
@@ -311,7 +349,7 @@ You need the place when you look for a sensor on the robot, or turn its readings
 | Computer temperature, PLL-therm | Temperature of the clock circuits of the processor. | Inside the processor of the computer module. | fitted | measured |
 | Computer temperature, PMIC-Die | Temperature of the chip that makes the module's supply voltages. | Inside the power supply chip of the computer module. | fitted | measured |
 | Computer power monitor | Voltage and current of three supplies of the computer module: its whole input, the graphics unit and the processor cores. | On the computer module. | fitted | measured |
-| Computer fan speed | Turning speed of the computer's fan. | A signal of the fan, counted by the computer. | unknown (photograph it during the teardown) | measured |
+| Computer fan speed | Turning speed of the computer's fan. | A signal of the fan, counted by the computer. | fitted (measured) | measured |
 | Microphone of the WonderEcho Pro voice box | Sound, and by itself the wake word and fixed spoken commands. | In the voice box, which is screwed to the four inner holes of the top metal sheet and has a loudspeaker as well. | in-kit-not-connected (measured) | Hiwonder's document |
 | Six-microphone array | Sound from all directions, and the direction from which the wake word was spoken. | Screwed to the four outer holes of the top metal sheet with four screws. The maker's robot model draws it there, with the middle of the ring 38.4 mm behind the origin of base_link and the ring board 110 mm above it. | other-kit | Hiwonder's document |
 | Color camera without depth (USB) | Color pictures. | On the arm, in place of the depth camera. (Hiwonder's document) | other-kit | Hiwonder's document |
@@ -348,12 +386,12 @@ The next fold is for ordering a spare or finding a data sheet. "Part" is the par
 
 - **Lidar:** It reaches the computer over a serial line, opened as /dev/lidar. By the LD19 data sheet it only sends; it takes no commands. Which model it is has not been read off its label. For LD19: the maker's manual, and the product name LDLiDAR_LD19 in the launch file that starts its driver. For STL-19P: the maker's product page, and the measured 5000 readings a second, the figure in LDROBOT's data sheet for that model, where the LD19 gives 4500.
 - **Depth camera:** On 2026-12-28 the camera gave its name as Aurora 930 and its firmware version as 2.0.8. The pictures name two other frames, depth_camera_link for distance and points and rgb_camera_link for color. The maker's launch file puts both at the same point as depth_cam_link and turns them so that z points along the view, x to the right and y down. The camera driver also publishes the place of rgb_camera_link, about 10 mm from depth_camera_link, from the calibration of the camera. So this frame is published twice with different places; a program that asked on 2026-12-29 got no distance between the two.
-- **IMU (inertial sensor):** The sensor's x axis points to the robot's right side, its y axis to the front and its z axis up, so its axes are not those of the body. The maker's robot model, the drawing in its manual and the arrows printed on the board agree, and a student team found the same by tilting its own ROSpider. It has not been tried on the examined robot.
-- **Battery voltage measurement:** With the computer on a wall supply and the control board fed only through the USB data cable, the reading was 3.41 V on 2026-12-29. That is not the battery's voltage.
+- **IMU (inertial sensor):** The sensor's x axis points to the robot's right side, its y axis to the front and its z axis up, so its axes are not those of the body. The maker's robot model, the drawing in its manual and the arrows printed on the board agree, and a student team found the same by tilting its own ROSpider. The examined robot agrees: on 2026-12-31 it tilted its body with its own legs by 6 to 8 degrees and turned, on its battery, with another program than the maker's in command, and all three axes and their signs came out so.
+- **Battery voltage measurement:** With the computer on a wall supply and the control board fed only through the USB data cable, the reading was 3.41 to 3.48 V on 2026-12-29. That is not the battery's voltage.
 - **Wireless gamepad with its receiver:** The reports show that a receiver is connected, not that a gamepad is switched on: without a gamepad all values are zero. By the firmware file the board accepts only receivers with the USB numbers 2563:0526 and 2563:0575. By the manual the gamepad goes to sleep if it is not connected within 30 seconds or not used for 5 minutes; START wakes it.
 - **Computer temperature, CPU-therm:** The system also lists thermal-fan-est. That is not a sensor but an average of CPU-therm and GPU-therm from which the fan is controlled.
 - **Computer temperature, PMIC-Die:** It read exactly 50.0 degrees Celsius in every reading taken on 2026-12-28 and 2026-12-29, whatever the other temperatures were. Do not use it as a measurement.
-- **Computer fan speed:** The system offers the reading but it was 0 every time, also while the fan was driven at 80 on 2026-12-29. Do not use it to tell whether the fan turns.
+- **Computer fan speed:** The maker's system offers the reading but it was 0 every time, also while the fan was driven at 80 on 2026-12-29. The fan does report its speed, because another system read 1114 turns a minute at the lower setting 64 the same day. Do not take the 0 for a fan that stands still.
 - **Microphone of the WonderEcho Pro voice box:** Packed with the Advanced kit, which is the examined robot's kit. The computer's own sound devices are HDMI output and unused internal links; the computer has no microphone or loudspeaker.
 - **Six-microphone array:** Packed with the Ultimate kit. It is made of two boards, a ring with six microphones and a processing board named R818 with software of iFLYTEK. The bare boards connect with two USB cables, one for sound and one for commands. In the robot's housing the manual shows only one cable, from a USB-C socket underneath to the lower right USB socket of the computer, so a hub probably sits inside (inferred). The maker does not name the manufacturer of the boards.
 - **Color camera without depth (USB):** The Starter kit has it instead of the depth camera. The examined robot has the depth camera, and its computer lists no other camera.
@@ -532,22 +570,17 @@ How this is known: the robot's own `usb_cam_param.yaml` and `usb_cam.launch.py` 
 
 ## Open questions
 
-None of these gaps keeps you from using the sensors. They matter if you need exact values: the delay of each reading is not known, the servos' reported positions have not been compared with the commanded ones, and the power
-monitor has not been read. A sensor that no document mentions may still turn up when the robot is taken apart.
+None of these gaps keeps you from using the sensors. They matter if you need exact values: the delay of each reading is not known, and the power
+monitor's inputs for the graphics unit and the processor cores were read only once, with little to do. A sensor that no document mentions may still turn up when the robot is taken apart.
 
 <details>
 <summary>Values not yet known, by how they can be found out</summary>
 
 <!-- BEGIN GENERATED unknowns files=data/hardware/sensors.yaml,data/hardware/sensor-streams.yaml,data/hardware/sensor-specifications.yaml,data/hardware/sensor-settings.yaml where=page:hardware/sensors.md -->
-**Photograph it during the teardown** (1)
-
-- `data/hardware/sensors.yaml` computer-fan-speed, fitted: whether the fan has a wire that reports its speed
-
-**Read it from the robot while it is switched on** (12)
+**Read it from the robot while it is switched on** (9)
 
 - `data/hardware/sensor-streams.yaml` computer-ao-therm, computer-cpu-therm, computer-gpu-therm, computer-pll-therm, computer-pmic-die, computer-power-voltage, computer-power-current, computer-power-power, no reading value
-- `data/hardware/sensor-streams.yaml` computer-power-voltage, computer-power-current, computer-power-power, range: these files have not been read on the examined robot
-- `data/hardware/sensor-streams.yaml` computer-fan-speed, no reading value: whether 0 stands for "not measured"
+- `data/hardware/sensor-streams.yaml` computer-power-power, range: these files have not been read under the maker's system; under another system the power at input 0 reached 8.7 W (hardware/computer-supply.md)
 
 **Ask Hiwonder** (4)
 
@@ -562,9 +595,7 @@ monitor has not been read. A sensor that no document mentions may still turn up 
 
 - TODO(teardown-photo): **All sensors:** look for sensors that no document mentions, on every board and inside the body, and enter each one found.
 - TODO(teardown-measure): **Where each one sits:** measure the position of each sensor on the body.
-- TODO(robot-on): **Servo readings:** compare the voltage that the servos report with the battery voltage that the control board reports at the same time; read the hazard on [servo control](../api/servo-control.md) before asking a servo for its voltage.
-- TODO(robot-on): **Servo readings:** compare the servos' reported position with the commanded position, standing and under load.
-- TODO(robot-on): **The computer's own sensors:** read the power monitor as administrator, and only read it, while the robot stands and while it walks. The temperatures have been read in both states.
+- TODO(robot-on): **The computer's own sensors:** with the maker's programs running on the battery, read the power monitor as administrator, and only read it, while the robot stands and while it walks; read its inputs 1 and 2 and the files of the power too.
 - TODO(robot-on): **Time stamps:** measure the delay from an event to the message that shows it, for each sensor.
 - TODO(ask-maker): **All sensors:** ask which sensors differ between the kits and between the computer versions.
 

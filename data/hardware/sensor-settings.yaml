@@ -27,8 +27,8 @@ records:
     one_unit_only: false
     page: hardware/lidar.md
     known_by: measured
-    evidence: ['evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan_raw, scan_time of the first message']
-    note: The lidar takes no commands over its serial line, so its speed can only be changed through the control pin.
+    evidence: ['evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan_raw, scan_time of the first message', evidence/2026-12-31-lidar-turns-and-own-body/turns.csv]
+    note: The lidar takes no commands over its serial line, so its speed can only be changed through the control pin. Counted over 32354 turns it is 9.91 to 9.92.
 
   - id: lidar-distance-scale
     sensor: lidar
@@ -180,8 +180,8 @@ records:
     one_unit_only: false
     page: hardware/imu.md
     known_by: maker-firmware
-    evidence: ['source:maker-control-board-firmware address 0x0800E9BE', 'source:maker-control-board-firmware address 0x0800E790', 'source:lewisxhe-sensorlib-issue-2']
-    note: A user of a public library for this chip got half the true acceleration with these bits on and the turning rate switched off. Here both sensors run, and the acceleration at rest was 1.00 g on 2026-12-28, so the bits do not spoil its scale. The scale of the turning rate has not been checked against a known turn.
+    evidence: ['source:maker-control-board-firmware address 0x0800E9BE', 'source:maker-control-board-firmware address 0x0800E790', 'source:lewisxhe-sensorlib-issue-2', evidence/2026-12-31-motion-sensor-tilts-and-turns/turns.csv]
+    note: A user of a public library for this chip got half the true acceleration with these bits on and the turning rate switched off. Here both sensors run, and the acceleration at rest was 1.00 g on 2026-12-28, so the bits do not spoil its scale. Turns about z came out within about 2 percent of those that the lidar showed on 2026-12-31, so the scale of that axis is not spoiled either; x and y were compared only over tilts of 6 to 8 degrees.
 
   - id: imu-gravity-factor
     sensor: imu

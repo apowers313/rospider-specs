@@ -15,7 +15,7 @@ the robot down and save its state. All you need is a login on the computer and a
 Remember two moments. When the programs start, the legs and the arm move by themselves. When the power goes off, every joint lets go.
 
 The stop command, the cure for the camera and the script that saves the robot's state were run on the examined robot. The other procedures come from the maker's manual, scripts and
-service settings, and say so where nobody tried them. The commands for a backup of your own are not written yet.
+service settings, and say so where nobody tried them. A backup of both memories was made and checked, but none was ever written back.
 
 Read first: [how to log in](network.md#connect-to-the-robot). Type every command on the computer, not in [the container](container.md), unless a step says otherwise.
 
@@ -91,6 +91,37 @@ because the service throws its output away.
 How this is known: measured on 2026-12-29 (`docker ps`, the list of ROS 2 programs and the service's settings) and 2026-12-28 (the log folder).
 `docker top` and `systemctl status` are ordinary commands of Docker and Ubuntu; no run of them was recorded.
 
+### What the programs use of the computer
+
+If your own program runs slowly, the maker's programs may be the reason. Even while the robot is idle they keep about 2.1 of the 4 processor cores busy, so less than half of the computer is left for you.
+One program takes most of it: the camera's driver needs nearly a whole core all the time. The next two are the gamepad's program and one of the app's modes, which both run although nobody uses them.
+
+| Program | Share of one core | What it is |
+|---|---|---|
+| `aurora930_node` | 94 percent | driver of the depth camera |
+| `joystick_control` | 29 percent | gamepad |
+| `intelligent_kick` | 20 percent | app mode that kicks a ball |
+| `joint_state_publisher` | 17 percent | publishes the joint positions |
+| `search_kinematics_solutions` | 14 percent | calculates arm positions |
+| one `python3` | 10 percent | name not shown by the command |
+| `servo_controller` | 9 percent | the servo program |
+| each of the others | under 5 percent | |
+
+The working memory is less of a limit. The programs held 772 MB, and another 377 MB of theirs had been moved to the swap. Of the 3963 MiB in all, 1890 MiB could still be had for new programs. The desktop, which the robot does not need for walking,
+held about 395 MB more. To see the same on your robot, type this on the computer; it changes nothing:
+
+```sh
+docker stats --no-stream
+ps -eo pcpu,rss,comm --sort=-pcpu | head -15
+free -m
+```
+
+`docker stats` shows the container's whole share, where 100 percent is one core; the examined robot showed 214. Its figure for the memory, 1.37 GiB, is higher than the 772 MB, because it counts copies of files that the kernel gives back when memory is needed.
+In the list of `ps`, `%CPU` is the average since a program started, and names are cut at 15 letters; the table gives them in full. If you need the processor for yourself, [stop the robot's programs](#stop-the-robots-programs). That stops walking, camera and sensors too.
+
+How this is known: [measured on 2026-12-29](../evidence/2026-12-29-system-load-and-graphics/README.md) on one robot in the power mode `MAXN`, about 19 hours after the start, over 20 seconds. The robot did not move and its servos had no power. The load while it
+walks or while an app mode is in use was not read.
+
 ## Stop the robot's programs
 
 Once you know that the programs run, stop them before you start a program that uses the same hardware. The maker's manual asks for this before nearly every example.
@@ -120,19 +151,19 @@ How this is known: measured (run on 2026-12-28; two readings on that day with th
 ### Free the control board's port as well
 
 After the stop one more program still holds the control board's serial port, `/dev/rrc`: the one that watches the two buttons of the expansion board. It runs on the computer, where the stop script does
-not reach it. By its code it only sends beeps and reads nothing, so it does not take replies away from your program. Stop its service if you need the port for yourself alone (not tried on the robot):
+not reach it. By its code it only sends beeps and reads nothing, so it does not take replies away from your program. Stop its service if you need the port for yourself alone (run on the examined robot):
 
 ```sh
 sudo systemctl stop button_scan.service
 ```
 
-The two buttons then do nothing, so you cannot shut the computer down with one of them either. To undo it, type `sudo systemctl start button_scan.service`. The way your program opens the port matters too:
+To see that the port is free, type `sudo fuser -v /dev/ttyACM0`. It names every program that still holds the port, also those in the container, and prints nothing if there is none. On the examined robot it printed nothing after both stops. The two buttons then do nothing, so you cannot shut the computer down with one of them either. To undo it, type `sudo systemctl start button_scan.service`. The way your program opens the port matters too:
 
 <!-- BEGIN GENERATED hazards id=serial-port-reset-lines form=short -->
 - HAZARD: Opening the control board's serial port the wrong way can stop the board. ([full text](../api/control-board-serial-protocol.md#link-settings))
 <!-- END GENERATED -->
 
-How this is known: measured on 2026-12-29, when two programs held the port open. What the button program sends is read from its code, `/home/ubuntu/wifi_manager/button_scan.py`.
+How this is known: measured on 2026-12-29, when two programs held the port open, and again that day when [both had been stopped](../evidence/2026-12-29-makers-system-after-restarts/README.md), twice, with the servos without power. That the buttons then do nothing was not tried. What the button program sends is read from its code, `/home/ubuntu/wifi_manager/button_scan.py`.
 
 ## Start the robot's programs again
 
@@ -271,16 +302,15 @@ recorded on the examined robot.
 
    Your login ends at once, which is not yet the sign that the computer has stopped.
 3. **Give it time to stop.** How to tell from the outside that it has, and how long it takes, is not known yet.
-4. **Set the power switch to OFF.** Be ready for every joint to go limp.
+4. **Set the power switch to OFF.** Be ready for every joint to go limp. A posture in which the examined robot did not drop is on [first movements](../rebuild/commissioning-joints.md#a-posture-in-which-the-robot-can-be-switched-off); the maker's programs have not been used to reach it.
 
-To start again, unplug the charger if it is in, then switch the robot on ([how](../hardware/power.md#switch-on)). The joints move.
+To start again, unplug the charger if it is in, then switch the robot on ([how](../hardware/power.md#switch-on)). The joints move. If the power went away before the computer was shut down, [look at the file systems](storage-and-boot.md#after-a-loss-of-power) after the start.
 
 **If you cannot log in,** replace step 2 by a button. Hold `KEY2` on the [expansion board](../hardware/expansion-board.md#buttons-and-lights) for about 1.5
 seconds until the robot beeps. The program that watches the two buttons then halts the computer (not tried on the robot). Do not take the button `KEY1`, which sits beside it (inferred), because a short press
 there ends the network choice made in the phone app.
 
-How this is known: `sudo poweroff` is Ubuntu's own command. The buttons are from Hiwonder's
-code, `/home/ubuntu/wifi_manager/button_scan.py` on the robot.
+How this is known: `sudo poweroff` is Ubuntu's own command. The buttons are from Hiwonder's code, `/home/ubuntu/wifi_manager/button_scan.py` on the robot.
 
 ## Recover from a fault
 
@@ -290,8 +320,8 @@ Two faults cannot wait for a search, and both end at the power switch:
 - **There is smoke or a smell.** Unplug the charger, use the power switch, and then unplug the battery. The switch alone is not enough, because it does not cut off the battery input and the charger jack
   ([what is protected, and what is not](../hardware/power.md#what-is-protected-and-what-is-not)).
 
-For every other fault, find the first row that fits. The first six rows go from the computer to the servos, so
-the first that fits is closest to the cause. The last three can happen while all programs run.
+For every other fault, find the first row that fits. The first seven rows go from the computer to the servos, so
+the first that fits is closest to the cause. The last six can happen while all programs run.
 
 | What you see | Do this |
 |---|---|
@@ -300,15 +330,19 @@ the first that fits is closest to the cause. The last three can happen while all
 | `docker ps` does not list `rospider` | `docker ps -a` shows it with the time it ended; start it with `docker start rospider`, then [start the robot's programs](#start-the-robots-programs-again) |
 | The container runs, but the robot's programs do not | [Start them again](#start-the-robots-programs-again) |
 | The robot ignores commands, and `ros2 node list` lacks `/ros_robot_controller` | The board driver has ended, and nothing starts it again. Rest the body and the arm on a support, not in your hands, [stop](#stop-the-robots-programs) what is left, then [start again](#start-the-robots-programs-again) |
+| No battery, motion sensor or gamepad message comes, and the power switch is off while the computer runs on a supply of its own | The control board can be silent in this state without being broken: [what to do](../hardware/power.md#with-the-power-switch-off-the-control-board-can-send-nothing-at-all) |
 | The programs run, but no servo answers | The control board has no battery power, or its firmware has stopped. Support the robot, look at the battery and the power switch, then switch the robot off and on |
-| Camera pictures stop arriving | [Restart the camera program](#restart-the-camera-program-with-larger-shared-memory) |
+| Camera pictures stop for about 2 seconds and go on by themselves | The camera dropped off USB and came back. Nothing needs a restart; [look at its plugs](../hardware/depth-camera.md#the-camera-drops-off-usb-and-comes-back) |
+| Camera pictures stop arriving and do not come back | [Restart the camera program](#restart-the-camera-program-with-larger-shared-memory) |
 | The storage is full | `df -h /` on the computer. What only grows: small files in `/tmp` and logs under `/home/ubuntu/.ros/log`, both in the container ([details](container.md#files-that-pile-up)). Do not remove the container to gain space |
+| The kernel log holds `soctherm: OC ALARM` | The computer's 5 V supply is too weak for the load: [what to do](../hardware/computer-supply.md#when-the-supply-is-too-weak-for-the-computer) |
 | A few beeps in a row, again and again | The battery is low: the control board gives this alarm by itself below 9.6 V. Lower the robot, [switch it off](#shut-down-and-switch-off), then [charge it](../hardware/power.md#charge-switch-on-switch-off); never charge it switched on |
+| The computer froze, or it restarted by itself | Stay clear of the joints and wait about three minutes: a watchdog most likely restarts it with the robot's programs (inferred; seen only when another kernel hung). If not, support the robot and switch it off and on. Then ask the kernel [why it restarted](operating-system.md#why-the-computer-last-restarted) |
 
 Whatever the fault, never remove the container, because the robot's programs exist nowhere else on the robot ([what is only there](container.md#what-is-only-in-the-container)).
 
-How this is known: the table is put together from the other sections of these pages. Except for the camera, its cases were not provoked on the robot. The battery alarm is read
-from Hiwonder's published firmware file, and that a supply switched itself off is inferred.
+How this is known: the table is put together from the other sections of these pages. Except for the two camera faults, the silent control board and the line in the kernel log, its cases were not seen on the robot under the maker's system. The battery alarm is read
+from Hiwonder's published firmware file and was most likely heard once (reported by its owner), and that a supply switched itself off is inferred.
 
 ## Save the state of the robot
 
@@ -353,17 +387,45 @@ How this is known: inferred from the service's settings and the container's rest
 ## Power the computer alone
 
 A second way to work on the software without moving joints is to give the servos no power. The computer can run from a wall supply of its own, without the battery. What to look for in a supply, and what to unplug
-first, is on [power](../hardware/power.md#run-the-computer-without-the-battery); tested steps do not exist yet.
+first, and how the examined computer was fed, is on [supply of the computer](../hardware/computer-supply.md#run-the-computer-without-the-battery). Then look whether [the supply is strong enough](../hardware/computer-supply.md#when-the-supply-is-too-weak-for-the-computer), because the computer runs on without a word when it is not.
 
-The robot's programs start in this state too, and the control board answers over its USB cable. But do not trust what they report: readings that depend on the control board's supply, such as the servos,
-the motion sensor and the battery voltage, are not those of a robot on its battery.
+The robot's programs start in this state too. Whether the control board answers over its USB cable is not certain: on 2026-12-29 it did at first, and after a restart of the computer it
+[sent nothing any more](../hardware/power.md#with-the-power-switch-off-the-control-board-can-send-nothing-at-all). Even if it answers, do not trust what the programs report: readings that depend on the control board's supply, such as the servos,
+the motion sensor and the battery voltage, are not those of a robot on its battery. Depth camera and lidar [do work in this state](../hardware/computer-supply.md#run-the-computer-without-the-battery).
 
-How this is known: measured on 2026-12-29, when the examined computer ran this way and the battery did not feed the servos.
+How this is known: measured on 2026-12-29, when the examined computer ran this way and the battery did not feed the servos; the silence [from that day on](../evidence/2026-12-29-control-board-on-usb-power/README.md).
 
 ## Back up
 
-A saved state only tells you what was there; a backup brings it back. No tested commands for one exist yet, so until then do nothing that you cannot undo. What a backup must hold is on
+A saved state only tells you what was there; a backup is meant to bring it back. Make one before your first large change. What it must hold is on
 [storage and boot](storage-and-boot.md#what-a-backup-must-hold), and what Docker's commands for a copy of the container do is on [the container](container.md#making-a-copy).
+
+Both memories of the examined robot were copied whole over the network, while its computer ran. You need about 25 GB on a PC with Linux and about an hour:
+
+| Memory | Size in bytes | Time | Compressed |
+|---|---|---|---|
+| memory card, `/dev/mmcblk1` | 62,534,975,488 | 42 minutes | 23.1 GB |
+| built-in memory, `/dev/mmcblk0` | 15,758,000,128 | 11 minutes | 2.1 GB |
+
+1. Lower the robot onto a support and switch it off. Then let the computer run [alone on a supply of its own](#power-the-computer-alone), so that no battery runs empty in the middle. An earlier try on the robot's battery was broken off before a third was read, because the battery ran low.
+2. [Stop the robot's programs](#stop-the-robots-programs). They write to the card, and they slow the copy: with them it ran at about 16 MB a second, without them at about 25.
+3. Read each memory in one pass. On the computer the copying command is this one, run as administrator. It only reads, and it gives way to every other program:
+
+   ```sh
+   ionice -c3 nice -n 19 dd if=/dev/mmcblk1 bs=4M status=none
+   ```
+
+   It writes the whole memory to its output. Started over `ssh` from the PC, that output went into `gzip -6` there and then into a file. Nothing but the data may come out on that way, so check the sizes in step 4. Check `if=` twice, and never use `of=` with a device.
+   Then do the same with `/dev/mmcblk0`.
+4. Check the sizes. `gzip -dc <file> | wc -c` on the PC must print the number of bytes in the table, or for your robot the one that `sudo blockdev --getsize64 /dev/mmcblk1` prints.
+5. Check the content. Unpack the file, cut partition 1 out of it and run `e2fsck -fy` on that piece, never on your only copy. In the card's copy it starts at sector 28,672 and has 122,109,919 sectors of 512 bytes; in the built-in memory's it starts at 34 and has 29,360,128.
+   A second run, `e2fsck -fn`, must find nothing.
+
+The card's copy is never quite clean at first, because the system goes on running while it is read. On the examined robot the check cleared 16 files that had been open and corrected the counts of free space, and after that it found nothing. The built-in memory's copy was clean at once.
+
+Three things are not in these copies. The two small start-up areas of the built-in memory, `/dev/mmcblk0boot0` and `/dev/mmcblk0boot1`, are devices of their own and were not read. The settings in the servos and the control board's firmware are not on the computer at all.
+
+How this is known: [measured on 2026-12-28](../evidence/2026-12-28-storage-backup/README.md) on one robot, with the computer on a power bank. The sizes were checked with other commands than the two in step 4. That no copy was written back means that it is not proved yet that the robot starts from one.
 
 Do not count on the maker's system image, a file with the whole content of a memory card, in place of a backup. It is not known whether the image you are sent is the state of your robot.
 
@@ -375,7 +437,8 @@ If the memory card is damaged and you have no backup, the maker's system image i
 
 How to get the image, where the maker's steps are and what the image leaves alone is on [storage and boot](storage-and-boot.md#the-makers-system-image). Ask for it before you need it, because it is sent only on request.
 
-Steps for restoring a backup of your own are not written yet.
+Steps for restoring a backup of your own are not written yet, because nobody has tried it. One thing is certain: a card for the copy must hold at least 62,534,975,488 bytes. Cards sold as 64 GB differ a little, so take a larger one. Write to a second card and keep the original,
+because the computer [starts from any card that holds a fitting system](storage-and-boot.md#start-another-system-from-a-second-card).
 
 ## Update the software
 
@@ -415,7 +478,7 @@ How this is known: Hiwonder's code on the robot. Only the stop script was run.
 
 ## Open questions
 
-The largest gap is the way back: no backup or restore has been tried, so treat every change to the software as one you may not be able to undo. Most other gaps are procedures that nobody has run from
+The largest gap is the way back: a backup was made and checked, but no restore has been tried, so treat every change to the software as one you may not be able to undo. Most other gaps are procedures that nobody has run from
 start to end.
 
 <details>
@@ -423,15 +486,15 @@ start to end.
 
 - TODO(saved-files): **Save the state of the robot:** enter the command that reads the battery voltage the robot reports.
 - TODO(saved-files): **Save the state of the robot:** enter a script that reads ID, position, offset, temperature and limits of all servos and saves them to a file, never asking for voltage or torque state; link to [servo control](../api/servo-control.md).
-- TODO(robot-on): **Save the state of the robot:** run the whole set twice, with a restart of the robot between, and enter which values differ although nothing was changed.
+- TODO(robot-on): **Save the state of the robot:** run the whole set twice, with a restart of the robot between, and enter which values differ although nothing was changed. The offsets and the temperature limits of the 24 servos were [the same](../hardware/servos.md#position-units) in two readings two days apart.
 - TODO(robot-on): **Stop the robot's programs:** say what the legs and the arm do at the moment the programs end, and in which position the robot must be put first.
 - TODO(robot-on): **Start the robot's programs again:** say how the legs and the arm move during the start, and how much room the robot needs.
 - TODO(saved-files): **Restart one program:** list the programs that can be restarted alone and the launch file of each, and the ones that take others down with them; link to [ROS 2 launch files](../api/ros2-launch-files.md).
 - TODO(robot-on): **Choose what starts at power-on:** switch the robot off and on with the start turned off, check that no program that drives the servos runs, then turn it back on and check that everything starts; enter the output of both checks.
 - TODO(robot-on): **Choose what starts at power-on:** enter and test a way to read ID, position, offset, temperature and limits of all servos while the robot's programs are kept from starting at power-on, sending no movement; say which single program must run for it, if any.
-- TODO(saved-files): **Power the computer alone:** enter the steps for powering the computer alone: which supply, which socket, what must be unplugged first, and how to check that the servos have no power; link to [power](../hardware/power.md).
-- TODO(saved-files): **Power the computer alone:** say how the robot's programs behave when the control board has no power.
-- TODO(saved-files): **Back up:** enter the tested procedure for copying every memory device, with the robot's state, the commands, the time and space needed, and the check of the copy.
+- TODO(saved-files): **Power the computer alone:** enter tested steps for powering the computer alone, with the rating of a supply that gives no alarm, and how to check that the servos have no power; link to [power](../hardware/power.md).
+- TODO(saved-files): **Power the computer alone:** say how the robot's programs behave when the control board sends nothing; known so far: they start, and `/ros_robot_controller/battery` stays empty.
+- TODO(robot-on): **Back up:** read the start-up areas `/dev/mmcblk0boot0` and `/dev/mmcblk0boot1` too, and enter the command with its check.
 - TODO(saved-files): **Back up:** enter a shorter procedure that saves only what an owner changes: programs, settings, maps, stored motions and servo offsets.
 - TODO(saved-files): **Restore a backup or the maker's image:** enter the procedure for writing a backup, and for writing the maker's image, to the memory device it belongs on, and what has to be set again afterward.
 - TODO(saved-files): **Update the software:** enter the commands to update the computer's own system, the container's packages and the maker's workspace, each with what is known to break.
@@ -441,7 +504,7 @@ start to end.
 - TODO(robot-on): run every procedure on this page from start to end, and record the date and the result.
 - TODO(robot-on): with the robot's body on a stand and the arm supported, stop the container and start it again, and record what the joints do and whether the robot's programs come back by themselves.
 - TODO(ask-maker): whether the maker offers an update that keeps an owner's settings.
-- TODO(robot-on): **See what is running:** enter how much of the processor and memory the robot's programs use, with the command.
+- TODO(robot-on): **See what is running:** read the processor share of the robot's programs while the robot walks and while an app mode runs; only the idle robot was read.
 - TODO(robot-on): **Stop the robot's programs:** try `sudo systemctl stop start_app_node.service` with the body supported, and say whether the programs in the container end with it.
 - TODO(robot-on): **Start the robot's programs again:** run the service command and the command with `-d`, and enter the time until the beep.
 - TODO(robot-on): **Restart the camera program with larger shared memory:** try the permanent way of the page on delivery settings, and count the pictures for ten minutes.

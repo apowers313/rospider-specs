@@ -1,0 +1,21 @@
+# Pixels with a distance in single rows and columns of one depth picture of 640 x 400, the 20th of the run in 640x400.txt, 2026-12-29.
+# Worked out from the picture as README.md says. The program had not asked for the depth to be lined up with the color.
+# State of the robot: the computer alone on its own supply and run by another system than the maker's; no ROS, no other program at the camera.
+# Cleaned as CONTRIBUTING.md says.
+line,number_from_0,pixels_with_a_distance
+row,0,0
+row,14,0
+row,15,48
+row,16,51
+row,383,563
+row,384,565
+row,385,0
+row,399,0
+column,0,0
+column,14,0
+column,15,205
+column,16,207
+column,623,350
+column,624,314
+column,625,0
+column,639,0

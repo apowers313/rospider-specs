@@ -1,0 +1,16 @@
+# How often the line from the control board failed. Counted from two sets of recordings; README.md tells how.
+# Made by other programs than the maker's, alone on the control board's port, 2026-12-30 and 2026-12-31.
+# State of the robot: on its battery. First eight rows: body on a box, test scripts that kept every packet. Last two rows: the program that ran the robot, on a box and on a floor.
+# An empty field: that program did not note it.
+# Cleaned as CONTRIBUTING.md says.
+recording,minutes,openings,packets,bytes,wrong_checksums,longest_gap_motion_reports_ms
+"test script, all steps, 20:18, 2026-12-30",8.1,163,80207,1859199,0,33.1
+"test script, each joint in turn, 20:26, 2026-12-30",1.0,1,14449,270682,0,14.3
+"test script, warming, 20:27, 2026-12-30",0.7,1,5493,143657,0,10.2
+"test script, small swings, 20:28, 2026-12-30",0.5,1,4016,103900,0,10.4
+"test script, temperatures, 20:28, 2026-12-30",0.0,1,320,7189,0,10.2
+"test script, resting, 20:29, 2026-12-30",0.4,1,3536,91465,0,10.2
+"test script, joints turned by hand, 20:30, 2026-12-30",1.7,1,57639,794669,0,39.8
+"test script, slow sweeps, 20:33, 2026-12-30",3.2,1,26961,692119,0,10.4
+"robot program, 16 recordings, 2026-12-30",13.4,,,,0,13.0
+"robot program, 45 recordings, 2026-12-31",39.0,,,,0,14.5

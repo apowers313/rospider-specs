@@ -1600,6 +1600,18 @@ records:
     how_used: restated
     covers: What the kernel does when a program makes a pin an output through its file direction, and at which level the pin then starts.
 
+  - id: linux-tegra210-device-tree
+    title: "tegra210.dtsi: the Linux kernel's description of the processor Tegra X1 (Tegra210)"
+    short: Linux's Tegra210 description
+    kind: source-code
+    publisher: Linux kernel project
+    url: https://github.com/torvalds/linux/blob/v6.12/arch/arm64/boot/dts/nvidia/tegra210.dtsi
+    version: tag v6.12
+    date_read: "2027-01-01"
+    terms: GPL-2.0 in the file's header
+    how_used: restated
+    covers: The names and base addresses of the processor's built-in units. NVIDIA's reference manual, which needs a login, may spell the names otherwise.
+
   - id: linux-rts5411-binding
     title: Realtek RTS5411 USB 3.0 hub controller (device tree binding)
     short: RTS5411 kernel description
@@ -3815,6 +3827,18 @@ records:
     terms: no license found on the repository; the driver's files say all rights reserved
     how_used: restated
     covers: "A second public copy of the depth camera's driver, revision 0.2.1001 with the compiled library 1.1.19 for 64-bit ARM. By checksum it differs from Hiwonder's archive only in package.xml, the launch file and two files that the build does not need. Published by someone other than the camera's maker."
+
+  - id: gitwangkai-aurora-930-library-copy
+    title: Haier_robot_ws, folder src/aid-ros-driver/src/deptrum-ros-driver-aurora930
+    short: Community copy with the camera library 1.1.22
+    kind: community
+    publisher: GitHub user gitwangkai; library and driver by Deptrum
+    url: https://github.com/gitwangkai/Haier_robot_ws
+    version: commit 8c0dbc2, 2026-12-23
+    date_read: "2027-01-01"
+    terms: no license found on the repository; the driver's files say all rights reserved
+    how_used: restated
+    covers: "A copy of the depth camera's driver in the code of another robot, with the compiled library 1.1.22 for 64-bit ARM in the folder ext/deptrum-stream-aurora900-linux-aarch64-v1.1.22-18.04/samples/bin. By size and SHA-256 that library equals the examined robot's. Of the driver's other files, 13 differ from the robot's and five header files of glog are missing. Published by someone other than the camera's maker."
 
   - id: maker-ps2-gamepad-product-page
     title: Hiwonder PS2 Wireless Controller Remote Control with USB Receiver

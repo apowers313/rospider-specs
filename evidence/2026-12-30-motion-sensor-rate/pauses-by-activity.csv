@@ -1,0 +1,14 @@
+# Time from one motion packet to the next, by what the robot did, 2026-12-30 and 2026-12-31.
+# State of the robot: on its battery, on a box, on tiles and on carpet; the maker's programs not running, another program held the serial port, read and commanded the servos over it.
+# Made from that program's recordings, in which every packet has the time of its arrival at the computer. Times across gaps in a recording are not counted.
+# Milliseconds.
+# Cleaned as CONTRIBUTING.md says.
+recordings_utc,what_the_robot_did,intervals,median_ms,p99.9_ms,longest_ms
+2026-12-30 20:41 to 2026-12-31 00:27,servos holding,76467,8.8,10.4,14.5
+2026-12-30 20:41 to 2026-12-31 00:27,servos released,73724,8.8,10.3,13.0
+2026-12-30 20:41 to 2026-12-31 00:27,standing up or lying down,13832,8.8,10.3,12.1
+2026-12-30 20:41 to 2026-12-31 00:27,walking,28775,8.8,10.4,11.7
+2026-12-31 16:29 to 17:11,servos holding,83946,8.8,10.3,12.5
+2026-12-31 16:29 to 17:11,servos released,62313,8.8,10.4,11.9
+2026-12-31 16:29 to 17:11,standing up or lying down,13532,8.8,10.3,12.9
+2026-12-31 16:29 to 17:11,walking,19159,8.8,10.3,11.9

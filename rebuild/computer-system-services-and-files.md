@@ -54,7 +54,7 @@ The robot has 16 rule files. Nine are NVIDIA's and come with the image, six are 
 | `99-obsensor-libusb.rules`, `91-odrive.rules` | others | no |
 | `90-alsa-asound-tegra`, `91-xorg-conf-tegra`, `92-hdmi-audio-tegra`, `99-nv-l4t-usb-device-mode`, `99-nv-l4t-usb-host-config`, `99-nv-ufs-mount`, `99-nv-wifibt`, `99-tegra-devices`, `99-tegra-mmc-ra` (all `.rules`) | the image | come by themselves |
 
-All files belong to root and have mode 644. After you write one, load it with `sudo udevadm control --reload` and `sudo udevadm trigger`, or start the computer again.
+All files belong to root and have mode 644. After you write one, load it with `sudo udevadm control --reload` and `sudo udevadm trigger`, or start the computer again. [What was tried of this](../software/configuration.md#stable-device-names) is on configuration.
 
 No driver has to be built or added. The Wi-Fi and Bluetooth drivers `rtl8822ce` and `rtk_btusb`, the control board's `cdc_acm` and the serial driver `ch341` are all in NVIDIA's kernel package.
 

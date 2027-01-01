@@ -1,0 +1,29 @@
+# Made by another program than the maker's, which only asked the servos, 2026-12-31, 16:23 to 16:28 UTC.
+# State of the robot: on a box, on its battery (12.2 to 12.3 V), all servos released; the maker's programs not running.
+# Angles in degrees from count 500. lf_upper is servo 3: count = 500 - angle / 0.24. The joints of the arm are named by the ID of their servo;
+# servo_21: count = 500 + angle / 0.24.
+# Cleaned as CONTRIBUTING.md says.
+
+## 16:23
+lf_upper        121.2 order     nan 23 C
+servo_19          0.5 order     nan 27 C
+servo_20         99.8 order     nan 25 C
+servo_21       -114.5 order     nan 20 C
+servo_22        -93.1 order     nan 19 C
+servo_23          0.5 order     nan 19 C
+
+## 16:25
+lf_upper        121.4 order     nan 23 C
+servo_19          0.5 order     nan 27 C
+servo_20        100.1 order     nan 25 C
+servo_21       -114.5 order     nan 20 C
+servo_22        -93.1 order     nan 20 C
+servo_23          0.5 order     nan 19 C
+
+## 16:28, after a person had moved legs and arm by hand
+lf_upper         88.1 order     nan 23 C
+servo_19          0.5 order     nan 27 C
+servo_20         39.1 order     nan 25 C
+servo_21       -119.0 order     nan 21 C
+servo_22        -44.2 order     nan 20 C
+servo_23         -0.2 order     nan 19 C

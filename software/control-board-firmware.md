@@ -16,8 +16,9 @@ the robot when the battery runs low, and it does not stop the servos when the co
 
 This page describes the finished file that the maker publishes, read by examining its bytes, because the source is not public. **The examined
 board probably runs another version (inferred), and the file does not fit the maker's own programs**
-([comparison](#the-published-file-and-the-examined-board)). On the examined robot only the reports of the battery, the motion sensor and the gamepad, the answers to requests and the
-walking were seen. The alarm, the light, the display, the buttons and the failures were not tried, and nothing was written to a board.
+([comparison](#the-published-file-and-the-examined-board)). On the examined robot the reports of the battery, the motion sensor and the gamepad, the answers to requests and the
+walking were seen. Later came two presses of a button, the release and hold of servos, and the answer for a servo that is not there. Tones of the buzzer were heard (reported by its owner), and most likely
+[the alarm, once](../hardware/power.md#voltages-at-which-something-happens). The light, the display and the other failures were not tried, and nothing was written to a board.
 
 You do not need this page to program the robot: the commands are on
 [control board serial protocol](../api/control-board-serial-protocol.md). To write a firmware of your own, use
@@ -95,7 +96,7 @@ firmware is behind it.
 | Power on | Lights `LED1` and leaves it on until the first light command arrives. No sound, and no command to a servo |
 | After that | Reports the battery voltage about once a second and each reading of the motion sensor to the computer, asked or not |
 | A button, `K1` or `K2`, is clicked | Reports it and beeps once (2000 Hz, 50 ms). Nothing else |
-| `K2` is held for about 2 seconds | By the published file: only reports it. **On the examined robot the legs then moved for about 9 seconds**; see below |
+| `K2` is held for about 2 seconds | By the published file: only reports it. The examined board reported it too, but **its legs then moved for about 7 seconds**; see below |
 | The battery stays below 9.6 V for about 10 seconds | Beeps five times (1900 Hz, 0.8 s on, 0.2 s off), and again about every 10 seconds. **It does not stop, lower or release the servos** |
 | The supply is below 4.9 V, as on USB power alone | Stays silent |
 | The computer is silent or its cable is pulled | Nothing. No code was found that watches for it, so the servos keep their last command |
@@ -111,8 +112,27 @@ The examined robot did one thing that this file does not explain. After button `
 version of the firmware:
 
 <!-- BEGIN GENERATED hazards id=button-k2-moves-legs -->
-- HAZARD: **Holding button K2 on the control board can make the legs move.** Do not hold button `K2` of the control board while the servos have power. The legs moved as in walking although the program at the serial port had sent no new angle, so the motion most likely comes from the control board itself. A program that does not expect it cannot prevent it, and hands or cables near the legs can be caught. Leave `K2` alone. A short press of `K1` was tried, and nothing moved; a long press of `K1` was not tried. To recover: Keep away from the legs. The motion ended by itself after about 9 seconds. The power switch ends it at once, but then the robot drops. One press on one robot, on a box. That the board orders the motion is inferred. The published firmware file holds no such reaction to a button, so the examined board probably runs another version. (Known by: measured.)
+- HAZARD: **Holding button K2 on the control board can make the legs move.** Do not hold button `K2` of the control board while the servos have power. The legs moved as in walking although the program at the serial port had sent no new angle, so the motion most likely comes from the control board itself. A program that does not expect it cannot prevent it, and it loses sight of the joints, because meanwhile most questions to the servos bring no value. Hands or cables near the legs can be caught. Leave `K2` alone. A short press of `K1` was tried, and nothing moved; a long press of `K1` was not tried. To recover: Keep away from the legs. The motion ended by itself after about 7 seconds. The power switch ends it at once, but then the robot drops. Afterward the legs stand in another stance than before, so read all positions before you order the next move. One press on one robot, on a box. That the board orders the motion is inferred. The published firmware file holds no such reaction to a button, so the examined board probably runs another version. (Known by: measured.)
 <!-- END GENERATED -->
+
+All 18 leg joints took part, while arm and gripper stayed still. For about 5 seconds the legs stepped with a beat of about 0.6 seconds, and then faster and about 3.6 times as strongly until the end. Hips swung by up to 15 degrees from their place, upper legs rose by up to 12 degrees, and lower legs moved by up to
+12 degrees. Each joint was read only 5 to 12 times meanwhile, so the real way may be longer. The servos worked hard even with the feet in the air: the battery voltage fell from 11.18 to 10.73 V and came back afterward. Keep as much room around the legs as for a walk.
+
+The legs do not return to where they stood. They came to rest in a stance that is not the maker's [standing pose](../hardware/servos.md#which-way-a-joint-moves-and-where-it-stands), and that no program had ordered:
+
+| Leg joint | Count at rest, left and right | Standing pose, left and right |
+|---|---|---|
+| Hip | front 460 and 540, middle 500 and 501, rear 541 and 458 | front 470 and 530, middle 500 and 500, rear 530 and 470 |
+| Upper leg | 321 to 327 and 668 to 677 | 320 and 680 |
+| Lower leg | front and rear 627 and 369 to 373, middle 651 and 346 | 660 and 340 |
+
+By the lengths of the legs the front and rear feet then stand about 16 mm farther out than before, the middle feet about 5 mm, and the body as high as before (worked out, not measured). So a program must not go on from the last positions that it sent. Let it read all 18 positions first and order the standing pose slowly from there.
+
+While the legs move, a program at the serial port is nearly blind. In those 7 seconds 386 questions to the servos brought no value, and only about 19 positions a second came in place of 300. The reports of the motion sensor went on at their full rate, so the board and its cable were not stuck. This fits a board that
+uses the servo bus for orders of its own (inferred). So do not trust a joint's position in this time, and do not take the servos for broken: afterward all answered again.
+
+How this is known: measured once, on 2026-12-30, with the robot on a box and on its battery, while [another program than the maker's](../overview/as-examined.md#readings-under-another-system) held the port: the [leg angles](../evidence/2026-12-30-button-k2/README.md) and [what the board still answered](../evidence/2026-12-30-control-board-after-k2/README.md), with the ranges, the beat, the battery and the stance at the end. That the stance is stored in the board is inferred. The long
+press reached that program as the report 0x06 with the button 2 and the event 0x02 (inferred; the bytes were not recorded).
 
 Any other beep is ordered by the computer. An example is the single beep about 100 seconds after the robot's programs were started; see
 [start-up](startup.md#how-to-tell-that-the-robot-is-ready).
@@ -153,7 +173,7 @@ How this is known: Hiwonder's firmware file (0x080113C0, where the four commands
 ## The published file and the examined board
 
 A firmware that misreads the move commands of the maker's own library could send servos to wrong positions, and yet the examined robot walks with that library. So is the file what the robots really run? The board cannot be asked for its version, so
-its answers were compared with the file. Two points differ; bytes are counted from 0 behind the packet's length:
+its answers and its behavior were compared with the file. Three points differ. One is the motion of the legs after `K2` was held, told [above](#what-the-board-does-by-itself). The table shows the other two; bytes are counted from 0 behind the packet's length:
 
 | Point | Examined board, 2026-12-28 | Published file |
 |---|---|---|
@@ -166,12 +186,14 @@ send servos to wrong positions. This is why the file is not a spare copy of what
 The first row is only a clue. A program gains nothing from it, because the ROSpider's control board has no socket for hobby servos. But other firmware of the maker's board family does have code for this
 command and starts those servos at 1500 ([firmware source for board version 1.2](../overview/references.md#maker-rrc-v1-2-firmware-source)).
 
-In everything else that was compared the two agree: the serial speed, the form of the packets, and the battery and gamepad reports are as in the file.
-About 114 motion sensor packets a second arrived, which fits the 112.1 a second that the file sets. What else this page describes was not compared, so test on your board what you rely on.
+In everything else that was compared the two agree: the serial speed, the form of the packets, the battery report every 1.05 s and the gamepad report. They also agree on the two packets that
+[release a servo and make it hold](../api/control-board-serial-protocol.md#releasing-and-holding-the-names-are-reversed), the status -1 when a servo does not answer, and the buzzer command, which sounds (reported by the robot's owner).
+About 114 motion sensor packets a second arrived, which fits the 112.1 a second that the file sets. What else this page describes, such as the light, the display and the voltage of the alarm, was not compared, so test on your board what you rely on.
 
 Only reading the chip can settle which version it holds; the [next section](#writing-the-firmware-to-the-board) says what that involves.
 
 How this is known: the board's answers were measured with the robot's programs stopped, and its walking was seen on the robot; the file's side is from 0x080113C0 and 0x080117DE to 0x080117F8.
+The [battery's rhythm and the silent servo](../evidence/2026-12-30-control-board-timing/README.md) and the [release and hold](../evidence/2026-12-30-servo-holding/README.md) were measured on 2026-12-30 with another program than the maker's.
 
 ## Writing the firmware to the board
 

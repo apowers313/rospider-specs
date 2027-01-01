@@ -11,6 +11,7 @@ fields:
   unit: {type: string, required: true, meaning: "The unit of all values in the record; n/a if there is none."}
   conditions: {type: string, meaning: "What the value holds for: temperature, supply, distance, surface, mode; for a measurement also the method and the number of readings."}
   page: {type: string, required: true, ref: page, meaning: "The page of this spec that shows the record: the same page as the sensor's own record."}
+  open_table: {type: string, values: ["shown"], meaning: "shown: the row also stands in the short open table of its page. Left out: only in the full table."}
 records:
   - id: lidar-range
     sensor: lidar
@@ -562,12 +563,12 @@ records:
     minimum: n/a
     typical: n/a
     maximum: n/a
-    measured_value: 504 (501 to 506)
+    measured_value: 504 (499 to 510)
     unit: readings
-    conditions: Counted in three recordings of 2026-12-28, 4443 scans
+    conditions: "32354 turns of 2026-12-30 and 2026-12-31, read without the maker's driver; the 4443 scans of 2026-12-28 held 501 to 506"
     page: hardware/lidar.md
     known_by: measured
-    evidence: ["pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw", evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan_raw]
+    evidence: [evidence/2026-12-31-lidar-turns-and-own-body/turns.csv, "pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw", evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan_raw]
 
   - id: lidar-measured-angle-step
     sensor: lidar
@@ -593,13 +594,12 @@ records:
     minimum: n/a
     typical: n/a
     maximum: n/a
-    measured_value: about 5000
+    measured_value: "4995"
     unit: readings per second
-    conditions: 504 readings per turn at about 10 turns per second
+    conditions: "10 seconds of raw bytes on 2026-12-30, robot at rest, read without the maker's driver; by the lidar's own time stamps"
     page: hardware/lidar.md
-    known_by: inferred
-    evidence: ["pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan_raw", 'evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan_raw, scan_time and time_increment', 'source:rospider-2nd-robot-measurements line 119']
-    reason: Worked out from the number of readings in a scan and the time from one scan to the next.
+    known_by: measured
+    evidence: [evidence/2026-12-30-lidar-raw-bytes/counts.csv readings in a second, 'evidence/2026-12-29-computer-and-container/ros-graph.json topic /scan_raw, scan_time and time_increment', 'source:rospider-2nd-robot-measurements line 119']
     conflict: The LD19 data sheet states a fixed 4500 readings per second, so the lidar behaves like another model than the LD19 of the manual; its label has not been read. A student team measured about 5000 on its own ROSpider as well and takes that for the figure of the STL-19P, the model on the maker's product page.
 
   - id: lidar-measured-scan-rate
@@ -662,6 +662,237 @@ records:
     page: hardware/lidar.md
     known_by: measured
     evidence: ["pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /scan"]
+
+  - id: lidar-measured-packets-per-second
+    sensor: lidar
+    quantity: "Packets per second"
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "416"
+    unit: packets per second
+    conditions: "10 seconds of raw bytes on 2026-12-30, robot at rest, read without the maker's driver; by the lidar's own time stamps"
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: ["evidence/2026-12-30-lidar-raw-bytes/counts.csv packets in a second"]
+
+  - id: lidar-measured-turns-per-second
+    sensor: lidar
+    quantity: "Turns per second"
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "9.91 to 9.92"
+    unit: Hz
+    conditions: "61 recordings of 2026-12-30 and 2026-12-31, 32354 turns, robot lying, standing and walking on its battery; read without the maker's driver"
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: ["evidence/2026-12-31-lidar-turns-and-own-body/turns.csv"]
+    note: "The turns are even: from its first to its last reading a turn took 100.7 to 100.9 ms in the middle of each recording, with a standard deviation of 0.3 to 0.5 ms and 98.9 and 102.1 ms at the extremes. The 10.1 scans per second at rest are a count of 81 messages in 8 seconds and do not mean a faster head."
+
+  - id: lidar-measured-sent-missing
+    sensor: lidar
+    quantity: "Readings that the lidar itself sends as missing"
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "3.7"
+    unit: percent of all readings
+    conditions: "10 seconds of raw bytes on 2026-12-30, robot at rest, read without the maker's driver; all 1839 had distance 0 and strength 0"
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: ["evidence/2026-12-30-lidar-raw-bytes/counts.csv readings with distance 0 and strength 0"]
+
+  - id: lidar-measured-sent-range
+    sensor: lidar
+    quantity: "Nearest and farthest distance that the lidar sent"
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "0.020 and 15.958"
+    unit: m
+    conditions: "10 seconds of raw bytes on 2026-12-30, robot at rest, read without the maker's driver; 320 of 49920 readings lay beyond 12 m, 175 of them at 15 m or more"
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: ["evidence/2026-12-30-lidar-raw-bytes/counts.csv smallest and largest distance", "evidence/2026-12-30-lidar-raw-bytes/far-readings.csv"]
+    note: "No distance was compared with a tape measure; whether the readings beyond 12 m are true is not known. All 320 lay between 14.7 and 16 m in one narrow direction, 6.7 to 10.3 degrees to the right of ahead, and were weak: strength 6 to 27 of 255, half of them 10 or less. They came in each of 99 turns."
+
+  - id: lidar-measured-scatter
+    sensor: lidar
+    quantity: "Scatter of the distance in one direction, by distance"
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "1.6 below 0.3 m; 5 from 0.3 to 1 m; 12 from 1 to 2 m; 27 from 2 to 4 m; 6 from 4 to 8 m"
+    unit: mm (standard deviation)
+    conditions: "10 seconds of raw bytes on 2026-12-30, robot at rest, read without the maker's driver; the middle value of 292, 46, 85, 34 and 15 directions over 99 turns, surfaces not known"
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: ["evidence/2026-12-30-lidar-raw-bytes/scatter-at-rest.csv"]
+    note: "An upper limit, because a direction moves by up to one step from turn to turn, so slanted and broken surfaces add to it."
+
+  - id: lidar-measured-behind-raw
+    sensor: lidar
+    quantity: "Distances from 120 to 240 degrees with nothing blanked"
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "0.020 to 0.227, or none"
+    unit: m
+    conditions: "10 seconds of raw bytes on 2026-12-30, robot at rest, read without the maker's driver; 16647 readings, 6 percent of them without a distance; servos without power by the owner's report; how legs and arm lay was not written down"
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: ["evidence/2026-12-30-lidar-raw-bytes/counts.csv readings from 120 to 240 degrees"]
+    note: "One posture only, most likely with the legs folded as when lying (inferred). Standing and walking were not looked at with nothing blanked."
+
+  - id: lidar-measured-own-body-50
+    sensor: lidar
+    quantity: "Readings of the robot itself, 50 to 60 degrees to each side"
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "standing 14 to 44, walking 30 to 50, lying 54 to 59"
+    unit: percent of the readings there
+    conditions: "Nearer than 0.2 m on 2026-12-31, on tiles and carpet, both sides; stance and gait of another program than the maker's"
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: ["evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv"]
+
+  - id: lidar-measured-own-body-60
+    sensor: lidar
+    quantity: "Readings of the robot itself, 60 to 70 degrees to each side"
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "standing 84 to 99, walking 94 to 98, lying 99 to 100"
+    unit: percent of the readings there
+    conditions: "Nearer than 0.2 m on 2026-12-31, on tiles and carpet, both sides; stance and gait of another program than the maker's"
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: ["evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv"]
+
+  - id: lidar-measured-own-body-70
+    sensor: lidar
+    quantity: "Readings of the robot itself, 70 to 80 degrees to each side"
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "standing 51 to 87, walking 61 to 70, lying 99 to 100"
+    unit: percent of the readings there
+    conditions: "Nearer than 0.2 m on 2026-12-31, on tiles and carpet, both sides; stance and gait of another program than the maker's"
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: ["evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv"]
+
+  - id: lidar-measured-own-body-80
+    sensor: lidar
+    quantity: "Readings of the robot itself, 80 to 90 degrees to each side"
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "standing 0 to 16, walking 1 to 5, lying 98 to 99"
+    unit: percent of the readings there
+    conditions: "Nearer than 0.2 m on 2026-12-31, on tiles and carpet, both sides; stance and gait of another program than the maker's"
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: ["evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv"]
+
+  - id: lidar-measured-own-body-90
+    sensor: lidar
+    quantity: "Readings of the robot itself, 90 to 100 degrees to each side"
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "standing 0, walking 0, lying 4 to 24"
+    unit: percent of the readings there
+    conditions: "Nearer than 0.2 m on 2026-12-31, on tiles and carpet, both sides; stance and gait of another program than the maker's"
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: ["evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv"]
+
+  - id: lidar-measured-own-body-100
+    sensor: lidar
+    quantity: "Readings of the robot itself, 100 to 110 degrees to each side"
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "standing 0 to 3, walking 1 to 3, lying 0"
+    unit: percent of the readings there
+    conditions: "Nearer than 0.2 m on 2026-12-31, on tiles and carpet, both sides; stance and gait of another program than the maker's"
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: ["evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv"]
+
+  - id: lidar-measured-own-body-110
+    sensor: lidar
+    quantity: "Readings of the robot itself, 110 to 120 degrees to each side"
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "standing 64 to 85, walking 62 to 84, lying 41 to 79"
+    unit: percent of the readings there
+    conditions: "Nearer than 0.2 m on 2026-12-31, on tiles and carpet, both sides; stance and gait of another program than the maker's"
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: ["evidence/2026-12-31-lidar-turns-and-own-body/own-body-by-direction.csv"]
+
+  - id: lidar-measured-own-legs-line
+    sensor: lidar
+    quantity: "Hits on the robot's own legs: distance from the line between the joints"
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "up to 84"
+    unit: mm
+    conditions: "16049 turns of 2026-12-30 and 2026-12-31 in five sittings, standing and walking, on a box and on the floor; stance and gait of another program than the maker's"
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: ["evidence/2026-12-31-lidar-turns-and-own-body/own-legs-distance-from-middle-line.csv"]
+    note: "A hit 50 mm or farther from every line was still there in 41 to 74 percent of the turns of a sitting, one 85 mm or farther in only 2 of the 16049, and that was not a leg. In a sixth sitting, in which the arm moved, 103 of 3779 turns kept such near hits; what they were was not found out. The 84 mm are not the thickness of a leg: they also hold the errors of the model and the age of the joint angles."
+
+  - id: lidar-measured-angle-zero
+    sensor: lidar
+    quantity: "Direction of the lidar's own angle 0, and the way it counts"
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "straight ahead to within about 3; clockwise seen from above"
+    unit: degrees
+    conditions: "16 walks and turns on carpet and tiles on 2026-12-31, by laying turns of the lidar one on another; read without the maker's driver"
+    page: hardware/lidar.md
+    known_by: measured
+    evidence: ["evidence/2026-12-31-lidar-turns-and-own-body/walks-by-lidar-and-motion-sensor.csv"]
+    note: "In 12 of 13 straight walks the measured direction lay within 3 degrees of the ordered one; in the shortest, 90 mm long, 11 degrees beside it. A robot that walks a little askew would shift this, so an object at a known angle has still to settle the exact zero."
 
   - id: camera-range
     sensor: depth-camera
@@ -984,6 +1215,38 @@ records:
     evidence: ["pending: reading of 2026-12-28, probe-pictures-2, time stamps of the pictures", "pending: reading of 2026-12-28, recorded pictures of walks 2 and 3, their time stamps"]
     note: Single gaps lasted up to 1.0 s. Color and depth pictures come in pairs with the same time stamp.
 
+  - id: camera-measured-rate-library
+    sensor: depth-camera
+    quantity: Pictures per second through the camera's library, without the maker's programs
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "14.7; 14.2 to 14.6 beside four busy programs"
+    unit: Hz
+    conditions: "Color pictures of 640 x 400 on 2026-12-30, library 1.1.19, 15 a second asked for; 60 minutes undisturbed and twice 60 seconds under load"
+    page: hardware/depth-camera.md
+    known_by: measured
+    evidence: ["evidence/2026-12-30-camera-rates/one-hour.txt", "evidence/2026-12-30-camera-rates/undisturbed.txt", "evidence/2026-12-30-camera-rates/four-busy-programs-first.txt", "evidence/2026-12-30-camera-rates/four-busy-programs-second.txt"]
+    note: "Measured while the computer ran another system than the maker's, only the computer powered, robot not moving; one robot. In the two runs under load a second reader, which took color and depth unpacked, got 14.3 and 10.0 sets a second. The maker's driver was not tried with all other programs stopped."
+
+  - id: camera-measured-driver-load
+    sensor: depth-camera
+    quantity: Processor time of the maker's camera driver
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "94"
+    unit: percent of one of the four cores
+    conditions: "Average over the 18 h 52 min since the start of the computer, 2026-12-29: 17 h 44 min. All of the maker's programs running, infrared picture off, robot not moving"
+    page: hardware/depth-camera.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-camera-driver-load/processes.txt", "evidence/2026-12-29-camera-public-library/640x400.txt", "evidence/2026-12-29-camera-public-library/320x200.txt"]
+    note: "For comparison, a small program on the library 1.1.19 used about 6 percent at 640 x 400 and 3 percent at 320 x 200. It did less: 10 sets a second, without lining up, removal of specks and points, and under another system than the maker's."
+
   - id: camera-measured-fov-color
     sensor: depth-camera
     quantity: Field of view of the color picture
@@ -1043,12 +1306,58 @@ records:
     minimum: n/a
     typical: n/a
     maximum: n/a
-    measured_value: 65 and 67 on average (50 to 79 in single pictures)
+    measured_value: 65 and 67 on average (49 to 81 in single pictures)
     unit: percent
-    conditions: Two walks through a home on 2026-12-28, 327 pictures, pixels with the value 0
+    conditions: Two walks through a home on 2026-12-28, all 3260 pictures, pixels with the value 0
     page: hardware/depth-camera.md
     known_by: measured
-    evidence: ["pending: reading of 2026-12-28, recorded pictures of walks 2 and 3, depth values, every tenth picture"]
+    evidence: ["evidence/2026-12-28-camera-pictures/summary.csv"]
+
+  - id: camera-measured-missing-still
+    sensor: depth-camera
+    quantity: Pixels without a distance in a still view with near walls and floor
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "29 to 35"
+    unit: percent
+    conditions: "Three single pictures on 2026-12-29 and 2026-12-30, library 1.1.19, infrared exposure as the camera has it; half of the distances below 0.87 to 0.95 m"
+    page: hardware/depth-camera.md
+    known_by: measured
+    evidence: ["evidence/2026-12-29-camera-public-library/pixels-without-a-distance.csv", "evidence/2026-12-30-camera-library/still-view.txt"]
+    note: "Measured while the computer ran another system than the maker's, only the computer powered, robot not moving; one robot. The picture with 29 percent was not lined up with the color, so it lacks part of the empty edge that the other two have. Library and exposure differ from those of the walks."
+
+  - id: camera-measured-shake-arm-up
+    sensor: depth-camera
+    quantity: Shift of the picture from one to the next while walking, upper arm up
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 3.0 to 3.2 up and down, 1.6 to 1.8 sideways; 11 to 12 and 7 to 8
+    unit: pixels
+    conditions: "Half of all shifts are smaller than the first figures, 95 of 100 smaller than the second. Color pictures of 640 x 400, about 0.095 s apart; maker's gait 2, stride 40, time 1.0, one walk out and back on 2026-12-28, camera level. Arm: joint2 0.922, joint3 -1.550, joint4 -0.955 rad"
+    page: hardware/depth-camera.md
+    known_by: measured
+    evidence: ["evidence/2026-12-28-walking-body-and-camera/picture-shift.csv"]
+
+  - id: camera-measured-shake-arm-low
+    sensor: depth-camera
+    quantity: Shift of the picture from one to the next while walking, upper arm low
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 1.2 to 1.3 up and down, 1.2 sideways; about 6 and 6 to 7
+    unit: pixels
+    conditions: "Half of all shifts are smaller than the first figures, 95 of 100 smaller than the second. Color pictures of 640 x 400, about 0.095 s apart; maker's gait 2, stride 40, time 1.0, one walk out and back on 2026-12-28, camera level. Arm: joint2 1.424, joint3 -1.562, joint4 -1.466 rad"
+    page: hardware/depth-camera.md
+    known_by: measured
+    evidence: ["evidence/2026-12-28-walking-body-and-camera/picture-shift.csv"]
 
   - id: camera-measured-range
     sensor: depth-camera
@@ -1058,13 +1367,108 @@ records:
     minimum: n/a
     typical: n/a
     maximum: n/a
-    measured_value: 489 and 4000
+    measured_value: 152 and 4000
     unit: mm
     conditions: The same pictures; not a test of the limits. The unit is the one that the camera manufacturer's guide states
     page: hardware/depth-camera.md
     known_by: measured
-    evidence: ["pending: reading of 2026-12-28, recorded pictures of walks 2 and 3, depth values, every tenth picture", 'source:deptrum-aurora-900-sdk-guide section 4.3']
-    note: Values above 3000, the end of the stated working distance, do occur; 4000 is where the driver is set to cut off.
+    evidence: ["evidence/2026-12-28-camera-pictures/summary.csv", 'source:deptrum-aurora-900-sdk-guide section 4.3']
+    note: Values below 489 came only as 129 pixels in 6 pictures of one walk; the smallest in the other walk was 502. Values above 3000, the end of the stated working distance, do occur; 4000 is where the driver is set to cut off.
+
+  - id: camera-measured-far-limit
+    sensor: depth-camera
+    quantity: Places with a distance, by how far away the lidar saw something
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "45 to 63 at 1 to 3 m, 30 to 42 at 3 to 3.5 m, under 0.5 at 4.2 to 5 m"
+    unit: percent
+    conditions: "Two walks through a home on 2026-12-28, at the level of the lidar, not while turning"
+    page: hardware/depth-camera.md
+    known_by: measured
+    evidence: ["evidence/2026-12-28-camera-pictures/share-by-lidar-distance.csv"]
+    note: "In one walk the distances thinned out from 3 m on, in the other they ended at the driver's limit of 4 m."
+
+  - id: camera-measured-floor
+    sensor: depth-camera
+    quantity: Floor pixels without a distance
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "7 to 8 at 0.8 to 1.0 m, 37 to 45 at 1.25 to 1.5 m, 88 and more beyond 1.5 m"
+    unit: percent
+    conditions: "Two walks on one indoor floor on 2026-12-28, the camera level and about 0.35 m above it"
+    page: hardware/depth-camera.md
+    known_by: measured
+    evidence: ["evidence/2026-12-28-camera-pictures/floor.csv"]
+    note: "At 1.5 to 2 m the camera saw the floor at 11 to 12 degrees."
+
+  - id: camera-measured-difference
+    sensor: depth-camera
+    quantity: Distance by the camera minus distance by the lidar, straight ahead
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "3 to 11 at 1.2 to 2 m, 24 to 38 at 2 to 3 m, 89 to 103 at 3 to 4.1 m"
+    unit: mm
+    conditions: "Medians of two walks on 2026-12-28, upright surfaces; the last figure rests on 38 and 36 readings"
+    page: hardware/depth-camera.md
+    known_by: measured
+    evidence: ["evidence/2026-12-28-camera-pictures/difference-from-lidar.csv"]
+    note: "In all directions and nearer than 2 m the median difference was at most 2.3 percent, and there the camera read up to 18 mm too short. The lidar's own error was not checked, and no tape was used."
+
+  - id: camera-measured-spread
+    sensor: depth-camera
+    quantity: Spread of a distance from picture to picture
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "2 at 0.7 to 1.0 m, 5 at 1.0 to 1.5 m, 15 to 16 at 2.0 to 2.5 m, 49 to 52 at 3 to 4 m"
+    unit: mm
+    conditions: "Robot standing at the start of two walks on 2026-12-28; standard deviation, median of the pixels that always had a distance"
+    page: hardware/depth-camera.md
+    known_by: measured
+    evidence: ["evidence/2026-12-28-camera-pictures/spread-while-standing.csv"]
+
+  - id: camera-measured-strip
+    sensor: depth-camera
+    quantity: Strip without distances beside a nearer thing
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "7 on its right side, 16 to 17 on its left side"
+    unit: pixels
+    conditions: "Median width along the rows of the picture, two walks on 2026-12-28"
+    page: hardware/depth-camera.md
+    known_by: measured
+    evidence: ["evidence/2026-12-28-camera-pictures/strip-at-outlines.csv"]
+    note: "Its cause is not settled."
+
+  - id: camera-measured-line-up
+    sensor: depth-camera
+    quantity: Shift between the edges of the color picture and the outlines of the depth picture
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: "0 to 1 up to 2.5 m, once 3; 3 to 4 from 2.5 to 4 m"
+    unit: pixels
+    conditions: "The larger of the shift sideways and the shift up or down; ordinary scenes of two walks on 2026-12-28, no test object"
+    page: hardware/depth-camera.md
+    known_by: measured
+    evidence: ["evidence/2026-12-28-camera-pictures/color-against-depth.csv", "evidence/2026-12-28-camera-pictures/strip-at-outlines.csv"]
+    note: "The last pixel with a distance on a nearer thing lay 1 pixel before the color edge on its right side and 2 to 3 on its left side (median)."
 
   - id: imu-acceleration-ranges
     sensor: imu
@@ -1297,7 +1701,8 @@ records:
 
   - id: imu-measured-turning-offset
     sensor: imu
-    quantity: Offset of the turning rate, x, y, z
+    quantity: Offset of the turning rate, 2026-12-28, x, y, z
+    open_table: shown
     kind: measured
     part_model: n/a
     minimum: n/a
@@ -1309,11 +1714,79 @@ records:
     page: hardware/imu.md
     known_by: measured
     evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest"]
-    note: A reading 12 minutes earlier gave the same within 0.02. The offset belongs to this unit; another robot will have another.
+    note: A reading 12 minutes earlier gave the same within 0.02. The offset belongs to this unit; another robot will have another. It is not constant on this one either; the later readings are in the next record.
+
+  - id: imu-measured-turning-offset-later
+    sensor: imu
+    quantity: Offset of the turning rate, 2026-12-30 and 2026-12-31, x, y, z
+    open_table: shown
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: -5.05 to -4.73, 3.22 to 3.62, -0.41 to -0.36
+    unit: degrees per second
+    conditions: At rest on the battery after three starts on 2026-12-30 and 2026-12-31, averages of 10 to 60 seconds, straight from the control board; another system than the maker's ran on the computer
+    page: hardware/imu.md
+    known_by: measured
+    evidence: [evidence/2026-12-30-motion-sensor-at-rest/rest-10-seconds.csv, evidence/2026-12-30-motion-sensor-rate/offset-by-minute.csv]
+    note: "After one start the three offsets stayed within about 0.03 from 1 to 19 minutes after the start of the computer; later in the same run y fell from 3.62 to 3.46 between 35 and 38 minutes. After another the offset of y fell from 3.55 to 3.22 between 17 and 34 minutes after it. The temperature of the board was not recorded, so the cause is not known. One robot."
+
+  - id: imu-measured-heading-drift
+    sensor: imu
+    quantity: Drift of a heading made by adding up the turning rate about z, robot lying still
+    open_table: shown
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 0.05 to 1.2, half of the rests below 0.5
+    unit: degrees per minute
+    conditions: 17 rests of 51 to 60 seconds on 2026-12-30 and 2026-12-31, servos released, on the battery; the average of the first 100 packets was taken as the offset; another system than the maker's ran on the computer
+    page: hardware/imu.md
+    known_by: measured
+    evidence: [evidence/2026-12-30-motion-sensor-at-rest/heading-at-rest.csv]
+    note: "Calculated from the packets of the control board, not read from `/imu`; the maker's programs were not running. It went to either side. The average of 100 packets lay up to 0.021 degrees per second beside the average of the whole rest, and that difference makes the drift."
+
+  - id: imu-measured-turn-by-lidar
+    sensor: imu
+    quantity: Turn about z, added up from the turning rate, against the same turn by the lidar
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 77.6 against 77.5, -192.1 against -194.8, 69.2 against 69.7, -91.3 against -91.4
+    unit: degrees
+    conditions: The four walks of 2026-12-31 with a turn of more than 60 degrees that were compared with the lidar, on tiles and on carpet, on the battery, not faster than 24 degrees per second; plus is to the left; offset at rest taken out; another system than the maker's ran on the computer
+    page: hardware/imu.md
+    known_by: measured
+    evidence: [evidence/2026-12-31-motion-sensor-tilts-and-turns/turns.csv]
+    note: The lidar's turn comes from matching its scans and is right to about 1 degree in a short walk. No angle was measured with a tool. Faster turns of the same night, up to 45 degrees per second, were not compared. It says nothing about x and y.
+
+  - id: imu-measured-packet-spacing
+    sensor: imu
+    quantity: Time from one motion packet of the control board to the next, middle and longest
+    open_table: shown
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 8.8 and 14.5
+    unit: ms
+    conditions: 371748 packets on 2026-12-30 and 2026-12-31 on the battery, while the robot lay, stood and walked and its servos were read and commanded over the same line; times of arrival at the computer; another system than the maker's ran on the computer
+    page: hardware/imu.md
+    known_by: measured
+    evidence: [evidence/2026-12-30-motion-sensor-rate/pauses-by-activity.csv, evidence/2026-12-30-motion-sensor-rate/packets.csv]
+    note: "99.9 percent of the times were at most 10.4 ms. A slower reading program saw up to 39.8 ms, each time followed by packets in quick succession, so there the program was late and not the board."
 
   - id: imu-measured-turning-spread
     sensor: imu
     quantity: Spread of the turning rate at rest, x, y, z
+    open_table: shown
     kind: measured
     part_model: n/a
     minimum: n/a
@@ -1328,7 +1801,7 @@ records:
 
   - id: imu-measured-acceleration
     sensor: imu
-    quantity: Acceleration at rest, x, y, z
+    quantity: Acceleration at rest, 2026-12-28, x, y, z
     kind: measured
     part_model: n/a
     minimum: n/a
@@ -1340,7 +1813,23 @@ records:
     page: hardware/imu.md
     known_by: measured
     evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest"]
-    note: Holds both the offset of the chip and any tilt of the robot; the two were not separated.
+    note: Holds both the offset of the chip and any tilt of the robot; the two were not separated. As an angle it is 3.3 degrees from upright (calculated).
+
+  - id: imu-measured-acceleration-later
+    sensor: imu
+    quantity: Acceleration at rest, 2026-12-30 and 2026-12-31, x, y, z
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: -0.044 to 0.016, 0.018 to 0.048, 1.002 to 1.005
+    unit: g
+    conditions: At rest on the battery on 2026-12-30 and 2026-12-31, lying or standing in ordinary stances on a box, on tiles and on carpet, averages of 10 to 60 seconds; another system than the maker's ran on the computer
+    page: hardware/imu.md
+    known_by: measured
+    evidence: [evidence/2026-12-30-motion-sensor-at-rest/rest-10-seconds.csv, evidence/2026-12-30-motion-sensor-rate/offset-by-minute.csv, evidence/2026-12-30-motion-sensor-at-rest/after-two-starts.txt]
+    note: "As an angle it is 1.1 to 3.0 degrees from upright (calculated); within a minute of two starts it was 2.5 and 2.7 degrees. It changed with the place and the stance, so it is not a fixed error of the chip alone. How level the ground was is not recorded."
 
   - id: imu-measured-acceleration-spread
     sensor: imu
@@ -1375,7 +1864,8 @@ records:
 
   - id: imu-measured-fastest-turn
     sensor: imu
-    quantity: Fastest turning seen while walking, x, y, z
+    quantity: Fastest turning while walking, 2026-12-28, x, y, z
+    open_table: shown
     kind: measured
     part_model: n/a
     minimum: n/a
@@ -1387,7 +1877,41 @@ records:
     page: hardware/imu.md
     known_by: measured
     evidence: ["pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /ros_robot_controller/imu_raw"]
-    note: The range ends at 64 degrees per second. Walking did not reach it; turning the robot by hand can.
+    note: The range ends at 64 degrees per second. Walking did not reach it, here or in the longer recordings of the next record.
+
+  - id: imu-measured-fastest-turn-later
+    sensor: imu
+    quantity: Fastest turning by its own legs, 2026-12-30 and 2026-12-31, x, y, z
+    open_table: shown
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 33.0, 23.0, 45.2
+    unit: degrees per second
+    conditions: Largest raw reading without its sign in 101714 packets on 2026-12-30 and 2026-12-31, standing, walking and turning on tiles and on carpet, on the battery; the resting offset is still in it; another system than the maker's ran on the computer and walked the robot with a gait of its own
+    page: hardware/imu.md
+    known_by: measured
+    evidence: [evidence/2026-12-31-motion-sensor-fastest-turning/largest.csv, evidence/2026-12-31-motion-sensor-fastest-turning/packets-at-the-peaks.csv]
+    note: "Read from every packet of the control board, not from the topic. The highest about x and y came together at the end of a walk, the highest about z in a turn on the spot. The maker's gaits may give other values. One robot."
+
+  - id: imu-measured-fastest-turn-by-hand
+    sensor: imu
+    quantity: Fastest turning while a person picked the robot up and moved it, x, y, z
+    open_table: shown
+    kind: measured
+    part_model: n/a
+    minimum: n/a
+    typical: n/a
+    maximum: n/a
+    measured_value: 56.1, 44.8, 59.2
+    unit: degrees per second
+    conditions: Largest raw reading without its sign in 1241 packets, 11 seconds on 2026-12-31, on the battery; the resting offset is still in it; another system than the maker's ran on the computer
+    page: hardware/imu.md
+    known_by: measured
+    evidence: [evidence/2026-12-31-motion-sensor-fastest-turning/largest.csv, evidence/2026-12-31-motion-sensor-fastest-turning/packets-at-the-peaks.csv]
+    note: "Once, and that it was picked up was reported by its owner. About z 5 degrees per second were left to the limit of 64. No value came at the limit, so this does not show the cut-off itself."
 
   - id: imu-measured-walk-turning
     sensor: imu

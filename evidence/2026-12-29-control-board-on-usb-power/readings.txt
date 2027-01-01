@@ -1,0 +1,90 @@
+# What the control board sent while it had power only through its USB data cable, and twice with the power switch on.
+# Made by: the commands named at each reading, 2026-12-29 to 2026-12-31; times in UTC.
+# State of the robot: computer on a wall supply, power switch off and servos without battery power, except in the last two readings.
+# Cleaned as CONTRIBUTING.md says. [...] marks lines left out; other words in square brackets say what a program reported and are not its output.
+
+## 2026-12-29 17:40, the maker's system and programs running
+# ros2 topic echo --once /ros_robot_controller/battery
+data: 3453
+---
+
+## 2026-12-29 18:12, the same
+# the same command, its value printed by a script
+board reads 3484 mV
+
+## 2026-12-29 18:19, after a restart of the computer; the maker's system and programs running
+# timeout 40 ros2 topic echo --once /ros_robot_controller/battery std_msgs/msg/UInt16 (code 124: nothing came in 40 seconds)
+battery code 124
+[...]
+[    6.592062] cdc_acm 1-2.3:1.0: ttyACM0: USB ACM device
+[...]
+
+## 2026-12-29 18:21, the maker's programs and the button service stopped
+# a script that opens /dev/rrc at 1000000 bit/s with RTS and DTR off and listens for 3 seconds, resets the board through RTS, and listens for 4 more
+bytes, packets, battery mV: 0 0 None
+reset sent
+bytes, packets, battery mV: 0 0 None
+[...]
+
+## 2026-12-29 18:21, the board's USB device switched off for 2 seconds and on again; the same script twice
+lrwxrwxrwx 1 root root 7 Dec 30 02:21 /dev/rrc -> ttyACM0
+bytes, packets, battery mV: 0 0 None
+[...]
+bytes, packets, battery mV: 0 0 None
+reset sent
+bytes, packets, battery mV: 0 0 None
+[...]
+
+## 2026-12-29 18:57, the same script once more
+bytes, packets, battery mV: 0 0 None
+[...]
+
+## 2026-12-29 19:04, the computer's supply pulled, the board's lights out, the supply plugged in again; the maker's system and programs running
+[    0.459590] tegra-pmc: ### PMC reset source: TEGRA_POWER_ON_RESET
+[...]
+lrwxrwxrwx 1 root root 7 Dec 30 03:03 /dev/rrc -> ttyACM0
+[...]
+
+## 2026-12-29 19:06, the maker's programs and the button service stopped; the same script
+bytes, packets, battery mV: 0 0 None
+[...]
+
+## 2026-12-29 19:06, the port opened with pySerial as the maker's library opens it; nothing sent
+bytes in 6 s: 0
+[...]
+1-2.3 1a86:55d4 USB Single Serial
+[...]
+
+## 2026-12-29 19:07, listening for 2.5 seconds at each of three speeds
+listen 1000000 0
+listen 115200 0
+listen 9600 0
+[...]
+
+## 2026-12-29 19:07, the built-in loader called through RTS and DTR, then a reset and 8 seconds of listening
+sync in loader: no answer
+after normal reset: 0 bytes
+
+## 2026-12-30 00:56, another system than the maker's from here on; a script that only listens
+control board, listening only, 5 s: 0 bytes
+
+## 2026-12-30 08:05, after a restart of the computer; 6 seconds as Linux opens the port, then 6 seconds with both lines off
+lines 0x26
+bytes 0
+lines off
+lines 0x20
+bytes 0
+[...]
+
+## 2026-12-30 19:44, the computer started 0 minutes ago; log of the program that holds the port
+[log of the program: no packet from the board; it opens the port once more]
+
+## 2026-12-31 17:20, the computer started 1 minute ago; log of the same program
+[log of the program: no packet from the board; it opens the port once more]
+
+## 2026-12-30 18:00, robot on a box, power switch ON before the computer started; log of the same program, and the battery's value
+[log of the program: packets arrive]
+[value read from the program: battery 12.363 V]
+
+## 2026-12-31 16:18, power switch ON before the computer started; the check of the same system
+[check by the program: the board answers, servo power on, all 24 servos answer, motion sensor sends, battery 12.4 V]

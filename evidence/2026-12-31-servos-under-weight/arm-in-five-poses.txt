@@ -1,0 +1,26 @@
+Output of two test programs that move the arm and compare the angles read with the angles ordered, in degrees, 2026-12-31.
+The examined robot on its battery (11.8 to 12.0 V), gripper empty; the maker's system and programs not running.
+The joints of the arm are named by the ID of their servo; gripper is servo 24. max C: warmest servo of all. tilt: of the body, in degrees.
+Angles ordered for servos 20, 21 and 22 in radians from straight up: pose 1: 0.92, -1.55, -1.47; pose 2: 0.92, -1.55, -1.05;
+pose 3: -0.60, -0.80, -0.30; pose 4: 0, 0, 0; pose 5: 1.658, -1.833, -1.396. Servos 19 and 23: 0. A move took 4 s; read 0.6 s after its end.
+# Cleaned as CONTRIBUTING.md says.
+
+16:48 UTC, standing on the floor: gripper opened, closed and half opened, then the five poses
+[...]
+standing       {'servo_19': -0.5, 'servo_20': 0.0, 'servo_21': -0.1, 'servo_22': 0.1, 'servo_23': 0.0, 'gripper': 0.2} max C 37.0 tilt [2.5, 0.8] ()
+gripper 1.0    {'servo_19': -0.5, 'servo_20': 0.0, 'servo_21': -0.1, 'servo_22': 0.1, 'servo_23': 0.0, 'gripper': -0.1} max C 37.0 tilt [2.5, 0.9] ()
+gripper 0.0    {'servo_19': -0.5, 'servo_20': 0.0, 'servo_21': 0.1, 'servo_22': 0.1, 'servo_23': 0.0, 'gripper': 0.3} max C 39.0 tilt [2.5, 0.8] ()
+gripper 0.5    {'servo_19': -0.5, 'servo_20': 0.0, 'servo_21': 0.1, 'servo_22': 0.1, 'servo_23': 0.0, 'gripper': -0.2} max C 40.0 tilt [2.5, 0.8] ()
+pose 1         {'servo_19': -0.5, 'servo_20': 0.3, 'servo_21': -1.7, 'servo_22': -0.0, 'servo_23': 0.0, 'gripper': 0.0} max C 43.0 tilt [2.5, 0.9] ()
+pose 2         {'servo_19': -0.5, 'servo_20': -0.2, 'servo_21': -1.7, 'servo_22': -0.6, 'servo_23': 0.0, 'gripper': 0.0} max C 44.0 tilt [2.5, 0.9] ()
+pose 3         {'servo_19': -0.7, 'servo_20': -0.2, 'servo_21': -1.4, 'servo_22': -0.6, 'servo_23': 0.0, 'gripper': 0.0} max C 45.0 tilt [2.5, 1.0] ()
+pose 4         {'servo_19': -0.7, 'servo_20': -0.5, 'servo_21': -0.2, 'servo_22': 0.0, 'servo_23': 0.0, 'gripper': 0.0} max C 45.0 tilt [2.5, 0.9] ()
+pose 5         {'servo_19': -0.5, 'servo_20': 0.0, 'servo_21': -0.1, 'servo_22': 0.1, 'servo_23': 0.0, 'gripper': 0.0} max C 46.0 tilt [2.5, 0.9] ()
+lay down
+[...]
+
+16:29 UTC, body on a box: joints more than 0.7 degrees off after 10 s of standing
+[...]
+stands after 6.4
+off target, standing: {'servo_21': -2.0}
+[...]

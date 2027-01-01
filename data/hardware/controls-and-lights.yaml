@@ -81,7 +81,7 @@ records:
     origin: maker-custom
     known_by: maker-schematic
     evidence: ["source:maker-schematic sheet 2, S1", "source:maker-manual-chapter-1 section 1.2.2.4"]
-    note: "Also with the switch off, the battery input and the charger jack stay live, and with the data cable plugged in the computer's USB port keeps the board's logic running. The manual places the switch on the right side of the robot. It is a slide switch, type SK22F12/G5 in the drawing, with its two contacts wired side by side. The current it is made for is not known: a dimension drawing of a switch of that name gives none. The manual prints one and the same picture, with the knob at the rear, both where it asks for OFF and where it asks for ON (pages 34 and 37), so do not go by that picture; go by the lights PWR1 and PWR2."
+    note: "Also with the switch off, the battery input and the charger jack stay live, and with the data cable plugged in the computer's USB port keeps the board under voltage, although it may not answer then. The manual places the switch on the right side of the robot. It is a slide switch, type SK22F12/G5 in the drawing, with its two contacts wired side by side. The current it is made for is not known: a dimension drawing of a switch of that name gives none. The manual prints one and the same picture, with the knob at the rear, both where it asks for OFF and where it asks for ON (pages 34 and 37), so do not go by that picture; go by the lights PWR1 and PWR2. On the examined robot the switch is large and easy to reach (reported by its owner)."
 
   - id: control-board-rst
     name: Button RST of the control board
@@ -130,8 +130,8 @@ records:
     page: api/using-display-and-controls.md
     origin: maker-custom
     known_by: maker-schematic
-    evidence: ["source:maker-schematic sheet 1, K1"]
-    note: "The robot's driver passes on only the press and the click. Read from the maker's published firmware file; not tried on the examined robot. The examined board probably runs another version than the published file (inferred). Not the button KEY1 of the expansion board."
+    evidence: ["source:maker-schematic sheet 1, K1", "evidence/2026-12-30-control-board-after-k2/button-events.txt", "evidence/2026-12-30-control-board-after-k2/joints-after-k1.csv"]
+    note: "The robot's driver passes on only the press and the click. Read from the maker's published firmware file. On the examined robot one short press was reported to the computer, and all 24 servos held their places (2026-12-30, another program than the maker's); nothing else was tried. The button is tiny and sits back inside the chassis, so nobody can press it while the robot moves (reported by its owner). Do not plan it as an emergency stop. The examined board probably runs another version than the published file (inferred). Not the button KEY1 of the expansion board."
 
   - id: control-board-k2
     name: Button K2 of the control board
@@ -139,7 +139,7 @@ records:
     kind: button
     printed_label: {value: K2, known_by: maker-document, evidence: ["source:maker-manual-chapter-1 section 1.2.2.4, photograph of the control board"]}
     color: n/a
-    what_it_does: {value: "Each press, release, click, double click, triple click and long press (1.5 s) is reported to the computer. On a click the board also beeps once (2000 Hz, 0.05 s). Nothing else happens: no servo moves and nothing is switched off. It is button 2 on the ROS topic.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800F444", "source:maker-control-board-firmware address 0x0800F390", "source:maker-control-board-firmware address 0x0800F484"]}
+    what_it_does: {value: "**Do not hold it:** after a hold of about 2 s the legs moved for about 7 s (measured). By the firmware file each press, release, click, double click, triple click and long press (1.5 s) is reported to the computer, and a click beeps once (2000 Hz, 0.05 s).", known_by: maker-firmware, evidence: ["evidence/2026-12-30-button-k2/leg-angles.csv", "evidence/2026-12-30-control-board-after-k2/board-answers.csv", "source:maker-control-board-firmware address 0x0800F444", "source:maker-control-board-firmware address 0x0800F390", "source:maker-control-board-firmware address 0x0800F484"]}
     controlled_by: the control board's firmware
     connected_to: "between PE0 of U1 and ground; R19 (10 kohm) pulls the pin up to 3V3"
     active_level: low
@@ -148,7 +148,7 @@ records:
     origin: maker-custom
     known_by: maker-schematic
     evidence: ["source:maker-schematic sheet 1, K2"]
-    note: The robot's driver passes on only the press and the click. Read from the maker's published firmware file; not tried on the examined robot. The examined board probably runs another version than the published file (inferred). Not the button KEY2 of the expansion board, which halts the computer.
+    note: "It is button 2 on the ROS topic. The robot's driver passes on only the press and the click. What it reports is read from the maker's published firmware file. On the examined robot it was pressed once, for about 2 seconds, on 2026-12-30: the board reported it, and the legs moved, which the firmware file does not explain. A click was not tried. The examined board probably runs another version than the published file (inferred). Not the button KEY2 of the expansion board, which halts the computer."
 
   - id: control-board-pwr1
     name: Light PWR1 of the control board
@@ -246,7 +246,7 @@ records:
     origin: maker-custom
     known_by: maker-schematic
     evidence: ["source:maker-schematic sheet 2, BUZ1 and Q3", "source:huaneng-mlt-8530-data-sheet page 2"]
-    note: Type MLT-8530, loudest at about 2700 Hz by its data sheet. The alarm switches nothing off; it is silent below 4.9 V, so that it does not sound when only the data cable supplies the board. Read from the maker's published firmware file; not tried on the examined robot. The examined board probably runs another version than the published file (inferred).
+    note: Type MLT-8530, loudest at about 2700 Hz by its data sheet. The alarm switches nothing off; it is silent below 4.9 V, so that it does not sound when only the data cable supplies the board. Read from the maker's published firmware file. On the examined robot it beeps very loudly and plays a melody when a program sends the tones (reported by its owner, 2026-12-30 and 2026-12-31); when K2 was held on 2026-12-30 a beep was heard (reported by the person at the robot), but the program that held the port was written to order a tone at that press, so whether the board also made one is not known. No other of the board's own sounds was noted. The examined board probably runs another version than the published file (inferred).
 
   - id: control-board-display
     name: Display of the robot (OLED)

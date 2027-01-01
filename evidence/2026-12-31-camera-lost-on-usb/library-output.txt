@@ -1,0 +1,26 @@
+# What the library 1.1.19 and the program around it wrote when the camera left the USB bus, 2026-12-31.
+# A line in square brackets stands for a message of the program itself: what it reports, not its words. The program had not called RegisterDeviceConnectedCallback. It closes and reopens the camera after 5 seconds without a picture.
+# Command: journalctl, output of that program. The time at the start of a line is when the line was stored.
+# State of the robot: on its battery, servos switched off, being moved by a person from a box to the floor about then; another system than the maker's.
+# Cleaned as CONTRIBUTING.md says.
+2026-12-31T00:01:54  2026-12-31 00:01:54.998 ( 565.635s) [        72BC8060]        uvc_frontend.cc:395    ERR| Load to end is err!!!!
+2026-12-31T00:01:55  2026-12-31 00:01:55.305 ( 565.942s) [        8E5CF060] device_manager_impl.cc:110    ERR| DeviceConnectedCallback [connect] GetDeviceList 1 size: 0
+2026-12-31T00:01:55  2026-12-31 00:01:55.407 ( 566.044s) [        8E5CF060] device_manager_impl.cc:110    ERR| DeviceConnectedCallback [connect] GetDeviceList 2 size: 0
+2026-12-31T00:01:55  2026-12-31 00:01:55.509 ( 566.146s) [        8E5CF060] device_manager_impl.cc:110    ERR| DeviceConnectedCallback [connect] GetDeviceList 3 size: 0
+2026-12-31T00:01:55  2026-12-31 00:01:55.611 ( 566.247s) [        8E5CF060] device_manager_impl.cc:110    ERR| DeviceConnectedCallback [connect] GetDeviceList 4 size: 0
+2026-12-31T00:01:55  2026-12-31 00:01:55.712 ( 566.349s) [        8E5CF060] device_manager_impl.cc:110    ERR| DeviceConnectedCallback [connect] GetDeviceList 5 size: 0
+2026-12-31T00:01:55  2026-12-31 00:01:55.712 ( 566.349s) [        8E5CF060] device_manager_impl.cc:125    ERR| DeviceConnectedCallback [connect] GetDeviceList 5, return
+2026-12-31T00:01:55  2026-12-31 00:01:55.816 ( 566.453s) [        8E5CF060] device_manager_impl.cc:110    ERR| DeviceConnectedCallback [connect] GetDeviceList 1 size: 0
+2026-12-31T00:02:00  2026-12-31 00:02:00.753 ( 571.390s) [        8FF4F060]        uvc_frontend.cc:55     ERR| bulk_transfer failed. -4
+2026-12-31T00:02:00  2026-12-31 00:02:00.756 ( 571.393s) [        8FF4F060]      aurora900_impl.cc:654    ERR| 0x20010, StopStream failed! try again 1
+2026-12-31T00:02:00  2026-12-31 00:02:00.756 ( 571.393s) [        8FF4F060]        uvc_frontend.cc:55     ERR| bulk_transfer failed. -4
+2026-12-31T00:02:00  2026-12-31 00:02:00.757 ( 571.393s) [        8FF4F060]      aurora900_impl.cc:654    ERR| 0x20010, StopStream failed! try again 2
+2026-12-31T00:02:00  2026-12-31 00:02:00.757 ( 571.393s) [        8FF4F060]        uvc_frontend.cc:55     ERR| bulk_transfer failed. -4
+2026-12-31T00:02:00  2026-12-31 00:02:00.757 ( 571.393s) [        8FF4F060]      aurora900_impl.cc:654    ERR| 0x20010, StopStream failed! try again 3
+2026-12-31T00:02:00  2026-12-31 00:02:00.757 ( 571.393s) [        8FF4F060]      aurora900_impl.cc:664    ERR| StopStream error
+2026-12-31T00:02:00  2026-12-31 00:02:00.757 ( 571.393s) [        8FF4F060]         stream_impl.cc:72     ERR| 0x20010, StopStream failed!
+2026-12-31T00:02:00  2026-12-31 00:02:00.757 ( 571.393s) [        8FF4F060]        uvc_frontend.cc:55     ERR| bulk_transfer failed. -4
+2026-12-31T00:02:00  2026-12-31 00:02:00.757 ( 571.394s) [        8FF4F060]        uvc_frontend.cc:55     ERR| bulk_transfer failed. -4
+2026-12-31T00:02:00  [the program reports: pictures stopped]
+2026-12-31T00:02:03  [the program reports: camera started]
+2026-12-31T00:02:03  2026-12-31 00:02:03.302 ( 573.939s) [        86FDF060]deptrum_camera_aurora93:407    ERR| recv first frame time is 1798675323302

@@ -183,13 +183,13 @@ records:
     file_size: "15952712"
     sha256: "20de34b76345affa1bcb9141e7e1735cf85f600a2c6f039f08fa7176a2551aac"
     license_declared: "none found"
-    public_copy: "this version: none found; version 1.1.19 is in a public folder of Hiwonder, for 64-bit ARM and for 64-bit PCs, see Documents"
+    public_copy: "this version: none found from its publisher; version 1.1.19 is in a public folder of Hiwonder, for 64-bit ARM and for 64-bit PCs, see Documents"
     source_statement: "none found"
     references: ["deptrum-aurora-930-ros2-driver-source", "deptrum-aurora-930-driver-x86-64", "deptrum-aurora-900-sdk-guide"]
     origin: "off-the-shelf"
     known_by: "measured"
-    evidence: ["evidence/2026-12-29-computer-and-container/container-compiled-libraries.txt", "pending: reading of 2026-12-29, checksums of the camera and lidar libraries"]
-    note: "Header files, sample programs and a guide come with it. The public version 1.1.19 for 64-bit PCs has 21599424 bytes and the SHA-256 1b2b90b5ca5a25444be9f2f026af80539d87148a9654c612dd9e633915b0bdda, the one for 64-bit ARM 15969224 bytes and fbeb115e1a34a5332f73de331d263941760dea26db8bf7690b8f2c6178447d01."
+    evidence: ["evidence/2026-12-29-computer-and-container/container-compiled-libraries.txt", "pending: reading of 2026-12-29, checksums of the camera and lidar libraries", "source:gitwangkai-aurora-930-library-copy folder samples/bin"]
+    note: "Header files, sample programs and a guide come with it. The public version 1.1.19 for 64-bit PCs has 21599424 bytes and the SHA-256 1b2b90b5ca5a25444be9f2f026af80539d87148a9654c612dd9e633915b0bdda, the one for 64-bit ARM 15969224 bytes and fbeb115e1a34a5332f73de331d263941760dea26db8bf7690b8f2c6178447d01. A file in the public code of another robot, put there by someone other than the publisher, has the size and SHA-256 of the robot's 1.1.22 (compared on 2027-01-01). Nobody has given a license for that copy, so it is named only for the comparison; take the file from your own robot."
 
   - id: liborbbecsdk
     library: "libOrbbecSDK.so.1.10.8"

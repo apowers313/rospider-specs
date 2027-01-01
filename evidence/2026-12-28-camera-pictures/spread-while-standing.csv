@@ -1,0 +1,15 @@
+# Standard deviation of a pixel's distance from picture to picture while the robot stood, 2026-12-28.
+# Worked out from the recorded pictures as README.md says; no command output.
+# State of the robot: walking, turning and standing on an indoor floor on its battery, maker's programs running; see README.md.
+# Cleaned as CONTRIBUTING.md says.
+walk,pictures,distance_from_m,distance_to_m,pixels,spread_median_mm,spread_90th_percentile_mm
+2,96,0.7,1.0,24473,1.90,4.38
+2,96,1.0,1.5,18981,5.05,8.96
+2,96,2.0,2.5,8892,16.09,23.67
+2,96,2.5,3.0,371,22.03,33.29
+2,96,3.0,4.0,6078,48.97,64.24
+3,142,0.7,1.0,24056,2.09,4.59
+3,142,1.0,1.5,14123,5.18,8.79
+3,142,2.0,2.5,7898,14.77,24.88
+3,142,2.5,3.0,474,23.72,31.26
+3,142,3.0,4.0,3622,52.07,63.96

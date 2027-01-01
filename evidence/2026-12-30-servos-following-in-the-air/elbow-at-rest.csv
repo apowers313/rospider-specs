@@ -1,0 +1,23 @@
+# How far servo 21, the arm's second tilt joint (joint3), rests from its target, 2026-12-30. Worked out from that program's recordings.
+# The examined robot on its battery. Another system than the maker's ran on the computer, and another program than the maker's
+# held the control board's serial port.
+# The gripper was empty. One line for each time the target stood still for 3 s or more; readings of the first second are left out. Times in UTC.
+# Positions in counts of the servo (0.24 degrees each); at 500 the arm is straight, fewer counts fold it forward. came_from: where the joint had stood before, empty if not known.
+# off: position read minus target; minus means folded further than ordered.
+# Cleaned as CONTRIBUTING.md says.
+place,time,came_from,target,seconds,readings,off_median,off_least,off_most,off_median_deg
+air,20:42:57,,105.0,4,12,+0.0,+0.0,+0.0,+0.00
+air,20:43:02,105,130.0,17,198,-9.0,-9.0,-9.0,-2.15
+air,20:43:19,121,121.0,8,87,-1.0,-1.0,-1.0,-0.23
+air,20:44:34,,105.0,4,12,+0.0,+0.0,+0.0,+0.00
+air,20:44:39,105,130.0,17,182,-9.0,-9.0,-9.0,-2.15
+air,20:45:29,,105.0,4,12,+0.0,+0.0,+0.0,+0.00
+air,20:45:35,105,130.0,47,347,-9.0,-10.0,-9.0,-2.15
+air,20:50:33,,104.0,4,11,+0.0,+0.0,+1.0,+0.00
+air,20:50:38,105,130.0,87,628,-9.0,-10.0,-9.0,-2.15
+air,20:54:38,,104.0,4,11,+0.0,+0.0,+0.0,+0.00
+air,20:54:44,104,130.0,51,622,-9.0,-10.0,-9.0,-2.15
+air,23:57:44,,59.0,4,12,+0.0,+0.0,+0.0,+0.00
+air,23:57:49,59,130.0,32,390,-5.0,-6.0,-5.0,-1.19
+air,23:58:22,124,124.0,78,633,-1.0,-1.0,-1.0,-0.24
+air,23:59:41,123,130.0,4,14,-7.0,-7.0,-6.0,-1.67

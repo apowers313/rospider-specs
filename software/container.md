@@ -121,9 +121,31 @@ tried on the robot). It leads to these settings but is not the maker's own comma
 
 How this is known: measured, from Docker's record on 2026-12-29.
 
+## What the container costs
+
+You may wonder whether a program of your own would run faster outside the container. For computing it hardly would. The same small test program was run 15 times on the computer itself and 15 times in the
+container, while the maker's programs ran. "Best" compares the fastest run of each side, "median" the middle one:
+
+| What was timed | On the computer, best | In the container, best | Slower by, best | Slower by, median |
+|---|---|---|---|---|
+| computing with fractional numbers | 376 ms | 386 ms | 3 percent | 6 percent |
+| one call of the kernel | 0.56 us | 0.56 us | 0 percent | 3 percent |
+| copying 32 MiB of memory | 16.9 ms | 17.4 ms | 3 percent | 5 percent |
+| first use of a memory page of 4 KiB | 1.9 us | 2.7 us | 41 percent | 45 percent |
+| a message of 1 KB to another process and back | 33 us | 40 us | 22 percent | 34 percent |
+
+Two things cost more: taking fresh memory from the system, and passing messages between programs. But even the message lost only about 12 millionths of a second by the median. That is about 0.1 percent of the time of a
+program that works 100 times a second. So leave your program in the container, where ROS 2 is. If a program handles large data many times a second, let it take its memory once and use it again. Why these two are
+slower was not looked into.
+
+Docker itself is small. Its four processes held 117 MB of memory and used about 0.05 percent of one core. What fills the computer are
+[the maker's programs](operations.md#what-the-programs-use-of-the-computer), and they would do so outside a container too (inferred).
+
+How this is known: [measured on 2026-12-29](../evidence/2026-12-29-system-load-and-graphics/README.md) on one robot that did not move, with its servos without power. The message went over local sockets; messages of ROS 2 were not timed.
+
 ## What survives
 
-All these settings can be given again, but the files cannot. A restart does them no harm, and the robot itself restarts the container at every power-on. Removing the
+The settings of the container can be given again, but its files cannot. A restart does them no harm, and the robot itself restarts the container at every power-on. Removing the
 container does. The drawing shows why: the image was finished before the ROSpider's programs were added, and those were written into the container only.
 
 ```mermaid
@@ -252,19 +274,32 @@ Keep NumPy at 1.24.4. A `pip install` can upset the balance, because this OpenCV
 
 How this is known: measured, except what root gets.
 
-### No graphics processor
+### No graphics processor as shipped
 
 PyTorch and OpenCV are among these Python packages, but in the container they cannot use the computer's graphics processor. They compute on the main processor, so
 do not count on its help for a neural network of your own. Both report no CUDA device; CUDA is NVIDIA's way to compute on the graphics processor.
 
-Two things are missing. The container has neither CUDA nor TensorRT, NVIDIA's program for running neural networks, and the variable `CUDA_HOME` names a folder that does
-not exist. [The computer's own system has both](software-stack.md#which-system-am-i-on), but the container does not see them. And Docker starts the container with its ordinary
-runner, `runc`, not with `nvidia`, the one that would give it the graphics processor.
+Three things are missing. The container has neither CUDA's tools nor TensorRT, NVIDIA's program for running neural networks, and the variable `CUDA_HOME` names a folder that does
+not exist. [The computer's own system has both](software-stack.md#which-system-am-i-on), but the container does not see them. The libraries of NVIDIA's driver have their names in the container's folder
+`/usr/lib/aarch64-linux-gnu/tegra`, but the files are empty, 0 bytes long, so `libcuda.so.1` does not load. And the account `ubuntu` is not in the group 44 (`video`) there, to which the devices of the graphics processor belong.
+
+A program of your own that uses CUDA directly can get past the last two. The devices are visible in the container already, and Docker's ordinary runner, `runc`, is enough. These two lines, typed on the computer, were run on the examined robot with a small test program in the place of `<your program>`. The first
+copies the computer's own driver libraries, 139 MB, into a [shared folder](#folders-shared-with-the-computer). The second starts the program with the right group:
+
+```sh
+mkdir ~/docker/tmp/gpu-check && cp -aL /usr/lib/aarch64-linux-gnu/tegra/*.so* ~/docker/tmp/gpu-check/
+docker exec -i -u 1000:44 rospider sh -c "LD_LIBRARY_PATH=/home/ubuntu/share/tmp/gpu-check <your program>"
+```
+
+The test program compiled a small computation for the graphics processor, ran it and got every result right. Started as `ubuntu` without the group, it stopped with the error 100 at the first call, `cuInit`. To undo it, remove the folder `gpu-check`. The same test also passed in fresh containers of Ubuntu 24.04 and
+26.04 on the maker's kernel. Those containers were started with the devices, the driver libraries and the option `--security-opt seccomp=unconfined`, which switches off Docker's filter for calls of the kernel; without that option it was not tried.
+
+This does not help PyTorch and OpenCV. Both are built without CUDA in the container, so they stay on the main processor whatever libraries they find.
 
 The maker's object detection on the robot fits this: it uses OpenVINO, another program for running neural networks, on the main processor. The detector in the maker's public code
 [needs TensorRT and cannot run here](ros2-workspace.md#the-robots-copy-is-not-the-public-copy).
 
-How this is known: measured on 2026-12-29; the needs of the public detector are from Hiwonder's code.
+How this is known: [measured on 2026-12-29](../evidence/2026-12-29-system-load-and-graphics/README.md) on one robot; the needs of the public detector are from Hiwonder's code. Neither a neural network nor TensorRT was tried this way.
 
 ### Folders
 
@@ -289,7 +324,7 @@ the folder is on no search path of a shell.
 
 ## Limits and known problems
 
-Two problems of the container are known. The first is the one you are most likely to meet: a ROS 2 command typed right after the login fails, because it runs on the wrong system.
+Three problems of the container are known. The first is the one you are most likely to meet: a ROS 2 command typed right after the login fails, because it runs on the wrong system.
 
 <!-- BEGIN GENERATED problems page=software/container.md -->
 ### ROS 2 does not run on the computer's own system
@@ -309,6 +344,15 @@ Two problems of the container are known. The first is the one you are most likel
 - **What to do:** Print `cv2.__version__` in your own program, and do not judge by `pip list`.
 - **Known by:** measured
 - **Evidence:** [evidence/2026-12-29-computer-and-container/container-python.txt](../evidence/2026-12-29-computer-and-container/container-python.txt) cv2 and opencv-contrib-python; [evidence/2026-12-29-computer-and-container/container-python-added.txt](../evidence/2026-12-29-computer-and-container/container-python-added.txt) opencv-contrib-python, twice; robot:docker diff rospider, on the computer
+
+### As shipped, no program in the container can use the graphics processor
+
+- **Affects:** CUDA in the container
+- **What you see:** A program that loads `libcuda.so.1` stops with "cannot open shared object file", although files of NVIDIA's driver are in `/usr/lib/aarch64-linux-gnu/tegra`.
+- **Why:** NVIDIA's driver libraries in that folder of the container are empty files of 0 bytes. The account `ubuntu` also lacks the group 44 (`video`) there, to which the devices of the graphics processor belong.
+- **What to do:** Give the program the computer's own library files of the folder of the same name, and start it with group 44 (software/container.md, section "No graphics processor as shipped"). PyTorch and OpenCV in the container are built without CUDA and stay on the main processor.
+- **Known by:** measured
+- **Evidence:** [evidence/2026-12-29-system-load-and-graphics/graphics-processor-in-containers.txt](../evidence/2026-12-29-system-load-and-graphics/graphics-processor-in-containers.txt)
 <!-- END GENERATED -->
 
 ## Reference
@@ -344,6 +388,19 @@ No language is among the variables: `LANG` and `LC_ALL` do not exist in a shell 
 | Name | First program runs as | Host name | Terminal | Devices | Device rule | Variables |
 |---|---|---|---|---|---|---|
 | rospider | root, in the folder /; the image names no account, folder, entry point or variable | ubuntu | a terminal, and an input that stays open | /dev/snd | a *:* rmw | DISPLAY=:0; LIBGL_ALWAYS_SOFTWARE=1; PULSE_SERVER=unix:/run/user/1000/pulse/native; XAUTHORITY= (empty) |
+<!-- END GENERATED -->
+
+</details>
+
+<details>
+<summary>Time lost against the computer's own system, by the best and by the median of 15 runs</summary>
+
+[What the container costs](#what-the-container-costs) tells what was timed and what follows from it.
+
+<!-- BEGIN GENERATED table file=data/software/containers.yaml columns=name,cost,known_by notes=no -->
+| Name | Slower than on the computer itself | Known by |
+|---|---|---|
+| rospider | computing 3 and 6 percent; calls of the kernel 0 and 3 percent; copying memory 3 and 5 percent; first use of a memory page 41 and 45 percent; a message of 1 KB to another process and back 22 and 34 percent (measured) | measured |
 <!-- END GENERATED -->
 
 </details>

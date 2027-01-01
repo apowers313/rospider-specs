@@ -787,12 +787,12 @@ records:
     kind: "callable"
     group: "control-board"
     closed_library: n/a
-    purpose: {value: "Releases a servo or makes it hold. The name is most likely the wrong way round: True releases, False holds.", known_by: "maker-firmware", evidence: ["source:maker-control-board-firmware address 0x080118F2"]}
+    purpose: {value: "Releases a servo or makes it hold. The name is the wrong way round: True releases, False holds.", known_by: "maker-code", evidence: ["evidence/2026-12-30-servo-holding/release-and-hold.txt", "source:maker-control-board-firmware address 0x080118F2"]}
     import_line: "from ros_robot_controller.ros_robot_controller_sdk import Board"
     source_public: "yes"
     needs_ros: false
     call: "`bus_servo_enable_torque(servo_id, enable)`"
-    arguments: ["servo_id -- ID of the servo, 1 to 24", "enable -- True most likely lets the servo go limp, False makes it hold"]
+    arguments: ["servo_id -- ID of the servo, 1 to 24", "enable -- True lets the servo go limp, False makes it hold"]
     returns: "nothing; no error is reported"
     moves_robot: true
     hazards: ["enable-torque-releases-servo", "servos-go-limp"]
@@ -800,7 +800,7 @@ records:
     origin: "maker-custom"
     known_by: "maker-code"
     evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_enable_torque", "source:maker-control-board-firmware address 0x080118F2"]
-    note: "By the published firmware file the packet for True sends the servo the command to release. Not tried on the robot."
+    note: "On the examined robot the packet for True released a servo and the packet for False made it hold. They were sent by another program; the call itself was not tried."
 
   - id: call-board-set-id
     name: "Board.bus_servo_set_id"

@@ -1,0 +1,113 @@
+# Made by another program than the maker's, which spoke to the control board through its serial port, 2026-12-30, 20:27 to 20:31 UTC.
+# State of the robot: on a box, feet in the air, on its battery (about 11.5 V); the maker's programs not running.
+# Names: lf, lm, lr, rf, rm, rr are the legs; hip, upper and lower the joints. rf_lower is servo 2, lr_lower servo 13.
+# The program's names for the arm's joints are replaced by the servo numbers.
+# Cleaned as CONTRIBUTING.md says.
+
+## Four trials: 0x0B, the questions about 0.9 s later; then 0x0C, the questions about 0.8 s later. Angles in degrees
+rf_lower: raised by 5.7, let go: moved -0.2, reports holding False; told to hold: moved 0.0, holding True
+rf_lower: raised by -5.7, let go: moved 0.0, reports holding False; told to hold: moved 0.0, holding True
+lr_lower: raised by 5.7, let go: moved 0.0, reports holding False; told to hold: moved 0.0, holding True
+lr_lower: raised by -5.7, let go: moved 0.5, reports holding False; told to hold: moved 0.0, holding True
+
+## The packets of these trials: the position read last, the order, the position and the holding state read next
+{"t": 587.062549, "in": "aa5505050205008901e3"}
+{"t": 587.062697, "out": "aa5505020b0251"}
+{"t": 587.965087, "in": "aa550505020500880127"}
+{"t": 587.965208, "out": "aa5505020d02fb"}
+{"t": 587.96705, "in": "aa550504020d0000e3"}
+[...]
+{"t": 587.965087, "in": "aa550505020500880127"}
+{"t": 587.967176, "out": "aa5505020c023f"}
+{"t": 588.769588, "in": "aa550505020500880127"}
+{"t": 588.769743, "out": "aa5505020d02fb"}
+{"t": 588.771508, "in": "aa550504020d0001bd"}
+[...]
+{"t": 591.694295, "in": "aa5505050205005d0180"}
+{"t": 591.694434, "out": "aa5505020b0251"}
+{"t": 592.596982, "in": "aa5505050205005d0180"}
+{"t": 592.597115, "out": "aa5505020d02fb"}
+{"t": 592.598912, "in": "aa550504020d0000e3"}
+[...]
+{"t": 592.596982, "in": "aa5505050205005d0180"}
+{"t": 592.599329, "out": "aa5505020c023f"}
+{"t": 593.40251, "in": "aa5505050205005d0180"}
+{"t": 593.402642, "out": "aa5505020d02fb"}
+{"t": 593.404537, "in": "aa550504020d0001bd"}
+[...]
+{"t": 596.326642, "in": "aa5505050d05007602ef"}
+{"t": 596.326775, "out": "aa5505020b0d10"}
+{"t": 597.229505, "in": "aa5505050d05007602ef"}
+{"t": 597.229608, "out": "aa5505020d0dba"}
+{"t": 597.231357, "in": "aa5505040d0d000079"}
+[...]
+{"t": 597.229505, "in": "aa5505050d05007602ef"}
+{"t": 597.231464, "out": "aa5505020c0d7e"}
+{"t": 598.033841, "in": "aa5505050d05007602ef"}
+{"t": 598.033983, "out": "aa5505020d0dba"}
+{"t": 598.037296, "in": "aa5505040d0d000127"}
+[...]
+{"t": 600.959988, "in": "aa5505050d0500a30248"}
+{"t": 600.960115, "out": "aa5505020b0d10"}
+{"t": 601.862519, "in": "aa5505050d0500a102d9"}
+{"t": 601.862639, "out": "aa5505020d0dba"}
+{"t": 601.865046, "in": "aa5505040d0d000079"}
+[...]
+{"t": 601.862519, "in": "aa5505050d0500a102d9"}
+{"t": 601.865143, "out": "aa5505020c0d7e"}
+{"t": 602.667527, "in": "aa5505050d0500a102d9"}
+{"t": 602.66767, "out": "aa5505020d0dba"}
+{"t": 602.669599, "in": "aa5505040d0d000127"}
+[...]
+
+## 0x0B to servo 19, the turntable of the arm
+released; holding {'servo_19': False} moved deg -0.24
+
+## All servos just before the next step; only rf_lower and servo_19 had been released
+lf_hip 29 C 32.2 deg holding True
+lf_upper 32 C 104.9 deg holding True
+lf_lower 29 C -15.6 deg holding True
+lm_hip 29 C 4.3 deg holding True
+lm_upper 28 C 115.2 deg holding True
+lm_lower 34 C -7.7 deg holding True
+lr_hip 29 C -5.0 deg holding True
+lr_upper 44 C 79.4 deg holding True
+lr_lower 37 C -37.4 deg holding True
+rf_hip 35 C -17.5 deg holding True
+rf_upper 27 C 109.0 deg holding True
+rf_lower 45 C -31.4 deg holding False LET GO
+rm_hip 30 C -12.5 deg holding True
+rm_upper 27 C 107.0 deg holding True
+rm_lower 32 C -40.1 deg holding True
+rr_hip 29 C 7.0 deg holding True
+rr_upper 43 C 76.3 deg holding True
+rr_lower 28 C -39.4 deg holding True
+servo_19 34 C -0.7 deg holding False
+servo_20 29 C 78.5 deg holding True
+servo_21 26 C -94.8 deg holding True
+servo_22 28 C -92.2 deg holding True
+servo_23 25 C 0.0 deg holding True
+gripper 24 C 0.0 deg holding True
+
+## 0x0B to the 18 leg servos, one after the other: angle before, angle 0.4 s after, holding state
+lf_hip      32.2 ->   32.2 deg 29 C holding False
+lf_upper   104.9 ->  104.9 deg 32 C holding False
+lf_lower   -15.6 ->  -15.6 deg 29 C holding False
+lm_hip       4.3 ->    4.3 deg 29 C holding False
+lm_upper   115.2 ->  115.2 deg 28 C holding False
+lm_lower    -7.7 ->   -7.7 deg 34 C holding False
+lr_hip      -5.0 ->   -5.0 deg 29 C holding False
+lr_upper    79.4 ->   79.4 deg 45 C holding False
+lr_lower   -36.7 ->  -36.7 deg 37 C holding False
+rf_hip     -17.5 ->  -17.5 deg 32 C holding False
+rf_upper   108.7 ->  109.0 deg 27 C holding False
+rf_lower   -31.4 ->  -31.4 deg 39 C holding False
+rm_hip     -12.5 ->  -12.5 deg 29 C holding False
+rm_upper   107.0 ->  107.0 deg 27 C holding False
+rm_lower   -40.6 ->  -40.6 deg 32 C holding False
+rr_hip       7.2 ->    7.0 deg 29 C holding False
+rr_upper    76.3 ->   76.3 deg 45 C holding False
+rr_lower   -39.4 ->  -39.4 deg 28 C holding False
+
+## The same legs, still released, about 80 seconds later: now, lowest and highest angle of 5 seconds. A person had pushed the right front leg between
+{"volts": 11.517, "lost": 0, "joints": {"lf_hip": [32.2, 31.9, 32.4], "lf_upper": [104.6, 104.6, 104.9], "lf_lower": [-15.6, -15.8, -15.6], "lm_hip": [4.3, 4.3, 4.6], "lm_upper": [115.2, 115.0, 115.4], "lm_lower": [-7.7, -7.9, -7.4], "lr_hip": [-5.0, -5.3, -5.0], "lr_upper": [79.4, 79.4, 79.4], "lr_lower": [-36.7, -37.2, -36.2], "rf_hip": [-19.4, -19.4, -19.4], "rf_upper": [90.0, 90.0, 90.2], "rf_lower": [-28.6, -28.6, -28.3], "rm_hip": [-12.5, -12.7, -12.5], "rm_upper": [107.0, 107.0, 107.0], "rm_lower": [-40.3, -40.6, -40.1], "rr_hip": [7.2, 7.0, 7.2], "rr_upper": [76.6, 76.3, 76.6], "rr_lower": [-39.4, -39.4, -39.1]}}

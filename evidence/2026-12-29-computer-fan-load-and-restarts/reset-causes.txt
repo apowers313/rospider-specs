@@ -1,0 +1,50 @@
+# What the kernel prints about the cause of the last restart, after five restarts, 2026-12-29.
+# State of the robot: computer on a wall supply, servos without supply, robot not moving; the maker's system, kernel 4.9.337-tegra, started from the maker's card.
+# Command, as administrator: dmesg | grep -E 'reset source|last reset'; beside it uptime or the first number of /proc/uptime (seconds since the kernel started), and the time by the clock in UTC. Each heading says how the restart came about.
+# Cleaned as CONTRIBUTING.md says.
+
+===== after the supply had been cut =====
+27.34
+[    0.459590] tegra-pmc: ### PMC reset source: TEGRA_POWER_ON_RESET
+
+===== after a restart by software =====
+Tue Dec 29 19:10:55 UTC 2026
+[...]
+Tue Dec 29 07:11:54 PM UTC 2026
+31.99
+[...]
+[    0.455214] tegra-pmc: ### PMC reset source: TEGRA_SOFTWARE_RESET
+[    2.041454] last reset is due to software reset
+
+===== the computer hung after the maker's kernel had handed over to another kernel; nobody touched it =====
+handing over Tue Dec 29 18:12:34 UTC 2026
+[...]
+ 02:14:40 up 0 min,  1 user,  load average: 2.68, 0.65, 0.22
+Tue Dec 29 18:14:40 UTC 2026
+[...]
+[    0.455634] tegra-pmc: ### PMC reset source: PMIC_WATCHDOG_POR
+[...]  (read again later, in the same run of the maker's system)
+Tue Dec 29 06:17:06 PM UTC 2026
+176.87
+[...]
+[    0.455634] tegra-pmc: ### PMC reset source: PMIC_WATCHDOG_POR
+[    2.057037] last reset is due to pmic watchdog timeout
+
+===== the same once more =====
+Tue Dec 29 19:13:25 UTC 2026
+[...]
+Tue Dec 29 07:16:13 PM UTC 2026
+[...]
+22.00
+[    2.034142] last reset is due to pmic watchdog timeout
+
+===== the processor's own watchdog had been set to 45 seconds on purpose, and then the computer hung =====
+Tue Dec 29 19:17:27 UTC 2026
+[...]
+32.49
+[    0.455979] tegra-pmc: ### PMC reset source: TEGRA_WATCHDOG
+
+===== the watchdog in the kernel's messages (dmesg | grep -i wdt; ls /sys/class/watchdog) =====
+[    0.395576] node /plugin-manager/fragement@7 match with odm-data enable-pmic-wdt
+[...]
+/sys/class/watchdog/watchdog0

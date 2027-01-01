@@ -245,15 +245,20 @@ The program sends the feet along these paths, but it does not know how far the r
 | Walking speed at a stride setting of 40 and a time setting of 1.0 | 47 to 48 (inferred) | mm/s |
 | Angle turned in one step at a rotation setting of 0.2 | 18 to 20 | degrees |
 | Change of heading picked up while walking 49 steps straight ahead | from 0.9 to the left to 13.5 to the right | degrees |
+| Surge of the body ahead and back while walking, peak to peak | 1.15 to 1.31 | m/s2 |
+| Tilt of the body nose up and down while walking, peak to peak | 2.9 to 3.6 | degrees |
+| Tilt of the body from side to side while walking, peak to peak | 1.3 to 2.0 | degrees |
 <!-- END GENERATED -->
 
-A stride of 40 mm commands 60 mm of travel, and the robot reached about 94 percent of that. A turn came almost as far as commanded, about 20.6 degrees a step. What a program must allow for is the last row: on a walk of
+A stride of 40 mm commands 60 mm of travel, and the robot reached about 94 percent of that. A turn came almost as far as commanded, about 20.6 degrees a step. What a program must allow for is the change of heading: on a walk of
 49 steps the robot can end up more than ten degrees off its heading. So measure the way for the values that you use, or correct it with the lidar.
+
+Measure it on the floor in question too. These walks were on smooth wooden planks. With another walking program than the maker's the robot covered 85 to 92 percent of the ordered way on tiles, on a carpet only 72 to 79 and about half sideways ([the floor decides too](../hardware/specifications.md#the-floor-decides-too)). The last three rows are [the body's surge and sway](../hardware/specifications.md#how-the-body-moves-while-it-walks), which shake lidar and camera; so look when the robot stands.
 
 The maker gives no figure for the speed. The ranges that it states for its walks and postures stand together on [specifications](../hardware/specifications.md).
 
 How this is known: distances were measured with the lidar and angles with the IMU, the robot's motion sensor. Matching the lidar scans of the same six walks gave 6 to 14 degrees to the right every time, so part of the spread in heading belongs to the IMU.
-The speed is the distance divided by the time (inferred).
+The speed is the distance divided by the time (inferred). The surge and the two tilts are from the IMU too.
 
 ### Know when a walk has ended
 
@@ -485,7 +490,7 @@ The worst is that three kinds of mistake end the walking program: a wrong stance
 - **Affects:** `/controller/traveling`, `stride`
 - **What you see:** With gait 2 and a stride of 40 mm the examined robot moved 56 to 57 mm for each counted step.
 - **Why:** A counted step commands one and a half times the stride, 60 mm here; the rest is lost to slip. (inferred)
-- **What to do:** Measure the distance for the stride you use, or check it with the lidar.
+- **What to do:** Measure the distance for the stride you use and on the floor you use, or check it with the lidar.
 - **Known by:** measured
 - **Evidence:** pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), lidar scans matched against each other
 
@@ -710,7 +715,7 @@ _No value in the records entered so far is marked unknown._
 - TODO(robot-on): **Stop the robot:** on a stand, start a counted walk of 20 steps, send `gait` 0, and note how long the legs still move; repeat with `gait` -2. It settles which stop is faster and whether both end the walk.
 - TODO(robot-on): **Walk at a velocity, the end:** on a stand with the feet clear, send one velocity of zero and watch whether the legs step; then send `gait` 0. Repeat with `gait` -2. It settles whether zero starts a walk and which message ends it.
 - TODO(robot-on): **Walk at a velocity:** only after the test on the stand above has shown that `gait` -2 ends the walk: on a clear floor with 2 m free ahead and somebody beside the robot with a hand near the power switch, walk at 0.03 m/s ahead for 10 seconds, stop with `gait` -2, and measure the way with a tape. About 0.5 m confirms that the robot moves at twice the commanded speed; about 0.3 m refutes it.
-- TODO(robot-on): **How far a step really goes:** measure distance and time per step with a tape for other strides, for the ripple gait and on other floors.
+- TODO(robot-on): **How far a step really goes:** measure distance and time per step with a tape for other strides, for the ripple gait and, with the maker's gait, on tiles and on carpet. That the floor matters is known only from another walking program.
 - TODO(robot-on): **How the feet take turns:** on a stand, take one ripple step and record the servo commands. It confirms the order in which the legs lift, which so far is only read in the library.
 - TODO(robot-on): **How a walking command becomes steps:** count the messages on `/servo_controller` and on `/ros_robot_controller/bus_servo/set_position` during 10 steps on a stand. In the recordings of 2026-12-28 the second topic held 4 to 13 percent fewer; it settles whether commands are lost.
 - TODO(robot-on): **Move the body, one foot or everything:** run each command of that section once on a stand, and enter what the robot does.

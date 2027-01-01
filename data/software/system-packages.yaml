@@ -24,7 +24,7 @@ records:
     source: "NVIDIA's package archive for R32.7 (repo.download.nvidia.com/jetson)"
     held_back: false
     references: [nvidia-jetson-linux-release-page, nvidia-jetson-linux-developer-guide]
-    update_effect: {value: "It writes a new kernel file to the memory card, while the running kernel seems to come from the built-in memory; the two may then differ in more than the build date.", known_by: inferred, reason: "See the records of the built-in memory in the storage list.", evidence: ["evidence/2026-12-29-computer-and-container/kernel.txt", "robot:/boot/extlinux/extlinux.conf"]}
+    update_effect: {value: "It writes a new kernel file to the memory card, while the running kernel comes from the built-in memory; the two may then differ in more than the build date.", known_by: inferred, reason: "See the records of the built-in memory in the storage list.", evidence: ["evidence/2026-12-29-computer-and-container/kernel.txt", "robot:/boot/extlinux/extlinux.conf"]}
     note: "The running kernel has the same version, 4.9.337-tegra, but was built on 2024-06-11: it is the kernel of release R32.7.5, while this package is of R32.7.6."
     origin: off-the-shelf
     known_by: measured
@@ -178,7 +178,7 @@ records:
     source: "NVIDIA's package archive for R32.7 (repo.download.nvidia.com/jetson)"
     held_back: false
     references: [nvidia-container-toolkit-source, nvidia-container-toolkit-documentation]
-    note: "The robot's container was made with Docker's ordinary runtime (runc), so it does not use this. Belongs with nvidia-container-runtime 3.7.0-1 and nvidia-docker2 2.8.0-1."
+    note: "The robot's container was made with Docker's ordinary runtime (runc), so it does not use this. A program in the container reached the graphics processor without it, once the driver's library files were supplied. Belongs with nvidia-container-runtime 3.7.0-1 and nvidia-docker2 2.8.0-1."
     origin: off-the-shelf
     known_by: measured
     evidence: ["evidence/2026-12-29-computer-and-container/packages.txt nvidia-container-toolkit", "pending: reading of 2026-12-29, set-up of the container (not published)"]

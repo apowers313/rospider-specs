@@ -42,7 +42,7 @@ Follow the current from the battery pack to one foot. The pack lies in a bay in 
 
 The power switch `S1` passes the current to a copper area, `VIN`, which feeds all ten servo sockets, `P1` to `P10`. A short flat cable with three black wires takes it to the servo of the hip. A second one leads from there to the servo of the upper leg, and a third to the lower leg. The three wires are supply, ground and one signal wire, and each servo passes all three on to the next. Such a row of servos is a chain.
 
-The computer gets a supply of its own. A converter on the control board makes about 5.2 V, which leaves through the socket `5V5A-OUT` and reaches the round supply socket of the computer. The second USB-C socket, `UART`, takes the computer's orders. The cable in it also brings 5 V back from the computer, so the control board stays awake even when the battery is off.
+The computer gets a supply of its own. A converter on the control board makes about 5.2 V, which leaves through the socket `5V5A-OUT` and reaches the round supply socket of the computer. The second USB-C socket, `UART`, takes the computer's orders. The cable in it also brings 5 V back from the computer, so the control board stays under voltage even when the battery is off, although it may not answer then.
 
 This has three consequences:
 
@@ -274,7 +274,7 @@ Robots with a Jetson Orin computer have another supply cable, which starts at a 
 
 Cables with a USB-C and a round plug are often sold with a chip that asks the source for 9, 12 or 20 V. The controller behind `5V5A-OUT` might grant it ([why](../hardware/power.md#the-computers-supply-can-rise-above-5-v)). So test the cable on a USB-C charger of your own before it comes near the computer: the round plug must show 5 V, not more. Do not use the robot's own socket for such trials.
 
-A marker chip is another thing. It sits in many USB-C cables and only tells the source how much current the cable bears; it asks for nothing, so it does no harm here. Neither the marker nor the resistor on `A5` is needed for this robot, because by the schematic the socket is live even with nothing plugged in. What counts is copper: plain USB-C cables are made for 3 A, so take one that is sold for 5 A, or make your own with AWG 18 wire on all four `VBUS` and all four ground contacts. A cable of your own needs the same proof as a bought one, for shorts and for polarity, [before it is joined](wiring-harness-tests.md#prove-before-you-join).
+A marker chip is another thing. It sits in many USB-C cables and only tells the source how much current the cable bears; it asks for nothing, so it does no harm here. Neither the marker nor the resistor on `A5` is needed for this robot, because by the schematic the socket is live even with nothing plugged in. But a USB-C charger gives nothing to a cable without the resistor, and the original cable got nothing from one USB-C source (reported by its owner). So if the trial above shows 0 V, the cable may still be good: try it on a USB-A socket with an adapter. What counts is copper: plain USB-C cables are made for 3 A, so take one that is sold for 5 A, or make your own with AWG 18 wire on all four `VBUS` and all four ground contacts. A cable of your own needs the same proof as a bought one, for shorts and for polarity, [before it is joined](wiring-harness-tests.md#prove-before-you-join).
 
 <!-- BEGIN GENERATED hazards id=computer-supply-socket form=short -->
 - HAZARD: Plug nothing but the computer's supply cable into the socket 5V5A-OUT. ([full text](../hardware/power.md#the-computers-supply-can-rise-above-5-v))
@@ -289,6 +289,8 @@ NVIDIA's own carrier board needs one thing more, a jumper on its header `J48`, t
 The computer's module needs 4.75 to 5.25 V and never more than 5.5 V. The converter on the control board makes 5.22 V, set by the two resistors [`R52` and `R53`](control-board-circuit.md#supply-for-the-computer) of 100 and 13 kiloohm. No resistor is exact, so the real voltage lies in a range. With 1 percent on both resistors and on the converter's reference it is 5.07 to 5.36 V, with resistors of 0.1 percent 5.15 to 5.28 V.
 
 On its way the current loses a little in the cable, the plugs and the measuring resistor `R47` (0.05 V at 5 A). **Two limits follow for your meter:** 5.07 to 5.36 V at the open plug, and 4.75 to 5.25 V at the plug with the computer running. If the open plug shows more than 5.36 V or the wrong polarity, do not plug the computer in. If yours is still above 5.25 V with the computer running, shut the computer down and change `R53` to 13.3 kiloohm: 0.600 V x (1 + 100 / 13.3) = 5.11 V.
+
+On the examined robot 4.66 to 5.26 V arrived inside the computer, and about 4.9 V at work ([readings](../hardware/computer-supply.md#what-arrives-from-the-battery)). So for single seconds it already left the range that the module asks for, and your cable should lose no more than the original's.
 
 On the examined robot this path was in use on 2026-12-28: it walked freely with its programs running, which no wall supply allows (inferred). In the readings of 2026-12-29 a wall supply fed the computer instead.
 
@@ -441,7 +443,7 @@ The display's cable has two sockets to choose from. Both headers at the rear edg
 
 Two more cables hang on the computer, and you can leave both for later. Only the Advanced and Ultimate kits have a voice device. It takes one bought USB cable, 280 mm, with USB-C at the device, into the lower right socket. The bare boards of the six-microphone array have two USB sockets, one for sound and one for commands. The maker's housing has one, so a hub probably sits inside it (inferred). On the examined robot the device was not plugged in.
 
-The antenna needs thin leads from the radio card to the antenna plate at the rear of the computer. Their number and plugs are not known, so take what fits your radio card. That there are such leads at all is inferred: the maker's manual mounts the plate, and the only radio of the robot is that card.
+The antenna needs thin leads from the radio card to the antenna plate at the rear of the computer. There are most likely two, because the radio [works with two antennas](../hardware/computer.md#wi-fi-and-bluetooth) (inferred). Their plugs are not known, so take what fits your radio card. That there are such leads at all is inferred: the maker's manual mounts the plate, and the only radio of the robot is that card.
 
 ### Parts without a cable, and parts in doubt
 
@@ -451,13 +453,13 @@ Three things in the maker's pictures may puzzle you:
 
 - **A plug in the display socket of the computer.** The robot needs none. The dummy plug in some of the maker's photographs belongs to robots with a Jetson Orin.
 - **A box under the deck, most likely a loudspeaker.** It must have a cable, but no document names it. The Ultimate kit is the one drawn with it. Leave it out.
-- **A fan on the computer.** Whether one is fitted is not known. The manual's figure of the Nano's sockets shows a fan, its photograph and the assembly drawings show the bare heat sink, and no reading decides it ([cooling](../hardware/computer.md#temperature-sensors-and-cooling)). On the examined robot thin red and yellow wires run past the front end of the heat sink, as a fan's lead has them, but no fan can be seen on the one photograph (inferred). NVIDIA says that the bare heat sink is enough for 10 W at 25 degrees Celsius around it. If you fit one, take a 5 V fan with four wires for the fan header of your carrier.
+- **A fan on the computer.** The examined robot has one, and it reports its speed ([cooling](../hardware/computer.md#temperature-sensors-and-cooling)), although of the maker's pictures only the figure of the Nano's sockets shows a fan; its photograph and the assembly drawings show the bare heat sink. Its lead is probably the thin red and yellow wires past the front end of the heat sink (inferred), but no fan can be seen on the one photograph; its plug and its number of wires have not been seen. NVIDIA says that the bare heat sink is enough for 10 W at 25 degrees Celsius around it. If you fit one, take a 5 V fan with four wires for the fan header of your carrier.
 
 How this is known: camera contacts from its [specification](../overview/references.md#deptrum-aurora-930-data-sheet) section 5, those of USB-A from the USB standard; `P02` from the places worked out on [control board circuit](control-board-circuit.md#outline-holes-and-places) (inferred); the seat of the expansion board and the antenna from the [manual, chapter 1](../overview/references.md#maker-manual-chapter-1) page 10, the voice device's one cable from its pages 24 and 27 and the two of the bare boards from the [six-microphone lesson](../overview/references.md#maker-ring-microphone-lesson) page 17; the fan from the manual's pages 9, 10, 29 and 93 and [NVIDIA's guide](../overview/references.md#nvidia-jetson-nano-developer-kit-user-guide) page 3.
 
 ## Wire thickness
 
-Now that every cable has its ends, its wire must be thick enough for the current. The maker states no thickness and nobody has measured a current, so the figures below are worked out from the documents, to choose by. "Drop" is the voltage lost on the way; "small" means that it does not matter.
+Now that every cable has its ends, its wire must be thick enough for the current. The maker states no thickness and nobody has measured the current in any of these cables, so the figures below are worked out from the documents, to choose by. "Drop" is the voltage lost on the way; "small" means that it does not matter.
 
 | Path | Current to plan for | Why | Take | Drop in it |
 |---|---|---|---|---|
@@ -534,7 +536,7 @@ Lengths, wire thickness, the kind of the battery plug and the chains inside the 
 - TODO(teardown-photo): **Which way the angled plugs turn:** the right side of the computer with all plugs in: which way the round plug turns its cable, and whether a jumper sits beside the round socket.
 - TODO(teardown-measure): **Supply of the computer:** inner and outer size of the round plug, which contact is plus, resistance of the cable from end to end, and from each CC contact of its USB-C plug to ground.
 - TODO(teardown-photo): **Servo cables:** follow every cable from the board to the last servo, and photograph the plugs of servos 20 to 24.
-- TODO(teardown-photo): **Sensor and display cables:** the display's cable with both plugs and its way through the deck; the antenna leads; a fan, if there is one.
+- TODO(teardown-photo): **Sensor and display cables:** the display's cable with both plugs and its way through the deck; the antenna leads; the computer's fan with its lead and plug.
 - TODO(teardown-photo): **Where the sockets are:** the box under the deck behind the battery, most likely a loudspeaker ([sizes](../hardware/mechanical.md#size-and-mounting-of-boards-and-parts)). In the maker's video a black part with a white label stands there. What is it, and where does its cable go?
 - TODO(ask-maker): **Battery and its lead:** which pack belongs to which kit, 3500 mAh or 6000 mAh; kind of its plug; rating of the switch `S1`.
 

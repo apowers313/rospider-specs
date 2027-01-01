@@ -88,10 +88,10 @@ records:
     public_design: n/a
     page: hardware/computer.md
     references: n/a
-    note: "Whether it is a plug-in card or soldered to the carrier board has not been seen; who made the card is not known."
+    note: "Whether it is a plug-in card or soldered to the carrier board has not been seen; who made the card is not known. It works with two antennas: it received and sent two streams at once on 2026-12-30, under another system than the maker's. Under that system it was also in a network and offered one of its own at the same time, on one channel, on 2026-12-31; the maker's driver was not tried."
     origin: off-the-shelf
     known_by: measured
-    evidence: ["evidence/2026-12-29-computer-and-container/pci.txt 01:00.0, kernel module rtl8822ce", "evidence/2026-12-29-computer-and-container/usb-devices.txt Bluetooth Radio"]
+    evidence: ["evidence/2026-12-29-computer-and-container/pci.txt 01:00.0, kernel module rtl8822ce", "evidence/2026-12-29-computer-and-container/usb-devices.txt Bluetooth Radio", "evidence/2026-12-30-computer-radio-slot-and-power-monitor/wifi-link-and-delay.txt", "evidence/2026-12-31-computer-radio-two-networks/two-networks-at-once.txt"]
 
   - id: memory-card
     name: Memory card of the computer
@@ -114,15 +114,14 @@ records:
     kind: accessory
     layer: hardware
     made_by: {unknown: teardown-photo}
-    model: {unknown: teardown-photo, note: "look first whether a fan is fitted"}
+    model: {unknown: teardown-photo, note: "read its label"}
     role: "Cools the computer module; the kernel sets its speed by the temperature."
     page: hardware/computer.md
     references: [nvidia-jetson-nano-power-guide, oe4t-linux-tegra-source, nvidia-jetson-nano-fan-thread]
-    note: "Not proven to be fitted: the speed reading was 0 every time, which fits a missing fan as well as one without a speed wire."
+    note: "It turns and reports its speed: 1114, 2903 and 5888 turns a minute at the settings 64, 128 and 255, read on 2026-12-29 while the computer ran another system than the maker's from a wall supply. Nobody has looked at it yet. The maker's system shows a speed of 0 even while it drives the fan, so do not judge the fan by that."
     origin: unknown
-    known_by: inferred
-    reason: "The computer drove its fan output on 2026-12-29, and the manual's drawing of the Jetson Nano shows a fan."
-    evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt target_pwm and rpm_measured", "source:maker-manual-chapter-1 page 29"]
+    known_by: measured
+    evidence: ["evidence/2026-12-29-computer-fan-load-and-restarts/fan-speed.txt", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt target_pwm and rpm_measured"]
 
   - id: bus-servos
     name: Serial bus servos (24)
@@ -331,7 +330,7 @@ records:
     kind: firmware
     layer: software
     made_by: NVIDIA
-    model: "from L4T R32.7.5, by the kernel that it starts (the copy in use was not read)"
+    model: {value: "its last part: U-Boot 2020.04-g4335beb692, built 2024-06-11", known_by: measured, evidence: ["evidence/2026-12-29-start-up-code/u-boot-in-the-built-in-memory.txt"]}
     role: Starts the module from its built-in memory and loads the kernel.
     contains: "Several programs that run one after the other; the last is U-Boot."
     public_design: partly
@@ -339,8 +338,8 @@ records:
     references: [nvidia-jetson-linux-developer-guide, nvidia-jetson-nano-bring-up-guide]
     origin: off-the-shelf
     known_by: inferred
-    reason: "The partitions of the built-in memory have the names that NVIDIA's guide gives for this code. The kernel beside it is that of R32.7.5, and NVIDIA's tool writes both together. Its content was not compared with NVIDIA's."
-    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt partitions of mmcblk0", "evidence/2026-12-29-computer-and-container/packages.txt nvidia-l4t-bootloader", "source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]
+    reason: "The partitions of the built-in memory have the names that NVIDIA's guide gives for this code. U-Boot was built less than three minutes before the kernel beside it, which is that of NVIDIA's release L4T R32.7.5, and NVIDIA's tool writes both together. So it is most likely NVIDIA's own of that release. Its content was not compared with NVIDIA's, and the versions of the programs before U-Boot were not read."
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt partitions of mmcblk0", "evidence/2026-12-29-start-up-code/u-boot-in-the-built-in-memory.txt", "evidence/2026-12-29-computer-and-container/kernel.txt /proc/version", "evidence/2026-12-29-computer-and-container/packages.txt nvidia-l4t-bootloader", "source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]
 
   - id: kernel
     name: Linux kernel of the computer

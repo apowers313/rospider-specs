@@ -13,8 +13,8 @@ programs all move the joints through it. Below it sits the [board driver](board-
 consequence: the joint states that this program publishes repeat what was commanded, because it never asks a servo where it is. A joint that is blocked looks as if it had arrived.
 
 This page rests on the maker's code, read completely. The copy on the examined robot and [Hiwonder's code](../overview/references.md#maker-code) are the same, file for file. The expected numbers were worked out with the maker's
-conversion code or with the formulas below. Nothing on this page was tried on the robot, except where a line says "measured". What a rebuild still cannot know is which sign the right middle hip should have, because nobody has watched that
-joint on the examined robot.
+conversion code or with the formulas below. Nothing on this page was tried on the robot, except where a line says "measured". The sign of the right middle hip is most likely minus, not the plus in
+this program's settings (inferred; [servos](../hardware/servos.md#servo-12-has-two-signs)): the counts of servo 12 during a walk of the examined robot agree with minus, but nobody has watched that joint move alone there.
 
 Read first: [servo control](../api/servo-control.md), which shows the same interface from the side of a program that uses it. If ROS is new to you, begin with [ROS 2 basics](../api/ros2-basics.md).
 
@@ -189,7 +189,7 @@ The order of the joints is fixed in the program, not taken from the file: the le
 The table has one odd entry: servo 12 is plus, while the other five hips are minus. This is most likely a mistake (inferred), because the walking program, the stored motions and the robot model all treat this hip like the others; more is on
 [servos](../hardware/servos.md#servo-12-has-two-signs). Commands in counts are not touched by it, but the reported angle and the drawn leg most likely turn the
 [wrong way](../api/servo-control.md#the-reported-angle-of-the-right-middle-hip-has-the-wrong-sign).
-You must choose. Copy the plus if programs that read the original's joint states must see the same numbers: there the reported angle rises with the count. Use a minus (`min` 1000, `max` 0) if the drawn robot should move like the real one.
+Use a minus (`min` 1000, `max` 0), so that the drawn robot moves like the real one. Copy the plus only if programs that read the original's joint states must see the same numbers: there the reported angle rises with the count.
 
 ### The groups of the trajectory actions
 
@@ -502,7 +502,7 @@ unknown servos; and the service `init_finish` as the last thing to appear.
 
 ## Open questions
 
-What is open concerns how the original behaves in cases that nobody has provoked. A rebuild can be written without it, but you have to choose the sign of the right middle hip yourself.
+What is open concerns how the original behaves in cases that nobody has provoked. A rebuild can be written without it. For the [right middle hip](#the-right-middle-hip) take the minus, unless you want to compare recordings with an original.
 
 <details>
 <summary>Still to be entered on this page</summary>

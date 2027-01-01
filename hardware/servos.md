@@ -62,11 +62,11 @@ This has four consequences:
 
 - **The ID decides which joint moves, not the socket.** All sockets are one line, so a servo with a wrong ID moves as the wrong joint.
 - **Nobody is told whether the joint arrived.** A servo does not answer a move command, and the joint positions that the robot publishes [repeat the command](../api/servo-control.md).
-- **The servos do not start together.** The board sends one packet after another, so the last of 24 starts about 20 ms after the first.
+- **The servos do not start together.** The board sends one packet after another, so the last of 24 starts about 23 ms after the first.
 - **Programs may stop while the servos go on holding.** Each servo keeps its last target by itself.
 
 How this is known: the path from Hiwonder's code and the control board's [firmware file](../overview/references.md#maker-control-board-firmware), told in full on
-[control layers](../api/control-layers.md#how-a-command-reaches-the-servos); the 22 ms and the holding without programs measured on 2026-12-28; the 20 ms inferred, from 10 bytes a move at 115200 baud.
+[control layers](../api/control-layers.md#how-a-command-reaches-the-servos); the 22 ms and the holding without programs measured on 2026-12-28; the 23 ms inferred, from [1.00 ms for each servo](../api/control-board-serial-protocol.md#timing).
 
 ## Servo map
 
@@ -98,7 +98,7 @@ The arm counts on from its foot to its fingers. Lowest and highest position are 
 | 24 | r_joint (Hiwonder's code) | gripper (Hiwonder's document) | 380 | 800 |
 <!-- END GENERATED -->
 
-All leg servos and servo 20 have the full range, 0 to 1000. The row to remember is the gripper: servo 24 accepts only 380 to 800, so by the maker's manuals a command for a wider or tighter grip stops at that limit.
+All leg servos and servo 20 have the full range, 0 to 1000. The row to remember is the gripper: servo 24 accepts only 380 to 800, so a command for a wider or tighter grip [stops at that limit](#limits-stored-in-each-servo).
 The [full map](#every-servo-with-its-model-and-position-limits) has one row for each servo.
 
 How this is known: IDs and limits measured on 2026-12-28; joint names and the parts of the leg from Hiwonder's code; the parts of the arm from the
@@ -117,10 +117,11 @@ Do the same if your program must match theirs.
 
 **At 500 the housings line up.** The hip bracket continues the hip servo's housing, the housing of the upper leg servo is level, that of the lower leg servo upright, and the arm points straight up.
 [Servo set-up](../rebuild/servo-setup.md#trim-the-zero) shows this pose with its measures. Each servo also stores an offset, a small correction that shifts what 500 means, because a horn
-fits only in steps. The offset belongs to that one unit, so never copy it to another robot. Those of the examined robot lie between -24 and +26 counts; they stand only in `data/hardware/servos.yaml`, as a reading. To read your own robot's, see
+fits only in steps. The offset belongs to that one unit, so never copy it to another robot. Those of the examined robot lie between -24 and +26 counts, and a second reading two days later, after the robot had been switched off and on, gave the same 24 numbers; they stand only in `data/hardware/servos.yaml`, as a reading. To read your own robot's, see
 [servo control](../api/servo-control.md#ask-a-servo-where-it-really-is).
 
-How this is known: counts and travel from the manuals of the three servos; formula, center and the dropped fraction from Hiwonder's code (`kinematics/config.py` and `servo_controller.yaml`); offsets measured on 2026-12-28.
+How this is known: counts and travel from the manuals of the three servos; formula, center and the dropped fraction from Hiwonder's code (`kinematics/config.py` and `servo_controller.yaml`); offsets measured on [2026-12-28](../evidence/2026-12-28-servo-readings/README.md) and
+[2026-12-30](../evidence/2026-12-30-servo-holding/README.md).
 
 ### Which way a joint moves, and where it stands
 
@@ -139,18 +140,27 @@ In the arm the sign is +1 everywhere. Servos 19 and 23 turn left when the count 
 720, 130 and 150. On which side the driven shaft must sit for all this is on [servo set-up](../rebuild/servo-setup.md#build-the-servo-in), and how to check the directions on a robot you have put together is on
 [first movements](../rebuild/commissioning-joints.md).
 
+You can build a walking program of your own on these tables. One that is not the maker's used the joint of each servo ID, these signs and the center 500, and the examined robot stood, walked ahead and to both sides
+and turned in the ordered directions. Its six legs stood alike in two poses (reported by its owner), so most likely no horn of a leg sits a whole tooth, 14.4 degrees, off. By eye nobody would see a smaller error.
+The servos cannot tell you this: each reports its own shaft, not the leg on it ([how to look](../rebuild/commissioning-joints.md#check-your-copy)).
+
 How this is known: directions of movement from the [maker's manual, chapter 2](../overview/references.md#maker-manual-chapter-2) page 44; signs from Hiwonder's code; standing counts measured, as the positions that
-the robot's programs commanded on 2026-12-29.
+the robot's programs commanded on 2026-12-29. The walks of 2026-12-31 are in
+[ordered-and-by-lidar.csv](../evidence/2026-12-31-hip-joint-signs/ordered-and-by-lidar.csv), six of them with the way told and the way measured by lidar.
+The second of the two poses, with the feet in the air, is in [angles-while-holding.txt](../evidence/2026-12-30-leg-joints-standing-alike/angles-while-holding.txt).
 
 ### Servo 12 has two signs
 
 One joint breaks the pattern, but only in what the robot reports. The maker's two settings files contradict each other for the right middle hip: the walking program uses -1 (`kinematics/config.py`), as at the other five hips, and the servo program uses +1
 (`servo_controller.yaml`). The -1 is right, because the maker's robot model shows this servo built in like the other five, and a second team saw the leg go backward where the servo program's sign says forward.
+Walking on the examined robot agrees. While a foot was down and the robot went ahead, servo 12 counted up at about the same rate as the other two right hips. With the opposite sign this foot would have pushed
+against the other five in every step.
 
 Walking is not affected, because the walking program sends counts. But the angle that the robot publishes for this joint, and the place of this leg in the published frames, turn the wrong way when the hip moves
 ([known problem](../api/servo-control.md#the-reported-angle-of-the-right-middle-hip-has-the-wrong-sign)). If your program sends servo 12 an angle instead of a count, or reads its angle, turn the sign round, after you have checked it on your robot.
 
-How this is known: Hiwonder's code and robot model; the movement from the [second team's measurements](../overview/references.md#cosmo0511-rospider-measurements) section 2. That -1 is the right sign is inferred from these; it was not looked at on the examined robot.
+How this is known: Hiwonder's code and robot model; the movement from the [second team's measurements](../overview/references.md#cosmo0511-rospider-measurements) section 2. The counts while walking were measured
+on 2026-12-31 under [another program than the maker's](../overview/as-examined.md#readings-under-another-system) ([hips-while-walking-ahead.csv](../evidence/2026-12-31-hip-joint-signs/hips-while-walking-ahead.csv)). That -1 is the right sign is inferred from all these; nobody watched this leg of the examined robot for it, and the angle that the maker's programs report was not compared.
 
 ## What a servo reports
 
@@ -170,10 +180,24 @@ To judge your own readings, compare them with these. They are from the 24 servos
 | Reading | Range | Remark |
 |---|---|---|
 | Temperature | 23 to 66 degrees C | highest: servo 19, right after a walk; 37 in the other reading. The arm's servos 21 to 24 stayed at 40 or below |
-| Supply voltage | 11.0 to 11.4 V | servos 21 to 24 report it only in whole steps of 0.1 V |
+| Supply voltage | 11.0 to 11.4 V | servos 21 to 24 report it only in whole steps of 0.1 V; servos [differ by more than 0.2 V](sensors.md#how-far-the-servos-agree-on-the-voltage) at one moment |
 | Holding force | on, in all 24 | also with the maker's programs stopped |
 
-Watch servo 19 first: under the arm's turntable it was the hottest, although it stayed well below its limit of 85.
+Watch servo 19 first: under the arm's turntable it was the hottest, although it stayed well below its limit of 85. Why is not known for that day. With another program than the maker's it
+heated up while it rested 3 counts beside its target. How warm each servo gets, and how late and how exactly a joint follows its target, is on [servos at work](servos-at-work.md).
+
+### A limp joint can stand outside the range
+
+A servo reports where its shaft is, also where no command could bring it. A limp joint therefore may read below 0 or beyond the limits stored in the servo. On the examined robot the left front upper leg, servo 3, lay limp at
+about -9 counts, 122 degrees from its middle, and the next day at -5. The elbow, servo 21, which accepts 50 to 950, was found at count 23, and at count 4 after a person had moved the arm.
+
+So treat a position as a number with sign, and do not take one outside the range for a faulty reading. Two things follow for a program. By the code the maker's ROS service [ends on a number below 0](../api/servo-control.md#ask-a-servo-where-it-really-is). And a
+joint beyond its limits [moves even when it is ordered to the place where it lies](../api/servo-control.md#take-hold-again-without-a-jump).
+
+How this is known: measured on [2026-12-30](../evidence/2026-12-30-servo-holding/README.md) and [2026-12-31](../evidence/2026-12-31-servo-limits/README.md) with all servos released, the robot on a box and on its battery, while another system than the maker's ran. The counts are worked out
+from recorded angles.
+
+### What a servo can do besides
 
 A servo can do more than this robot lets you use. The control board never sends the commands for the servo's light, for its alarms, for turning without end (motor mode), or for starting several prepared moves at one moment.
 These need the maker's separate [debugging board](../overview/references.md#maker-servo-debug-board-manual) for servos.
@@ -182,7 +206,7 @@ How this is known: readings measured on 2026-12-28; what the board forwards from
 
 ## What makes a servo let go
 
-Temperature and voltage are worth watching, because a servo that leaves its limits lets go. Without holding force it turns freely, and the weight on the joint pulls it down. The drawing shows what takes the force away and what brings it back.
+Temperature and voltage are worth watching, because a servo that leaves its limits lets go. Without holding force it turns freely, and the weight on the joint pulls it down; only a joint that carries next to nothing [may stay up](../api/servo-control.md#a-joint-that-stays-up-can-still-be-limp). The drawing shows what takes the force away and what brings it back.
 
 ```mermaid
 stateDiagram-v2
@@ -204,30 +228,41 @@ The first and the last cause need a new command afterwards; the two in the middl
 | Its supply voltage is outside its two stored limits | switches its motor off; works again when the voltage is back inside (inferred: the protocol says it only for heat) |
 | It is told to let go | no force until it is told to hold or to move |
 
-Heat needs the most care, because it can build up while the robot only stands: on another ROSpider servo 19
-[warmed from 64 to 67 degrees C](../rebuild/servo-behavior-and-adapter.md#figures-for-a-simulation) that way.
+Heat needs the most care, because it [builds up while the robot only stands](servos-at-work.md#how-warm-a-servo-gets).
 
 <!-- BEGIN GENERATED hazards id=hot-servo-lets-go -->
-- HAZARD: **A servo that is too hot or outside its voltage limits lets go.** Do not leave the robot standing for long, block a joint or keep a load on the arm without watching the servo temperatures. By the maker's protocol a servo switches its motor off when its inside is hotter than its limit, and again when its supply voltage is outside its limits. The joint then goes limp, and one leg that lets go can make a standing robot sag. Let the robot rest on its belly or on a support between runs, and read the temperatures now and then. To recover: Support the body and the arm and let the servo cool; by the protocol it works again below its limit. On 2026-12-28 the hottest servo, 19, read 66 degrees C shortly after a walk, against a stored limit of 85; servos 21 to 24 have a limit of 70. No servo was seen to let go. (Known by: Hiwonder's document.)
+- HAZARD: **A servo that is too hot or outside its voltage limits lets go.** Do not leave the robot standing for long, block a joint or keep a load on the arm without watching the servo temperatures. By the maker's protocol a servo switches its motor off when its inside is hotter than its limit, and again when its supply voltage is outside its limits. The joint then goes limp, and one leg that lets go can make a standing robot sag. Let the robot rest on its belly or on a support between runs, and read the temperatures now and then. To recover: Support the body and the arm and let the servo cool; by the protocol it works again below its limit. On 2026-12-28 the hottest servo, 19, read 66 degrees C shortly after a walk, against a stored limit of 85; servos 21 to 24 have a limit of 70. On 2026-12-31 leg servo 3 warmed from 32 to 54 in 2.5 minutes of standing. No servo was seen to let go. (Known by: Hiwonder's document.)
 <!-- END GENERATED -->
 
 The command to let go hides behind a wrong name. The maker's library has the two names the wrong way round, and [holding force](../api/servo-control.md#holding-force) tells how to use them:
 
 <!-- BEGIN GENERATED hazards id=enable-torque-releases-servo form=short -->
-- HAZARD: Setting `enable_torque` to 1 most likely makes the servo go limp; the name is the wrong way round. ([full text](../api/servo-control.md#holding-force))
+- HAZARD: Setting `enable_torque` to 1 makes the servo go limp; the name is the wrong way round. ([full text](../api/servo-control.md#holding-force))
 <!-- END GENERATED -->
 
 Do not count on two protections that you might expect. **A blocked shaft is not on the list.** The manuals speak of protection against stalling, which means being held still against a command. But they do not say what the servo does or after how long, and they warn that a stalled
 servo can be damaged. **The lower voltage limit does not protect the battery either.** It is set to 4.5 V in all 24 servos, half of what the servos' own manuals give as the lowest supply. So your program must watch the
 [battery](power.md#voltages-at-which-something-happens) and any joint that does not arrive.
 
-How this is known: the maker's documents, for heat the [servo bus protocol](../overview/references.md#maker-servo-bus-protocol) page 8, for voltage page 7 and for the command to let go page 9, with the board's firmware file. No servo of the examined robot was seen to let go.
-That a move command makes a limp servo hold again comes from the maker's example programs and was not tried ([more](../rebuild/servo-behavior-and-adapter.md#how-a-servo-behaves)). The temperatures of the other ROSpider were measured by a student team.
+How this is known: the maker's documents, for heat the [servo bus protocol](../overview/references.md#maker-servo-bus-protocol) page 8, for voltage page 7 and for the command to let go page 9, with the board's firmware file. No servo of the examined robot was seen to let go by itself.
+Measured there: the command to let go, a move command that makes a limp servo hold, and that no servo holds after switching on until the first command ([more](../api/servo-control.md#holding-force)).
 
 ## Limits stored in each servo
 
 The limits that decide when a servo stops or lets go are kept in the servo itself, also without power. Servos 1 to 20 switch off above 85 degrees C, servos 21 to 24 at the end of the arm already above 70. Whether 70 is that model's own value or was set for this arm is not known.
 The voltage limits are 4.5 and 14 V in all 24. Position limits are in the [servo map](#servo-map).
+
+A target beyond a position limit takes the servo to that limit and no further. Nothing reports this, so a program notices it only if it reads the position. On the examined robot servos 21 to 24 of the arm were ordered past both limits in small steps:
+
+| Servo | Lower limit | Ordered, reached | Upper limit | Ordered, reached |
+|---|---|---|---|---|
+| 21 | 50 | 12, 49 | 950 | 988, 951 |
+| 22 | 80 | 54, 83 | 980 | 988, 966 |
+| 23 | 50 | 12, 50 | 950 | 977, 941 |
+| 24 | 380 | 342, 380 | 800 | 833, 799 |
+
+"Reached" is the farthest position that the servo reported. Six of the eight ends lie within 3 counts of the limit. Servos 22 and 23 stopped 14 and 9 counts before their upper limits, and why is not known. So do not plan a pose right at a limit. **Do not repeat this with the gripper,** servo 24, because its gears
+[can part above 700 counts](../api/manipulator.md#opening-and-closing-the-gripper), long before its limit stops it.
 
 When you replace a servo, write the limits of its place into the new one. They are not peculiar to one unit: a student team read the same position limits from [its own robot](../overview/references.md#rospider-2nd-robot-measurements). Only the
 offset is different on each robot.
@@ -237,7 +272,7 @@ servo's limits to another model.
 
 The [reference section](#reference) has the row of each servo.
 
-How this is known: limits measured on 2026-12-28; the values of a new servo from the [servo bus protocol](../overview/references.md#maker-servo-bus-protocol) pages 8 and 12, and from the
+How this is known: limits measured on 2026-12-28, the temperature limits again with the same result on 2026-12-30; the orders past the position limits measured on 2026-12-31 ([farthest positions](../evidence/2026-12-31-arm-joint-ranges/motor-test.csv), [last ten orders toward each end](../evidence/2026-12-31-servo-limits/README.md)), the robot lying, on its battery, with another program than the maker's; the values of a new servo from the [servo bus protocol](../overview/references.md#maker-servo-bus-protocol) pages 8 and 12, and from the
 manuals of the [HX-35H](../overview/references.md#maker-hx-35h-user-manual) page 16 and the [HTS-20H](../overview/references.md#maker-hts-20h-user-manual) page 17, with the guides in the [servo folder](../overview/references.md#maker-servo-folder).
 
 ## Models
@@ -422,7 +457,7 @@ The first of these folded tables is for a program that moves joints and for chec
 | 24 | r_joint (Hiwonder's code) | does not apply | 1 (Hiwonder's code) | open (Hiwonder's document) | 500 (measured) | 500 |
 
 - **1:** The maker's manual counts the legs 1 to 6 from the left front one, counterclockwise as seen from above: LF, LM, LR, RR, RM, RF. A new servo answers to ID 1, as this one does.
-- **12:** The maker's two settings files contradict each other here: the walking code counts down with the angle (-1), as at the other five hips, and the servo program's file counts up (+1). -1 is right: the maker's robot model shows this servo built in the same way as the other five, and a second team saw the leg of its own ROSpider go backward where the servo program's sign says forward. So the angle that the robot publishes for this joint, and the place of this leg in the published frames, turn the wrong way when the hip moves (not looked at on the examined robot).
+- **12:** The maker's two settings files contradict each other here: the walking code counts down with the angle (-1), as at the other five hips, and the servo program's file counts up (+1). -1 is right: the maker's robot model shows this servo built in the same way as the other five, and a second team saw the leg of its own ROSpider go backward where the servo program's sign says forward. The examined robot, too, walked in the ordered directions under another program than the maker's that gives this servo the same sign as the other five hips. So the angle that the robot publishes for this joint, and the place of this leg in the published frames, turn the wrong way when the hip moves (not looked at on the examined robot).
 - **20:** The position read is from the earlier of two readings of that day; in the later one this joint stood at 841, away from the standing pose.
 - **22:** The position read is from the later of two readings of that day; in the earlier one this joint stood at 270, away from the standing pose.
 - _This list is not complete yet; a missing row does not mean the robot lacks it._
@@ -645,7 +680,7 @@ And how much load a servo bears for long is not stated. For the HX-35H and the H
 <details>
 <summary>Still to be entered on this page</summary>
 
-- TODO(robot-on): **Limits stored in each servo:** confirm on one servo of each model that a command outside its stored limits takes it to the nearer limit, as the HX-35H's manual says, only on a servo that is off the robot and turns freely. Never do it on the gripper or a fitted joint: if the servo does not keep to its limit, it is driven against a stop and can be damaged.
+- TODO(robot-on): **Limits stored in each servo:** confirm on one HX-35H and one HTS-20H that a command outside its stored limits takes it to the nearer limit, as the HX-35H's manual says and as servos 21 to 24 did, only on a servo that is off the robot and turns freely. Never do it on the gripper or a fitted joint: if the servo does not keep to its limit, it is driven against a stop and can be damaged.
 - TODO(teardown-photo): **Sockets of the servos:** confirm for each model which contact is ground, supply and signal and on which side the key is, with a meter at a plugged cable; the entries come from the maker's pictures.
 - TODO(teardown-photo): **Which model sits where:** the label of every servo where it sits, without undoing it, servo 19 first. This settles the models.
 - TODO(teardown-photo): **Wiring:** the sockets of servos 21 to 24 and the cable between servos 20 and 21. This settles which plug the HX-12H has.

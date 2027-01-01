@@ -1,0 +1,60 @@
+# How fast the leg servos turned in walking, 2026-12-31. Worked out from that program's recordings.
+# The examined robot on its battery. Another system than the maker's ran on the computer, and another program than the maker's
+# held the control board's serial port.
+# The fastest move of each servo between two of its readings that lie 0.05 to 0.2 s apart: a mean over that time, so a shorter peak does not show.
+# Cleaned as CONTRIBUTING.md says.
+place,servo,part,pairs_of_readings,fastest_rad_s,over_ms,from_deg,to_deg
+air,1,left front lower leg,502,2.20,143,-52.8,-34.8
+air,2,right front lower leg,502,2.36,135,-31.0,-49.2
+air,3,left front upper leg,496,2.13,141,59.3,42.0
+air,4,right front upper leg,495,2.15,142,59.3,41.8
+air,5,left front hip,502,1.26,129,5.3,14.6
+air,6,right front hip,499,1.48,159,-19.4,-6.0
+air,7,left middle lower leg,496,2.12,136,-44.2,-27.6
+air,8,right middle lower leg,498,2.09,130,-27.1,-42.7
+air,9,left middle upper leg,461,2.18,114,56.9,42.7
+air,10,right middle upper leg,475,2.09,133,57.8,42.0
+air,11,left middle hip,347,1.23,129,-3.6,5.5
+air,12,right middle hip,341,1.84,137,-9.4,5.0
+air,13,left rear lower leg,508,2.18,131,-44.2,-27.8
+air,14,right rear lower leg,494,2.24,135,-13.9,-31.2
+air,15,left rear upper leg,503,2.07,139,44.4,61.0
+air,16,right rear upper leg,498,2.06,136,58.6,42.5
+air,17,left rear hip,498,1.49,135,-16.1,-4.6
+air,18,right rear hip,502,1.26,120,7.9,16.6
+tiles,1,left front lower leg,1124,2.28,169,-24.7,-46.8
+tiles,2,right front lower leg,1129,2.74,107,-28.6,-45.4
+tiles,3,left front upper leg,1123,2.11,105,48.7,61.4
+tiles,4,right front upper leg,1125,2.15,78,46.8,56.4
+tiles,5,left front hip,1117,1.93,163,26.2,8.2
+tiles,6,right front hip,1118,2.01,167,-28.3,-9.1
+tiles,7,left middle lower leg,1127,2.33,140,-25.2,-43.9
+tiles,8,right middle lower leg,1117,2.32,128,-14.6,-31.7
+tiles,9,left middle upper leg,1097,2.03,140,60.2,43.9
+tiles,10,right middle upper leg,1088,2.14,110,46.1,59.5
+tiles,11,left middle hip,988,2.10,194,17.8,-5.5
+tiles,12,right middle hip,976,2.07,168,-6.0,13.9
+tiles,13,left rear lower leg,1120,2.44,173,-19.4,-43.7
+tiles,14,right rear lower leg,1126,2.79,163,-23.0,-49.2
+tiles,15,left rear upper leg,1127,2.23,136,60.5,43.2
+tiles,16,right rear upper leg,1122,2.09,140,43.7,60.5
+tiles,17,left rear hip,1121,2.02,195,-28.6,-6.0
+tiles,18,right rear hip,1120,2.01,144,6.5,23.0
+carpet,1,left front lower leg,761,2.37,161,-56.4,-34.6
+carpet,2,right front lower leg,764,2.49,136,-47.8,-28.3
+carpet,3,left front upper leg,756,2.07,129,59.3,43.9
+carpet,4,right front upper leg,761,2.19,124,59.8,44.2
+carpet,5,left front hip,756,1.73,162,27.8,11.8
+carpet,6,right front hip,756,1.23,132,-1.0,-10.3
+carpet,7,left middle lower leg,745,2.57,159,-14.6,-38.2
+carpet,8,right middle lower leg,727,1.98,129,-33.8,-48.5
+carpet,9,left middle upper leg,720,2.07,113,57.4,43.9
+carpet,10,right middle upper leg,711,2.11,105,48.7,61.4
+carpet,11,left middle hip,694,1.67,143,-5.8,7.9
+carpet,12,right middle hip,690,1.84,137,-8.4,6.0
+carpet,13,left rear lower leg,752,2.78,135,-23.3,-44.9
+carpet,14,right rear lower leg,759,2.59,136,-24.7,-44.9
+carpet,15,left rear upper leg,753,2.12,112,57.8,44.2
+carpet,16,right rear upper leg,762,2.23,109,47.3,61.2
+carpet,17,left rear hip,756,1.51,133,-20.2,-8.6
+carpet,18,right rear hip,757,1.56,167,0.5,15.4

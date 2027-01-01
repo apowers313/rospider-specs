@@ -58,9 +58,25 @@ records:
     how_to_check: {unknown: robot-on, note: "`i2cdetect -r 2`; it only reads"}
     page: hardware/computer.md
     origin: off-the-shelf
-    known_by: part-datasheet
-    evidence: ["source:nvidia-jetson-eeprom-layout section \"Configuration of Vendor-Specified MAC Addresses\""]
-    note: The address is NVIDIA's statement about the module; the bus was not probed on the robot.
+    known_by: measured
+    evidence: ["evidence/2026-12-30-computer-identity-memories/identity-memories.txt 0-0050", "source:nvidia-jetson-eeprom-layout section \"Configuration of Vendor-Specified MAC Addresses\""]
+    note: A memory answered at this address on 2026-12-30, under another system than the maker's. That it is the module's identity memory is NVIDIA's statement about the address; the content was not read.
+
+  - id: computer-identity-memory-second
+    device: Second small memory on the computer's identity bus
+    chip: n/a
+    board: {value: computer-carrier, known_by: inferred, reason: "NVIDIA's public device tree for its developer kit has two memories on this bus, one labeled module at 0x50 and one labeled system at 0x57; the second is probably the carrier board's. Where the chip sits here has not been seen.", evidence: ["evidence/2026-12-30-computer-identity-memories/identity-memories.txt 0-0057"]}
+    bus: computer I2C bus 2
+    address: "0x57"
+    address_kind: i2c-7-bit
+    port_path: n/a
+    driver: none attached under the maker's system
+    how_to_check: {unknown: robot-on, note: "`i2cdetect -r 2`; it only reads"}
+    page: hardware/computer.md
+    origin: unknown
+    known_by: measured
+    evidence: ["evidence/2026-12-30-computer-identity-memories/identity-memories.txt 0-0057"]
+    note: It answered on 2026-12-30, under another system than the maker's. Its content was not read; it may name the carrier board, and it may hold a serial number, so do not publish it. Some small memories answer at more than one address, so one chip at both addresses is not ruled out until the two contents are compared.
 
   - id: computer-usb-hub-2
     device: USB hub of the computer, USB 2 half

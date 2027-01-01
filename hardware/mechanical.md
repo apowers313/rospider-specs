@@ -143,9 +143,10 @@ little better, so a ruler has to decide.
 
 The fourth is a ruler, used on another ROSpider. It found 60 mm of room under the body with the servos near 290 (upper leg), 696 (lower leg) and 500 (hip), as
 counted on the left side. For those counts the model gives 68 mm and the walking program's zero 45 mm. A standing robot also gives way a little under its weight.
+On the examined robot this was [up to about 4 mm at a leg](servos-at-work.md#how-closely-a-joint-follows-its-target) in the median, calculated from the servo readings. So it is far too little to decide between the two.
 
 How this is known: inferred from these four. The standard is in the [manual, chapter 8](../overview/references.md#maker-manual-chapter-8) section 8.1.1; the depth
-pictures are of 2026-12-28; the other robot is in the [second team's measurements](../overview/references.md#cosmo0511-rospider-measurements) section 2, with the heights for its counts
+pictures are of 2026-12-28; the giving way of 2026-12-31, with [another program than the maker's](../overview/as-examined.md#readings-under-another-system); the other robot is in the [second team's measurements](../overview/references.md#cosmo0511-rospider-measurements) section 2, with the heights for its counts
 worked out.
 
 ## Arm and gripper
@@ -340,7 +341,8 @@ Some things you cannot take from the model at all, so measure them on your robot
 - the place of the control board, the computer and the camera's lens (battery block and display are drawn, see
   [frame and legs](../rebuild/frame-and-legs.md#room-for-battery-boards-and-cables))
 - the height of the lidar's scan plane
-- torque, speed, friction and play of the joints, and how far the arm sags under a load
+- torque, speed, friction and play of the joints, and how far the arm sags under a load (how closely a [leg](servos-at-work.md#how-closely-a-joint-follows-its-target) and the
+  [empty arm](../api/manipulator.md#how-closely-the-arm-reaches-a-position) reach their targets has been measured)
 - cables, screws and materials
 
 ## Known limits
@@ -352,7 +354,7 @@ anyone who sends joint angles or uses the published frames:
   cut to the limit.
 - **`base_footprint` is not the floor,** see [axes and reference point](#axes-and-reference-point).
 - **Nothing in the walking program knows when parts touch.** The angles at which a leg or the arm meets another part were worked out from the drawn shapes and
-  stand on [frame and legs](../rebuild/frame-and-legs.md#check-your-copy). Neighboring legs meet when both hips turn 0.55 to 0.65 rad toward each other ([table](../rebuild/frame-and-legs.md#move-every-joint-by-hand)). Poses in which a part covers a sensor are not entered yet.
+  stand on [frame and legs](../rebuild/frame-and-legs.md#check-your-copy). How far the joints of the examined robot really turned is on [first movements](../rebuild/commissioning-joints.md#how-far-a-joint-may-go). Neighboring legs meet when both hips turn 0.55 to 0.65 rad toward each other ([table](../rebuild/frame-and-legs.md#move-every-joint-by-hand)). Poses in which a part covers a sensor are not entered yet.
 
 <!-- BEGIN GENERATED problems page=hardware/mechanical.md -->
 ### The foot frame of the right middle leg is misplaced in the robot model
@@ -848,7 +850,7 @@ the boards wait for the robot to be taken apart.
 - TODO(teardown-photo): **Plates, bearings and fasteners:** photograph and count the fasteners of each step, with thread, length and head.
 - TODO(teardown-measure): **Plates, bearings and fasteners:** measure the diameter and spacing of the free mounting holes, from two named edges of their plate.
 - TODO(saved-files): **Known limits:** enter each pose in the recordings in which parts of the robot touch each other or cover a sensor.
-- TODO(teardown-measure): **Known limits:** with the battery out, move each leg joint slowly by hand, without force, and measure the angle at which it meets another part.
+- TODO(teardown-measure): **Known limits:** with the battery out, move each leg joint slowly by hand, without force, and measure the angle at which it meets another part. It lies beyond the counts that the servos [have reached so far](../rebuild/commissioning-joints.md#how-far-a-joint-may-go).
 - TODO(ask-maker): **The maker's robot model:** whether the STEP files or drawings of the robot's plates are available. The model was exported from them, but they are not published.
 - TODO(robot-on): **Where angle zero is:** with the robot still in its default stance, measure with a ruler from the floor to the center of an upper leg servo's axis. About 95 mm means that the model's zero holds, about 70 mm the walking code's.
 - TODO(robot-on): **Faults in the model:** with the robot on a stand and its feet clear, command servo 12, which drives `coxa_RM_joint`, to 0.2 rad in 2 seconds on `/servo_controller` (unit `rad`), and watch the right middle foot. Do not use the topic `/joint_controller`, which ends the servo program. Forward means that the published sign is right, rearward confirms the fault.

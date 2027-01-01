@@ -53,7 +53,7 @@ records:
     page: hardware/depth-camera.md
     known_by: measured
     evidence: [evidence/2026-12-29-computer-and-container/ros-graph.json topic /depth_cam/rgb/image_raw, "pending: reading of 2026-12-28, recorded pictures of walks 2 and 3, their time stamps"]
-    note: A color picture and the depth picture that belongs to it carry the same time stamp. By their time stamps the pictures came 13.5 times a second in ten seconds at rest and 10.5 to 10.6 times a second during the walks of 2026-12-28; the 15 that the launch file asks for was not reached.
+    note: A color picture and the depth picture that belongs to it carry the same time stamp. By their time stamps the pictures came 13.5 times a second in ten seconds at rest and 10.5 to 10.6 times a second during the walks of 2026-12-28; the 15 that the launch file asks for was not reached. The camera itself comes close to it. Read through its library, without the maker's programs, it gave 14.7.
 
   - id: camera-depth
     sensor: depth-camera
@@ -62,13 +62,13 @@ records:
     size: 640 x 400
     format: "sensor_msgs/msg/Image, mono16: 16-bit whole numbers, low byte first, 512000 bytes"
     unit: {value: mm, known_by: part-datasheet, evidence: ['source:deptrum-aurora-900-sdk-guide section 4.3', 'source:deptrum-aurora-930-ros2-driver-source src/ros2_device.cc function depth_frame_publish']}
-    no_reading_value: {value: '0', known_by: inferred, evidence: ["pending: reading of 2026-12-28, recorded pictures of walks 2 and 3, depth values"], reason: About two thirds of the pixels are 0 and no other value below 489 occurs; the camera cannot measure at 0 mm.}
-    range: 489 to 4000 seen in walks 2 and 3
+    no_reading_value: {value: '0', known_by: inferred, evidence: ["pending: reading of 2026-12-28, recorded pictures of walks 2 and 3, depth values"], reason: About two thirds of the pixels are 0 and no other value below 152 occurs; the camera cannot measure at 0 mm.}
+    range: 152 to 4000 seen in walks 2 and 3, below 489 only a few specks
     rate_hz: {value: 13.5, known_by: measured, evidence: ["pending: reading of 2026-12-28, probe-pictures-2, time stamps of the pictures"], note: 'by the time stamps, in ten seconds at rest; 10.5 to 10.6 in the recordings with walking. The data sheet of the camera states 12'}
     page: hardware/depth-camera.md
     known_by: measured
-    evidence: [evidence/2026-12-29-computer-and-container/ros-graph.json topic /depth_cam/depth/image_raw, "pending: reading of 2026-12-28, recorded pictures of walks 2 and 3, depth values"]
-    note: The camera lines this picture up with the color picture before it sends it (align_mode is on), so pixel for pixel it belongs to the color lens, not to the infrared lens whose values are on /depth_cam/depth/camera_info. To turn a pixel into a point use the values of /depth_cam/rgb/camera_info; the camera's own points are made that way. How well edges of the two pictures meet has not been measured.
+    evidence: [evidence/2026-12-29-computer-and-container/ros-graph.json topic /depth_cam/depth/image_raw, evidence/2026-12-28-camera-pictures/summary.csv, evidence/2026-12-28-camera-pictures/color-against-depth.csv]
+    note: The camera lines this picture up with the color picture before it sends it (align_mode is on), so pixel for pixel it belongs to the color lens, not to the infrared lens whose values are on /depth_cam/depth/camera_info. To turn a pixel into a point use the values of /depth_cam/rgb/camera_info; the camera's own points are made that way. Edges of the two pictures meet within about 1 pixel up to 2.5 m and within 3 to 4 farther away.
 
   - id: camera-infrared
     sensor: depth-camera
@@ -82,8 +82,8 @@ records:
     rate_hz: {value: 13.5, known_by: measured, evidence: ["pending: reading of 2026-12-28, probe-pictures-2, time stamps of the pictures"], note: 'by the time stamps, in ten seconds at rest; 10.5 to 10.6 in the recordings with walking. The data sheet of the camera states 12'}
     page: hardware/depth-camera.md
     known_by: measured
-    evidence: ['evidence/2026-12-29-computer-and-container/ros-parameters.txt node /aurora/aurora, ir_enable', "pending: reading of 2026-12-28, topics.json, topic /depth_cam/ir/image", "pending: reading of 2026-12-28, recorded pictures of walks 2 and 3, their time stamps"]
-    note: "Not there after a normal start: the launch file on the examined robot switches this stream off. It was switched on for the reading of 2026-12-28."
+    evidence: ['evidence/2026-12-29-computer-and-container/ros-parameters.txt node /aurora/aurora, ir_enable', "pending: reading of 2026-12-28, topics.json, topic /depth_cam/ir/image", "pending: reading of 2026-12-28, recorded pictures of walks 2 and 3, their time stamps", evidence/2026-12-28-camera-pictures/infrared-brightness.csv]
+    note: "Not there after a normal start: the launch file on the examined robot switches this stream off. It was switched on for the reading of 2026-12-28. With the maker's exposure it was then nearly blank: 98 percent of the pixels that were not 0 lay between 40 and 54."
     conflict: The public version of the launch file (src/peripherals/launch/include/aurora930.launch.py) switches the infrared stream on.
 
   - id: camera-points
@@ -110,11 +110,11 @@ records:
     unit: m/s2
     no_reading_value: {value: "none", known_by: maker-code, evidence: ['source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function get_imu']}
     range: {value: '-39.2 to 39.2, which is +-4 g', known_by: maker-firmware, evidence: ['source:maker-control-board-firmware address 0x0800E8DE', "pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /ros_robot_controller/imu_raw"], note: 'the smallest steps in the recordings fit this range'}
-    rate_hz: {value: 114, known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_samples: 401 and 400, collected in 3.5 s"]}
+    rate_hz: {value: 113.9, known_by: measured, evidence: [evidence/2026-12-30-motion-sensor-rate/packets.csv, "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_samples: 401 and 400, collected in 3.5 s"]}
     page: hardware/imu.md
     known_by: measured
     evidence: ["pending: reading of 2026-12-28, topics.json, topic /ros_robot_controller/imu_raw", 'source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py function pub_imu_data', 'source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py imu_queue and function packet_report_imu', 'source:maker-control-board-firmware address 0x0800FAB8', evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/imu_raw]
-    note: The control board sends both kinds in one packet, about 114 times a second. The topic passes on only about 45 a second at rest and 36 to 39 in the recordings with walking, because the program that reads the board looks once in 20 milliseconds or more and drops what came in between; what it takes is the first packet since its last look, not the newest. The board's own unit is g. With the control board on USB power only, on 2026-12-29, no IMU reading arrived at all. The cause is not known. By its firmware file the board sets the chip up once, when it starts, and neither checks the result nor tries again.
+    note: The control board sends both kinds in one packet, about 114 times a second and evenly (counted on the battery on 2026-12-30 over up to 370 seconds, with another program than the maker's at the serial port). The topic passes on only about 45 a second at rest and 36 to 39 in the recordings with walking, because the program that reads the board looks once in 20 milliseconds or more and drops what came in between; what it takes is the first packet since its last look, not the newest. The board's own unit is g. With the control board on USB power only, on 2026-12-29, no IMU reading arrived at all; on 2026-12-30, on the battery again, they came as before. The cause is not known. By its firmware file the board sets the chip up once, when it starts, and neither checks the result nor tries again.
 
   - id: imu-turning-rate
     sensor: imu
@@ -125,7 +125,7 @@ records:
     unit: rad/s
     no_reading_value: {value: "none", known_by: maker-code, evidence: ['source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function get_imu']}
     range: {value: '-1.117 to 1.117, which is +-64 degrees per second', known_by: maker-firmware, evidence: ['source:maker-control-board-firmware address 0x0800E692', "pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /ros_robot_controller/imu_raw"], note: 'the smallest steps in the recordings fit this range'}
-    rate_hz: {value: 114, known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_samples: 401 and 400, collected in 3.5 s"]}
+    rate_hz: {value: 113.9, known_by: measured, evidence: [evidence/2026-12-30-motion-sensor-rate/packets.csv, "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_samples: 401 and 400, collected in 3.5 s"]}
     page: hardware/imu.md
     known_by: measured
     evidence: ["pending: reading of 2026-12-28, topics.json, topic /ros_robot_controller/imu_raw", 'source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py function pub_imu_data']
@@ -139,11 +139,11 @@ records:
     format: "std_msgs/msg/UInt16: 16-bit whole number"
     unit: mV
     no_reading_value: {value: "none", known_by: maker-code, evidence: ['source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function get_battery']}
-    range: 10753 to 11866 seen on the battery on 2026-12-28; 3410 on USB power alone
-    rate_hz: {value: 0.95, known_by: measured, evidence: [evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery, "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, packets_per_second, system", 'source:maker-control-board-firmware address 0x0800F0D4'], note: 'by the firmware file one report every 1.05 seconds'}
+    range: 10753 to 12062 seen on the battery on 2026-12-28; 3410 to 3484 on USB power alone on 2026-12-29
+    rate_hz: {value: 0.95, known_by: measured, evidence: [evidence/2026-12-30-control-board-timing/battery-and-gamepad-reports.csv, evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery, "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, packets_per_second, system", 'source:maker-control-board-firmware address 0x0800F0D4'], note: 'one report every 1.05 seconds, by the firmware file and measured on the serial line on 2026-12-30'}
     page: hardware/sensors.md
     known_by: measured
-    evidence: [evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery, "pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /ros_robot_controller/battery", "pending: reading of 2026-12-28, runs/probe-1/events.jsonl", 'source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function get_battery', 'source:maker-control-board-firmware address 0x0800F098']
+    evidence: [evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery, "pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), topic /ros_robot_controller/battery", "pending: reading of 2026-12-28, topics-first.json, topic /ros_robot_controller/battery", "pending: reading of 2026-12-28, runs/probe-1/events.jsonl", 'source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function get_battery', 'source:maker-control-board-firmware address 0x0800F098']
     note: The value falls by some tenths of a volt while the robot walks and recovers when it stops. It is smoothed on the control board, so it follows a sudden change only after about a second. A comment in the maker's library calls the unit mAh; it is mV.
 
   - id: servo-position
@@ -285,26 +285,26 @@ records:
     sensor: computer-power-monitor
     stream: Voltage of three supplies
     read_through: /sys/bus/i2c/drivers/ina3221x/6-0040/iio:device0/in_voltage0_input, and the same with 1 and 2
-    size: "3 values: 0 is the module's input (VDD_IN), 1 the graphics unit (VDD_GPU), 2 the processor cores (VDD_CPU)"
+    size: "3 values: 0 is the module's input (POM_5V_IN), 1 the graphics unit (POM_5V_GPU), 2 the processor cores (POM_5V_CPU)"
     format: whole number as text
     unit: mV
     no_reading_value: {unknown: robot-on}
-    range: {unknown: robot-on, note: these files have not been read on the examined robot}
+    range: {value: "4520 to 5264 seen at input 0", known_by: measured, evidence: ["evidence/2026-12-29-power-computer-input/another-system.txt 20:51 to 21:15", "evidence/2026-12-30-power-on-battery/computer-input.csv"]}
     rate_hz: n/a
     page: hardware/sensors.md
     known_by: part-datasheet
-    evidence: ['source:nvidia-jetson-nano-power-guide section "Power Monitor Information"']
-    note: By NVIDIA's guide. That the monitor and its driver are there was seen on the examined robot. NVIDIA warns that writing to any of the files in this folder can damage the module.
+    evidence: ['source:nvidia-jetson-nano-power-guide section "Power Monitor Information"', "evidence/2026-12-30-power-computer-without-battery/single-power-readings.txt 05:44"]
+    note: "By NVIDIA's guide. The names of the three inputs are those that the maker's system gives in the files rail_name_0 to rail_name_2. Only an administrator can read the files. Inputs 1 and 2 were read only once, under another system than the maker's with little to do: 4888 mV and 8 mA at input 1, 4920 mV and 64 mA at input 2. NVIDIA warns that writing to any of the files in this folder can damage the module. The lowest and the highest values were read under another system than the maker's; under the maker's system input 0 gave 4792 mV to about 4880 mV and up to 1072 mA."
 
   - id: computer-power-current
     sensor: computer-power-monitor
     stream: Current of three supplies
     read_through: /sys/bus/i2c/drivers/ina3221x/6-0040/iio:device0/in_current0_input, and the same with 1 and 2
-    size: "3 values: 0 is the module's input (VDD_IN), 1 the graphics unit (VDD_GPU), 2 the processor cores (VDD_CPU)"
+    size: "3 values: 0 is the module's input (POM_5V_IN), 1 the graphics unit (POM_5V_GPU), 2 the processor cores (POM_5V_CPU)"
     format: whole number as text
     unit: mA
     no_reading_value: {unknown: robot-on}
-    range: {unknown: robot-on, note: these files have not been read on the examined robot}
+    range: {value: "up to 1720 seen at input 0", known_by: measured, evidence: ["evidence/2026-12-29-power-computer-input/another-system.txt 23:44, all"]}
     rate_hz: n/a
     page: hardware/sensors.md
     known_by: part-datasheet
@@ -314,11 +314,11 @@ records:
     sensor: computer-power-monitor
     stream: Power of three supplies
     read_through: /sys/bus/i2c/drivers/ina3221x/6-0040/iio:device0/in_power0_input, and the same with 1 and 2
-    size: "3 values: 0 is the module's input (VDD_IN), 1 the graphics unit (VDD_GPU), 2 the processor cores (VDD_CPU)"
+    size: "3 values: 0 is the module's input (POM_5V_IN), 1 the graphics unit (POM_5V_GPU), 2 the processor cores (POM_5V_CPU)"
     format: whole number as text
     unit: mW
     no_reading_value: {unknown: robot-on}
-    range: {unknown: robot-on, note: these files have not been read on the examined robot}
+    range: {unknown: robot-on, note: "these files have not been read under the maker's system; under another system the power at input 0 reached 8.7 W (hardware/computer-supply.md)"}
     rate_hz: n/a
     page: hardware/sensors.md
     known_by: part-datasheet
@@ -331,7 +331,7 @@ records:
     size: n/a
     format: whole number as text
     unit: turns per minute, by the name of the file
-    no_reading_value: {unknown: robot-on, note: whether 0 stands for "not measured"}
+    no_reading_value: {value: "0", known_by: inferred, reason: "The maker's system showed 0 while it drove the fan at 80, and under another system the same fan turned at 1114 turns a minute at the lower setting 64. So the maker's system does not count the fan's signal.", evidence: ["evidence/2026-12-29-computer-fan-load-and-restarts/fan-speed.txt", "evidence/2026-12-29-computer-and-container/hardware-inventory.txt target_pwm and rpm_measured"]}
     range: always 0 seen
     rate_hz: n/a
     page: hardware/sensors.md

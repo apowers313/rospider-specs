@@ -1,0 +1,42 @@
+Output of two test programs that send move commands straight to the control board's serial port, 2026-12-30, 20:20 and 20:26 UTC.
+The examined robot on its battery (11.5 to 11.7 V), its body on a box and its feet in the air; the maker's system and programs not running.
+lf, lm, lr, rf, rm, rr: left front, left middle, left rear, right front, right middle, right rear leg. The joints of the arm are named by
+the ID of their servo, servo_19 to servo_23, and the gripper is servo 24; the leg servos by their part are in standing-still.csv.
+Lines in square brackets give the program's result in other words; [...] stands for what was left out.
+# Cleaned as CONTRIBUTING.md says.
+
+Empty gripper, 0.1 rad (24 counts) out and back in 100 ms, three times; first movement: a position read more than 1.5 counts from the start
+[...]
+[time to the first movement in ms: 6 tries, least 40.95, middle 49.18, 95 percent within 58.42, most 59.29]
+[largest distance from the target at the end: 0 counts]
+[...]
+
+Each other joint alone, 5.7 degrees (24 counts) out and back, 500 ms each; the two numbers are for the way out and the way back
+[...]
+volts 11.578
+[...]
+lf_hip          at   32.4  way  -5.7  begins after 48/116 ms  ends off by 0.4/-0.5
+lf_upper        at  105.1  way  -5.7  begins after 113/123 ms  ends off by 0.4/-0.5
+lf_lower        at  -16.1  way   5.7  begins after 135/122 ms  ends off by -0.7/0.5
+lm_hip          at    4.6  way  -5.7  begins after 89/159 ms  ends off by 0.7/0.0
+lm_upper        at  115.2  left out: outside its limits -34.4..108.9
+lm_lower        at   -7.4  way  -5.7  begins after 133/152 ms  ends off by 0.2/-0.7
+lr_hip          at   -5.5  way   5.7  begins after 88/261 ms  ends off by -1.2/0.5
+    one answer lost: lr_upper
+lr_upper        at   79.9  way  -5.7  begins after 82/115 ms  ends off by 0.4/-0.5
+lr_lower        at  -36.7  way   5.7  begins after 57/22 ms  ends off by -0.7/-0.0
+rf_hip          at  -18.0  way   5.7  begins after 64/104 ms  ends off by -0.2/0.2
+rf_upper        at  114.5  left out: outside its limits -34.4..108.9
+rf_lower        at  -31.0  way   5.7  begins after 156/17 ms  ends off by -0.7/0.2
+rm_hip          at  -12.7  way   5.7  begins after 63/103 ms  ends off by -0.2/0.5
+rm_upper        at  112.6  left out: outside its limits -34.4..108.9
+rm_lower        at  -40.6  way   5.7  begins after 168/193 ms  ends off by -0.9/0.2
+rr_hip          at    7.2  way  -5.7  begins after 108/99 ms  ends off by 0.4/-0.2
+rr_upper        at   77.3  way  -5.7  begins after 61/69 ms  ends off by -0.3/-0.9
+rr_lower        at  -39.4  way   5.7  begins after 107/123 ms  ends off by -0.4/-0.0
+servo_19        at    0.0  way  -5.7  begins after 160/96 ms  ends off by 0.4/-0.7
+servo_20        at   78.7  way  -5.7  begins after 113/22 ms  ends off by 0.5/-0.2
+servo_21        at  -94.8  way   5.7  begins after 186/142 ms  ends off by -0.9/-0.0
+servo_22        at  -91.9  way   5.7  begins after 147/141 ms  ends off by -0.7/-0.2
+servo_23        at    0.0  way  -5.7  begins after 59/92 ms  ends off by 0.2/0.0
+[...]

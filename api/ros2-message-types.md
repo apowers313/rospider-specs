@@ -351,7 +351,7 @@ The motion sensor's raw message on `/ros_robot_controller/imu_raw` holds an `ori
 One name even misleads:
 
 <!-- BEGIN GENERATED hazards id=enable-torque-releases-servo form=short -->
-- HAZARD: Setting `enable_torque` to 1 most likely makes the servo go limp; the name is the wrong way round. ([full text](servo-control.md#holding-force))
+- HAZARD: Setting `enable_torque` to 1 makes the servo go limp; the name is the wrong way round. ([full text](servo-control.md#holding-force))
 <!-- END GENERATED -->
 
 ### Every field
@@ -432,7 +432,7 @@ table that is [examples with camera pictures](../rebuild/example-programs-camera
 | ros_robot_controller_msgs/msg/SetBusServoState | state.position_limit | /ros_robot_controller/bus_servo/set_state | servo counts | three numbers: 1, then the lowest and the highest position | Range that the servo accepts. | Hiwonder's code |
 | ros_robot_controller_msgs/msg/SetBusServoState | state.voltage_limit | /ros_robot_controller/bus_servo/set_state | mV | three numbers: 1, then the lowest and the highest supply voltage | Supply range outside which the servo switches its motor off, so the joint goes limp. Nothing is announced. | Hiwonder's code |
 | ros_robot_controller_msgs/msg/SetBusServoState | state.max_temperature_limit | /ros_robot_controller/bus_servo/set_state | degrees Celsius | two numbers: 1 to use the field, then the value. Left empty, or with 0 first, the field does nothing. The published firmware cuts it to 100. | Inside temperature above which the servo switches its motor off, so the joint goes limp until it has cooled. Nothing is announced. | Hiwonder's code |
-| ros_robot_controller_msgs/msg/SetBusServoState | state.enable_torque | /ros_robot_controller/bus_servo/set_state | does not apply | two numbers: 1 to use the field, then by the published firmware 0 to hold and 1 to let go (Hiwonder's firmware file) | Switches the holding force, but most likely the opposite way of its name. | Hiwonder's code |
+| ros_robot_controller_msgs/msg/SetBusServoState | state.enable_torque | /ros_robot_controller/bus_servo/set_state | does not apply | two numbers: 1 to use the field, then 0 to hold or 1 to let go (Hiwonder's code) | Switches the holding force, but the opposite way of its name. | Hiwonder's code |
 | ros_robot_controller_msgs/msg/SetBusServoState | state.save_offset | /ros_robot_controller/bus_servo/set_state | does not apply | 1 as the first number: do it. Empty or 0: do nothing. | Makes the servo keep its present offset. | Hiwonder's code |
 | ros_robot_controller_msgs/msg/SetBusServoState | state.stop | /ros_robot_controller/bus_servo/set_state | does not apply | 1 as the first number: do it. Empty or 0: do nothing. | Stops the servo's move under way. | Hiwonder's code |
 | ros_robot_controller_msgs/msg/SetBusServoState | duration | /ros_robot_controller/bus_servo/set_state | s | 0 to 65.535; not checked | Time for the move, if any entry holds a position. | Hiwonder's code |
@@ -557,7 +557,7 @@ table that is [examples with camera pictures](../rebuild/example-programs-camera
 | sensor_msgs/msg/LaserScan | ranges | /scan | m | NaN: no reading, and always NaN from 120 to 240 degrees, the sector behind the robot, which the driver blanks. -infinity: 0.2 m or nearer. +infinity: 15 m or farther. | Distance in each direction; the first is straight ahead, the next ones go round to the left in steps of `angle_increment`. | Hiwonder's code |
 | sensor_msgs/msg/PointCloud2 | data | /depth_cam/points2 | m | 256000 points of 32 bytes in one row. The valid points stand first; the unused rest is 0, 0, 0. | x, y and z of each point in the frame depth_camera_link, and its color. | part maker's document |
 | std_msgs/msg/Bool | data | /ros_robot_controller/enable_reception | does not apply | true: read. false: stop reading. | Whether the node reads what the control board sends. | Hiwonder's code |
-| std_msgs/msg/UInt16 | data | /ros_robot_controller/battery | mV | about 10800 to 12100 on the battery on 2026-12-28; 3410 with the board on USB power alone | Supply voltage at the control board. | measured |
+| std_msgs/msg/UInt16 | data | /ros_robot_controller/battery | mV | 10753 to 12062 on the battery on 2026-12-28; 3410 to 3484 with the board on USB power alone on 2026-12-29 | Supply voltage at the control board. | measured |
 <!-- END GENERATED -->
 
 </details>
@@ -611,7 +611,7 @@ table that is [examples with camera pictures](../rebuild/example-programs-camera
 </details>
 
 How this is known: this whole section, from the units on, is Hiwonder's code, read and mostly not tried on the robot. The last column of each table, or a mark in a cell, shows the exceptions.
-What `enable_torque` does comes from Hiwonder's firmware file.
+What the two packets behind `enable_torque` do is [measured](../evidence/2026-12-30-servo-holding/README.md).
 
 ## Using the types in your own program
 

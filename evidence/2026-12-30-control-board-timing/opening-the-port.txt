@@ -1,0 +1,29 @@
+# The port closed and opened 100 times in a row while all 24 servos held.
+# Made by: a test script, another program than the maker's, on the robot's computer, alone on the control board's port, 2026-12-30.
+# State of the robot: on its battery, body on a box, feet in the air; another system than the maker's, the maker's programs not running; all 24 servos holding
+# "t" is the time in seconds on the computer's clock since its start; "out" is a packet sent, "in" a whole packet received, in hexadecimal.
+# Cleaned as CONTRIBUTING.md says. [...] marks lines left out.
+# The port had another name on that system; it is written /dev/rrc here. The names of the results are written in plain words.
+#
+# One of the 100 openings
+{"t": 496.142088, "closed": "/dev/rrc"}
+{"t": 496.19308, "opened": "/dev/rrc"}
+{"t": 496.193563, "in": "aa550718000026bd0000eb3c0058803f00f099c000e068400000a1be1d"}
+{"t": 496.193605, "in": "aa550718000026bd0000eb3c0058803f00609bc000006a400000abbe2c"}
+{"t": 496.193632, "in": "aa550718000026bd0000ec3c0058803f00009cc000e069400000b4be3d"}
+{"t": 496.19366, "in": "aa550807000000000000008d"}
+{"t": 496.193685, "in": "aa550718008026bd0000ec3c0058803f00b09bc000e069400000b7bea6"}
+{"t": 496.193708, "in": "aa550718008026bd0000ec3c0058803f00609ac0008069400000babef4"}
+{"t": 496.19373, "in": "aa550718008026bd0000ec3c0058803f007098c000e067400000c1be3a"}
+{"t": 496.193855, "out": "aa55050205050e"}
+{"t": 496.195915, "in": "aa5505050505006d01fc"}
+{"t": 496.196039, "out": "aa55050205050e"}
+{"t": 496.19795, "in": "aa550718008026bd0000ed3c0058803f00e096c0006065400000c9bee5"}
+[...]
+#
+# The results: time from opening to the first packet, in milliseconds; number of silences above 0.3 s; largest change of a joint's angle in
+# radians; servos whose holding force went on or off
+{"t": 513.61991, "result": "opening to first packet, ms", "value": {"n": 100, "least": 0.67, "middle": 0.78, "p95": 0.86, "most": 1.21}}
+{"t": 513.619982, "result": "silences above 0.3 s", "value": 0}
+{"t": 513.620078, "result": "largest change of an angle, rad", "value": 0.0084}
+{"t": 513.620129, "result": "servos whose holding force went on or off", "value": []}

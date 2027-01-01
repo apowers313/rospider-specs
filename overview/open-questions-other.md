@@ -50,18 +50,18 @@ The list names data files first and pages after them. To work on one part of the
 <summary>All questions for documents, about 40, by data file and page</summary>
 
 <!-- BEGIN GENERATED unknowns files=all todos=all how=part-document -->
-**Look it up in the part maker's documents** (41)
+**Look it up in the part maker's documents** (38)
 
 - `data/api/parameters.yaml` imu-filter-mag-bias-x, imu-filter-mag-bias-y, imu-filter-mag-bias-z, unit: the unit of the magnetic field messages that the filter takes
 - `data/components.yaml` memory-card, references
 - `data/hardware/bus-devices.yaml` computer-power-management, computer-power-monitor, address set by
-- `data/hardware/buses.yaml` computer-i2c-2, computer-i2c-3, computer-i2c-4, computer-i2c-5, computer-i2c-6, controller port: the processor's reference manual
-- `data/hardware/buses.yaml` computer-serial-console, computer-serial-ttyths2, computer-spi-0, computer-spi-1, controller port
+- `data/hardware/buses.yaml` computer-i2c-2, computer-i2c-3, computer-i2c-4, computer-i2c-5, controller port: the processor's reference manual
+- `data/hardware/buses.yaml` computer-spi-0, computer-spi-1, controller port
 - `data/hardware/chips.yaml` control-board-buzzer-transistor, control-board-boot-transistor, control-board-reset-transistor, control-board-5v-converter-diode, control-board-crystal, references
 - `data/software/settings.yaml` nvpmodel-conf, value if missing
 - [api/lidar-serial-protocol.md](../api/lidar-serial-protocol.md): if the possible models differ in their packets, enter each difference with the model it applies to.
 - [hardware/computer.md](../hardware/computer.md): **The 40-pin header:** find how much current the 3.3 V and 5 V pins may give to added parts. NVIDIA's carrier board specification, which could not be opened, may say it for its own board.
-- [hardware/computer.md](../hardware/computer.md): **Limits and known problems:** enter the newest system release that the module's manufacturer offers for it.
+- [hardware/computer.md](../hardware/computer.md): **Limits and known problems:** enter the newest system release that the module's manufacturer offers for it. What ran on it without the manufacturer is on operating system.
 - [hardware/sound.md](../hardware/sound.md): **Specified performance:** look for the document of the microphones themselves and enter frequency range, sensitivity and noise.
 - [overview/maker-material.md](maker-material.md): **The download folder, part by part:** listen to the sound of the maker's wiring video, which was watched without it, and add what the speaker says about the cables to wiring.
 - [overview/maker-material.md](maker-material.md): **Not fetched, and why:** look at the ROS workspace inside the virtual machine's disk, without starting it, and say whether its robot model differs from the public one.
@@ -200,7 +200,7 @@ The firmware row needs care, because an answer may come as a file. Before you do
 - [software/ros2-workspace.md](../software/ros2-workspace.md): how the workspace differs in the editions of the robot with another computer.
 - [software/software-stack.md](../software/software-stack.md): which license covers those of the maker's programs on the robot, if any, that are not in its public repository.
 - [software/software-stack.md](../software/software-stack.md): how the software of the other computer versions of the robot differs from this one.
-- [software/storage-and-boot.md](../software/storage-and-boot.md): whether the start-up code on the computer is the computer manufacturer's own or was changed.
+- [software/storage-and-boot.md](../software/storage-and-boot.md): whether the start-up code before U-Boot is the computer manufacturer's own or was changed.
 <!-- END GENERATED -->
 
 </details>
@@ -220,16 +220,15 @@ try it on a robot that you need: without a correct `extlinux` file, which names 
 The list is short, so it stands open. Look here before you plan to open a sealed part.
 
 <!-- BEGIN GENERATED unknowns files=all todos=all how=not-findable -->
-**Cannot be found without special equipment** (8)
+**Cannot be found without special equipment** (7)
 
-- `data/software/settings.yaml` extlinux, value if missing: a wrong or missing file can keep the computer from starting; not tried
 - `data/software/settings.yaml` fstab, value if missing: not tried
-- `data/software/storage.yaml` card-start-up-partitions, if lost: expected to change nothing on this module; it was not tried
 - [api/python-libraries.md](../api/python-libraries.md): the exact method inside the compiled motion libraries; only their inputs and results can be recorded.
 - [hardware/components.md](../hardware/components.md): **All hardware parts:** what is inside the servos, the lidar and the depth camera; they are not opened, because opening one would likely spoil it.
 - [hardware/depth-camera.md](../hardware/depth-camera.md): name the chips inside the sealed housing; opening it would likely spoil the camera.
 - [hardware/lidar.md](../hardware/lidar.md): name the chips inside the sealed housing; opening it would likely spoil the lidar.
 - [hardware/sound.md](../hardware/sound.md): describe how any processing inside each device changes the sound, if no document or recording settles it.
+- [software/configuration.md](../software/configuration.md): **Settings files:** what the computer does when `extlinux.conf` is missing in the built-in memory. A trial can leave it unable to start, and writing that memory again was never tried.
 <!-- END GENERATED -->
 
 What is inside a sealed part or a compiled library matters most to someone who wants to replace it with a design of their own. Such a design has to start

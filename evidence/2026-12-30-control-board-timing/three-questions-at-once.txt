@@ -1,0 +1,59 @@
+# Three questions for a position, to servos 5, 3 and 1, written to the control board's port in one go.
+# Made by: a test script, another program than the maker's, on the robot's computer, alone on the control board's port, 2026-12-30.
+# State of the robot: on its battery, body on a box, feet in the air; another system than the maker's, the maker's programs not running.
+# "t" is the time in seconds on the computer's clock since its start; "out" is what was sent, "in" a whole packet received, in hexadecimal.
+# "servos as they answered" are the servos in the order of their answers (a name in plain words, written here), "seconds" the time from the write to the third answer.
+# Cleaned as CONTRIBUTING.md says. [...] marks lines left out.
+#
+# The first try whole: one write with three questions, and what came until the third answer
+{"t": 78.41273, "out": "aa55050205050eaa5505020503d3aa55050205016f"}
+{"t": 78.414911, "in": "aa5505050505006d01fc"}
+{"t": 78.416446, "in": "aa5505050305003e001c"}
+{"t": 78.417833, "in": "aa550505010500380289"}
+{"t": 78.417891, "servos as they answered": [5, 3, 1], "seconds": 0.005172}
+[...]
+#
+# The results of all 20 tries with the servos released
+{"t": 78.417891, "servos as they answered": [5, 3, 1], "seconds": 0.005172}
+{"t": 78.423197, "servos as they answered": [5, 3, 1], "seconds": 0.005225}
+{"t": 78.429117, "servos as they answered": [5, 3, 1], "seconds": 0.005844}
+{"t": 78.434388, "servos as they answered": [5, 3, 1], "seconds": 0.005197}
+{"t": 78.440458, "servos as they answered": [5, 3, 1], "seconds": 0.005991}
+{"t": 78.446336, "servos as they answered": [5, 3, 1], "seconds": 0.005792}
+{"t": 78.451684, "servos as they answered": [5, 3, 1], "seconds": 0.005268}
+{"t": 78.457888, "servos as they answered": [5, 3, 1], "seconds": 0.006124}
+{"t": 78.464112, "servos as they answered": [5, 3, 1], "seconds": 0.00614}
+{"t": 78.469378, "servos as they answered": [5, 3, 1], "seconds": 0.005188}
+{"t": 78.475306, "servos as they answered": [5, 3, 1], "seconds": 0.005852}
+{"t": 78.481401, "servos as they answered": [5, 3, 1], "seconds": 0.006017}
+{"t": 78.486845, "servos as they answered": [5, 3, 1], "seconds": 0.005367}
+{"t": 78.492992, "servos as they answered": [5, 3, 1], "seconds": 0.00607}
+{"t": 78.499138, "servos as they answered": [5, 3, 1], "seconds": 0.006056}
+{"t": 78.504349, "servos as they answered": [5, 3, 1], "seconds": 0.005126}
+{"t": 78.510482, "servos as they answered": [5, 3, 1], "seconds": 0.006002}
+{"t": 78.516633, "servos as they answered": [5, 3, 1], "seconds": 0.006074}
+{"t": 78.521993, "servos as they answered": [5, 3, 1], "seconds": 0.005287}
+{"t": 78.528052, "servos as they answered": [5, 3, 1], "seconds": 0.005964}
+[...]
+#
+# The results of all 20 tries with the servos holding
+{"t": 460.678317, "servos as they answered": [5, 3, 1], "seconds": 0.005627}
+{"t": 460.683962, "servos as they answered": [5, 3, 1], "seconds": 0.005566}
+{"t": 460.689921, "servos as they answered": [5, 3, 1], "seconds": 0.005858}
+{"t": 460.695829, "servos as they answered": [5, 3, 1], "seconds": 0.00583}
+{"t": 460.701239, "servos as they answered": [5, 3, 1], "seconds": 0.005297}
+{"t": 460.70733, "servos as they answered": [5, 3, 1], "seconds": 0.006013}
+{"t": 460.71357, "servos as they answered": [5, 3, 1], "seconds": 0.006165}
+{"t": 460.719, "servos as they answered": [5, 3, 1], "seconds": 0.005355}
+{"t": 460.725056, "servos as they answered": [5, 3, 1], "seconds": 0.00595}
+{"t": 460.731115, "servos as they answered": [5, 3, 1], "seconds": 0.005978}
+{"t": 460.73663, "servos as they answered": [5, 3, 1], "seconds": 0.005436}
+{"t": 460.742667, "servos as they answered": [5, 3, 1], "seconds": 0.005951}
+{"t": 460.748499, "servos as they answered": [5, 3, 1], "seconds": 0.005757}
+{"t": 460.753959, "servos as they answered": [5, 3, 1], "seconds": 0.005382}
+{"t": 460.759957, "servos as they answered": [5, 3, 1], "seconds": 0.005888}
+{"t": 460.76606, "servos as they answered": [5, 3, 1], "seconds": 0.005998}
+{"t": 460.771491, "servos as they answered": [5, 3, 1], "seconds": 0.005354}
+{"t": 460.777719, "servos as they answered": [5, 3, 1], "seconds": 0.006152}
+{"t": 460.783706, "servos as they answered": [5, 3, 1], "seconds": 0.005912}
+{"t": 460.789174, "servos as they answered": [5, 3, 1], "seconds": 0.005396}

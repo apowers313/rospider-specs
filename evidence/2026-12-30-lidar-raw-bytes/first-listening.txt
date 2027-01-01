@@ -1,0 +1,38 @@
+# The bytes of the lidar read from the computer's serial port, and the counters of that port, 2026-12-30, 04:11 and 04:12 UTC.
+# State of the robot: at rest, its main switch off by its owner's report, the computer on a wall supply of its own, the data cable to the
+# control board plugged in. Another system than the maker's ran on the computer, without any program for the lidar.
+# Made by the two short Python programs printed below, run as administrator.
+# Cleaned as CONTRIBUTING.md says.
+
+== First reading, 3 seconds, begun soon after a restart of the computer by software, its supply on (it had been up for 12 seconds when it first answered)
+$ ls -la /dev/ttyTHS*; sudo dmesg | grep -i ttyTHS; sudo python3 -
+import os,termios,tty,time,struct
+f=os.open("/dev/ttyTHS1",os.O_RDWR|os.O_NOCTTY|os.O_NONBLOCK); tty.setraw(f); a=termios.tcgetattr(f); a[4]=a[5]=termios.B230400; termios.tcsetattr(f,termios.TCSANOW,a); termios.tcflush(f,termios.TCIFLUSH)
+d=b"";t=time.time()
+while time.time()-t<3:
+    try: d+=os.read(f,4096)
+    except BlockingIOError: time.sleep(.005)
+n=[i for i in range(len(d)-46) if d[i]==0x54 and d[i+1]==0x2c]; print(len(d),"bytes in 3 s,",len(n),"packet heads"); 
+if n: i=n[1]; print("speed",struct.unpack_from("<H",d,i+2)[0]/360,"turns/s"); print(d[i:i+47].hex())
+-- output
+crw-rw---- 1 root dialout 510, 1 Sep 16 14:55 /dev/ttyTHS1
+[    1.063050] 70006040.serial: ttyTHS1 MMIO32:0x0000000070006040 (irq = 60, base_baud = 0) is a TEGRA_UART
+58552 bytes in 3 s, 1246 packet heads
+speed 9.925 turns/s
+542cf50dc63121007d21007d22007c24007926007227006b28006429005d2900552a004e2b00482d0043d834093f23
+
+== Second reading, 10 seconds, about a minute later; then the counters of the port since the start
+$ sudo python3 -
+import os,termios,tty,time
+f=os.open("/dev/ttyTHS1",os.O_RDWR|os.O_NOCTTY|os.O_NONBLOCK); tty.setraw(f); a=termios.tcgetattr(f); a[4]=a[5]=termios.B230400; termios.tcsetattr(f,termios.TCSANOW,a); termios.tcflush(f,termios.TCIFLUSH)
+d=b"";t=time.time()
+while time.time()-t<10:
+    try: d+=os.read(f,4096)
+    except BlockingIOError: time.sleep(.005)
+open("[...]","wb").write(d); print(len(d))
+$ sudo cat /proc/tty/driver/tegra_hsuart
+-- output
+195563
+[...]
+serinfo:1.0 driver revision:
+1: uart:TEGRA_UART MMIO32:0x0000000070006040 irq:60 tx:0 rx:255296 fe:1 brk:2 CTS

@@ -10,7 +10,7 @@ group: The computer and its software base
 
 The depth camera library stands between the camera on its USB cable and the camera's driver, the program that publishes the pictures. It finds the camera, sends it commands, receives its pictures and finishes them. Without it no program on the robot gets a color picture or a distance. The camera is bought. The library comes compiled, for 64-bit ARM processors and for 64-bit PCs, so you need to write your own only for another kind of computer, or if you want one that you can read. This page says what it does. Remember one thing: the camera itself computes the distances. What is left for the computer is to take messages apart, correct and clean the depth picture, and lay it over the color picture.
 
-This page rests on the machine code and the header files (the declarations of its calls) of the library `libdeptrum_stream_aurora900`, version 1.1.19, from a public archive. The robot has version 1.1.22 with equal header files.
+This page rests on the machine code and the header files (the declarations of its calls) of the library `libdeptrum_stream_aurora900`, version 1.1.19, from a public archive. The robot has version 1.1.22 with equal header files. Version 1.1.19 was also run with the examined camera, and gave color, infrared and depth.
 **No packet on this page has been sent to a camera.** Confirm the packets with a recording of the robot's USB traffic before you rely on them; [open questions](#open-questions) says how to make one.
 Three things stay unknown: whether the camera's messages end with a checksum, the unit of the camera's own times, and what the camera does with some of its settings. Read first: [depth camera](../hardware/depth-camera.md).
 
@@ -92,8 +92,8 @@ First the driver looks for a camera, opens it and chooses the size of the pictur
 | Call | Given | What must happen |
 |---|---|---|
 | `DeviceManager::GetInstance` | -- | returns the one manager |
-| `RegisterDeviceConnectedCallback` | a function with (flag, device information) | call it with flag 1 when a camera appears, 2 when it goes |
-| `GetDeviceList` | -- | fills a list of the cameras found, with vendor, product, serial number and USB path |
+| `RegisterDeviceConnectedCallback` | a function with (flag, device information), and a switch that is on unless given | call the function with flag 1 when a camera appears, 2 when it goes. With the switch on, also close a camera that goes and start it again when it is back. In the original only a program that makes this call gets a [lost camera](lidar-and-camera-camera-driver.md#when-the-camera-drops-off-usb) back by itself |
+| `GetDeviceList` | -- | fills a list of the cameras found, with vendor, product, serial number and USB path. Right after a camera was plugged in the list can [still be empty](lidar-and-camera-camera-driver.md#when-the-camera-drops-off-usb) (inferred) |
 | `CreateDevice`, or `CreateDeviceByUsbPort` | one entry, or a USB path | makes the object, sends nothing |
 | `DeviceManager::EnableLogging` | file name, on | from now on write a log |
 | `Open` | -- | opens the USB device |
@@ -133,7 +133,7 @@ Last the driver reads what it needs to know about the camera, starts the stream 
 | `Stream::GetFrames` | longest wait, 2000 ms | hands out one set: a list of frames |
 | `Stream::Stop`, `DestroyStream`, `Close` | -- | the end |
 
-`GetFrames` returns hexadecimal 42005 when nothing came in time and 2100C when the camera is gone. The driver knows these two and goes on after each.
+`GetFrames` returns hexadecimal 42005 when nothing came in time and 2100C when the camera is not open. The driver knows these two and goes on after each, after 2100C with a pause of 2 seconds. **A short loss on USB gave neither of them.** In both losses seen with the original, `GetFrames` returned 22010, which the header files call a timeout of the camera. The driver prints such a code in decimal, as `Get frames error,139280`, and asks again at once. So let a program of your own take every code but 0 as "no set this time", and not wait for 2100C alone. **Nor is 22010 a sign that the camera is lost.** A program that waited only 0.2 seconds at a time got it at one start of nine and beside four busy programs, and the camera was well each time. So ask again, and act only when no set has come for some seconds. How to get a lost camera back is told with the [driver](lidar-and-camera-camera-driver.md#when-the-camera-drops-off-usb). The header files name two more codes that may mean only "not yet": 22002, data not ready, and 22102, no color picture that matches. Neither was seen.
 
 A frame is one picture or one list of points. It has these members: number, size in bytes, columns, rows, bits per pixel, temperature, kind, attributes, format, time in ms, data. The driver looks for five kinds:
 
@@ -147,7 +147,7 @@ A frame is one picture or one list of points. It has these members: number, size
 
 NV12 is the form in which the camera sends its color picture: the brightness of all pixels first, then the color with half as many bytes.
 
-How this is known: the driver's public source and the library's public header files; the return values from the same source.
+How this is known: the driver's public source and the library's public header files; the return values from the same source, 22010 from the [driver's output of 2026-12-28](../evidence/2026-12-28-camera-lost-on-usb/README.md) and, with version 1.1.19 under [another system than the maker's](../overview/as-examined.md#readings-under-another-system), from [readings of 2026-12-30](../evidence/2026-12-30-camera-rates/README.md). That the recovery hangs on the call was read in the machine code of `DeviceManagerImpl`, version 1.1.19: its switch is off until `RegisterDeviceConnectedCallback` is called.
 
 ## Opening the USB device
 
@@ -266,7 +266,7 @@ The driver's parameter `resolution_mode_index` chooses the row of this table. Th
 | 1 | 480 x 300 | 1 | 17, 32 |
 | 2 (the robot's) | 640 x 400 | 0 | 20, 33 |
 
-Mind that index and code run in opposite directions. The rate must be 5, 10, 12 or 15.
+Mind that index and code run in opposite directions. The rate must be 5, 10, 12 or 15. Ask for it, because the original's first `ir` says 10: a program that set no rate got 10.0 to 10.1 sets a second, and one that asked for 15 got up to 14.7.
 
 ### Settings
 
@@ -294,11 +294,11 @@ When it opens the camera, before `gi`, the original also sends the two messages 
 | `MT` | 0 and 1, type 2: low and high half of the seconds since 1970, plus 28800 | not waited for | sets the camera's clock, always to Chinese time |
 | `cw` | 1: the text `enable_dt_face_kit`; 2: the text `1` | yes or no | writes a named setting of the camera |
 
-After them it sends the question `DB`. The answer holds counts of crashes and restarts, which the original only logs.
+After them it sends the question `DB`. The answer holds counts of crashes and restarts, which the original only logs. On the examined robot the log showed them [in one line](lidar-and-camera-camera-driver.md#the-counters-of-the-camera).
 
 Leave out all three at first, `cw` above all: it changes a setting inside the camera, and whether it stays there is not known. Whether the pictures come without them is not known either; the original goes on when `cw` fails (inferred).
 
-How this is known: machine code of `SetCameraMode`, `SetOptionValue`, `StartStream`, `StopStream` and of the calls in `Aurora900Impl`; the meaning of the values from the library's header files and guide.
+How this is known: machine code of `SetCameraMode`, `SetOptionValue`, `StartStream`, `StopStream` and of the calls in `Aurora900Impl`; the meaning of the values from the library's header files and guide; the numbers of the sizes and the rates [measured with version 1.1.19](../evidence/2026-12-29-camera-public-library/README.md) on 2026-12-29 and [2026-12-30](../evidence/2026-12-30-camera-rates/README.md), under another system than the maker's.
 
 ## The picture message `rr`
 
@@ -314,7 +314,7 @@ After `qp` the camera sends one message `rr` for each set of pictures. A replace
 | 60 and 61 | 2 | the same, most likely for the depth picture |
 | 33 | 1 | a temperature |
 
-**Judge a set by the lengths of its pictures,** and test them against the size you chose before you use a picture. At 640 x 400 the three pictures have 384000, 256000 and 512000 bytes.
+**Judge a set by the lengths of its pictures,** and test them against the size you chose before you use a picture. At 640 x 400 the three pictures have 384000, 256000 and 512000 bytes, and at 320 x 200 they have 96000, 64000 and 128000. The library hands them out in these sizes (measured).
 
 **Do not look for an error code.** The original asks each message for a field 99 with an error code. But it has cut the number to six bits before, so it can never find one: the byte that would carry 99 is field 35 of type 1. Whether the camera ever sends that is not known.
 
@@ -376,14 +376,14 @@ With the message taken apart and the calibration read, the computer finishes eac
 2. **Correction** (`depth_correction`). Bend the distances by the camera's own numbers; see [below](#the-correction-of-depth).
 3. **Range.** Set depths below the nearest or above the farthest distance to 0: 150 and 4000 mm as shipped. Compare in sixteenths, so with 2400 and 64000. Both limits themselves are kept.
 4. **Specks.** Remove small islands of pixels, noise size 110 as shipped; see [below](#the-removal-of-specks).
-5. **Edges.** Set the 15 outermost rows and columns on all four sides to 0. No parameter of the driver changes this.
+5. **Edges.** Set the 15 outermost rows and columns on all four sides to 0. At 640 x 400 rows 15 to 384 and columns 15 to 624 remain, counted from 0. No parameter of the driver changes this. Alignment is off in the library until a program asks for it, and only without alignment does the finished picture show these even strips.
 6. **Alignment** (`align_mode`). Move depth and infrared to where the color lens sees the same thing; see [below](#the-alignment-with-the-color-picture).
 7. **Range** once more, then millimeters: add 8, divide by 16, drop the rest.
 8. **Points.** With alignment on, take the values of the color lens: `x = (u - cxc) / fxc * Z`, `y = (v - cyc) / fyc * Z`, `z = Z`, in mm, and the color of the same pixel. Here u is the column, v the row and Z the depth of the pixel; the c at the end of a lens value stands for color.
 
 **Steps 2 to 4 run in this place only at 640 x 400 with `ir_fps` 15,** the shipped setting. At any other size or rate the library cuts the edges (step 5), aligns (step 6), corrects with the lens values of the **color** lens, because the picture is now seen from there, and then does step 7. So it cuts the range only once and removes no specks. How the camera itself prepares the picture then is not known.
 
-How this is known: machine code of version 1.1.19, functions `RgbDepthIrSourceAurora900::NextChunk`, `DepthFittingAurora930::Process` and, in `LightMagicImpl`, `RemapRgbDepthInternal`, `ValidDepthSet`, `FilterOutBorderDepthMap`, `CvtDepthScale16ToOne` and `GenerateXyzRgbPointCloudFromAlignImage`. The recordings of 2026-12-28, made with version 1.1.22, fit: in 3260 depth pictures the empty strips are where a cut of 15 pixels lands after the move, and 39 percent of the pixels equal their right neighbor. Step 8 agrees with [measured messages](lidar-and-camera-integration.md#turn-a-depth-pixel-into-a-point).
+How this is known: machine code of version 1.1.19, functions `RgbDepthIrSourceAurora900::NextChunk`, `DepthFittingAurora930::Process` and, in `LightMagicImpl`, `RemapRgbDepthInternal`, `ValidDepthSet`, `FilterOutBorderDepthMap`, `CvtDepthScale16ToOne` and `GenerateXyzRgbPointCloudFromAlignImage`. The recordings of 2026-12-28, made with version 1.1.22, fit: in 3260 depth pictures the empty strips are where a cut of 15 pixels lands after the move, and 39 percent of the pixels equal their right neighbor. Step 8 agrees with [measured messages](lidar-and-camera-integration.md#turn-a-depth-pixel-into-a-point). Step 5 was also measured: in [one picture taken with version 1.1.19](../evidence/2026-12-29-camera-public-library/README.md) on 2026-12-29 without alignment, exactly 15 rows and columns were empty on every side. That alignment is off until asked for is inferred from the even strips of that picture.
 
 ### The correction of depth
 

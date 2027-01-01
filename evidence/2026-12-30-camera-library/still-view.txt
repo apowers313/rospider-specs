@@ -1,0 +1,7 @@
+# Two depth pictures of a still indoor view, about 40 seconds apart, 2026-12-30: share of pixels without a distance, and the median of the others in m.
+# Command: a small program that took one depth picture and printed its size, kind of numbers, missing pixels and median.
+# The depth was lined up with the color, and only distances from 150 to 4000 mm were let through.
+# State of the robot: not moving, only the computer powered, from its own supply; another system than the maker's.
+# Cleaned as CONTRIBUTING.md says.
+depth (400, 640) float64 missing 35% median 0.9419999718666077
+depth (400, 640) float64 missing 34% median 0.9509999752044678

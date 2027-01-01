@@ -1,0 +1,18 @@
+# Readings in the directions in which the lidar sent more than 12 m, from the 10 seconds of raw bytes of first-listening.txt (second reading), 2026-12-30. Angles CLOCKWISE from ahead.
+# State of the robot: at rest, its main switch off by its owner's report, the computer on a wall supply of its own, the data cable to the
+# control board plugged in. Another system than the maker's ran on the computer, without any program for the lidar.
+# How each value was worked out is in README.md.
+# Cleaned as CONTRIBUTING.md says.
+from_deg,to_deg,readings,no_distance,up_to_12_m,median_of_these_mm,more_than_12_m,of_these_15_m_or_more,turns_with_such_a_reading,nearest_of_these_mm,farthest_of_these_mm,weakest_strength,median_strength,strongest_strength
+3,4,162,53,109,10451,0,0,0,,,,,
+4,5,127,0,127,10351,0,0,0,,,,,
+5,6,175,65,110,10316,0,0,0,,,,,
+6,7,127,124,0,,3,0,3,14847,14865,16,17,21
+7,8,138,47,0,,91,11,79,14843,15958,7,22,27
+8,9,163,80,0,,83,82,70,14864,15948,6,9,16
+9,10,100,3,0,,97,78,97,14792,15500,6,8,13
+10,11,183,137,0,,46,4,46,14699,15082,7,12,16
+11,12,117,59,58,6640,0,0,0,,,,,
+12,13,135,4,131,5406,0,0,0,,,,,
+13,14,154,0,154,5340,0,0,0,,,,,
+0,360,49920,1839,47761,75,320,175,99,14699,15958,6,10,27

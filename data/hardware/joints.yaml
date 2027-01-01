@@ -13,6 +13,9 @@ fields:
   limit_high_rad: {type: number, label: "Highest angle, model (rad)", meaning: "Highest angle allowed by the robot model."}
   limit_low_code_rad: {type: number, label: "Lowest angle, motion code (rad)", meaning: "Lowest angle that the maker's motion code allows, with its own known_by; n/a if the code sets none."}
   limit_high_code_rad: {type: number, label: "Highest angle, motion code (rad)", meaning: "Highest angle that the maker's motion code allows, with its own known_by; n/a if the code sets none."}
+  reached_low_count: {type: integer, label: "Lowest position reached (counts)", meaning: "Lowest position that the joint's servo reported on the examined robot while its motor turned or held the joint, with its own known_by. Not the end of travel: at the legs nothing held the joint back there; in the arm most movements ended at or near the limit stored in the servo, and the note names the exceptions. Read on 2026-12-30 and 2026-12-31 with another program than the maker's."}
+  reached_high_count: {type: integer, label: "Highest position reached (counts)", meaning: "The same for the highest position."}
+  lying_count: {type: integer, label: "Count when lying folded", meaning: "The position ordered, in counts, in a posture on the belly in which the examined robot stayed when all servos were released, with its own known_by. It comes from another program than the maker's. n/a for the gripper, whose position does not matter there."}
   distance_model_mm: {type: number, label: "Link length, model (mm)", meaning: "Distance from the joint before it to this one, worked out from the robot model: the length of the link between them. In a leg it is taken at right angles to the axis of the joint before, as the motion code uses it; elsewhere it is the straight line."}
   distance_code_mm: {type: number, label: "Link length, motion code (mm)", meaning: "The same distance as the maker's motion code uses it to work out joint angles, with its own known_by; n/a if the code has none."}
   distance_measured_mm: {type: number, label: "Link length, measured (mm)", meaning: "The same distance measured on the examined robot, center of axis to center of axis, with its own known_by."}
@@ -32,6 +35,9 @@ records:
     limit_high_rad: 1.5
     limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
     limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    reached_low_count: {value: 369, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    reached_high_count: {value: 529, known_by: measured, evidence: ["evidence/2026-12-30-leg-joint-ranges/positions-reached.csv"]}
+    lying_count: {value: 470, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: n/a
     distance_code_mm: n/a
     mass_model_g: 8.01
@@ -52,6 +58,9 @@ records:
     limit_high_rad: 1.75
     limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
     limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    reached_low_count: {value: 57, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    reached_high_count: {value: 417, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    lying_count: {value: 65, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: 45.05
     distance_code_mm: {value: 45.05, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48DF0"]}
     mass_model_g: 30.41
@@ -72,6 +81,9 @@ records:
     limit_high_rad: 1.35
     limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
     limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    reached_low_count: {value: 495, known_by: measured, evidence: ["evidence/2026-12-30-leg-joint-ranges/positions-reached.csv"]}
+    reached_high_count: {value: 849, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    lying_count: {value: 784, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: 77.11
     distance_code_mm: {value: 77.03, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48E00, which holds its square"]}
     mass_model_g: 32.29
@@ -91,6 +103,9 @@ records:
     limit_high_rad: 1.5
     limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
     limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    reached_low_count: {value: 425, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    reached_high_count: {value: 571, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    lying_count: {value: 500, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: n/a
     distance_code_mm: n/a
     mass_model_g: 8.01
@@ -110,6 +125,9 @@ records:
     limit_high_rad: 1.75
     limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
     limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    reached_low_count: {value: 58, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    reached_high_count: {value: 414, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    lying_count: {value: 65, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: 45.04
     distance_code_mm: {value: 45.05, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48DF0"]}
     mass_model_g: 30.41
@@ -129,6 +147,9 @@ records:
     limit_high_rad: 1.35
     limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
     limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    reached_low_count: {value: 504, known_by: measured, evidence: ["evidence/2026-12-30-leg-joint-ranges/positions-reached.csv"]}
+    reached_high_count: {value: 849, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    lying_count: {value: 784, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: 77.11
     distance_code_mm: {value: 77.03, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48E00, which holds its square"]}
     mass_model_g: 32.29
@@ -148,6 +169,9 @@ records:
     limit_high_rad: 1.5
     limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
     limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    reached_low_count: {value: 470, known_by: measured, evidence: ["evidence/2026-12-30-leg-joint-ranges/positions-reached.csv"]}
+    reached_high_count: {value: 619, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    lying_count: {value: 530, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: n/a
     distance_code_mm: n/a
     mass_model_g: 8.01
@@ -167,6 +191,9 @@ records:
     limit_high_rad: 1.75
     limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
     limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    reached_low_count: {value: 56, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    reached_high_count: {value: 432, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    lying_count: {value: 65, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: 45.04
     distance_code_mm: {value: 45.05, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48DF0"]}
     mass_model_g: 30.41
@@ -186,6 +213,9 @@ records:
     limit_high_rad: 1.375
     limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
     limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    reached_low_count: {value: 514, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    reached_high_count: {value: 850, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    lying_count: {value: 784, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: 77.11
     distance_code_mm: {value: 77.03, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48E00, which holds its square"]}
     mass_model_g: 32.29
@@ -205,6 +235,9 @@ records:
     limit_high_rad: 1.0
     limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
     limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    reached_low_count: {value: 467, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    reached_high_count: {value: 625, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    lying_count: {value: 530, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: n/a
     distance_code_mm: n/a
     mass_model_g: 8.01
@@ -225,6 +258,9 @@ records:
     limit_high_rad: 1.75
     limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
     limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    reached_low_count: {value: 581, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    reached_high_count: {value: 940, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    lying_count: {value: 935, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: 45.04
     distance_code_mm: {value: 45.05, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48DF0"]}
     mass_model_g: 30.41
@@ -244,6 +280,9 @@ records:
     limit_high_rad: 1.375
     limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
     limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    reached_low_count: {value: 150, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    reached_high_count: {value: 493, known_by: measured, evidence: ["evidence/2026-12-30-leg-joint-ranges/positions-reached.csv"]}
+    lying_count: {value: 216, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: 77.11
     distance_code_mm: {value: 77.03, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48E00, which holds its square"]}
     mass_model_g: 32.29
@@ -263,6 +302,9 @@ records:
     limit_high_rad: 1.5
     limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
     limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    reached_low_count: {value: 420, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    reached_high_count: {value: 575, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    lying_count: {value: 500, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: n/a
     distance_code_mm: n/a
     mass_model_g: 8.01
@@ -283,6 +325,9 @@ records:
     limit_high_rad: 1.75
     limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
     limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    reached_low_count: {value: 586, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    reached_high_count: {value: 939, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    lying_count: {value: 935, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: 45.04
     distance_code_mm: {value: 45.05, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48DF0"]}
     mass_model_g: 30.41
@@ -302,6 +347,9 @@ records:
     limit_high_rad: 1.375
     limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
     limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    reached_low_count: {value: 149, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    reached_high_count: {value: 439, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    lying_count: {value: 216, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: 77.11
     distance_code_mm: {value: 77.03, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48E00, which holds its square"]}
     mass_model_g: 32.29
@@ -321,6 +369,9 @@ records:
     limit_high_rad: 1.5
     limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
     limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    reached_low_count: {value: 377, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    reached_high_count: {value: 528, known_by: measured, evidence: ["evidence/2026-12-30-leg-joint-ranges/positions-reached.csv"]}
+    lying_count: {value: 470, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: n/a
     distance_code_mm: n/a
     mass_model_g: 8.01
@@ -341,6 +392,9 @@ records:
     limit_high_rad: 1.75
     limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
     limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    reached_low_count: {value: 579, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    reached_high_count: {value: 942, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    lying_count: {value: 935, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: 45.04
     distance_code_mm: {value: 45.05, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48DF0"]}
     mass_model_g: 30.41
@@ -360,6 +414,9 @@ records:
     limit_high_rad: 1.375
     limit_low_code_rad: {value: -2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
     limit_high_code_rad: {value: 2.094, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/x_joint_control.py set_joint and set_multi_joints; config.py max_radians"]}
+    reached_low_count: {value: 150, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-in-use.csv"]}
+    reached_high_count: {value: 549, known_by: measured, evidence: ["evidence/2026-12-30-leg-joint-ranges/positions-reached.csv"]}
+    lying_count: {value: 216, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: 77.11
     distance_code_mm: {value: 77.03, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/kinematics.so constant at 0x48E00, which holds its square"]}
     mass_model_g: 32.29
@@ -495,6 +552,9 @@ records:
     limit_high_rad: 3.142
     limit_low_code_rad: {value: -2.098, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py joint1 and joint1_map"], note: "turned from the degrees and the zero point of the maker's arm code into the angle of the robot model; a service can change it while the program runs"}
     limit_high_code_rad: {value: 2.098, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py joint1 and joint1_map"], note: "turned from the degrees and the zero point of the maker's arm code into the angle of the robot model; a service can change it while the program runs"}
+    reached_low_count: {value: 20, known_by: measured, evidence: ["evidence/2026-12-31-arm-joint-ranges/turntable-and-gripper.csv"]}
+    reached_high_count: {value: 980, known_by: measured, evidence: ["evidence/2026-12-31-arm-joint-ranges/turntable-and-gripper.csv"]}
+    lying_count: {value: 500, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: n/a
     distance_code_mm: n/a
     mass_model_g: 19.0
@@ -515,6 +575,9 @@ records:
     limit_high_rad: 2.09
     limit_low_code_rad: {value: -1.574, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py joint2 and joint2_map"], note: "turned from the degrees and the zero point of the maker's arm code into the angle of the robot model; a service can change it while the program runs"}
     limit_high_code_rad: {value: 1.574, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py joint2 and joint2_map"], note: "turned from the degrees and the zero point of the maker's arm code into the angle of the robot model; a service can change it while the program runs"}
+    reached_low_count: {value: 15, known_by: measured, evidence: ["evidence/2026-12-31-arm-joint-ranges/motor-test.csv"], note: "the orders ended here, at 12; the stored limit is 0"}
+    reached_high_count: {value: 923, known_by: measured, evidence: ["evidence/2026-12-31-arm-joint-ranges/motor-test.csv"], note: "held back here with servo 21 at its low end, most likely by the top plate; at rest 919"}
+    lying_count: {value: 896, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: 43.03
     distance_code_mm: n/a
     mass_model_g: 32.93
@@ -534,6 +597,9 @@ records:
     limit_high_rad: 2.09
     limit_low_code_rad: {value: -2.098, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py joint3 and joint3_map"], note: "turned from the degrees and the zero point of the maker's arm code into the angle of the robot model; a service can change it while the program runs"}
     limit_high_code_rad: {value: 2.098, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py joint3 and joint3_map"], note: "turned from the degrees and the zero point of the maker's arm code into the angle of the robot model; a service can change it while the program runs"}
+    reached_low_count: {value: 49, known_by: measured, evidence: ["evidence/2026-12-31-arm-joint-ranges/motor-test.csv"]}
+    reached_high_count: {value: 951, known_by: measured, evidence: ["evidence/2026-12-31-arm-joint-ranges/motor-test.csv"]}
+    lying_count: {value: 62, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: 80.0
     distance_code_mm: {value: 80, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py link1"]}
     mass_model_g: 32.93
@@ -553,6 +619,9 @@ records:
     limit_high_rad: 2.09
     limit_low_code_rad: {value: -1.923, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py joint4 and joint4_map"], note: "turned from the degrees and the zero point of the maker's arm code into the angle of the robot model; a service can change it while the program runs"}
     limit_high_code_rad: {value: 1.923, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py joint4 and joint4_map"], note: "turned from the degrees and the zero point of the maker's arm code into the angle of the robot model; a service can change it while the program runs"}
+    reached_low_count: {value: 83, known_by: measured, evidence: ["evidence/2026-12-31-arm-joint-ranges/motor-test.csv"]}
+    reached_high_count: {value: 966, known_by: measured, evidence: ["evidence/2026-12-31-arm-joint-ranges/motor-test.csv"], note: "ordered to 988; 14 counts short of the stored limit of 980, why is not known"}
+    lying_count: {value: 167, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: 80.56
     distance_code_mm: {value: 80, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py link2"]}
     mass_model_g: 9.59
@@ -573,6 +642,9 @@ records:
     limit_high_rad: 2.09
     limit_low_code_rad: {value: -2.098, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py joint5 and joint5_map"], note: "turned from the degrees and the zero point of the maker's arm code into the angle of the robot model; a service can change it while the program runs"}
     limit_high_code_rad: {value: 2.098, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py joint5 and joint5_map"], note: "turned from the degrees and the zero point of the maker's arm code into the angle of the robot model; a service can change it while the program runs"}
+    reached_low_count: {value: 50, known_by: measured, evidence: ["evidence/2026-12-31-arm-joint-ranges/motor-test.csv"]}
+    reached_high_count: {value: 941, known_by: measured, evidence: ["evidence/2026-12-31-arm-joint-ranges/motor-test.csv"], note: "ordered to 977; the servo fell behind 9 counts short of the stored limit of 950, why is not known"}
+    lying_count: {value: 500, known_by: measured, evidence: ["evidence/2026-12-31-folded-posture-joints/positions-after-release.csv"]}
     distance_model_mm: 49.64
     distance_code_mm: {value: 51.86, known_by: maker-code, evidence: ["source:maker-code src/driver/arm_kinematics/arm_kinematics/transform.py link3"]}
     mass_model_g: 1.02
@@ -592,6 +664,9 @@ records:
     limit_high_rad: 0.75
     limit_low_code_rad: n/a
     limit_high_code_rad: n/a
+    reached_low_count: {value: 380, known_by: measured, evidence: ["evidence/2026-12-31-arm-joint-ranges/motor-test.csv"]}
+    reached_high_count: {value: 799, known_by: measured, evidence: ["evidence/2026-12-31-arm-joint-ranges/motor-test.csv"], note: "jaws empty; do not repeat it, see the hazard on api/manipulator.md"}
+    lying_count: n/a
     distance_model_mm: n/a
     distance_code_mm: n/a
     mass_model_g: 2.06

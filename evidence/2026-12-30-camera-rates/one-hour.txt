@@ -1,0 +1,12 @@
+# Sets of color and depth a second in each of 7 of 60 minutes of steady reading, 2026-12-30. Each line begins with the number of the minute.
+# Made by a program that reads the camera through the library 1.1.19, asked for 15 pictures a second at 640 x 400, and by readers that count what it hands on.
+# "lost" counts set numbers left out since the start; "scan" is the lidar. A mark [...] stands for what was left out.
+# State of the robot: only the computer powered, robot not moving, another system than the maker's; no ROS between camera and readers.
+# Cleaned as CONTRIBUTING.md says.
+1 {'color': 14.4, 'scan': 9.9, [...]} lost {'color': 0, 'scan': 0, [...]} errors 0 []
+10 {'color': 14.7, 'scan': 9.9, [...]} lost {'color': 0, 'scan': 0, [...]} errors 0 []
+20 {'color': 14.7, 'scan': 9.9, [...]} lost {'color': 0, 'scan': 0, [...]} errors 0 []
+30 {'color': 14.7, 'scan': 9.9, [...]} lost {'color': 0, 'scan': 0, [...]} errors 0 []
+40 {'color': 14.7, 'scan': 9.9, [...]} lost {'color': 0, 'scan': 0, [...]} errors 0 []
+50 {'color': 14.7, 'scan': 9.9, [...]} lost {'color': 0, 'scan': 0, [...]} errors 0 []
+60 {'color': 14.7, 'scan': 9.9, [...]} lost {'color': 0, 'scan': 0, [...]} errors 0 []

@@ -1,0 +1,21 @@
+# What is left of the previous kernel's messages after a restart, 2026-12-29.
+# State of the robot: computer on a wall supply, servos without supply, robot not moving; the maker's system, kernel 4.9.337-tegra, started from the maker's card.
+# Commands, as administrator: ls -la /sys/fs/pstore; tail of /sys/fs/pstore/console-ramoops-0; dmesg | grep -iE 'ramoops|pstore'
+# Cleaned as CONTRIBUTING.md says.
+
+===== after PMIC_WATCHDOG_POR =====
+total 0
+[...]
+[    0.401465] ramoops: attached 0x200000@0xb0000000, ecc: 0/0
+
+===== after TEGRA_SOFTWARE_RESET =====
+-r--r--r-- 1 root root 5344 Dec 30 03:09 console-ramoops-0
+[...]
+[    0.402607] ramoops: attached 0x200000@0xb0000000, ecc: 0/0
+
+===== the end of console-ramoops-0 after another restart by software =====
+[  107.820044] systemd-shutdown[1]: Unmounting file systems.
+[...]
+[  108.016122] systemd-shutdown[1]: All filesystems unmounted.
+[...]
+[  108.632391] reboot: Restarting system

@@ -665,6 +665,9 @@ The control board had only USB power at the time, so the battery fed neither the
 The nodes that keep running after a normal start were all seen on the examined robot, but the list of those started by hand may lack some. What is missing is a trial: nobody has
 ended the nodes one by one. The column "If it stops" is therefore only worked out, so support the robot before you rely on it.
 
+Time alone does not change the list on an idle robot: it held the same names about 3 and almost 20 hours after one start ([start-up](../software/startup.md#changing-what-starts)). Whether that holds
+while the robot is in use was not seen.
+
 <!-- BEGIN GENERATED unknowns files=data/api/nodes.yaml -->
 _No value in the records entered so far is marked unknown._
 <!-- END GENERATED -->
@@ -677,7 +680,6 @@ _No value in the records entered so far is marked unknown._
 - TODO(saved-files): describe in the same way each node that reads a sensor or combines sensors: IMU, lidar, depth camera, position filter.
 - TODO(saved-files): describe in the same way each node that a person uses to command the robot: gamepad, phone app modes, voice.
 - TODO(saved-files): say for each of the maker's nodes which of its functions are in a compiled library without source.
-- TODO(robot-on): whether the set of nodes stays the same over an hour after a normal start.
 - TODO(robot-on): whether the set of nodes changes with the accessories plugged in, such as a microphone or a gamepad receiver.
 - TODO(ask-maker): which nodes differ on robots sold with another computer.
 

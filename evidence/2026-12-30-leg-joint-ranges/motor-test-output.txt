@@ -1,0 +1,14 @@
+# What the program printed that turned each leg joint by its own servo, 2026-12-30.
+# State of the robot: body on a metal box, feet in the air, on its battery. Another system than the maker's ran on the computer, and another program than the maker's held the control board's serial port.
+# One line for each leg: l left, r right, then f front, m middle, r rear; degrees from count 500, lowest and highest;
+# C the temperatures of its three servos afterward, tilt that of the body.
+# Cleaned as CONTRIBUTING.md says.
+volts 11.492 tilt 1.6 2.5; 8 s
+lf {'hip': [-7.0, 30.7], 'upper': [43.4, 103.7], 'lower': [-67.4, 1.2]} C [32, 34, 31] tilt [1.6, 2.5]
+lm {'hip': [-14.4, 14.6], 'upper': [43.9, 104.2], 'lower': [-67.9, -1.2]} C [31, 33, 33] tilt [1.6, 2.5]
+[...]
+lr {'hip': [-21.4, 7.2], 'upper': [43.9, 103.9], 'lower': [-67.7, -13.0]} C [32, 35, 32] tilt [1.6, 2.5]
+rf {'hip': [-21.6, 7.4], 'upper': [43.4, 103.9], 'lower': [-67.9, -1.7]} C [31, 32, 33] tilt [1.6, 2.5]
+rm {'hip': [-14.2, 14.4], 'upper': [43.4, 104.4], 'lower': [-67.9, -19.0]} C [31, 33, 32] tilt [1.6, 2.5]
+rr {'hip': [-6.7, 22.1], 'upper': [43.7, 103.9], 'lower': [-68.2, 11.8]} C [32, 34, 32] tilt [1.6, 2.5]
+DONE volts 11.442 held back: []

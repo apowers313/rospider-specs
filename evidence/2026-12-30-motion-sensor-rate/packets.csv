@@ -1,0 +1,15 @@
+# Motion packets (function 0x07) of the control board, counted in recordings of its serial line, 2026-12-30, 20:18 to 20:37 UTC.
+# State of the robot: body on a box, feet in the air, on its battery; the maker's programs not running, one other program held the serial port.
+# Made from the recordings of that program, which wrote down every packet with the time at which it had read it. Left out: the first second after each opening of the port.
+# Times between packets in milliseconds. 1 percent of them are below the column p1, 1 percent above p99.
+# Cleaned as CONTRIBUTING.md says.
+start_utc,seconds,packets,packets_per_second,median_ms,p1_ms,p99_ms,longest_ms,times_above_15_ms
+20:18:24,370.3,42187,113.94,8.77,7.97,9.76,20.2,3
+20:24:46,52.3,5962,113.94,8.78,7.96,9.77,18.1,1
+20:25:57,30.3,3452,113.92,8.78,8.01,9.76,10.3,0
+20:26:31,56.2,6406,113.93,8.80,6.10,11.98,14.3,0
+20:27:41,39.2,4470,113.93,8.78,7.97,9.80,10.2,0
+20:28:24,27.9,3175,113.93,8.78,7.98,9.76,10.4,0
+20:29:08,24.4,2783,113.93,8.77,8.00,9.76,10.2,0
+20:30:30,98.0,11169,113.93,8.78,7.85,10.15,39.8,25
+20:33:24,190.8,21738,113.93,8.77,7.97,9.77,10.4,0

@@ -74,9 +74,9 @@ This has three consequences:
 - **Safety is your program's task.** The programs on the way check the reach of a leg and the range of a servo, but not balance, floor or
   obstacles. If the robot's programs end, the servos keep their last position. If only your own program ends, a walk that it
   started without a number of steps [goes on](../api/control-layers.md#stopping-layer-by-layer) (not tried on the robot).
-- **The gamepad takes the long way round.** Its receiver sits on the control board, but that board commands no servo by itself. A moved
-  stick is reported to the computer and comes back as a command to walk or to move the arm. The gamepad therefore moves nothing while the
-  robot's programs are stopped, but it is live [whenever they run](../api/using-display-and-controls.md#gamepad).
+- **The gamepad takes the long way round.** Its receiver sits on the control board, but by the published firmware file
+  that board does not turn a moved stick into a servo command. A moved stick is reported to the computer and comes back
+  as a command to walk or to move the arm. The gamepad therefore moves nothing while the robot's programs are stopped, but it is live [whenever they run](../api/using-display-and-controls.md#gamepad).
 
 How this is known: the programs and topics were measured on the examined robot; what each program does is
 [Hiwonder's code](references.md#maker-code); what the control board does is the maker's published
@@ -183,13 +183,15 @@ of its three lines, normally the name of the robot's own hotspot and its network
 battery voltage. Cover the first two lines before you publish a photograph, because they identify your robot.
 
 Two boards have buttons and lights with nearly the same names. `KEY1`, `KEY2` and a light `LED1` are on the expansion board; `K1`,
-`K2` and another `LED1` are on the control board. The difference matters: `KEY2`, when held, halts the computer, while `K2` only beeps.
+`K2` and another `LED1` are on the control board. The difference matters: `KEY2`, when held, halts the computer, while `K2`, when held, made
+the legs of the examined robot [move by themselves](../software/control-board-firmware.md#what-the-board-does-by-itself). So do not
+hold `K2`, and hold `KEY2` only when you want to shut the computer down.
 All of them are on [display and controls](../hardware/display-and-controls.md).
 
 How this is known: Hiwonder's code (`src/driver/controller/controller/oled_show.py` in [Hiwonder's code](references.md#maker-code)
 for the first two lines, `button_scan.py` for `KEY2`); Hiwonder's firmware file for the third line (the text `BAT:` in the
-[firmware file](references.md#maker-control-board-firmware), address 0x080198AB) and for `K2`. The display was not looked at on the examined
-robot, and no button was tried.
+[firmware file](references.md#maker-control-board-firmware), address 0x080198AB). The display was not looked at on the examined
+robot; `K2` was held there once, on 2026-12-30.
 
 ## Which parts are the maker's own
 

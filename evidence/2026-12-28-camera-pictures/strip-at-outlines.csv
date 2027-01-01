@@ -1,0 +1,9 @@
+# Strip without distances beside a nearer thing, along the rows of the picture, and the place of the color edge, 2026-12-28.
+# Worked out from the recorded pictures as README.md says; no command output.
+# State of the robot: walking, turning and standing on an indoor floor on its battery, maker's programs running; see README.md.
+# Cleaned as CONTRIBUTING.md says.
+walk,side_of_the_nearer_thing,strips,width_median_px,width_quartile_1_px,width_quartile_3_px,color_edge_beyond_last_distance_median_px
+2,right,15244,7,5,18,1
+2,left,10882,17,11,24,3
+3,right,6079,7,5,12,1
+3,left,11697,16,11,24,2

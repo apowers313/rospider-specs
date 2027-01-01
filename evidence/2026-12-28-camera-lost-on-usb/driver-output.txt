@@ -1,0 +1,55 @@
+# Output of the maker's camera driver while the camera left the USB bus twice and came back, 2026-12-28.
+# Command, in the container: the launch file peripherals/launch/depth_camera.launch.py with ir_enable:=true and a larger shared-memory block.
+# State of the robot: on its battery, the maker's programs running, not walking. The robot's clock.
+# Cleaned as CONTRIBUTING.md says.
+[...]
+[aurora930_node-1] 2026-12-28 19:04:07.634 (   2.753s) [        B1634020] device_manager_impl.cc:89    INFO| hotplug has registed by user
+[...]
+[aurora930_node-1] I1228 19:04:09.138562  4633 aurora900_ros2_device.cc:305]    sdk version: 1.1.22
+[...]
+[aurora930_node-1] I1228 19:04:09.138628  4633 aurora900_ros2_device.cc:308]    firmware version: 2.0.8
+[...]
+[aurora930_node-1] 2026-12-28 19:04:09.975 (   5.094s) [        811CC7E0]deptrum_camera_aurora93:407    ERR| recv first frame time is 1798484649975
+[aurora930_node-1] 2026-12-28 19:06:24.002 ( 139.121s) [        9DEDE7E0] device_manager_impl.cc:99    INFO| DeviceConnectedCallback type:2
+[aurora930_node-1] 2026-12-28 19:06:24.000 ( 139.120s) [        821EC7E0]        uvc_frontend.cc:395    ERR| Load to end is err!!!!
+[...]
+[aurora930_node-1] 2026-12-28 19:06:24.172 ( 139.292s) [        9DEDE7E0]      aurora900_impl.cc:182   INFO| StopDevice start
+[aurora930_node-1] 2026-12-28 19:06:24.691 ( 139.810s) [        9DEDE7E0]        uvc_frontend.cc:55     ERR| bulk_transfer failed. -4
+[aurora930_node-1] 2026-12-28 19:06:24.691 ( 139.810s) [        9DEDE7E0]        uvc_frontend.cc:55     ERR| bulk_transfer failed. -4
+[...]
+[aurora930_node-1] 2026-12-28 19:06:24.899 ( 140.018s) [        9DEDE7E0]      aurora900_impl.cc:200   INFO| StopDevice end
+[...]
+[aurora930_node-1] 2026-12-28 19:06:24.923 ( 140.042s) [        9DEDE7E0] device_manager_impl.cc:99    INFO| DeviceConnectedCallback type:1
+[...]
+[aurora930_node-1] 2026-12-28 19:06:25.028 ( 140.147s) [        9DEDE7E0]      aurora900_impl.cc:123   INFO| RestartDevice start
+[...]
+[aurora930_node-1] 2026-12-28 19:06:25.148 ( 140.267s) [        9DEDE7E0]deptrum_camera_aurora93:53    INFO| doe_broken:0 ito_support:1 crash_count:0 wdt_count:1 hard_reset_count:1 heart_boot_count:0 boot_total:42 last_crash_time:N
+[aurora930_node-1] 2026-12-28 19:06:25.658 ( 140.778s) [        9DEDE7E0]      aurora900_impl.cc:177   INFO| RestartDevice end
+[...]
+[aurora930_node-1] I1228 19:06:25.659036  4666 ros2_device.cc:343] [hot plug]reset device parms
+[aurora930_node-1] E1228 19:06:25.839493  4683 ros2_device.cc:396] BOOT_ORDER_1::Get frames error,139280
+[aurora930_node-1] 2026-12-28 19:06:26.016 ( 141.136s) [        819DC7E0]deptrum_camera_aurora93:407    ERR| recv first frame time is 1798484786016
+[aurora930_node-1] I1228 19:06:26.017380  4666 aurora900_ros2_device.cc:378] set exposure value 10succeed
+[aurora930_node-1] I1228 19:06:26.465735  4666 aurora900_ros2_device.cc:407] current gain value is 10
+[aurora930_node-1] 2026-12-28 19:06:26.802 ( 141.921s) [        9DEDE7E0]      aurora900_impl.cc:1106  INFO| SetHeartbeat user set heartbeat enable: 0
+[...]
+[aurora930_node-1] 2026-12-28 19:06:30.585 ( 145.705s) [        9DEDE7E0] device_manager_impl.cc:99    INFO| DeviceConnectedCallback type:2
+[aurora930_node-1] 2026-12-28 19:06:30.598 ( 145.717s) [        811CC7E0]        uvc_frontend.cc:395    ERR| Load to end is err!!!!
+[...]
+[aurora930_node-1] 2026-12-28 19:06:31.355 ( 146.475s) [        9DEDE7E0]        uvc_frontend.cc:55     ERR| bulk_transfer failed. -4
+[aurora930_node-1] 2026-12-28 19:06:31.355 ( 146.475s) [        9DEDE7E0]        uvc_frontend.cc:55     ERR| bulk_transfer failed. -4
+[...]
+[aurora930_node-1] 2026-12-28 19:06:31.606 ( 146.725s) [        9DEDE7E0] device_manager_impl.cc:99    INFO| DeviceConnectedCallback type:1
+[...]
+[aurora930_node-1] 2026-12-28 19:06:32.029 ( 147.149s) [        9DEDE7E0]deptrum_camera_aurora93:53    INFO| doe_broken:0 ito_support:1 crash_count:0 wdt_count:1 hard_reset_count:1 heart_boot_count:0 boot_total:42 last_crash_time:N
+[aurora930_node-1] E1228 19:06:32.391547  4683 ros2_device.cc:396] BOOT_ORDER_1::Get frames error,139280
+[...]
+[aurora930_node-1] I1228 19:06:32.558868  4666 ros2_device.cc:343] [hot plug]reset device parms
+[aurora930_node-1] 2026-12-28 19:06:32.838 ( 147.958s) [        811CC7E0]deptrum_camera_aurora93:407    ERR| recv first frame time is 1798484792838
+[...]
+[aurora930_node-1] 2026-12-28 19:06:33.508 ( 148.628s) [        9DEDE7E0]      aurora900_impl.cc:1106  INFO| SetHeartbeat user set heartbeat enable: 0
+[...]
+[aurora930_node-1] 2026-12-28 19:06:33.525 ( 148.644s) [        9DEDE7E0] device_manager_impl.cc:99    INFO| DeviceConnectedCallback type:2
+[...]
+[aurora930_node-1] 2026-12-28 19:06:33.530 ( 148.649s) [        9DEDE7E0] device_manager_impl.cc:99    INFO| DeviceConnectedCallback type:1
+[...]

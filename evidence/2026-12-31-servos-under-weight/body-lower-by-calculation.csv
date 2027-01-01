@@ -1,0 +1,19 @@
+# How much nearer to the body each foot is than ordered while the robot stands still, 2026-12-31. A calculation, no ruler was used.
+# The examined robot on its battery. Another system than the maker's ran on the computer, and another program than the maker's
+# held the control board's serial port; it sent every servo a new target about 30 times a second.
+# From the angles ordered and read, once a second, with the leg of the maker's robot model: 77.1 mm from upper to lower leg joint, 124.6 mm to the foot.
+# Play in the gears and bending of the metal are not in it.
+# Cleaned as CONTRIBUTING.md says.
+place,leg,moments,median_mm,largest_mm
+tiles,left front,323,+3.9,+5.6
+tiles,left middle,323,+0.6,+2.2
+tiles,left rear,323,+2.3,+3.6
+tiles,right front,323,+0.9,+2.0
+tiles,right middle,323,+2.1,+3.2
+tiles,right rear,323,+1.6,+2.3
+carpet,left front,417,+2.1,+5.1
+carpet,left middle,417,+0.6,+3.3
+carpet,left rear,417,+2.0,+3.8
+carpet,right front,417,+0.0,+2.6
+carpet,right middle,417,+1.4,+3.6
+carpet,right rear,417,+1.8,+2.9

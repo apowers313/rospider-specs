@@ -78,7 +78,7 @@ records:
     datasheet_place: "source:qst-qmi8658a-data-sheet table 23"
     known_by: maker-firmware
     evidence: ["source:maker-control-board-firmware address 0x0800E6C6", "source:maker-control-board-firmware address 0x0800E72C", "source:maker-control-board-firmware address 0x0800E78E"]
-    note: Faster turning than 64 degrees per second about any axis is cut off. Whether the scale is right while the self-test bit is set has not been checked.
+    note: Faster turning than 64 degrees per second about any axis is cut off. With the register as the examined board sets it, turns about z came out within about 2 percent of those that the lidar showed on 2026-12-31 (hardware/imu.md).
 
   - id: imu-ctrl5
     register: CTRL5

@@ -1,0 +1,23 @@
+# What the maker's kernel 4.9.337-tegra offers for a handover to another kernel
+# 2026-12-29, times in UTC. State of the robot: the maker's system running; computer on a supply of its own, main power switch off, so the servos had no power; robot not moving
+# Commands: as named in each part
+# Cleaned as CONTRIBUTING.md says.
+
+## 17:00: zcat /proc/config.gz | grep -E 'KEXEC|EXTLINUX'
+CONFIG_KEXEC_CORE=y
+CONFIG_KEXEC=y
+
+## 17:50: which kexec || echo "kexec not found"
+kexec not found
+
+## 17:54: for m in /proc/device-tree/memory*; do echo $m; xxd -c16 -g8 $m/reg; done (each line: start address, then length)
+/proc/device-tree/memory@80000000
+00000000: 0000000080000000 000000007ee00000  ............~...
+00000010: 0000000100000000 000000007f200000  ............. ..
+[...]
+
+## 17:54: lines of /proc/iomem that name the working memory
+80000000-afffffff : System RAM
+[...]
+b0200000-fedfffff : System RAM
+100000000-17f1fffff : System RAM

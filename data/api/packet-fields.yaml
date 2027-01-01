@@ -29,8 +29,8 @@ records:
     allowed: "0xAA 0x55"
     meaning: "Marks the beginning of a packet."
     in_checksum: false
-    example_bytes: {value: "AA 55", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"], reason: "The reading program stored the payload only; it accepts nothing unless these bytes are as given."}
-    example_value: {value: "start of a packet", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"], reason: "The reading program stored the payload only; it accepts nothing unless these bytes are as given."}
+    example_bytes: {value: "AA 55", known_by: measured, evidence: ["evidence/2026-12-30-control-board-timing/packets.txt"]}
+    example_value: {value: "start of a packet", known_by: measured, evidence: ["evidence/2026-12-30-control-board-timing/packets.txt"]}
     origin: maker-custom
     known_by: measured
     evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function buf_write", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function recv_task", "source:maker-control-board-firmware address 0x0801152C, the receiving code, and 0x08011B10, the code that builds a packet", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"]
@@ -48,8 +48,8 @@ records:
     allowed: "0x00 to 0x0A; the numbers are in the command index"
     meaning: "What the packet is about: light, servo, battery and so on. An answer carries the same number as its request."
     in_checksum: true
-    example_bytes: {value: "08", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"], reason: "The reading program stored the payload only; it accepts nothing unless these bytes are as given."}
-    example_value: {value: "gamepad report", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"], reason: "The reading program stored the payload only; it accepts nothing unless these bytes are as given."}
+    example_bytes: {value: "08", known_by: measured, evidence: ["evidence/2026-12-30-control-board-timing/packets.txt"]}
+    example_value: {value: "gamepad report", known_by: measured, evidence: ["evidence/2026-12-30-control-board-timing/packets.txt"]}
     origin: maker-custom
     known_by: measured
     evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function buf_write", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function recv_task", "source:maker-control-board-firmware address 0x0801152C, the receiving code, and 0x08011B10, the code that builds a packet", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"]
@@ -68,8 +68,8 @@ records:
     allowed: "0 to 255"
     meaning: "Number of payload bytes. The whole packet is 5 bytes longer, 260 bytes at most."
     in_checksum: true
-    example_bytes: {value: "07", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"], reason: "The reading program stored the payload only; it accepts nothing unless these bytes are as given."}
-    example_value: {value: "7 bytes", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"], reason: "The reading program stored the payload only; it accepts nothing unless these bytes are as given."}
+    example_bytes: {value: "07", known_by: measured, evidence: ["evidence/2026-12-30-control-board-timing/packets.txt"]}
+    example_value: {value: "7 bytes", known_by: measured, evidence: ["evidence/2026-12-30-control-board-timing/packets.txt"]}
     origin: maker-custom
     known_by: measured
     evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function buf_write", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function recv_task", "source:maker-control-board-firmware address 0x0801152C, the receiving code, and 0x08011B10, the code that builds a packet", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"]
@@ -106,8 +106,8 @@ records:
     allowed: n/a
     meaning: "CRC-8 over function, length and payload; the start bytes are left out."
     in_checksum: false
-    example_bytes: {value: "8D", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"], reason: "Worked out from the other bytes; the reading program compared it on arrival but did not store it."}
-    example_value: {value: "checksum", known_by: inferred, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"], reason: "Worked out from the other bytes; the reading program compared it on arrival but did not store it."}
+    example_bytes: {value: "8D", known_by: measured, evidence: ["evidence/2026-12-30-control-board-timing/packets.txt"]}
+    example_value: {value: "checksum", known_by: measured, evidence: ["evidence/2026-12-30-control-board-timing/packets.txt"]}
     origin: maker-custom
     known_by: measured
     evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function buf_write", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function recv_task", "source:maker-control-board-firmware address 0x0801152C, the receiving code, and 0x08011B10, the code that builds a packet", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex; the reading program accepted a packet only after its start bytes, length and checksum were right"]
@@ -1410,8 +1410,8 @@ records:
     meaning: "Whether the values that follow mean anything."
     origin: maker-custom
     known_by: measured
-    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_position", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-control-board-firmware address 0x080138E0 to 0x08013BCC, the servo reads", "source:maker-rrc-host-protocol page 21"]
-    note: "Only 0 was seen on the examined robot; -1 stands in the published firmware file and in the document of the sister board."
+    evidence: ["evidence/2026-12-30-control-board-timing/packets.txt", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_position", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-control-board-firmware address 0x080138E0 to 0x08013BCC, the servo reads", "source:maker-rrc-host-protocol page 21"]
+    note: "The examined board sent -1, the byte FF, for a servo number that does not exist, 40 of 40 times, and when a servo that is there missed a question; the value behind it was 0 each time (2026-12-30, another program than the maker's)."
 
   - id: control-board-bus-servo-read-position-reply-position
     field: "position"
@@ -3089,11 +3089,11 @@ records:
     type: "int16"
     scale: "none"
     unit: "counts"
-    allowed: "0 to 1000, and beyond on both sides; a student team read -190 from an HX-12H that had been put together wrongly"
+    allowed: "0 to 1000, and beyond on both sides; a limp leg servo of the examined robot read about -9, and a student team read -190 from an HX-12H that had been put together wrongly"
     meaning: "Where the servo is; one count is 0.24 degrees. It can be negative. The stored position limits do not bound it."
     origin: off-the-shelf
     known_by: maker-document
-    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_POS_READ, answer", "source:rospider-2nd-servo-map"]
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_POS_READ, answer", "source:rospider-2nd-servo-map", "evidence/2026-12-30-servo-holding/limp-legs.txt"]
 
   - id: servo-bus-servo-or-motor-mode-write-mode
     field: "mode"
@@ -3301,12 +3301,12 @@ records:
     allowed: "0x54"
     meaning: "Marks the beginning of a packet."
     in_checksum: true
-    example_bytes: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
-    example_value: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    example_bytes: {value: "54", known_by: measured, evidence: ["evidence/2026-12-30-lidar-raw-bytes/first-listening.txt first reading, last line of the output"]}
+    example_value: {value: "start of a packet", known_by: measured, evidence: ["evidence/2026-12-30-lidar-raw-bytes/first-listening.txt first reading, last line of the output"]}
     origin: off-the-shelf
     known_by: part-datasheet
     evidence: ["source:ldrobot-ld19-development-manual section 3.1"]
-    applies_to: "any LD19; that the examined lidar is one has not been read off its label"
+    applies_to: "any LD19; the packets of the examined lidar fit too, although its label has not been read"
 
   - id: lidar-frame-ver-len
     field: "ver_len"
@@ -3321,12 +3321,12 @@ records:
     allowed: "0x2C"
     meaning: "Packet type in the upper three bits, always 1, and number of points in the lower five, always 12."
     in_checksum: true
-    example_bytes: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
-    example_value: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    example_bytes: {value: "2C", known_by: measured, evidence: ["evidence/2026-12-30-lidar-raw-bytes/first-listening.txt first reading, last line of the output"]}
+    example_value: {value: "measurement packet with 12 points", known_by: measured, evidence: ["evidence/2026-12-30-lidar-raw-bytes/first-listening.txt first reading, last line of the output"]}
     origin: off-the-shelf
     known_by: part-datasheet
     evidence: ["source:ldrobot-ld19-development-manual section 3.1"]
-    applies_to: "any LD19; that the examined lidar is one has not been read off its label"
+    applies_to: "any LD19; the packets of the examined lidar fit too, although its label has not been read"
 
   - id: lidar-frame-speed
     field: "speed"
@@ -3341,12 +3341,12 @@ records:
     allowed: "about 3600 at 10 turns per second"
     meaning: "How fast the head turns."
     in_checksum: true
-    example_bytes: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
-    example_value: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    example_bytes: {value: "F5 0D", known_by: measured, evidence: ["evidence/2026-12-30-lidar-raw-bytes/first-listening.txt first reading, last line of the output"]}
+    example_value: {value: "3573 degrees per second, 9.93 turns a second", known_by: measured, evidence: ["evidence/2026-12-30-lidar-raw-bytes/first-listening.txt first reading, last line of the output"]}
     origin: off-the-shelf
     known_by: part-datasheet
     evidence: ["source:ldrobot-ld19-development-manual section 3.1", "source:ldrobot-ld19-development-manual section 1"]
-    applies_to: "any LD19; that the examined lidar is one has not been read off its label"
+    applies_to: "any LD19; the packets of the examined lidar fit too, although its label has not been read"
 
   - id: lidar-frame-start-angle
     field: "start_angle"
@@ -3361,12 +3361,12 @@ records:
     allowed: "0 to 360"
     meaning: "Angle of the first point of the packet."
     in_checksum: true
-    example_bytes: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
-    example_value: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    example_bytes: {value: "C6 31", known_by: measured, evidence: ["evidence/2026-12-30-lidar-raw-bytes/first-listening.txt first reading, last line of the output"]}
+    example_value: {value: "127.42 degrees", known_by: measured, evidence: ["evidence/2026-12-30-lidar-raw-bytes/first-listening.txt first reading, last line of the output"]}
     origin: off-the-shelf
     known_by: part-datasheet
     evidence: ["source:ldrobot-ld19-development-manual section 3.1"]
-    applies_to: "any LD19; that the examined lidar is one has not been read off its label"
+    applies_to: "any LD19; the packets of the examined lidar fit too, although its label has not been read"
 
   - id: lidar-frame-distance
     field: "distance"
@@ -3378,15 +3378,15 @@ records:
     type: "uint16"
     scale: "none"
     unit: "mm"
-    allowed: n/a
+    allowed: {value: "0 together with intensity 0: no reading", known_by: measured, evidence: ["evidence/2026-12-30-lidar-raw-bytes/counts.csv readings with distance 0 and strength 0"]}
     meaning: "Distance of the point."
     in_checksum: true
-    example_bytes: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
-    example_value: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    example_bytes: {value: "21 00, 21 00, 22 00, 24 00, 26 00, 27 00, 28 00, 29 00, 29 00, 2A 00, 2B 00, 2D 00", known_by: measured, evidence: ["evidence/2026-12-30-lidar-raw-bytes/first-listening.txt first reading, last line of the output"]}
+    example_value: {value: "33, 33, 34, 36, 38, 39, 40, 41, 41, 42, 43, 45 mm", known_by: measured, evidence: ["evidence/2026-12-30-lidar-raw-bytes/first-listening.txt first reading, last line of the output"]}
     origin: off-the-shelf
     known_by: part-datasheet
     evidence: ["source:ldrobot-ld19-development-manual section 3.2"]
-    applies_to: "any LD19; that the examined lidar is one has not been read off its label"
+    applies_to: "any LD19; the packets of the examined lidar fit too, although its label has not been read"
 
   - id: lidar-frame-intensity
     field: "intensity"
@@ -3401,12 +3401,12 @@ records:
     allowed: "0 to 255; about 200 for a white object within 6 m"
     meaning: "Strength of the reflected light; higher is stronger."
     in_checksum: true
-    example_bytes: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
-    example_value: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    example_bytes: {value: "7D, 7D, 7C, 79, 72, 6B, 64, 5D, 55, 4E, 48, 43", known_by: measured, evidence: ["evidence/2026-12-30-lidar-raw-bytes/first-listening.txt first reading, last line of the output"]}
+    example_value: {value: "125, 125, 124, 121, 114, 107, 100, 93, 85, 78, 72, 67", known_by: measured, evidence: ["evidence/2026-12-30-lidar-raw-bytes/first-listening.txt first reading, last line of the output"]}
     origin: off-the-shelf
     known_by: part-datasheet
     evidence: ["source:ldrobot-ld19-development-manual section 3.2"]
-    applies_to: "any LD19; that the examined lidar is one has not been read off its label"
+    applies_to: "any LD19; the packets of the examined lidar fit too, although its label has not been read"
 
   - id: lidar-frame-end-angle
     field: "end_angle"
@@ -3421,12 +3421,12 @@ records:
     allowed: "0 to 360"
     meaning: "Angle of the last point; the others lie evenly between the first and the last."
     in_checksum: true
-    example_bytes: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
-    example_value: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    example_bytes: {value: "D8 34", known_by: measured, evidence: ["evidence/2026-12-30-lidar-raw-bytes/first-listening.txt first reading, last line of the output"]}
+    example_value: {value: "135.28 degrees", known_by: measured, evidence: ["evidence/2026-12-30-lidar-raw-bytes/first-listening.txt first reading, last line of the output"]}
     origin: off-the-shelf
     known_by: part-datasheet
     evidence: ["source:ldrobot-ld19-development-manual section 3.1", "source:ldrobot-ld19-development-manual section 3.2"]
-    applies_to: "any LD19; that the examined lidar is one has not been read off its label"
+    applies_to: "any LD19; the packets of the examined lidar fit too, although its label has not been read"
 
   - id: lidar-frame-timestamp
     field: "timestamp"
@@ -3441,12 +3441,12 @@ records:
     allowed: "0 to 30000, then again from 0"
     meaning: "Time of the packet by the clock of the lidar."
     in_checksum: true
-    example_bytes: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
-    example_value: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    example_bytes: {value: "09 3F", known_by: measured, evidence: ["evidence/2026-12-30-lidar-raw-bytes/first-listening.txt first reading, last line of the output"]}
+    example_value: {value: "16137 ms", known_by: measured, evidence: ["evidence/2026-12-30-lidar-raw-bytes/first-listening.txt first reading, last line of the output"]}
     origin: off-the-shelf
     known_by: part-datasheet
     evidence: ["source:ldrobot-ld19-development-manual section 3.1"]
-    applies_to: "any LD19; that the examined lidar is one has not been read off its label"
+    applies_to: "any LD19; the packets of the examined lidar fit too, although its label has not been read"
 
   - id: lidar-frame-crc8
     field: "crc8"
@@ -3461,9 +3461,9 @@ records:
     allowed: n/a
     meaning: "CRC-8 over all 46 bytes before it, the header included."
     in_checksum: false
-    example_bytes: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
-    example_value: {unknown: robot-on, note: "no packet of the examined lidar has been stored"}
+    example_bytes: {value: "23", known_by: measured, evidence: ["evidence/2026-12-30-lidar-raw-bytes/first-listening.txt first reading, last line of the output"]}
+    example_value: {value: "0x23, right for the 46 bytes before it", known_by: measured, evidence: ["evidence/2026-12-30-lidar-raw-bytes/first-listening.txt first reading, last line of the output"]}
     origin: off-the-shelf
     known_by: part-datasheet
     evidence: ["source:ldrobot-ld19-development-manual section 3.1"]
-    applies_to: "any LD19; that the examined lidar is one has not been read off its label"
+    applies_to: "any LD19; the packets of the examined lidar fit too, although its label has not been read"

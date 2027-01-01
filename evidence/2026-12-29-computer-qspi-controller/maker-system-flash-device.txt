@@ -1,0 +1,6 @@
+# Whether the maker's system has a device file for a flash chip, 2026-12-29, 17:00 UTC.
+# State of the robot: computer on a wall supply, servos without supply, robot not moving; the maker's system.
+# Command: ls -l /dev/mtd* 2>&1 | head -4
+# Cleaned as CONTRIBUTING.md says.
+
+ls: cannot access '/dev/mtd*': No such file or directory

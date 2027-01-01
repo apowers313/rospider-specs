@@ -1,0 +1,18 @@
+# The Wi-Fi link and the delay of messages with power saving on and off, 2026-12-30, 02:51 UTC.
+# State of the robot: computer on a wall supply, servos without supply, robot not moving; another system than the maker's (Linux 7.3.11), started from a second card in the computer's slot, with the driver rtw88_8822ce. The robot was a client of an existing network.
+# Commands on the robot: iw dev wlan0 link; iw dev wlan0 get power_save; later, as administrator, iw dev wlan0 set power_save off
+# Command on another computer in the same network, before and after: ping -c 60 -i 0.2 ADDRESS | tail -2. The words "power saving on" and "off" before its lines were added by the script.
+# Cleaned as CONTRIBUTING.md says.
+
+===== the link =====
+[...]
+	signal: -48 dBm
+[rx and tx bitrate: two streams in both directions; the rest is left out]
+Power save: on
+
+===== the delay =====
+power saving on : 60 packets transmitted, 60 packets received, 0% packet loss
+power saving on : round-trip min/avg/max/stddev = 1.701/218.133/899.482/240.161 ms
+Power save: off
+power saving off: 60 packets transmitted, 60 packets received, 0% packet loss
+power saving off: round-trip min/avg/max/stddev = 1.565/2.205/5.960/0.965 ms

@@ -498,7 +498,7 @@ records:
     origin: maker-custom
     known_by: maker-code
     evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, class RosRobotController", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_battery", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery", "source:maker-control-board-firmware address 0x0800F0D4", "source:maker-control-board-firmware address 0x0800F16E", "source:maker-manual-chapter-1 page 33"]
-    note: "The board reports it about every 1.05 s. It read 3410 with the board on USB power alone (2026-12-29) and 11261 on the battery (2026-12-28). A comment in the maker's code calls the unit mAh; the values show that it is millivolts. The maker's manual says to stop and charge below 10 V; the board's own alarm comes later, below 9.6 V, and only beeps."
+    note: "The board reports it about every 1.05 s. It read 3410 to 3484 with the board on USB power alone (2026-12-29) and 11261 on the battery (2026-12-28). A comment in the maker's code calls the unit mAh; the values show that it is millivolts. The maker's manual says to stop and charge below 10 V; the board's own alarm comes later, below 9.6 V, and only beeps."
 
   - id: ros-robot-controller-button
     name: "/ros_robot_controller/button"
@@ -643,7 +643,7 @@ records:
     origin: maker-custom
     known_by: maker-code
     evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, function set_buzzer_state", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_buzzer", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/set_buzzer", "source:maker-control-board-firmware address 0x0800F7E4"]
-    note: "Ends after `repeat` sounds; with `repeat` 0 or `off_time` 0 it sounds until a message with `on_time` 0 comes. A new message replaces the sound under way within about 0.03 s. Not tried from a program."
+    note: "Ends after `repeat` sounds; with `repeat` 0 or `off_time` 0 it sounds until a message with `on_time` 0 comes. A new message replaces the sound under way within about 0.03 s. This topic was not tried from a program; the board's own buzzer command was, and it sounded (reported by its owner)."
 
   - id: ros-robot-controller-set-led
     name: "/ros_robot_controller/set_led"

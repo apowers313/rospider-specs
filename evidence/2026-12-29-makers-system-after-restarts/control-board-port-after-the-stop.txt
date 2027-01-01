@@ -1,0 +1,17 @@
+# Who holds the control board's serial port after the maker's stop script and a stop of button_scan.service, tried twice
+# 2026-12-29, times in UTC. State of the robot: the maker's system and the maker's programs running before the stop; computer on a supply of its own, main power switch off, so the servos had no power; robot not moving
+# Commands: docker exec -u ubuntu rospider bash /home/ubuntu/.stop_ros.sh; sudo systemctl stop button_scan; sudo fuser -v /dev/ttyACM0
+# fuser prints one line for each program that holds the port, and nothing if there is none
+# Cleaned as CONTRIBUTING.md says.
+
+## 18:20:36, before the first stop: the board driver's open files that are serial ports
+lrwx------ 1 ubuntu ubuntu 64 Dec 30 02:20 18 -> /dev/ttyACM0
+
+## 18:21:04, the three commands with a pause of 2 s after the first; fuser and systemctl printed nothing. Next line: a program of the tester's that then opened the port
+bytes, packets, battery mV: 0 0 None
+[...]
+
+## 19:06:24, the three commands again, with "port users:" printed before fuser; the line after it is the tester's program again
+port users:
+bytes, packets, battery mV: 0 0 None
+[...]

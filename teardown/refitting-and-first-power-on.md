@@ -38,8 +38,8 @@ are still unplugged. You measure what the board offers at the end of the compute
 nothing is plugged in there that it could destroy.
 
 Now the pack comes out again, and the cables go in. With the pack back, the current reaches the servos and the computer. But the robot's programs are kept
-from starting, so none of them commands a joint. (Whether a joint moves all the same is not known, so keep your hands clear.) You read every servo's position
-and compare it with layer 1. Last you let the programs start, and they move the joints.
+from starting, so none of them commands a joint. (About a minute after switch-on all servos of the examined robot [were limp](../api/servo-control.md#holding-force);
+whether a joint twitches in the first seconds is not known, so keep your hands clear.) You read every servo's position and compare it with layer 1. Last you let the programs start, and they move the joints.
 
 The drawing shows this as a chain of checks. Every check that fails leads to the same place: battery out, then look for the cause. Note that the battery also comes out before the cables are plugged in.
 
@@ -166,7 +166,7 @@ Do not block a joint to measure its stall current. It can ruin the servo; take t
 
 ## Open questions
 
-One gap concerns your hands. Nobody has tried whether a joint moves or stiffens at switch-on while the robot's programs are kept from starting, and steps 7 to 12 of layer 10 rely on it. So stand clear at every switch-on.
+One gap concerns your hands. About a minute after switch-on, with no program commanding them, all servos of the examined robot [were limp](../api/servo-control.md#holding-force). But nobody has watched whether a joint twitches in the first seconds, and steps 7 to 12 of layer 10 rely on it. So stand clear at every switch-on.
 The line that tracks this is on the [teardown plan](teardown-plan.md#open-questions).
 
 ## References

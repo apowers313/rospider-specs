@@ -1,0 +1,8 @@
+# Two small memories that answered on the computer's I2C bus with the controller 0x7000C500 (/dev/i2c-2 under the maker's system), 2026-12-30.
+# State of the robot: on a box, on its battery, robot not moving while the computer started; another system than the maker's (Linux 7.3.11), started from a second card in the computer's slot.
+# Command: the kernel's messages of one start (journalctl -k), lines of the driver at24. "0-0057" is address 0x57 on the first I2C bus as that system counts them.
+# Cleaned as CONTRIBUTING.md says.
+
+at24 0-0050: 256 byte 24c02 EEPROM, read-only
+[...]
+at24 0-0057: 256 byte 24c02 EEPROM, read-only

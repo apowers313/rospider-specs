@@ -102,10 +102,11 @@ explains them, so entries about one part stand together.
 | A foot position out of reach ends the walking program | Check the leg number, and change a foot position in small steps from a known stance. If it happened, support the robot and start its programs again. | Hiwonder's code | [api/walking.md](../api/walking.md) |
 | The driver offers motors, hobby servos and a radio receiver that the board does not have | Do not use them; only the 24 bus servos exist. | Hiwonder's schematic | [hardware/control-board.md](../hardware/control-board.md) |
 | Camera pictures stop arriving after some minutes | Start the camera program again with a Fast DDS settings file that asks for a 64 MB block (software/operations.md, section "Restart the camera program with larger shared memory"). | measured | [hardware/depth-camera.md](../hardware/depth-camera.md) |
-| The lens values published for the depth picture belong to another lens | Use the values of `/depth_cam/rgb/camera_info` for the depth picture too, without lens distortion. | inferred | [hardware/depth-camera.md](../hardware/depth-camera.md) |
-| The motion sensor sent nothing while the board ran from the USB cable | Check that `/ros_robot_controller/imu_raw` sends before you rely on it. Whether a restart of the board (button RST, robot supported) brings it back has not been tried. | measured | [hardware/imu.md](../hardware/imu.md) |
-| The raw turning rate is not zero at rest | Use `/imu_corrected` or `/imu`, or subtract the mean of a few seconds at rest. | measured | [hardware/imu.md](../hardware/imu.md) |
+| The lens values published for the depth picture belong to another lens | Use the values of `/depth_cam/rgb/camera_info` for the depth picture too, without lens distortion. | measured | [hardware/depth-camera.md](../hardware/depth-camera.md) |
+| The motion sensor sent nothing while the board ran from the USB cable | Check that `/ros_robot_controller/imu_raw` sends before you rely on it. If it does not, support the robot, switch it on and start it from the battery; the examined sensor sent again after such a start. Whether the button RST brings it back has not been tried. | measured | [hardware/imu.md](../hardware/imu.md) |
+| The raw turning rate is not zero at rest | Use `/imu_corrected` or `/imu`, or subtract the mean of a few seconds at rest. Take that mean anew at every start and whenever the robot rests, because the offset moves by up to 0.4 degrees per second. | measured | [hardware/imu.md](../hardware/imu.md) |
 | The lidar reports nothing behind the robot | Test every reading with a function such as `isfinite`. Do not walk backward on the strength of the lidar. | Hiwonder's code | [hardware/lidar.md](../hardware/lidar.md) |
+| With the power switch off the control board can send nothing at all | Do not take the board or its cable for broken. Support the body and the arm, switch the robot on, start the computer, and look again; the examined board answered after each start with the switch on. | measured | [hardware/power.md](../hardware/power.md) |
 | After a goal the legs probably go on stepping | After every goal, cancel or end of navigation send a `Traveling` message with `gait` 0. | inferred | [rebuild/mapping-and-navigation-setup.md](../rebuild/mapping-and-navigation-setup.md) |
 | ROS 2 does not run on the computer's own system | Run every ROS command inside the container (software/container.md gives the exact command). | measured | [software/container.md](../software/container.md) |
 | Python in the container reports one OpenCV version and loads another | Print `cv2.__version__` in your own program, and do not judge by `pip list`. | measured | [software/container.md](../software/container.md) |
@@ -204,11 +205,13 @@ among them, open the table and look for its page or its name under Affects. The 
 | [api/walking.md](../api/walking.md) | A counted ripple walk ends with one foot in the air | `/controller/traveling`, `gait` 1 | Hiwonder's code |
 | [api/walking.md](../api/walking.md) | The setting odom_enable ends the walking program | `/controller`, parameter `odom_enable` | Hiwonder's code |
 | [hardware/depth-camera.md](../hardware/depth-camera.md) | Camera pictures stop arriving after some minutes | depth camera topics | measured |
+| [hardware/depth-camera.md](../hardware/depth-camera.md) | The camera drops off USB and comes back | all pictures of the depth camera | measured |
 | [hardware/depth-camera.md](../hardware/depth-camera.md) | The color camera frame is published with two different places | frame `rgb_camera_link` | measured |
-| [hardware/depth-camera.md](../hardware/depth-camera.md) | The lens values published for the depth picture belong to another lens | `/depth_cam/depth/camera_info` | inferred |
+| [hardware/depth-camera.md](../hardware/depth-camera.md) | The lens values published for the depth picture belong to another lens | `/depth_cam/depth/camera_info` | measured |
 | [hardware/imu.md](../hardware/imu.md) | The motion sensor sent nothing while the board ran from the USB cable | `/ros_robot_controller/imu_raw` and everything made from it | measured |
 | [hardware/lidar.md](../hardware/lidar.md) | Inside a smooth closed wall the lidar driver can lose whole scans | `/scan_raw`, `/scan` | inferred |
 | [hardware/mechanical.md](../hardware/mechanical.md) | The foot frame of the right middle leg is misplaced in the robot model | frame of the foot `end_RM` | Hiwonder's code |
+| [hardware/power.md](../hardware/power.md) | With the power switch off the control board can send nothing at all | `/ros_robot_controller` and every program that reads the control board | measured |
 | [hardware/sound.md](../hardware/sound.md) | A program for Braille displays can take the voice device's serial port | `/dev/ring_mic`, voice device | Hiwonder's document |
 | [rebuild/app-programs-dances.md](../rebuild/app-programs-dances.md) | The second dance forgets a stop that comes while it turns the body | `dance_2` of `/perform_actions` | Hiwonder's code |
 | [rebuild/app-programs-kick-gestures-actions.md](../rebuild/app-programs-kick-gestures-actions.md) | Each entry of the hand mode makes hand signs act sooner | `/hand_gesture`, topic `/hand_trajectory/gesture` | Hiwonder's code |
@@ -292,10 +295,12 @@ Look through the rest once, and come back when a value or a reply makes no sense
 | [api/sensor-interfaces.md](../api/sensor-interfaces.md) | Depth pictures are labeled mono16 | Take the picture without conversion (for example `passthrough` in `cv_bridge`) and treat the numbers as millimeters. | measured |
 | [api/servo-control.md](../api/servo-control.md) | Joint and servo state topics report commands, not measurements | Read the servos through the control board with the robot's programs stopped, or ask the service `/ros_robot_controller/bus_servo/get_state` for the position only; read the hazard on servo state requests first. | Hiwonder's code |
 | [api/using-display-and-controls.md](../api/using-display-and-controls.md) | A text on the display stays, or is overwritten once | Write after the start beep. To clear a line, send an empty text to it. | Hiwonder's code |
-| [api/walking.md](../api/walking.md) | One step carries the robot further than the stride | Measure the distance for the stride you use, or check it with the lidar. | measured |
+| [api/walking.md](../api/walking.md) | One step carries the robot further than the stride | Measure the distance for the stride you use and on the floor you use, or check it with the lidar. | measured |
+| [hardware/computer-supply.md](../hardware/computer-supply.md) | A supply that is too weak for the computer shows only in the kernel log | Count the lines with `dmesg \| grep -c 'OC ALARM'`. If they go on, take a stronger supply or a shorter cable, or lighten the load, before you write much to the memory card. | measured |
 | [hardware/control-board.md](../hardware/control-board.md) | The driver offers motors, hobby servos and a radio receiver that the board does not have | Do not use them; only the 24 bus servos exist. | Hiwonder's schematic |
-| [hardware/imu.md](../hardware/imu.md) | The raw turning rate is not zero at rest | Use `/imu_corrected` or `/imu`, or subtract the mean of a few seconds at rest. | measured |
-| [hardware/imu.md](../hardware/imu.md) | Turns faster than 64 degrees per second are cut off | Do not add up turning rates over a quick turn. In the three recorded walks the largest rate was about 45 degrees per second. | Hiwonder's firmware file |
+| [hardware/depth-camera.md](../hardware/depth-camera.md) | One slow reader can slow every camera stream | Do not subscribe to the full pictures or the points from a second computer. Shrink or compress them in a program on the robot, and send that. If all camera topics are slow at once, end the readers one by one and watch the rate with `ros2 topic hz`. | inferred |
+| [hardware/imu.md](../hardware/imu.md) | The raw turning rate is not zero at rest | Use `/imu_corrected` or `/imu`, or subtract the mean of a few seconds at rest. Take that mean anew at every start and whenever the robot rests, because the offset moves by up to 0.4 degrees per second. | measured |
+| [hardware/imu.md](../hardware/imu.md) | Turns faster than 64 degrees per second are cut off | Do not add up turning rates over a quick turn. Walking stays below the limit: the largest rate recorded in it was about 45 degrees per second. After the robot was picked up or knocked, take the heading anew, for example from the lidar. | Hiwonder's firmware file |
 | [hardware/lidar.md](../hardware/lidar.md) | The lidar reports nothing behind the robot | Test every reading with a function such as `isfinite`. Do not walk backward on the strength of the lidar. | Hiwonder's code |
 | [hardware/lidar.md](../hardware/lidar.md) | The lidar driver can drop thin or dark objects nearer than 5 m | Do not rely on the lidar alone to avoid thin objects. No parameter switches the filter off. | inferred |
 | [hardware/sound.md](../hardware/sound.md) | The setting on the examined robot names another voice unit than its kit holds | Choose the WonderEcho Pro in the maker's settings program, or set `MIC_TYPE` to `WonderEchoPro`, and start the robot's programs again. From then on the robot walks on spoken words. | Hiwonder's code |
@@ -304,9 +309,10 @@ Look through the rest once, and come back when a value or a reply makes no sense
 | [software/configuration.md](../software/configuration.md) | Another USB serial device can take over the name /dev/rrc | Do not plug in a second device of this kind, or make the rule match the USB identity of the control board. | inferred |
 | [software/container.md](../software/container.md) | ROS 2 does not run on the computer's own system | Run every ROS command inside the container (software/container.md gives the exact command). | measured |
 | [software/container.md](../software/container.md) | Python in the container reports one OpenCV version and loads another | Print `cv2.__version__` in your own program, and do not judge by `pip list`. | measured |
+| [software/container.md](../software/container.md) | As shipped, no program in the container can use the graphics processor | Give the program the computer's own library files of the folder of the same name, and start it with group 44 (software/container.md, section "No graphics processor as shipped"). PyTorch and OpenCV in the container are built without CUDA and stay on the main processor. | measured |
 | [software/operations.md](../software/operations.md) | The maker's stop script ends every program with "ros" in its command line | Keep those letters out of the path and arguments of anything that must survive the stop. | Hiwonder's code |
 | [software/startup.md](../software/startup.md) | The clock is wrong for a while after the start | Wait for the network before you start a recording, and measure durations with a clock that does not jump (`time.monotonic()` in Python). | inferred |
-| [software/storage-and-boot.md](../software/storage-and-boot.md) | Replacing the kernel file on the memory card may change nothing | After a kernel update compare `uname -v` with what you installed. | measured |
+| [software/storage-and-boot.md](../software/storage-and-boot.md) | Replacing the kernel file on the memory card may change nothing | After a kernel update compare `uname -v` with what you installed. Another kernel can be started from a card without a change to the built-in memory, by a handover with `kexec` (software/storage-and-boot.md, section "Start another system from a second card"). | measured |
 <!-- END GENERATED -->
 
 ## Errors in the maker's documents
@@ -372,6 +378,15 @@ do, and what the entry rests on.
 - **What to do:** Start the camera program again with a Fast DDS settings file that asks for a 64 MB block (software/operations.md, section "Restart the camera program with larger shared memory").
 - **Known by:** measured
 - **Evidence:** pending: recordings and notes of 2026-12-28
+
+### The camera drops off USB and comes back
+
+- **Affects:** all pictures of the depth camera
+- **What you see:** No picture comes for about 2 seconds. The maker's driver prints `DeviceConnectedCallback type:2` and once `Get frames error,139280`, and then goes on.
+- **Why:** Not known. It happened under the maker's system and under another one with another kernel, so the maker's system alone is not the cause. Most losses fell into times when somebody was handling the robot, three while the arm moved or the robot turned on the spot. So a loose plug or a strained cable at the camera is suspected (inferred); nobody has looked. The camera itself probably kept running, because the counter of its starts read the same before and after the two losses under the maker's system (inferred).
+- **What to do:** Look at both plugs of the camera's cable, with the robot switched off, and see that the arm does not pull at it. With the maker's driver there is nothing to restart: pictures came again 2.0 and 2.3 seconds after the two losses seen. Let your program bear such a gap. A program of your own on the camera's library must ask for this recovery, or close the camera and open it again (rebuild/lidar-and-camera-camera-driver.md, section "When the camera drops off USB").
+- **Known by:** measured
+- **Evidence:** [evidence/2026-12-28-camera-lost-on-usb/driver-output.txt](../evidence/2026-12-28-camera-lost-on-usb/driver-output.txt); [evidence/2026-12-28-camera-start/driver-output.txt](../evidence/2026-12-28-camera-start/driver-output.txt); [evidence/2026-12-31-camera-lost-on-usb/kernel-all-losses.txt](../evidence/2026-12-31-camera-lost-on-usb/kernel-all-losses.txt); [evidence/2026-12-31-camera-lost-on-usb/robot-at-the-losses.csv](../evidence/2026-12-31-camera-lost-on-usb/robot-at-the-losses.csv)
 
 ### A message on /joint_controller breaks the servo program
 
@@ -533,7 +548,7 @@ do, and what the entry rests on.
 - **Why:** The settings of the servo program give this hip the opposite direction from the other five, while the walking code gives all six the same.
 - **What to do:** Reverse the sign of this joint in your own program after you have checked it on the robot.
 - **Known by:** inferred
-- **Evidence:** [maker-code](references.md#maker-code) src/driver/servo_controller/config/servo_controller.yaml, coxa_RM_joint; [maker-code](references.md#maker-code) src/driver/kinematics/kinematics/config.py, coxa_joint_RM; robot:/home/ubuntu/software/actionset_editor/ActionGroups/go_forward_high.d6a; [cosmo0511-rospider-measurements](references.md#cosmo0511-rospider-measurements) section 2; [maker-code](references.md#maker-code) src/simulations/rospider_description/meshes/body/base_link.STL
+- **Evidence:** [maker-code](references.md#maker-code) src/driver/servo_controller/config/servo_controller.yaml, coxa_RM_joint; [maker-code](references.md#maker-code) src/driver/kinematics/kinematics/config.py, coxa_joint_RM; robot:/home/ubuntu/software/actionset_editor/ActionGroups/go_forward_high.d6a; [cosmo0511-rospider-measurements](references.md#cosmo0511-rospider-measurements) section 2; [maker-code](references.md#maker-code) src/simulations/rospider_description/meshes/body/base_link.STL; [evidence/2026-12-31-hip-joint-signs/ordered-and-by-lidar.csv](../evidence/2026-12-31-hip-joint-signs/ordered-and-by-lidar.csv)
 
 ### The foot frame of the right middle leg is misplaced in the robot model
 
@@ -593,11 +608,20 @@ do, and what the entry rests on.
 ### The motion sensor sent nothing while the board ran from the USB cable
 
 - **Affects:** `/ros_robot_controller/imu_raw` and everything made from it
-- **What you see:** On 2026-12-29, with the control board fed only by the USB cable, no motion message came in 8 seconds while battery and gamepad messages did. On 2026-12-28, on battery, the sensor worked. Without it `/imu` and `/odom` are silent too.
+- **What you see:** On 2026-12-29, with the control board fed only by the USB cable, no motion message came in 8 seconds while battery and gamepad messages did. On battery the sensor worked, both on 2026-12-28 and again from 2026-12-30 on. Without it `/imu` and `/odom` are silent too.
 - **Why:** The firmware may have failed to set up the sensor at the start. (inferred)
-- **What to do:** Check that `/ros_robot_controller/imu_raw` sends before you rely on it. Whether a restart of the board (button RST, robot supported) brings it back has not been tried.
+- **What to do:** Check that `/ros_robot_controller/imu_raw` sends before you rely on it. If it does not, support the robot, switch it on and start it from the battery; the examined sensor sent again after such a start. Whether the button RST brings it back has not been tried.
 - **Known by:** measured
-- **Evidence:** [evidence/2026-12-29-computer-and-container/ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json) topics /ros_robot_controller/imu_raw, /imu, /odom, /ros_robot_controller/battery; pending: reading of 2026-12-28, control-board.json, packets per second
+- **Evidence:** [evidence/2026-12-29-computer-and-container/ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json) topics /ros_robot_controller/imu_raw, /imu, /odom, /ros_robot_controller/battery; pending: reading of 2026-12-28, control-board.json, packets per second; [evidence/2026-12-30-motion-sensor-at-rest/after-two-starts.txt](../evidence/2026-12-30-motion-sensor-at-rest/after-two-starts.txt); [evidence/2026-12-30-motion-sensor-rate/packets.csv](../evidence/2026-12-30-motion-sensor-rate/packets.csv)
+
+### With the power switch off the control board can send nothing at all
+
+- **Affects:** `/ros_robot_controller` and every program that reads the control board
+- **What you see:** With the switch off and the computer on a supply of its own, `/dev/rrc` is there, but the control board sends not one byte: no battery, motion sensor or gamepad message, and no servo answers. It is not always so: earlier on 2026-12-29 the board still reported 3410 to 3484 mV in this state. A reset through RTS and DTR, switching the board's USB device off and on, and taking the computer's supply away until the board's lights went out did not help. The button RST was not tried.
+- **Why:** unknown (read it from the robot while it is switched on)
+- **What to do:** Do not take the board or its cable for broken. Support the body and the arm, switch the robot on, start the computer, and look again; the examined board answered after each start with the switch on.
+- **Known by:** measured
+- **Evidence:** [evidence/2026-12-29-control-board-on-usb-power/readings.txt](../evidence/2026-12-29-control-board-on-usb-power/readings.txt)
 
 ### Inside a smooth closed wall the lidar driver can lose whole scans
 
@@ -621,10 +645,10 @@ do, and what the entry rests on.
 
 - **Affects:** `/depth_cam/depth/camera_info`
 - **What you see:** Points worked out from the depth picture with the values of `/depth_cam/depth/camera_info` are off by about 13 rows, about 1.8 degrees up or down on the examined camera.
-- **Why:** The camera lines the depth picture up with the color picture (`align_mode`), but the driver goes on publishing the infrared lens's values beside it. The first points of three stored messages of `/depth_cam/points2` fall on whole pixels only with the color lens's values.
+- **Why:** The camera lines the depth picture up with the color picture (`align_mode`), but the driver goes on publishing the infrared lens's values beside it. The first points of three stored messages of `/depth_cam/points2` fall on whole pixels only with the color lens's values, and in the recordings of two walks the edges of both pictures lie on each other, not 13 rows apart.
 - **What to do:** Use the values of `/depth_cam/rgb/camera_info` for the depth picture too, without lens distortion.
-- **Known by:** inferred
-- **Evidence:** [evidence/2026-12-29-computer-and-container/ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json) topics /depth_cam/points2, /depth_cam/rgb/camera_info and /depth_cam/depth/camera_info; pending: reading of 2026-12-28, topics.json and topics-first.json, topic /depth_cam/points2; [deptrum-aurora-930-ros2-driver-source](references.md#deptrum-aurora-930-ros2-driver-source) src/ros2_device.cc function FramePublisherThread
+- **Known by:** measured
+- **Evidence:** [evidence/2026-12-28-camera-pictures/color-against-depth.csv](../evidence/2026-12-28-camera-pictures/color-against-depth.csv); [evidence/2026-12-29-computer-and-container/ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json) topics /depth_cam/points2, /depth_cam/rgb/camera_info and /depth_cam/depth/camera_info; pending: reading of 2026-12-28, topics.json and topics-first.json, topic /depth_cam/points2; [deptrum-aurora-930-ros2-driver-source](references.md#deptrum-aurora-930-ros2-driver-source) src/ros2_device.cc function FramePublisherThread
 
 ### Setting the lidar mode parameters reports failure and can end the mode
 
@@ -1128,6 +1152,15 @@ do, and what the entry rests on.
 - **Known by:** measured
 - **Evidence:** [evidence/2026-12-29-computer-and-container/operating-system.txt](../evidence/2026-12-29-computer-and-container/operating-system.txt) VERSION; [evidence/2026-12-29-computer-and-container/packages.txt](../evidence/2026-12-29-computer-and-container/packages.txt) the packages that begin with ros-melodic; none begins with ros-humble; [evidence/2026-12-29-computer-and-container/container-system.txt](../evidence/2026-12-29-computer-and-container/container-system.txt) VERSION
 
+### One slow reader can slow every camera stream
+
+- **Affects:** all topics of the depth camera
+- **What you see:** While a second computer received the camera pictures over USB, every camera topic fell to 1.2 messages a second, the small lens values and the points included. A student team saw this on its own ROSpider, with a faster computer, for 30 seconds. It was not tried on the examined robot.
+- **Why:** The driver publishes all streams one after another from one thread, reliably and with a queue of 1, and ROS 2's messaging library by default sends inside the thread that publishes. So while it is busy with one slow reader, everybody waits. (inferred)
+- **What to do:** Do not subscribe to the full pictures or the points from a second computer. Shrink or compress them in a program on the robot, and send that. If all camera topics are slow at once, end the readers one by one and watch the rate with `ros2 topic hz`.
+- **Known by:** inferred
+- **Evidence:** [rospider-2nd-robot-measurements](references.md#rospider-2nd-robot-measurements) section 13; [deptrum-aurora-930-ros2-driver-source](references.md#deptrum-aurora-930-ros2-driver-source) src/ros2_device.cc function FramePublisherThread
+
 ### Joint and servo state topics report commands, not measurements
 
 - **Affects:** `/controller_manager/joint_states`, `/joint_states`, `/controller_manager/servo_states`
@@ -1169,7 +1202,7 @@ do, and what the entry rests on.
 - **Affects:** `/controller/traveling`, `stride`
 - **What you see:** With gait 2 and a stride of 40 mm the examined robot moved 56 to 57 mm for each counted step.
 - **Why:** A counted step commands one and a half times the stride, 60 mm here; the rest is lost to slip. (inferred)
-- **What to do:** Measure the distance for the stride you use, or check it with the lidar.
+- **What to do:** Measure the distance for the stride you use and on the floor you use, or check it with the lidar.
 - **Known by:** measured
 - **Evidence:** pending: reading of 2026-12-28, the recordings of the three walks (runs/walk-1 to walk-3), lidar scans matched against each other
 
@@ -1205,18 +1238,18 @@ do, and what the entry rests on.
 - **Affects:** `/ros_robot_controller/imu_raw`
 - **What you see:** With the robot at rest the raw values showed turning rates of about -5.2, 3.3 and -0.3 degrees per second.
 - **Why:** The control board sends the values of the sensor without correction. (inferred)
-- **What to do:** Use `/imu_corrected` or `/imu`, or subtract the mean of a few seconds at rest.
+- **What to do:** Use `/imu_corrected` or `/imu`, or subtract the mean of a few seconds at rest. Take that mean anew at every start and whenever the robot rests, because the offset moves by up to 0.4 degrees per second.
 - **Known by:** measured
-- **Evidence:** pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest
+- **Evidence:** pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest; [evidence/2026-12-30-motion-sensor-at-rest/rest-10-seconds.csv](../evidence/2026-12-30-motion-sensor-at-rest/rest-10-seconds.csv)
 
 ### Turns faster than 64 degrees per second are cut off
 
 - **Affects:** motion sensor
 - **What you see:** When the robot is turned by hand, falls or is bumped, the turning rate can stop at 64 degrees per second.
 - **Why:** The published firmware sets the sensor to a range of 64 degrees per second either way.
-- **What to do:** Do not add up turning rates over a quick turn. In the three recorded walks the largest rate was about 45 degrees per second.
+- **What to do:** Do not add up turning rates over a quick turn. Walking stays below the limit: the largest rate recorded in it was about 45 degrees per second. After the robot was picked up or knocked, take the heading anew, for example from the lidar.
 - **Known by:** Hiwonder's firmware file
-- **Evidence:** [maker-control-board-firmware](references.md#maker-control-board-firmware) address 0x0800FAB8; pending: reading of 2026-12-28, the recordings of the three walks, topic /ros_robot_controller/imu_raw
+- **Evidence:** [maker-control-board-firmware](references.md#maker-control-board-firmware) address 0x0800FAB8; pending: reading of 2026-12-28, the recordings of the three walks, topic /ros_robot_controller/imu_raw; [evidence/2026-12-31-motion-sensor-fastest-turning/largest.csv](../evidence/2026-12-31-motion-sensor-fastest-turning/largest.csv)
 
 ### Another USB serial device can take over the name /dev/rrc
 
@@ -1272,6 +1305,15 @@ do, and what the entry rests on.
 - **Known by:** measured
 - **Evidence:** [evidence/2026-12-29-computer-and-container/container-python.txt](../evidence/2026-12-29-computer-and-container/container-python.txt) cv2 and opencv-contrib-python; [evidence/2026-12-29-computer-and-container/container-python-added.txt](../evidence/2026-12-29-computer-and-container/container-python-added.txt) opencv-contrib-python, twice; robot:docker diff rospider, on the computer
 
+### As shipped, no program in the container can use the graphics processor
+
+- **Affects:** CUDA in the container
+- **What you see:** A program that loads `libcuda.so.1` stops with "cannot open shared object file", although files of NVIDIA's driver are in `/usr/lib/aarch64-linux-gnu/tegra`.
+- **Why:** NVIDIA's driver libraries in that folder of the container are empty files of 0 bytes. The account `ubuntu` also lacks the group 44 (`video`) there, to which the devices of the graphics processor belong.
+- **What to do:** Give the program the computer's own library files of the folder of the same name, and start it with group 44 (software/container.md, section "No graphics processor as shipped"). PyTorch and OpenCV in the container are built without CUDA and stay on the main processor.
+- **Known by:** measured
+- **Evidence:** [evidence/2026-12-29-system-load-and-graphics/graphics-processor-in-containers.txt](../evidence/2026-12-29-system-load-and-graphics/graphics-processor-in-containers.txt)
+
 ### The clock is wrong for a while after the start
 
 - **Affects:** time stamps of files and messages
@@ -1285,8 +1327,8 @@ do, and what the entry rests on.
 
 - **Affects:** kernel of the computer
 - **What you see:** The running kernel was built on 2024-06-11, while the kernel file in `/boot` on the memory card is dated 2024-11-05.
-- **Why:** The start-up code seems to take the kernel from the built-in memory and only then change over to the card. (inferred)
-- **What to do:** After a kernel update compare `uname -v` with what you installed.
+- **Why:** The start-up code takes the kernel and its options from the built-in memory, and only then does the kernel change over to the card. A card whose first partition holds no kernel, no device tree and no extlinux.conf starts the computer. (measured)
+- **What to do:** After a kernel update compare `uname -v` with what you installed. Another kernel can be started from a card without a change to the built-in memory, by a handover with `kexec` (software/storage-and-boot.md, section "Start another system from a second card").
 - **Known by:** measured
 - **Evidence:** [evidence/2026-12-29-computer-and-container/kernel.txt](../evidence/2026-12-29-computer-and-container/kernel.txt); robot:/boot/Image, file date
 
@@ -1325,6 +1367,15 @@ do, and what the entry rests on.
 - **What to do:** Set `free_thresh` in the map's text file to 0.19.
 - **Known by:** inferred
 - **Evidence:** [nav2-source](references.md#nav2-source) nav2_map_server/src/map_io.cpp; robot:/home/ubuntu/ros2_ws/src/slam/maps/map_01.yaml
+
+### A supply that is too weak for the computer shows only in the kernel log
+
+- **Affects:** the computer, mostly when it runs from a supply of its own
+- **What you see:** The kernel log holds the line `soctherm: OC ALARM 0x00000001` again and again: about once a second with the maker's programs on one weak supply, and thousands of times in a few seconds under full load with another system than the maker's. The computer runs on as if nothing were wrong.
+- **Why:** The supply cannot hold 5 V at the current that the computer takes. (inferred)
+- **What to do:** Count the lines with `dmesg | grep -c 'OC ALARM'`. If they go on, take a stronger supply or a shorter cable, or lighten the load, before you write much to the memory card.
+- **Known by:** measured
+- **Evidence:** [evidence/2026-12-28-power-over-current-alarms/alarm-counts.txt](../evidence/2026-12-28-power-over-current-alarms/alarm-counts.txt); [evidence/2026-12-29-power-computer-input/maker-system.txt](../evidence/2026-12-29-power-computer-input/maker-system.txt); [evidence/2026-12-29-power-computer-input/another-system.txt](../evidence/2026-12-29-power-computer-input/another-system.txt); [evidence/2026-12-30-power-on-battery/alarm-counts.txt](../evidence/2026-12-30-power-on-battery/alarm-counts.txt)
 <!-- END GENERATED -->
 
 </details>
@@ -1403,7 +1454,7 @@ do, and what the entry rests on.
 - **What you see:** The manual and the driver's setting say LD19; the product page says STL-19P. The examined lidar gives about 504 readings a turn, about 5000 a second. The LD19 data sheet states 4500 a second, so the measurement speaks against the LD19.
 - **What to do:** None needed for software; count the readings of each scan instead of assuming a number. The label on the examined unit will settle the model.
 - **Known by:** Hiwonder's document
-- **Evidence:** [maker-manual-chapter-1](references.md#maker-manual-chapter-1) section 1.8.2.4; [maker-product-page](references.md#maker-product-page) section "Specifications"; [evidence/2026-12-29-computer-and-container/ros-nodes.txt](../evidence/2026-12-29-computer-and-container/ros-nodes.txt) the lidar program's node is named /LD19; [evidence/2026-12-29-computer-and-container/ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json) topic /scan_raw, angle_increment and scan_time; [ldrobot-ld19-data-sheet](references.md#ldrobot-ld19-data-sheet)
+- **Evidence:** [maker-manual-chapter-1](references.md#maker-manual-chapter-1) section 1.8.2.4; [maker-product-page](references.md#maker-product-page) section "Specifications"; [evidence/2026-12-29-computer-and-container/ros-nodes.txt](../evidence/2026-12-29-computer-and-container/ros-nodes.txt) the lidar program's node is named /LD19; [evidence/2026-12-29-computer-and-container/ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json) topic /scan_raw, angle_increment and scan_time; [evidence/2026-12-30-lidar-raw-bytes/counts.csv](../evidence/2026-12-30-lidar-raw-bytes/counts.csv) readings in a second; [ldrobot-ld19-data-sheet](references.md#ldrobot-ld19-data-sheet)
 
 ### The maker's public code differs from the code on the robot
 
@@ -1514,7 +1565,7 @@ How the open points of the whole spec can be settled is on [open questions](open
 
 <!-- BEGIN GENERATED references -->
 <details>
-<summary>30 documents cited on this page</summary>
+<summary>32 documents cited on this page</summary>
 
 - [Hiwonder's code](https://github.com/Hiwonder/ROSpider) ([details](references.md#maker-code))
 
@@ -1661,6 +1712,7 @@ How the open points of the whole spec can be settled is on [open questions](open
 - [Aurora 930 driver source](https://drive.google.com/drive/folders/1rrcmmeSR_RMuhvtFnmy8zZQXzp5e3sA0#deptrum-ros-driver-aurora930-aarch64-0.2.1001-source.tar.gz) ([details](references.md#deptrum-aurora-930-ros2-driver-source)): src/ros2_device.cc function FramePublisherThread
 - [ROS 2 Fast DDS tutorial](https://github.com/ros2/ros2_documentation/blob/humble/source/Tutorials/Advanced/FastDDS-Configuration.rst) ([details](references.md#ros2-fast-dds-tutorial))
 - [Fast DDS shared memory](https://fast-dds.docs.eprosima.com/en/v2.6.8/fastdds/transport/shared_memory/shared_memory.html) ([details](references.md#eprosima-fast-dds-shared-memory-documentation)): section "Shared Memory Transport", default of segment_size
+- [rmw_fastrtps](https://github.com/ros2/rmw_fastrtps/tree/humble) ([details](references.md#ros2-rmw-fastrtps-source)): section "Change publication mode"
 - [launch](https://github.com/ros2/launch/tree/1.0.6) ([details](references.md#ros2-launch-source)): launch/launch/actions/group_action.py
 - [launch_ros](https://github.com/ros2/launch_ros/tree/humble) ([details](references.md#ros2-launch-ros-source)): launch_ros/launch_ros/actions/push_ros_namespace.py
 - [rclpy](https://github.com/ros2/rclpy/tree/3.3.13) ([details](references.md#ros2-rclpy-source))
@@ -1691,6 +1743,7 @@ How the open points of the whole spec can be settled is on [open questions](open
   - nav2_map_server/src/map_io.cpp
 - [OpenCV](https://github.com/opencv/opencv/tree/4.9.0) ([details](references.md#opencv-source)): modules/video/src/tracking/tracker_nano.cpp, function update
 - [Hand gesture recognition with ONNX](https://github.com/PINTO0309/hand-gesture-recognition-using-onnx) ([details](references.md#pinto0309-hand-gesture-source)): section "model/hand_landmark/hand_landmark.py"
+- [Student project: measurements](https://github.com/rospider/rospider-2nd/blob/main/docs/experiments/2026-11-17-robot-readonly-measurement.md) ([details](references.md#rospider-2nd-robot-measurements)): section 13
 - [Second team's measurements](https://github.com/cosmo0511/hiwonder-rospider/blob/main/tasks/obstacle_rl/real/MEASURE.md) ([details](references.md#cosmo0511-rospider-measurements)): section 2
 
 </details>

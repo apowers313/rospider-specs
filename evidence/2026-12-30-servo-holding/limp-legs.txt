@@ -1,0 +1,32 @@
+# Made by another program than the maker's, which only asked the servos, 2026-12-30, 23:52 and 23:54 UTC.
+# State of the robot: lying on a box, on its battery (12.4 V), switched on shortly before, all servos released; the maker's programs not running.
+# Angles from count 500; the second value of the list, and the line lf_upper, belong to servo 3, whose count is 500 - angle / 0.24 degrees.
+# Cleaned as CONTRIBUTING.md says.
+
+## 23:52, all 24 joints in radians, left front leg first, in each leg hip, upper, lower
+[...]
+        0.1257,  2.1321, -0.9592, -0.    ,  2.0441, -1.1729, -0.1801,
+        1.8263, -1.1687, -0.1592,  1.8682, -1.1268, -0.0042,  1.9185,
+       -1.1854,  0.1257,  1.797 , -1.1812,  0.1173,  1.8012, -1.8514,
+       -1.7509,  0.0461, -0.2723
+[...]
+
+## 23:54, the legs in degrees; "order nan" says that nothing had been ordered
+lf_hip            7.2 order     nan 26 C
+lf_upper        121.9 order     nan 25 C
+lf_lower        -55.0 order     nan 26 C
+lm_hip            0.2 order     nan 26 C
+lm_upper        117.1 order     nan 26 C
+lm_lower        -67.2 order     nan 26 C
+lr_hip          -10.6 order     nan 27 C
+lr_upper        104.6 order     nan 26 C
+lr_lower        -67.0 order     nan 26 C
+rf_hip           -9.1 order     nan 26 C
+rf_upper        106.8 order     nan 25 C
+rf_lower        -64.6 order     nan 25 C
+rm_hip           -0.2 order     nan 26 C
+rm_upper        109.9 order     nan 25 C
+rm_lower        -68.2 order     nan 25 C
+rr_hip            7.2 order     nan 26 C
+rr_upper        103.0 order     nan 25 C
+rr_lower        -67.7 order     nan 26 C

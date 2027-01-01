@@ -1,0 +1,31 @@
+# Supply voltage by each servo's own reading minus the battery voltage that the control board reports, in mV, 2026-12-30, body on a box.
+# The examined robot on its battery. Another system than the maker's ran on the computer, and another program than the maker's
+# held the control board's serial port. Worked out from that program's recordings.
+# The board's value is taken at the time of the servo's reading, between its two nearest reports. let go: lying, no servo held. standing: holding a stance, feet in the air. walking: stepping in the air.
+# The board smooths its value over about a second, so single readings in a walk scatter widely: standard deviation about 90 mV walking, 35 standing, 23 let go.
+# Cleaned as CONTRIBUTING.md says.
+servo,part,n_let_go,let_go,n_standing,standing,n_walking,walking,lowest_single_walking
+1,left front lower leg,661,+6,269,+7,78,+20,-166
+2,right front lower leg,665,+23,273,+28,70,+68,-97
+3,left front upper leg,661,+7,269,+5,79,+36,-332
+4,right front upper leg,664,+85,273,+99,69,+134,-257
+5,left front hip,662,+12,270,+17,77,+48,-144
+6,right front hip,663,+97,273,+108,69,+132,-173
+7,left middle lower leg,661,-4,271,+2,73,+19,-288
+8,right middle lower leg,664,+45,273,+64,70,+79,-173
+9,left middle upper leg,662,-52,270,-52,74,-37,-263
+10,right middle upper leg,664,+51,275,+74,70,+94,-56
+11,left middle hip,661,+36,270,+46,75,+76,-58
+12,right middle hip,664,+121,274,+138,71,+153,-47
+13,left rear lower leg,664,+24,273,+30,69,+34,-201
+14,right rear lower leg,664,+21,276,+29,72,+89,-113
+15,left rear upper leg,664,+21,272,+26,69,+30,-236
+16,right rear upper leg,663,+10,277,+16,71,+43,-177
+17,left rear hip,662,+8,272,+9,71,+35,-177
+18,right rear hip,664,+43,272,+62,73,+89,-155
+19,arm turn,665,-33,279,-23,71,+22,-154
+20,arm first tilt,663,+154,278,+153,71,+184,-70
+21,arm second tilt,662,+23,275,-6,75,+33,-172
+22,arm third tilt,661,-41,274,-70,76,-46,-170
+23,wrist roll,662,-19,271,-56,77,-19,-192
+24,gripper,662,-19,271,-56,76,-31,-201

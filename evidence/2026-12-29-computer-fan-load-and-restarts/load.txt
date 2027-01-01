@@ -1,0 +1,46 @@
+# The computer under full load, for 20 and for 10 minutes, 2026-12-29.
+# State of the robot: computer on a wall supply, servos without supply, robot not moving; another system than the maker's (Linux 7.2.11), started from a memory card in a USB reader.
+# Command: a script that ran, at the same time, a program on all four processor cores and one on the graphics processor, both checking their own results, and a program that read the depth camera.
+# First part: processor at most 1479 MHz, graphics processor at most 614 MHz. Each line stands for 290 readings, about 70 seconds, although it says "min". It gives the highest power and the lowest voltage at the 5 V input (power monitor INA3221, read about five times a second),
+# the count of over-current alarms since the start, CPU-therm in whole degrees Celsius, and the fan's speed in turns a minute. The load ended after 1182 seconds, before the line "17 min".
+# Second part, earlier that day: processor at 1555 MHz, graphics processor at 768 MHz; "temp" gives CPU-therm, GPU-therm, PLL-therm and the sensor beside the memory.
+# Cleaned as CONTRIBUTING.md says.
+
+===== processor 1479 MHz, graphics processor 614 MHz =====
+1 min: peak 7987 mW, lowest input so far 4536 mV, alarms 575, temp 49, fan 1055
+2 min: peak 7769 mW, lowest input so far 4528 mV, alarms 1314, temp 53, fan 1025
+3 min: peak 7845 mW, lowest input so far 4528 mV, alarms 2186, temp 54, fan 1054
+4 min: peak 7922 mW, lowest input so far 4528 mV, alarms 3114, temp 57, fan 1025
+5 min: peak 8151 mW, lowest input so far 4528 mV, alarms 4132, temp 58, fan 1025
+6 min: peak 8266 mW, lowest input so far 4528 mV, alarms 5160, temp 60, fan 1025
+7 min: peak 8100 mW, lowest input so far 4528 mV, alarms 6207, temp 61, fan 1053
+8 min: peak 8291 mW, lowest input so far 4528 mV, alarms 7270, temp 62, fan 1026
+9 min: peak 8138 mW, lowest input so far 4520 mV, alarms 8359, temp 63, fan 1024
+10 min: peak 8138 mW, lowest input so far 4520 mV, alarms 9463, temp 63, fan 1026
+11 min: peak 8343 mW, lowest input so far 4520 mV, alarms 10575, temp 64, fan 1025
+12 min: peak 8391 mW, lowest input so far 4520 mV, alarms 11725, temp 64, fan 1026
+13 min: peak 8405 mW, lowest input so far 4520 mV, alarms 12879, temp 65, fan 1025
+14 min: peak 8291 mW, lowest input so far 4520 mV, alarms 14025, temp 65, fan 1025
+15 min: peak 8315 mW, lowest input so far 4520 mV, alarms 15168, temp 65, fan 1025
+16 min: peak 8687 mW, lowest input so far 4520 mV, alarms 16306, temp 66, fan 997
+[...]
+1479 MHz (rounds, wrong) per core: [(1363, 0), (1285, 0), (1369, 0), (1877, 0)] temp 65
+536 passes in 1181.8 s, 114 billion operations a second, passes with wrong answers: 0
+17 min: peak 8239 mW, lowest input so far 4520 mV, alarms 16670, temp 58, fan 1055
+18 min: peak 3883 mW, lowest input so far 4520 mV, alarms 16670, temp 53, fan 1054
+19 min: peak 4165 mW, lowest input so far 4520 mV, alarms 16670, temp 50, fan 1085
+20 min: peak 3890 mW, lowest input so far 4520 mV, alarms 16670, temp 48, fan 0
+
+===== processor 1555 MHz, graphics processor 768 MHz =====
+1 min: cpu 1555 gpu 768 temp 56 54 52 55  alarms 1393 free 3211MB
+2 min: cpu 1555 gpu 768 temp 60 57 55 58  alarms 2668 free 3212MB
+3 min: cpu 1555 gpu 768 temp 63 60 58 61  alarms 3795 free 3212MB
+4 min: cpu 1555 gpu 768 temp 65 62 60 64  alarms 5055 free 3211MB
+5 min: cpu 1555 gpu 768 temp 67 64 62 66  alarms 5465 free 3213MB
+6 min: cpu 1555 gpu 768 temp 69 66 64 68  alarms 5481 free 3212MB
+7 min: cpu 1555 gpu 768 temp 70 67 65 69  alarms 5518 free 3212MB
+8 min: cpu 1555 gpu 768 temp 72 69 67 71  alarms 5494 free 3212MB
+9 min: cpu 1555 gpu 768 temp 73 70 68 72  alarms 5488 free 3212MB
+10 min: cpu 1555 gpu 768 temp 75 71 69 73  alarms 5500 free 3212MB
+[...]
+335 passes in 595.6 s, 142 billion operations a second, passes with wrong answers: 0

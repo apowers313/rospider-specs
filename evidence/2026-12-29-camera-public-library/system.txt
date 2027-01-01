@@ -1,0 +1,6 @@
+# Which system and kernel the computer ran on that day when the small program read the camera, 2026-12-29.
+# Command: . /etc/os-release; echo $PRETTY_NAME; uname -r. Asked at 19:36 UTC; the kernel was the same at the last start before the runs.
+# State of the robot: the computer alone on its own supply and run by another system than the maker's.
+# Cleaned as CONTRIBUTING.md says.
+Ubuntu 26.04.1 LTS
+7.2.11-[...]

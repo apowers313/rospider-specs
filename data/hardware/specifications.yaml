@@ -1,7 +1,7 @@
 about: One record per headline figure of the whole robot (sensors have their own file, sensor-specifications.yaml), with the maker's stated value and the value measured on the examined robot side by side.
 fields:
   item: {type: string, required: true, meaning: "What the figure describes, in plain words."}
-  group: {type: string, required: true, values: [size, mass, motion, battery, power-threshold, computer, environment], meaning: "The section of the specifications the figure belongs to; power-threshold is a voltage, current or temperature at which something happens or must be done."}
+  group: {type: string, required: true, values: [size, mass, motion, motion-other-gait, battery, power-threshold, computer, environment], meaning: "The section of the specifications the figure belongs to; motion-other-gait is a walk of the examined robot by another walking program than the maker's; power-threshold is a voltage, current or temperature at which something happens or must be done."}
   nominal: {type: string, label: Maker states, meaning: "The value the maker states, without the unit; give it its own known_by and evidence. 'none stated' if the maker gives no figure."}
   nominal_for: {type: string, label: Stated for, meaning: "The kit and computer that the maker's figure was given for, or 'all'."}
   measured: {type: string, meaning: "The value found on the examined robot, without the unit; a range is written low to high."}
@@ -218,6 +218,123 @@ records:
     known_by: measured
     evidence: ["pending: recordings of 2026-12-28, walk-1, walk-2 and walk-3, events.jsonl"]
 
+  - id: motion-body-surge
+    item: "Surge of the body ahead and back while walking, peak to peak"
+    group: motion
+    nominal: none stated
+    nominal_for: n/a
+    measured: "1.15 to 1.31"
+    unit: m/s2
+    conditions: "Gait 2, stride 40, step height 15, time 1.0; six walks of 49 steps on a level indoor floor, on 2026-12-28."
+    instrument: "the robot's IMU"
+    note: "Strongest about four times in each step in five of the six walks, three times in the sixth. Some of it is gravity, because the body also nods. Peak to peak means the 99th minus the 1st percentile."
+    known_by: measured
+    evidence: ["evidence/2026-12-28-walking-body-and-camera/body-motion.csv"]
+
+  - id: motion-body-nod
+    item: "Tilt of the body nose up and down while walking, peak to peak"
+    group: motion
+    nominal: none stated
+    nominal_for: n/a
+    measured: "2.9 to 3.6"
+    unit: degrees
+    conditions: "Gait 2, stride 40, step height 15, time 1.0; six walks of 49 steps on a level indoor floor, on 2026-12-28."
+    instrument: "the robot's IMU"
+    note: "From the orientation in /imu. Standing still before the walks the same measure gave about 0.6 degrees. Some of it can be the surge ahead and back, because the filter takes \"down\" from the acceleration."
+    known_by: measured
+    evidence: ["evidence/2026-12-28-walking-body-and-camera/body-motion.csv"]
+
+  - id: motion-body-roll
+    item: "Tilt of the body from side to side while walking, peak to peak"
+    group: motion
+    nominal: none stated
+    nominal_for: n/a
+    measured: "1.3 to 2.0"
+    unit: degrees
+    conditions: "Gait 2, stride 40, step height 15, time 1.0; six walks of 49 steps on a level indoor floor, on 2026-12-28."
+    instrument: "the robot's IMU"
+    note: "From the orientation in /imu."
+    known_by: measured
+    evidence: ["evidence/2026-12-28-walking-body-and-camera/body-motion.csv"]
+
+  - id: motion-share-on-tiles
+    item: "Share of the ordered way covered on tiles, in all directions"
+    group: motion-other-gait
+    nominal: none stated
+    nominal_for: n/a
+    measured: "85 to 92"
+    unit: percent
+    conditions: "2026-12-31, on the battery, polished stone tiles; nine pieces at 0.05 to 0.15 m/s and 0.25 rad/s. The computer ran another system than the maker's, and another walking program with a gait of its own held the control board."
+    instrument: "the robot's lidar, by matching its scans"
+    note: "The share is the real way divided by the way worked out from the foot places sent. It may not be turned into a stride of the maker's walking program."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-walking-on-two-floors/pieces.csv"]
+
+  - id: motion-share-on-carpet
+    item: "Share of the ordered way covered on carpet, ahead, back and turning"
+    group: motion-other-gait
+    nominal: none stated
+    nominal_for: n/a
+    measured: "72 to 79"
+    unit: percent
+    conditions: "2026-12-31, on the battery, one carpet; pieces with the feet lifted 24 to 25 mm, at 0.02 to 0.075 m/s and 0.2 to 0.25 rad/s. The computer ran another system than the maker's, and another walking program with a gait of its own held the control board."
+    instrument: "the robot's lidar, by matching its scans"
+    note: "The share is the real way divided by the way worked out from the foot places sent. It may not be turned into a stride of the maker's walking program. With 18 mm of lift two short pieces gave 42 and 56 percent; the body stood at another height in them. The walks on carpet were made with a later version of that program than the walks on tiles."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-walking-on-two-floors/pieces.csv"]
+
+  - id: motion-share-on-carpet-sideways
+    item: "Share of the ordered way covered on carpet, sideways"
+    group: motion-other-gait
+    nominal: none stated
+    nominal_for: n/a
+    measured: "46 to 49"
+    unit: percent
+    conditions: "2026-12-31, on the battery, one carpet; one piece of 0.30 m to the left and one of 0.06 m to the right, feet lifted 12 mm. The computer ran another system than the maker's, and another walking program with a gait of its own held the control board."
+    instrument: "the robot's lidar, by matching its scans"
+    note: "The share is the real way divided by the way worked out from the foot places sent. It may not be turned into a stride of the maker's walking program."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-walking-on-two-floors/pieces.csv"]
+
+  - id: motion-fastest-walk-so-far
+    item: "Fastest walk over the ground so far"
+    group: motion-other-gait
+    nominal: none stated
+    nominal_for: n/a
+    measured: "about 120"
+    unit: mm/s
+    conditions: "2026-12-31, on the battery, polished stone tiles; 0.89 m in 7.4 s at an ordered 150 mm/s, start and stop included. The computer ran another system than the maker's, and another walking program with a gait of its own held the control board."
+    instrument: "the robot's lidar, by matching its scans, and the program's clock"
+    note: "Not the robot's highest speed: 150 mm/s was the limit set in that program."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-walking-on-two-floors/pieces.csv"]
+
+  - id: motion-heading-drift-other-gait
+    item: "Change of heading for each ordered meter ahead, with another walking program"
+    group: motion-other-gait
+    nominal: none stated
+    nominal_for: n/a
+    measured: "9 to 11 to the left on tiles, 12 to 15.5 on carpet"
+    unit: degrees
+    conditions: "2026-12-31, on the battery, walks of 0.4 m or more, heading not corrected. The computer ran another system than the maker's, and another walking program with a gait of its own held the control board."
+    instrument: "the robot's lidar, by matching its scans"
+    note: "Shorter pieces on carpet gave 8 to 22 degrees a meter. Walking back it turned 6 to 7 degrees a meter to the right. The cause is not known."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-walking-on-two-floors/pieces.csv"]
+
+  - id: motion-body-tilt-other-gait
+    item: "Tilt of the body in one piece of walking, lowest to highest, with another walking program"
+    group: motion-other-gait
+    nominal: none stated
+    nominal_for: n/a
+    measured: "at most 1.7 sideways and 2.7 nose up and down"
+    unit: degrees
+    conditions: "2026-12-31, on the battery, tiles and carpet, up to 0.15 m/s. The computer ran another system than the maker's, and another walking program with a gait of its own held the control board."
+    instrument: "the robot's IMU, smoothed by that program"
+    note: "Smoothing hides quick swings, so this cannot be compared one to one with the maker's gait."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-walking-on-two-floors/pieces.csv"]
+
   - id: motion-stride-range
     item: Range of the stride setting
     group: motion
@@ -291,9 +408,11 @@ records:
     group: battery
     nominal: "12.6"
     nominal_for: the Ultimate kit without computer
-    measured: {unknown: robot-on, note: "read right after a full charge, with the charger unplugged"}
+    measured: {value: "12.43", known_by: measured, evidence: ["evidence/2026-12-30-power-on-battery/battery-readings.txt 2026-12-30 23:52"]}
     unit: V
     conditions: Fully charged.
+    instrument: "the control board's own voltage measurement"
+    note: "The measured value is no reading of a pack at rest: the computer drew on the battery. How it was read is under \"Measured voltages and currents\" in hardware/power.md."
     known_by: maker-document
     evidence: ["source:maker-forum-topic-348"]
 
@@ -340,6 +459,7 @@ records:
     measured: {unknown: robot-on}
     unit: min
     conditions: The maker does not say what the robot does meanwhile.
+    note: "Not measured down to 10 V. In two sessions of about an hour with little walking the examined robot's battery fell from about 12.4 V to about 11.7 V. In another run it began to beep after about an hour (reported by its owner), but how full the battery was at the start is not known."
     known_by: maker-document
     evidence: ["source:maker-product-page section \"Specifications\""]
 
@@ -376,6 +496,7 @@ records:
     measured: {unknown: robot-on}
     unit: h
     conditions: "From 10 V to about 12.3 V, robot switched off."
+    note: "On the examined robot one charge from about 11.2 V took at most 2 hours 18 minutes (reported by its owner). It did not begin at 10 V, so it does not test the maker's figure."
     known_by: maker-document
     evidence: ["source:maker-manual-chapter-1 section 1.3.1"]
 
@@ -400,9 +521,9 @@ records:
     unit: GiB
     conditions: any
     instrument: the command free -m
-    note: "The system can use 3963 MiB of it; the rest is set aside for the hardware (inferred)."
+    note: "The maker's system can use 3963 MiB of it; the rest is set aside for the hardware (inferred). Another kernel, started from the maker's, had 3472 MiB; 400 MiB of the difference is the maker's range for protected video, which it left alone, and the rest was not traced."
     known_by: measured
-    evidence: ["evidence/2026-12-29-computer-and-container/memory.txt"]
+    evidence: ["evidence/2026-12-29-computer-and-container/memory.txt", "evidence/2026-12-29-computer-clock-and-memory/memory-under-another-kernel.txt"]
 
   - id: computer-memory-card
     item: Memory card of the computer
@@ -429,6 +550,44 @@ records:
     note: "The system shows 14.7 GiB. The start-up code is on it; the running system is on the memory card."
     known_by: measured
     evidence: ["evidence/2026-12-29-computer-and-container/storage.txt row mmcblk0"]
+
+  - id: computer-graphics-speed
+    item: Computing speed of the computer's graphics processor
+    group: computer
+    nominal: none stated
+    nominal_for: n/a
+    measured: "171"
+    unit: billion operations/s
+    conditions: "Graphics processor at 921 MHz, its highest clock, the processor without load; multiplying and adding numbers of 32 bits."
+    instrument: a test program written for CUDA that checks its own results
+    note: "Measured on 2026-12-29 under another system than the maker's, for 9 s on a wall supply. With all four processor cores busy too: 146 at 921 MHz, 143 at 768 MHz and 115 at 614 MHz. No result was wrong. The maker's programs do not use the graphics processor for computing (inferred)."
+    known_by: measured
+    evidence: ["evidence/2026-12-29-power-computer-input/another-system.txt 20:02"]
+
+  - id: computer-load-idle
+    item: Processor cores that the maker's programs keep busy while the robot is idle
+    group: computer
+    nominal: none stated
+    nominal_for: n/a
+    measured: "2.1 of 4"
+    unit: none
+    conditions: "The maker's programs running, robot not moving, servos without power, power mode MAXN; average over 20 s."
+    instrument: the container's processor counter (cpuacct.stat), read twice
+    known_by: measured
+    evidence: ["evidence/2026-12-29-system-load-and-graphics/load-of-the-programs.txt cpuacct.stat"]
+
+  - id: computer-memory-used-idle
+    item: Working memory that the maker's programs hold while the robot is idle
+    group: computer
+    nominal: none stated
+    nominal_for: n/a
+    measured: "772"
+    unit: MB
+    conditions: "The maker's programs running, robot not moving, servos without power; another 377 MB were in the swap."
+    instrument: the container's own memory count (rss in memory.stat)
+    note: "The command docker stats showed 1.37 GiB at the same time, because it also counts copies of files that the kernel gives back when memory is needed."
+    known_by: measured
+    evidence: ["evidence/2026-12-29-system-load-and-graphics/load-of-the-programs.txt memory.stat"]
 
   - id: environment-temperature
     item: Temperature in which the robot may be used
@@ -472,7 +631,7 @@ records:
     measured: {unknown: robot-on, note: "the voltage reported when the first alarm sounds"}
     unit: V
     conditions: "Below 9.6 V and above 4.9 V for about 10 s without a break; then five beeps, again about every 10 s."
-    note: "The alarm only sounds; nothing is switched off. It comes later than the 10 V at which the maker's manual says to stop. Read from the published firmware file; the alarm was not heard on the examined robot. The examined board probably runs another version than the published file (inferred)."
+    note: "The alarm only sounds; nothing is switched off. It comes later than the 10 V at which the maker's manual says to stop. Read from the published firmware file. On 2026-12-28 the examined robot, on its battery, began to beep by itself about an hour after the start, and its owner switched it off (reported by its owner). That this was the alarm is inferred: neither the voltage nor the number of beeps was noted. The examined board probably runs another version than the published file (inferred)."
     known_by: maker-firmware
     evidence: ["source:maker-control-board-firmware address 0x0800F16E"]
 

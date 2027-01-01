@@ -1,0 +1,44 @@
+# What the maker's camera driver (0.2.11, library 1.1.22) wrote at three starts, from its first line to the first picture, 2026-12-28.
+# The time in round brackets is the library's own clock. The line with boot_total ends with the letter N in the original too.
+# State of the robot: on its battery, the maker's programs running, not walking. The robot's clock.
+# Cleaned as CONTRIBUTING.md says.
+## 1. 18:50, the camera's launch file alone; its output was asked for from the middle on, so the opening is missing
+[...]
+[aurora930_node-1] 2026-12-28 18:50:30.388 (   7.277s) [        870E4020]      aurora900_impl.cc:578   INFO| stream_mask_:0, rgb_stream_count_:1
+[aurora930_node-1] 2026-12-28 18:50:30.699 (   7.589s) [        528DD7E0]deptrum_camera_aurora93:407    ERR| recv first frame time is 1798483830699
+[...]
+## 2. 19:02, with the start of all of the maker's programs
+[...]
+[aurora930_node-12] W1228 19:02:59.442276  4131 ros2_node.cc:35] hello aurora 900/930
+[...]
+[aurora930_node-12] 2026-12-28 19:02:59.902 (   1.655s) [        9F984020]             loguru.cpp:1027  INFO| Logging to '/tmp/deptrum-stream.log', mode: 'a', verbosity: 0
+[...]
+[aurora930_node-12] 2026-12-28 19:02:59.904 (   1.657s) [        9F984020]   custom_usb_device.cc:101   INFO| bulk in endpoint addr:129
+[...]
+[aurora930_node-12] 2026-12-28 19:03:00.157 (   1.910s) [        9F984020]deptrum_camera_aurora93:53    INFO| doe_broken:0 ito_support:1 crash_count:0 wdt_count:1 hard_reset_count:1 heart_boot_count:0 boot_total:42 last_crash_time:N
+[...]
+[aurora930_node-12] I1228 19:03:00.871860  4131 aurora900_ros2_device.cc:378] set exposure value 10succeed
+[aurora930_node-12] I1228 19:03:01.022778  4131 aurora900_ros2_device.cc:407] current gain value is 10
+[...]
+[aurora930_node-12] I1228 19:03:01.476351  4131 aurora900_ros2_device.cc:305]    sdk version: 1.1.22
+[...]
+[aurora930_node-12] 2026-12-28 19:03:01.478 (   3.231s) [        9F984020]      aurora900_impl.cc:578   INFO| stream_mask_:0, rgb_stream_count_:1
+[aurora930_node-12] 2026-12-28 19:03:01.801 (   3.555s) [        6F7E57E0]deptrum_camera_aurora93:407    ERR| recv first frame time is 1798484581801
+[...]
+## 3. 19:04, the camera's launch file alone, with ir_enable:=true
+[...]
+[aurora930_node-1] W1228 19:04:07.287146  4633 ros2_node.cc:35] hello aurora 900/930
+[...]
+[aurora930_node-1] 2026-12-28 19:04:07.728 (   2.848s) [        B1634020]             loguru.cpp:1027  INFO| Logging to '/tmp/deptrum-stream.log', mode: 'a', verbosity: 0
+[...]
+[aurora930_node-1] 2026-12-28 19:04:07.743 (   2.862s) [        B1634020]   custom_usb_device.cc:101   INFO| bulk in endpoint addr:129
+[...]
+[aurora930_node-1] 2026-12-28 19:04:07.782 (   2.901s) [        B1634020]deptrum_camera_aurora93:53    INFO| doe_broken:0 ito_support:1 crash_count:0 wdt_count:1 hard_reset_count:1 heart_boot_count:0 boot_total:42 last_crash_time:N
+[...]
+[aurora930_node-1] I1228 19:04:08.532127  4633 aurora900_ros2_device.cc:378] set exposure value 10succeed
+[aurora930_node-1] I1228 19:04:08.683277  4633 aurora900_ros2_device.cc:407] current gain value is 10
+[...]
+[aurora930_node-1] I1228 19:04:09.138562  4633 aurora900_ros2_device.cc:305]     sdk version: 1.1.22
+[...]
+[aurora930_node-1] 2026-12-28 19:04:09.147 (   4.267s) [        B1634020]      aurora900_impl.cc:578   INFO| stream_mask_:0, rgb_stream_count_:1
+[aurora930_node-1] 2026-12-28 19:04:09.975 (   5.094s) [        811CC7E0]deptrum_camera_aurora93:407    ERR| recv first frame time is 1798484649975

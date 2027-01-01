@@ -1,0 +1,30 @@
+# The same lying robot after its main switch had been turned off and on, 2026-12-31: what the servos reported, in degrees from count 500.
+# State of the robot: on the floor, on its battery, no servo told to hold since the start. Another system than the maker's ran on the computer, and another program than the maker's held the control board's serial port.
+# Signs: arm, + is more counts; legs, see README. The joints of the arm are named by the ID of their servo; servo_24 is the gripper.
+# Voltage is the battery's. A mark [...] stands for what was left out.
+# Cleaned as CONTRIBUTING.md says.
+[...] voltage=11.746 [...]
+lf_hip            9.6 order     nan 28 C
+lf_upper        103.9 order     nan 29 C
+lf_lower        -67.0 order     nan 34 C
+lm_hip           -0.0 order     nan 32 C
+lm_upper        103.7 order     nan 27 C
+lm_lower        -67.2 order     nan 27 C
+lr_hip          -10.6 order     nan 28 C
+lr_upper        103.2 order     nan 28 C
+lr_lower        -67.0 order     nan 32 C
+rf_hip           -7.4 order     nan 26 C
+rf_upper        102.7 order     nan 25 C
+rf_lower        -67.4 order     nan 25 C
+rm_hip            0.7 order     nan 28 C
+rm_upper        102.7 order     nan 29 C
+rm_lower        -67.4 order     nan 26 C
+rr_hip            7.0 order     nan 33 C
+rr_upper        103.0 order     nan 28 C
+rr_lower        -67.7 order     nan 32 C
+servo_19         -0.5 order     nan 28 C
+servo_20         95.0 order     nan 26 C
+servo_21       -105.1 order     nan 22 C
+servo_22        -80.4 order     nan 20 C
+servo_23          0.2 order     nan 20 C
+servo_24         -8.2 order     nan 19 C

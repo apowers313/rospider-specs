@@ -771,13 +771,13 @@ records:
     interface: "/ros_robot_controller/bus_servo/set_state"
     part: message
     unit: n/a
-    allowed: {value: "two numbers: 1 to use the field, then by the published firmware 0 to hold and 1 to let go", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0801175A, commands 0x0B and 0x0C", "source:maker-control-board-firmware address 0x080118F2", "source:maker-control-board-firmware address 0x08011904", "source:maker-servo-bus-protocol page 9"]}
-    meaning: "Switches the holding force, but most likely the opposite way of its name."
+    allowed: {value: "two numbers: 1 to use the field, then 0 to hold or 1 to let go", known_by: maker-code, evidence: ["evidence/2026-12-30-servo-holding/release-and-hold.txt", "source:maker-control-board-firmware address 0x0801175A, commands 0x0B and 0x0C", "source:maker-control-board-firmware address 0x080118F2", "source:maker-control-board-firmware address 0x08011904", "source:maker-servo-bus-protocol page 9"]}
+    meaning: "Switches the holding force, but the opposite way of its name."
     page: api/servo-control.md
     known_by: maker-code
     evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, function set_bus_servo_state", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_enable_torque", "source:maker-rrc-host-protocol pages 14 and 15"]
     conflict: "The name of the field, and of the library's function bus_servo_enable_torque, say that 1 switches the holding force on. The maker's description of its sister control board (chapter 3, section 3.14.2) agrees with the firmware: 0x0B power off, 0x0C power on."
-    note: "The node sends command 0x0B for 1 and 0x0C for 0. The firmware turns 0x0B into the servo command for no holding force and 0x0C into the one for holding. It has not been tried on the robot: try it first on a supported, empty gripper."
+    note: "The node sends command 0x0B for 1 and 0x0C for 0. On the examined robot 0x0B released a servo and 0x0C made it hold. The message itself has not been tried: try it first on a supported, empty gripper."
 
   - id: ros-robot-controller-bus-servo-set-state-state-save-offset
     type: ros_robot_controller_msgs/msg/SetBusServoState
@@ -990,7 +990,7 @@ records:
     interface: "/ros_robot_controller/battery"
     part: message
     unit: mV
-    allowed: "about 10800 to 12100 on the battery on 2026-12-28; 3410 with the board on USB power alone"
+    allowed: "10753 to 12062 on the battery on 2026-12-28; 3410 to 3484 with the board on USB power alone on 2026-12-29"
     meaning: "Supply voltage at the control board."
     page: api/sensor-interfaces.md
     known_by: measured

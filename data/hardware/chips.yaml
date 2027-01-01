@@ -61,8 +61,8 @@ records:
     references: [nvidia-jetson-nano-module-data-sheet]
     origin: off-the-shelf
     known_by: measured
-    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt line /sys/block/mmcblk0/device", "pending: kernel messages of the computer read on 2026-12-29, mmc0"]
-    note: Never erase it, although the robot runs from the memory card. Its small partitions carry the names of NVIDIA's start-up code, and the computer most likely starts from them.
+    evidence: ["evidence/2026-12-29-computer-and-container/storage.txt line /sys/block/mmcblk0/device", "evidence/2026-12-30-start-from-another-card/start-from-another-card.txt", "pending: kernel messages of the computer read on 2026-12-29, mmc0"]
+    note: Never erase it, although the robot runs from the memory card. The computer starts from this storage. On 2026-12-30 it started with a card that has no start-up partitions and, on its first partition, no kernel. The small partitions here carry the names of NVIDIA's start-up code.
 
   - id: computer-module-power-management
     designator: power management chip (printed name not read)
@@ -77,8 +77,8 @@ records:
     references: [linux-max77620-binding]
     origin: off-the-shelf
     known_by: measured
-    evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt line 4-003c", "evidence/2026-12-29-computer-and-container/platform-devices.txt max77620", "pending: kernel messages of the computer read on 2026-12-29, max77620 probe successful"]
-    note: The part number is the one the system's driver was set to and found working; the marking has not been read.
+    evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt line 4-003c", "evidence/2026-12-29-computer-and-container/platform-devices.txt max77620", "pending: kernel messages of the computer read on 2026-12-29, max77620 probe successful", "evidence/2026-12-29-computer-fan-load-and-restarts/reset-causes.txt"]
+    note: The part number is the one the system's driver was set to and found working; the marking has not been read. Its watchdog was running on 2026-12-29 and restarted the computer after another kernel than the maker's had hung.
 
   - id: computer-module-power-monitor
     designator: power monitor (printed name not read)
@@ -93,8 +93,8 @@ records:
     references: [ti-ina3221-data-sheet, nvidia-jetson-nano-power-guide]
     origin: off-the-shelf
     known_by: measured
-    evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt line 6-0040"]
-    note: The system's driver is attached to the chip, but the reading of 2026-12-29, made without administrator rights, got no voltage or current from it, and NVIDIA's `tegrastats` printed none.
+    evidence: ["evidence/2026-12-29-computer-and-container/hardware-inventory.txt line 6-0040", "evidence/2026-12-29-power-computer-input/file-rights.txt"]
+    note: The system's driver is attached to the chip. Only an administrator can read voltage and current from it; a reading without these rights got none, and NVIDIA's `tegrastats` printed none.
 
   - id: computer-module-ethernet
     designator: Ethernet controller (printed name not read)
@@ -124,9 +124,9 @@ records:
     references: [nvidia-jetson-eeprom-layout, nvidia-jetson-nano-eeprom-thread]
     origin: off-the-shelf
     known_by: inferred
-    reason: At start-up the system had the module's number 3448-0002-402. NVIDIA describes a small memory on the module that holds it; the chip itself was not addressed in the reading.
-    evidence: ["evidence/2026-12-29-computer-and-container/board-device-tree.txt plugin-manager ids", "source:nvidia-jetson-eeprom-layout section \"Jetson Module EEPROM Layout\""]
-    note: NVIDIA's own carrier board has a second such memory with the number 3449. The examined computer lists only the module's number, one sign that its carrier is another maker's.
+    reason: At start-up the system had the module's number 3448-0002-402. NVIDIA describes a small memory on the module that holds it. A memory answered at the address that NVIDIA gives for it, 0x50, but its content was not read.
+    evidence: ["evidence/2026-12-29-computer-and-container/board-device-tree.txt plugin-manager ids", "evidence/2026-12-30-computer-identity-memories/identity-memories.txt", "source:nvidia-jetson-eeprom-layout section \"Jetson Module EEPROM Layout\""]
+    note: NVIDIA's own carrier board has a second such memory with the number 3449. The maker's system lists only the module's number, one sign that the carrier is another maker's. But a second small memory answers at 0x57, the place of the carrier's memory on NVIDIA's board; nobody has read it yet.
 
   - id: computer-carrier-usb-hub
     designator: USB hub (printed name not read)
@@ -438,7 +438,7 @@ records:
     origin: off-the-shelf
     known_by: maker-schematic
     evidence: ["source:maker-schematic sheet 1, D3"]
-    note: Because of it the board's logic runs as soon as the data cable is plugged in, also with the power switch off. The linked data sheet is one maker's for the same type.
+    note: Because of it the board's logic has voltage as soon as the data cable is plugged in, also with the power switch off; the board may still send nothing then. The linked data sheet is one maker's for the same type.
 
   - id: control-board-servo-bus-supply-diode
     designator: D4

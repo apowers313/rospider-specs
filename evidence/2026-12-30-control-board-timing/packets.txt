@@ -1,0 +1,46 @@
+# Packets on the line between the computer and the control board, byte for byte.
+# Made by: a test script, another program than the maker's, on the robot's computer, alone on the control board's port, 2026-12-30.
+# State of the robot: on its battery, body on a box, feet in the air; another system than the maker's, the maker's programs not running; servos released up to t 133, holding later
+# "t" is the time in seconds on the computer's clock since its start; "out" is a packet sent, "in" a whole packet received, in hexadecimal.
+# Cleaned as CONTRIBUTING.md says. [...] marks lines left out.
+#
+# A motion report, a gamepad report and a battery report, unasked
+{"t": 60.821698, "in": "aa550718000026bd0000e43c007c803f006097c0004065400000b2be13"}
+[...]
+{"t": 60.821875, "in": "aa550807000000000000008d"}
+[...]
+{"t": 61.07728, "in": "aa55000304872d89"}
+#
+# Six questions to servo 5 and the answers: position, voltage, temperature, holding force, offset, temperature limit
+{"t": 72.655227, "out": "aa55050205050e"}
+{"t": 72.657228, "in": "aa5505050505006d01fc"}
+{"t": 72.657402, "out": "aa55050207059f"}
+{"t": 72.659467, "in": "aa550505050700922dfa"}
+{"t": 72.659604, "out": "aa550502090543"}
+{"t": 72.662329, "in": "aa550718000025bd0000e63c0070803f00c09ac000a064400000afbe83"}
+{"t": 72.66246, "in": "aa5505040509001b46"}
+{"t": 72.662572, "out": "aa5505020d0578"}
+{"t": 72.664451, "in": "aa550504050d000065"}
+{"t": 72.664561, "out": "aa5505022205a1"}
+{"t": 72.666408, "in": "aa550504052200fbfa"}
+{"t": 72.666518, "out": "aa5505023a053b"}
+{"t": 72.668346, "in": "aa550504053a005525"}
+#
+# A question to servo 30, which does not exist, and the answer
+{"t": 78.309823, "out": "aa550502051eb3"}
+[...]
+{"t": 78.3146, "in": "aa5505051e05ff0000af"}
+#
+# Servo 20, which is there, misses one question for its position
+{"t": 442.85057, "out": "aa5505020514cd"}
+{"t": 442.852399, "in": "aa550718008027bd0000ee3c005c803f005098c0006068400000b4be72"}
+{"t": 442.857143, "in": "aa5505051405ff000012"}
+#
+# Servo 15, which is there, misses one question and answers the next (from a second script of the same evening)
+{"t": 561.233166, "out": "aa550502050f70"}
+[...]
+{"t": 561.235526, "in": "aa5505050f0500bd0047"}
+{"t": 561.239765, "out": "aa550502050f70"}
+{"t": 561.241592, "in": "aa55071800802abd0000eb3c0068803f00609ac0006061400000bfbed1"}
+{"t": 561.246031, "in": "aa5505050f05ff00001e"}
+{"t": 561.246191, "out": "aa550502050f70"}

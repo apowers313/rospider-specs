@@ -1,0 +1,24 @@
+# Lowest and highest position that each leg servo reported, in counts, 2026-12-30.
+# State of the robot: body on a metal box, feet in the air, on its battery (11.4 to 11.5 V). Another system than the maker's ran on the computer, and another program than the maker's held the control board's serial port.
+# hand: all leg servos without holding force, a person turned each joint. motor: one joint at a time turned by its own servo.
+# Made by reading the answers to the position question (serial servo command 0x05) out of the recorded packets.
+# Cleaned as CONTRIBUTING.md says.
+servo,hand_low,hand_high,motor_low,motor_high
+1,456,651,495,781
+2,381,543,217,493
+3,63,246,68,319
+4,729,881,681,933
+5,365,527,372,529
+6,580,681,469,590
+7,409,534,504,783
+8,328,486,217,421
+9,19,267,66,317
+10,755,946,681,935
+11,326,548,439,560
+12,459,615,440,559
+13,426,655,554,782
+14,336,566,216,549
+15,150,327,67,317
+16,723,916,682,933
+17,521,698,470,589
+18,326,471,408,528

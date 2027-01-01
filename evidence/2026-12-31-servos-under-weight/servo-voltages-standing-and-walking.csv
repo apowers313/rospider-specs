@@ -1,0 +1,31 @@
+# Supply voltage by each servo's own reading minus the battery voltage that the control board reports, in mV, 2026-12-31, on tiles and on carpet.
+# The examined robot on its battery. Another system than the maker's ran on the computer, and another program than the maker's
+# held the control board's serial port. Worked out from that program's recordings.
+# The board's value is taken at the time of the servo's reading, between its two nearest reports. let go: lying, no servo held. standing: no step for the moment.
+# The board smooths its value over about a second, so single readings in a walk scatter widely: standard deviation about 80 mV walking, 30 standing, 20 let go.
+# Cleaned as CONTRIBUTING.md says.
+servo,part,n_let_go,let_go,n_standing,standing,n_walking,walking,lowest_single_walking
+1,left front lower leg,1137,+9,1017,-2,222,+4,-228
+2,right front lower leg,1136,+18,1010,+22,223,+28,-384
+3,left front upper leg,1137,+13,1016,+10,223,+9,-229
+4,right front upper leg,1134,+90,1014,+97,223,+107,-164
+5,left front hip,1137,+10,1008,+6,224,+20,-195
+6,right front hip,1136,+97,1015,+100,222,+121,-145
+7,left middle lower leg,1139,-6,1016,-10,224,-13,-253
+8,right middle lower leg,1137,+50,1007,+43,222,+57,-150
+9,left middle upper leg,1139,-57,1012,-64,224,-75,-333
+10,right middle upper leg,1137,+64,1011,+67,221,+79,-406
+11,left middle hip,1138,+44,1012,+47,222,+56,-197
+12,right middle hip,1137,+129,1010,+134,223,+155,-26
+13,left rear lower leg,1136,+28,1025,+16,222,+22,-294
+14,right rear lower leg,1138,+20,1014,+19,227,+27,-308
+15,left rear upper leg,1137,+31,1021,+36,221,+37,-206
+16,right rear upper leg,1138,+17,1012,+23,224,+27,-285
+17,left rear hip,1137,+4,1018,+3,224,+11,-317
+18,right rear hip,1137,+49,1012,+58,219,+72,-123
+19,arm turn,1138,-29,1012,-26,228,-9,-297
+20,arm first tilt,1137,+159,1008,+150,232,+168,-104
+21,arm second tilt,1137,+29,1001,+21,230,+27,-120
+22,arm third tilt,1138,-48,1010,-57,227,-44,-211
+23,wrist roll,1138,-32,1006,-53,225,-28,-207
+24,gripper,1138,-30,1005,-52,226,-32,-193

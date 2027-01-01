@@ -1,0 +1,7 @@
+# When the program at the serial port acted on a button of the control board: K1 pressed once, later K2 held for about 2 seconds.
+# Worked out from the recording of that program, another one than the maker's, 2026-12-30. Its two records were put into words; only the times are copied.
+# State of the robot: on a box, feet in the air, on its battery, servos holding; the maker's programs not running.
+# "now" is the time in seconds on the computer's clock since its start; 2351.6844 is time 0 of board-answers.csv.
+# Cleaned as CONTRIBUTING.md says.
+now 2277.1507: the program acted on button K1
+now 2351.6844: the program acted on button K2, held

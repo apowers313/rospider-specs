@@ -299,7 +299,7 @@ the last column says what each group does that you may not expect:
 |---|---|---|
 | Move and stop servos | `bus_servo_set_position(seconds, [[id, counts], ...])`, `bus_servo_stop([id, ...])` | No check but the board's own: a position above 1000 becomes 1000 |
 | Read a servo | `bus_servo_read_position(id)`, and the same with `id`, `offset`, `vin`, `temp`, `angle_limit`, `vin_limit`, `temp_limit`, `torque_state` in place of `position` | Returns a list, or `None` if the servo did not answer. **It has no time limit** |
-| Holding force | `bus_servo_enable_torque(id, enable)` | **1 most likely lets go, 0 holds**: see [holding force](servo-control.md#holding-force) |
+| Holding force | `bus_servo_enable_torque(id, enable)` | **1 lets go, 0 holds**: see [holding force](servo-control.md#holding-force) |
 | Change what a servo stores | `bus_servo_set_id`, `bus_servo_set_offset`, `bus_servo_save_offset`, `bus_servo_set_angle_limit`, `bus_servo_set_vin_limit`, `bus_servo_set_temp_limit` | An offset is lost at power-off unless it is saved |
 | Display, buzzer, light | `set_oled_text`, `set_buzzer`, `set_led` | [With examples](using-display-and-controls.md) |
 | Reports of the board | `get_battery()`, `get_imu()`, `get_button()`, `get_gamepad()` | Return the oldest waiting report, or `None`. `get_imu()` gives acceleration in g and turning rate in degrees per second, not the units of the topic |
@@ -307,7 +307,7 @@ the last column says what each group does that you may not expect:
 The rows on holding force and on stored settings need care before you call anything in them:
 
 <!-- BEGIN GENERATED hazards id=enable-torque-releases-servo form=short -->
-- HAZARD: Setting `enable_torque` to 1 most likely makes the servo go limp; the name is the wrong way round. ([full text](servo-control.md#holding-force))
+- HAZARD: Setting `enable_torque` to 1 makes the servo go limp; the name is the wrong way round. ([full text](servo-control.md#holding-force))
 <!-- END GENERATED -->
 
 <!-- BEGIN GENERATED hazards id=servo-id-write-reaches-all form=short -->
@@ -653,7 +653,7 @@ nothing and reports no error, so a program does not learn from it whether the bo
 | `pwm_servo_read_offset(servo_id)` | Asks the board for the offset of a hobby servo; the board has no socket for one. | the offset as a bare number, not in a list; waits for ever if the board does not answer | none that works; a request to /ros_robot_controller/pwm_servo/get_state ends the driver | no |
 | `bus_servo_set_position(duration, positions)` | Moves one or more servos to positions within a time. | nothing; no error is reported | /ros_robot_controller/bus_servo/set_position; better /servo_controller, which limits the values | yes |
 | `bus_servo_stop(servo_id)` | Stops servos where they are; they keep holding. | nothing; no error is reported | /ros_robot_controller/bus_servo/set_state, field stop | no |
-| `bus_servo_enable_torque(servo_id, enable)` | Releases a servo or makes it hold. The name is most likely the wrong way round: True releases, False holds. (Hiwonder's firmware file) | nothing; no error is reported | /ros_robot_controller/bus_servo/set_state, field enable_torque | yes |
+| `bus_servo_enable_torque(servo_id, enable)` | Releases a servo or makes it hold. The name is the wrong way round: True releases, False holds. (Hiwonder's code) | nothing; no error is reported | /ros_robot_controller/bus_servo/set_state, field enable_torque | yes |
 | `bus_servo_set_id(servo_id_now, servo_id_new)` | Gives a servo another ID, which it keeps without power. | nothing; no error is reported | /ros_robot_controller/bus_servo/set_state, fields present_id and target_id | no |
 | `bus_servo_set_offset(servo_id, offset)` | Shifts the zero point of a servo for trying; the servo turns by the difference at once. | nothing; no error is reported | /ros_robot_controller/bus_servo/set_state, field offset | yes |
 | `bus_servo_save_offset(servo_id)` | Stores the offset in the servo, so that it is kept without power. | nothing; no error is reported | /ros_robot_controller/bus_servo/set_state, field save_offset | no |
@@ -678,7 +678,7 @@ nothing and reports no error, so a program does not learn from it whether the bo
 - **`set_led(on_time, off_time, repeat=1, led_id=1)`:** The published firmware file reads the times from other bytes than the library writes, so what the light does has to be tried.
 - **`bus_servo_set_position(duration, positions)`:** It checks nothing. Positions must be whole numbers; one below 0 or above 65535 raises an error, one from 1001 to 65535 is sent on as it is. The whole range of 1000 counts is 240 degrees.
 - **`bus_servo_stop(servo_id)`:** Not tried on the robot.
-- **`bus_servo_enable_torque(servo_id, enable)`:** By the published firmware file the packet for True sends the servo the command to release. Not tried on the robot.
+- **`bus_servo_enable_torque(servo_id, enable)`:** On the examined robot the packet for True released a servo and the packet for False made it hold. They were sent by another program; the call itself was not tried.
 <!-- END GENERATED -->
 
 Each of these calls has an entry of its own in the [call reference](python-call-reference.md#control-board-calls): every argument on a line with its unit and limits, the import line, the hazards, and the file it was read from.

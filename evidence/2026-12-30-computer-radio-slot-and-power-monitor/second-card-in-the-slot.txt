@@ -1,0 +1,12 @@
+# Another memory card in the computer's own slot, 2026-12-30, 00:56 UTC.
+# State of the robot: computer on a wall supply, servos without supply, robot not moving; another system than the maker's (Linux 7.2.11), started from the second card. Its owner had taken the maker's card (58.2 GiB) out of the slot and put this card in.
+# Commands: uname -r; uptime; findmnt -no SOURCE,FSTYPE /; lsblk, of which only name, size and place of use are kept. Under this system the card in the slot is called mmcblk0.
+# Cleaned as CONTRIBUTING.md says.
+
+7.2.11-[...]
+ 14:55:47 up 0 min,  0 users,  load average: 1.63, 0.38, 0.13
+/dev/mmcblk0p2 ext4
+[...]
+mmcblk0     119.4G
+mmcblk0p2    40G   /
+[...]

@@ -1,0 +1,20 @@
+# Depth camera and lidar over 60 minutes with the computer alone under power, 2026-12-30, 14:57 to 15:57 UTC.
+# Printed once a minute by a program that took every picture pair (color and depth) and every scan from the programs that read the two sensors.
+# Columns: the minute, pictures and scans a second in that minute, and how many numbers in a row were missing since the start.
+# State: another system than the maker's; the computer on a supply of its own, main switch off, battery not in use; robot still.
+# Cleaned as CONTRIBUTING.md says. [...] stands for what was left out, whole lines or a part of a line.
+
+1 {'color': 14.4, 'scan': 9.9, [...]} lost {'color': 0, 'scan': 0, [...]} errors 0 []
+[...]
+10 {'color': 14.7, 'scan': 9.9, [...]} lost {'color': 0, 'scan': 0, [...]} errors 0 []
+[...]
+20 {'color': 14.7, 'scan': 9.9, [...]} lost {'color': 0, 'scan': 0, [...]} errors 0 []
+[...]
+30 {'color': 14.7, 'scan': 9.9, [...]} lost {'color': 0, 'scan': 0, [...]} errors 0 []
+[...]
+40 {'color': 14.7, 'scan': 9.9, [...]} lost {'color': 0, 'scan': 0, [...]} errors 0 []
+[...]
+50 {'color': 14.7, 'scan': 9.9, [...]} lost {'color': 0, 'scan': 0, [...]} errors 0 []
+[...]
+60 {'color': 14.7, 'scan': 9.9, [...]} lost {'color': 0, 'scan': 0, [...]} errors 0 []
+[...]

@@ -1,0 +1,31 @@
+# What the maker's system keeps of its messages over a restart
+# 2026-12-29, times of the headings in UTC; the computer's own clock is set to Hong Kong, eight hours ahead
+# State of the robot: the maker's system; computer on a supply of its own, main power switch off, so the servos had no power; robot not moving
+# Commands: as named in each part
+# Cleaned as CONTRIBUTING.md says.
+
+## 17:39, before the restarts: uptime; grep -h 'OC ALARM' /var/log/kern.log | tail -2
+ 01:39:55 up 20:18,  1 user,  load average: 3.61, 3.75, 3.93
+[...]
+Dec 28 14:36:38 <host> kernel: [  187.695194] soctherm: OC ALARM 0x00000001
+Dec 28 14:36:43 <host> kernel: [  192.588023] soctherm: OC ALARM 0x00000001
+
+## 18:14, after a restart by the watchdog: uptime; date -u; sudo journalctl --list-boots | tail -3 (the identifier of the start is left out)
+ 02:14:40 up 0 min,  1 user,  load average: 2.68, 0.65, 0.22
+Tue Dec 29 18:14:40 UTC 2026
+[...]
+ 0 [...] Wed 2026-12-30 02:14:13 HKT - Wed 2026-12-30 02:14:40 HKT
+
+## 19:10, after further restarts: ls -la /var/log/kern.log* | head -3
+-rw-r----- 1 syslog adm 1208255 Dec 30 03:10 /var/log/kern.log
+-rw-r----- 1 syslog adm 3177504 Mar 11  2026 /var/log/kern.log.1
+-rw-r----- 1 syslog adm  574253 Mar 10  2026 /var/log/kern.log.2.gz
+
+## 19:10: grep -nE "handover|kexec|sysrq|Stopped (Docker|start)" /var/log/syslog | tail -12
+[...]
+321:Dec 30 02:12:37 <host> systemd[1]: Stopped start node.
+336:Dec 30 02:12:48 <host> systemd[1]: Stopped Docker Application Container Engine.
+344:Dec 30 02:12:52 <host> kernel: [75097.156997] sysrq: Emergency Sync
+346:Dec 30 02:12:53 <host> kernel: [75098.175616] sysrq: Emergency Remount R/O
+2737:Dec 30 02:14:36 <host> systemd[1]: Stopped Docker Application Container Engine.
+[...]

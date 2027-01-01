@@ -1,0 +1,9 @@
+# How the body swung about the vertical while the control board moved the legs by itself after button K2, 2026-12-30.
+# State of the robot: on a box, feet in the air, on its battery (11.2 V), servos holding; the maker's programs not running.
+# Worked out from the motion sensor's readings in the recording of another program that held the serial port. Seconds as in board-answers.csv. README.md tells how.
+# Cleaned as CONTRIBUTING.md says.
+from_s,to_s,readings,turning_rate_rms_deg_s,largest_deg_s,strongest_swings_per_s,second_strongest_swings_per_s
+-2,0,228,0.04,0.1,,
+0.3,5.1,547,1.53,5.0,1.7,1.2
+5.1,7.6,285,5.55,13.9,2.8,3.7
+8,12,456,0.04,0.1,,

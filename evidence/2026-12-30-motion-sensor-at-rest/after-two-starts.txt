@@ -1,0 +1,39 @@
+# Motion sensor and battery voltage within a minute of two starts of the computer, 2026-12-30, 18:00 and 23:52 UTC.
+# Made by uptime, and then a small program that printed the state held by the program at the control board's serial port.
+# State of the robot: on its battery, servos without holding force, not moving; the maker's programs not running, another program held the serial port.
+# Motion sensor: four readings each, one in a row; "seconds" are their times since the start. Turning rate and acceleration are already turned to the axes of the body:
+# x ahead (the sensor's y), y to the left (the sensor's -x), z up. The chip's offsets are still in them. The labels of these lists were written here; the numbers are the program's.
+# voltage is the battery's, in volts. A mark [...] stands for what was left out.
+# Cleaned as CONTRIBUTING.md says.
+
+ 18:00:45 up 0 min,  0 users,  load average: 1.07, 0.32, 0.11
+[...]
+[...] voltage=12.363 [...]
+seconds: 48.322, 48.3308, 48.3396, 48.3482
+turning rate x y z in rad/s:
+        0.0618,  0.0866, -0.0046
+        0.0615,  0.086 , -0.005
+        0.0611,  0.0856, -0.0055
+        0.0607,  0.0856, -0.006
+acceleration x y z in m/s2:
+        0.2502, 0.3567, 9.8569
+        0.2502, 0.3567, 9.8569
+        0.2502, 0.3567, 9.8569
+        0.2502, 0.3567, 9.8557
+[...]
+
+ 23:52:28 up 0 min,  0 users,  load average: 2.72, 0.77, 0.26
+[...]
+[...] voltage=12.431 [...]
+seconds: 42.1789, 42.1875, 42.1964, 42.2052
+turning rate x y z in rad/s:
+        0.0595,  0.0857, -0.0061
+        0.0598,  0.0853, -0.0061
+        0.0598,  0.0849, -0.0062
+        0.0595,  0.0848, -0.0064
+acceleration x y z in m/s2:
+        0.4585, 0.0419, 9.833
+        0.4585, 0.0407, 9.833
+        0.4585, 0.0407, 9.8318
+        0.4585, 0.0407, 9.8318
+[...]

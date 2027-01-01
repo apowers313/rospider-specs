@@ -54,7 +54,8 @@ This has three consequences:
 
 - **Take the filtered topic,** `/imu` or `/scan`, unless you want to do the filtering yourself.
 - **If the first topic is silent, all after it are.** On 2026-12-29 the control board ran from the USB cable alone, without battery power, and its
-  [motion sensor sent nothing](../overview/known-problems.md#the-motion-sensor-sent-nothing-while-the-board-ran-from-the-usb-cable). So `/imu` and `/odom` were silent too, while the battery messages went on.
+  [motion sensor sent nothing](../overview/known-problems.md#the-motion-sensor-sent-nothing-while-the-board-ran-from-the-usb-cable). So `/imu` and `/odom` were silent too, while the battery messages went on. Later that day, in the same state,
+  the board [sent nothing at all](../hardware/power.md#with-the-power-switch-off-the-control-board-can-send-nothing-at-all).
 - **Battery, motion sensor, buttons and gamepad can end together,** because one board driver receives them all. If the board sends nothing for five seconds, their messages
   [stop for good](../overview/known-problems.md#reports-from-the-control-board-can-end-for-good-after-five-quiet-seconds), until you start the robot's programs again.
 
@@ -112,12 +113,12 @@ runs low. The control board only beeps, and only after the voltage has been belo
 Two things keep you from misreading the number:
 
 - **A change shows only after about a second,** because the board smooths the value.
-- **A value near 3400 is not a flat battery.** The topic gave 3410 while the board had no battery power and ran from its USB cable.
+- **A value near 3400 is not a flat battery.** The topic gave 3410 to 3484 while the board had no battery power and ran from its USB cable.
 
 A comment in the maker's code calls the unit mAh. That is wrong, as the values show. The pack, the supplies inside the robot and the other limits are on [power](../hardware/power.md#voltages-at-which-something-happens).
 
-How this is known: the values measured, 11261 on the battery and 3410 without it; the smoothing and the alarm from [Hiwonder's firmware file](../overview/references.md#maker-control-board-firmware),
-addresses `0x0800F098` and `0x0800F17A`. The alarm was not heard on the examined robot.
+How this is known: the values measured, 11261 on the battery and 3410 to 3484 without it; the smoothing and the alarm from [Hiwonder's firmware file](../overview/references.md#maker-control-board-firmware),
+addresses `0x0800F098` and `0x0800F17A`. The alarm was most likely heard once on the examined robot, without a reading of the voltage (reported by its owner; [power](../hardware/power.md#voltages-at-which-something-happens)).
 
 ## Lidar
 
@@ -135,6 +136,7 @@ A program that reads the list `ranges` has to know this:
 - **Test every reading before you calculate with it.** Other directions hold `NaN` too when nothing was measured. A function such as `isfinite` sorts out `NaN` and both infinities.
   On `/scan_raw` also drop the few [readings of 0.0](../hardware/lidar.md#what-a-scan-holds).
 - **Take the length of the list each time.** It changes from turn to turn; 501 to 506 were seen, among them 503 and 504.
+- **The robot sees its own legs.** Readings nearer than 0.2 m at 50 to 90 and at 110 to 120 degrees to each side are mostly the robot itself ([list of directions](../hardware/lidar.md#which-directions-the-robot-hides-from-itself)).
 - **An empty direction is not a free one.** Thin or dark things nearer than 5 m can be missing, because the driver takes out very small groups of weak readings.
 
 A working lidar sends about 10 scans a second with numbers in them, so that is your test whether it is alive. Its driver ends if nothing valid comes within 3 seconds of its start. Later it only
@@ -181,8 +183,9 @@ You will edit the file that holds the driver's settings. One setting there must 
 3. [Start the camera's program again](../software/operations.md#restart-one-program), because the driver reads these settings only at its start. Changing the parameter of the running program does nothing.
 
 You should then see the stream with `ros2 topic hz /depth_cam/ir/image`. To undo it, write the old value back and start the program once more. On the examined robot only `ir_enable` was switched.
+The infrared picture was then [nearly blank](../hardware/depth-camera.md#settings), so change the exposure in the same file and at the same time.
 
-How this is known: pictures, time stamps, labels and topics measured. That the color lens's values fit the depth picture is inferred from three stored messages. The formula for the pixel, and that a changed parameter does nothing, are inferred from the
+How this is known: pictures, time stamps, labels and topics measured. That the color lens's values fit the depth picture follows from three stored messages and from the edges of both pictures in two walks. The formula for the pixel, and that a changed parameter does nothing, are inferred from the
 [camera driver's public source](../overview/references.md#deptrum-aurora-930-ros2-driver-source). The driver is explained in [Hiwonder's guide to the camera driver](../overview/references.md#maker-aurora-930-ros-guide).
 
 ## IMU
@@ -202,7 +205,8 @@ Four things decide what you can do with the numbers:
 
 - **Keep the robot still while its programs start.** `/imu_calib` averages the first 100 readings and takes that for zero, so a robot that moves then has a wrong sense of turning
   [until the next start](../hardware/imu.md#how-a-turn-reaches-your-program). Before the average is ready it publishes nothing.
-- **The heading is not a compass direction, and it drifts,** because the robot has no compass and the filter is set to use none.
+- **The heading is not a compass direction, and it drifts,** because the robot has no compass and the filter is set to use none. Added up from the board's raw readings at rest, it drifted by
+  [up to 1.2 degrees in a minute](../hardware/imu.md#how-far-to-trust-the-numbers).
 - **Turns faster than 64 degrees a second (1.117 rad/s) are cut off.** The message then shows a slower turn than the real one.
 - **The axes are those of the board,** with x to the robot's right and y ahead. The frame `imu_link` accounts for it, so a program that uses [frames](#coordinate-frames) gets the direction right.
 
@@ -210,7 +214,7 @@ The stored correction is the file `/home/ubuntu/ros2_ws/src/peripherals/config/i
 in use, so keep a copy, and follow the steps on [calibrate the acceleration](../hardware/imu.md#calibrate-the-acceleration). The maker explains the procedure in its [motion control course](../overview/references.md#maker-manual-chapter-2) section 2.15. The format of the file and its
 formula are on [small devices](../rebuild/small-devices-integration.md#the-correction-program-and-its-file), and the chip and its settings on [IMU](../hardware/imu.md).
 
-How this is known: the table and the values at rest measured. That no compass is used from Hiwonder's code, `imu_filter.launch.py`; that the heading drifts is inferred. The limit of 64 degrees a second from Hiwonder's firmware file, and the
+How this is known: the table and the values at rest measured. That no compass is used from Hiwonder's code, `imu_filter.launch.py`; that the heading in `/imu` drifts is inferred. The limit of 64 degrees a second from Hiwonder's firmware file, and the
 readings of 2026-12-28 have exactly its step.
 
 ## Position filter
@@ -410,7 +414,7 @@ rates are those of a normal start with the robot standing, except that of the in
 | /tf_static | tf2_msgs/msg/TFMessage | Coordinate frames that never move. | does not apply | named in each entry |
 | /robot_description | std_msgs/msg/String | The robot model as text (URDF). | does not apply | does not apply |
 
-- **/ros_robot_controller/battery:** The board reports it about every 1.05 s. It read 3410 with the board on USB power alone (2026-12-29) and 11261 on the battery (2026-12-28). A comment in the maker's code calls the unit mAh; the values show that it is millivolts. The maker's manual says to stop and charge below 10 V; the board's own alarm comes later, below 9.6 V, and only beeps.
+- **/ros_robot_controller/battery:** The board reports it about every 1.05 s. It read 3410 to 3484 with the board on USB power alone (2026-12-29) and 11261 on the battery (2026-12-28). A comment in the maker's code calls the unit mAh; the values show that it is millivolts. The maker's manual says to stop and charge below 10 V; the board's own alarm comes later, below 9.6 V, and only beeps.
 - **/ros_robot_controller/imu_raw:** The orientation is all zeros. The board reports about 114 readings a second; the node passes on about 44. The topic carried nothing on 2026-12-29, when the control board had only USB power; its battery and gamepad messages did come, and why the motion sensor was silent is not established. The maker's applications take any message published here for sensor data while they run.
 - **/ros_robot_controller/sbus:** No message was seen. By the schematic the control board has no socket for such a receiver, though the published firmware would report one.
 - **/ros_robot_controller/enable_reception:** After false, battery, motion sensor, button and gamepad messages end until true is sent, but servo commands still go out. Do not ask for a servo's state then: the request waits without end and blocks the whole node, servo commands and the message true included.
@@ -477,7 +481,7 @@ Look for the topic first, then for the field in its message.
 <!-- BEGIN GENERATED table file=data/api/message-fields.yaml columns=interface,part,field,unit,allowed,meaning,known_by where=page:api/sensor-interfaces.md -->
 | Used on | Part of | Field | Unit | Values | Meaning | Known by |
 |---|---|---|---|---|---|---|
-| /ros_robot_controller/battery | message | data | mV | about 10800 to 12100 on the battery on 2026-12-28; 3410 with the board on USB power alone | Supply voltage at the control board. | measured |
+| /ros_robot_controller/battery | message | data | mV | 10753 to 12062 on the battery on 2026-12-28; 3410 to 3484 with the board on USB power alone on 2026-12-29 | Supply voltage at the control board. | measured |
 | /ros_robot_controller/sbus | message | header | does not apply | time of publishing; the frame name is left empty | When the node published the values. | Hiwonder's code |
 | /ros_robot_controller/sbus | message | channel | does not apply | 16 numbers, about -1 to 1. When the receiver reports a lost signal no message comes, and all reports of the board stop. | Positions of the channels of the remote control. | Hiwonder's code |
 | /ros_robot_controller/enable_reception | message | data | does not apply | true: read. false: stop reading. | Whether the node reads what the control board sends. | Hiwonder's code |

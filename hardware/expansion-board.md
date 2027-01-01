@@ -54,7 +54,7 @@ flowchart LR
 ```
 
 Follow one distance reading. It begins with a supply: the [control board](control-board.md), the maker's board between battery, servos and computer, makes 5 V for the computer.
-The computer's header hands this 5 V on to the lidar socket (inferred). The lidar runs on it and sends its readings back as serial data, over one wire of the same cable.
+The computer's header hands this 5 V on to the lidar socket (inferred), so the lidar also runs when the computer has a supply of its own and [the robot's switch is off](lidar.md#connector-and-cable). The lidar runs on it and sends its readings back as serial data, over one wire of the same cable.
 That wire arrives at the contact `RX`, which leads to pin 10 of the header (inferred). There the computer receives the data on its serial port `/dev/ttyTHS1`, which also has the name
 `/dev/lidar`. The lidar driver, the program that turns the bytes into scans, reads them from that port.
 

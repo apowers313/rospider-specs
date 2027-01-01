@@ -1,0 +1,7 @@
+# Pictures of the depth camera a second, three counts of about 6 seconds, 2026-12-30.
+# Made by a program that reads the camera through the library 1.1.19, asked for 15 pictures a second at 640 x 400, and by readers that count what it hands on.
+# State of the robot: only the computer powered, robot not moving, another system than the maker's; no ROS between camera and readers.
+# Cleaned as CONTRIBUTING.md says.
+('color',) 14.7/s, skipped 0, age ms median 11 worst 13
+('gray',) 14.7/s, skipped 0, age ms median 4 worst 6
+('color', 'depth') 14.7/s, skipped 0, age ms median 36 worst 40

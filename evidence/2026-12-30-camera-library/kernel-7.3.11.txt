@@ -1,0 +1,11 @@
+# The small program of 2026-12-29-camera-public-library, 640 x 400, for 5 seconds under the kernel 7.3.11, 2026-12-30.
+# Command: uname -r; ./cam2 5
+# State of the robot: not moving, only the computer powered, from its own supply; another system than the maker's.
+# Cleaned as CONTRIBUTING.md says.
+7.3.11-[...]
+[...]
+kind 1 (1 color, 2 infrared, 3 depth): 10.2 a second
+kind 2 (1 color, 2 infrared, 3 depth): 10.2 a second
+kind 3 (1 color, 2 infrared, 3 depth): 10.2 a second
+first after 0.3 s, waits that failed: 1
+[...]

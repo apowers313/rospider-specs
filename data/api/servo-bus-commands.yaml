@@ -243,12 +243,12 @@ records:
     stored_when_off: true
     moves_robot: {value: true, known_by: inferred, evidence: ["source:maker-servo-bus-protocol section 4, SERVO_ANGLE_LIMIT_WRITE"], reason: "The document does not say what a servo does that stands outside its new limits; it is treated as able to move until that has been tried."}
     hazards: n/a
-    risk: "Wrong limits stop a joint short of where the gait needs it; note the old ones first. A position command beyond the limits takes the servo to the nearer limit and no further (the HX-35H's manual, and seen by a student team on an HX-12H)."
+    risk: "Wrong limits stop a joint short of where the gait needs it; note the old ones first. A position command beyond the limits takes the servo to the nearer limit and no further (the HX-35H's manual; measured on servos 21 to 24 of the examined robot)."
     control_board_command: {value: "bus_servo_set_angle_limit", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08013D34"]}
     tested_on_models: "none"
     origin: off-the-shelf
     known_by: maker-document
-    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_ANGLE_LIMIT_WRITE", "source:maker-hx-35h-user-manual pages 18 and 23", "source:rospider-2nd-servo-map"]
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_ANGLE_LIMIT_WRITE", "source:maker-hx-35h-user-manual pages 18 and 23", "source:rospider-2nd-servo-map", "evidence/2026-12-31-servo-limits/ordered-past-the-limits.csv"]
 
   - id: servo-angle-limit-read
     name: "SERVO_ANGLE_LIMIT_READ"
@@ -449,16 +449,16 @@ records:
     payload: "load"
     reply: "none"
     to_all_servos: true
-    stored_when_off: {unknown: robot-on, note: "the document gives 0, released, as the default and does not say whether the state is stored"}
+    stored_when_off: {value: false, known_by: inferred, evidence: ["evidence/2026-12-30-servo-holding/after-power-on.txt", "evidence/2026-12-28-servo-readings/servos.txt"], reason: "All 24 servos were released about a minute after the robot was switched on, and all 24 had answered that they were holding on 2026-12-28 under the maker's system. Nobody switched the robot off on purpose to try it."}
     moves_robot: true
     hazards: ["servos-go-limp", "enable-torque-releases-servo"]
-    risk: "With 0 the joint goes limp and the robot can fall. Undo with 1. A position command also makes a released servo hold again, by the maker's example programs."
+    risk: "With 0 the joint goes limp and the robot can fall. Undo with 1. A position command also makes a released servo hold again."
     control_board_command: {value: "bus_servo_enable_torque (false)", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011904, sends 1, and 0x080118F2, sends 0"]}
-    tested_on_models: "none"
+    tested_on_models: {value: "HX-35H and HTS-20H", known_by: inferred, evidence: ["evidence/2026-12-30-servo-holding/release-and-hold.txt", "source:maker-product-page"], reason: "Servos 1 to 19 of the examined robot let go, and servos 2 and 13 held again, when the control board got the subcommands 0x0B and 0x0C; which bus command the board sent was not recorded, and the labels of the servos have not been read."}
     origin: off-the-shelf
     known_by: maker-document
-    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_LOAD_OR_UNLOAD_WRITE"]
-    note: "By the published firmware file the library's bus_servo_enable_torque sends 1 (hold) when it is called with false, and 0 (release) when it is called with true, the opposite of its name."
+    evidence: ["source:maker-servo-bus-protocol section 4, SERVO_LOAD_OR_UNLOAD_WRITE", "evidence/2026-12-30-servo-holding/after-power-on.txt"]
+    note: "By the published firmware file the library's bus_servo_enable_torque sends 1 (hold) when it is called with false, and 0 (release) when it is called with true, the opposite of its name. On the examined robot the control board's subcommand 0x0B released servos and 0x0C made them hold again (2026-12-30); which value the board then sent on the servo bus was not recorded."
 
   - id: servo-load-or-unload-read
     name: "SERVO_LOAD_OR_UNLOAD_READ"

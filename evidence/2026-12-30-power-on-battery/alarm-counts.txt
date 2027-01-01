@@ -1,0 +1,24 @@
+# Lines with OC ALARM in the computer's kernel log, on a wall supply and on the battery, 2026-12-30 and 2026-12-31, UTC.
+# Made with: journalctl -k -b <start> | grep -c 'OC ALARM' (0 is the present start, -1 the one before), and journalctl -k -b | grep -c 'OC ALARM'
+# State: another system than the maker's (kernel 7.3).
+# Cleaned as CONTRIBUTING.md says. A line [...] stands for lines left out.
+
+## 2026-12-30 23:45, computer on a wall supply, compiling a program. Columns: start, number of lines, time of its last entry
+0 280 2026-12-30T23:45:22
+-1 0 2026-12-30T20:58:33
+-2 0 2026-12-30T20:14:07
+-3 0 2026-12-30T18:04:50
+[...]
+ 23:45:23 up 24 min,  0 users,  load average: 2.43, 3.35, 2.49
+[...]
+
+## 2026-12-30 23:37, the same start: time, lowest voltage in mV and highest current in mA of a second
+1798673857 4584 752
+1798673858 4584 696
+1798673859 4584 824
+1798673860 4584 752
+[...]
+
+## 2026-12-31 00:06, the next start, switched on at 23:51, on the battery, after the first walk on tiles: the clock, then the number of lines
+00:06:33
+0

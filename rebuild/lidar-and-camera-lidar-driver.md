@@ -13,8 +13,8 @@ The range filter reads these scans, and through it mapping, navigation and the l
 so **take it as it is and you do not need this page.** Read on if you write another driver, for another computer or language, or want to know why a reading is missing.
 Remember one thing: a rewrite must give the same number of readings, in the same order, with the same gaps.
 
-This page rests on the manufacturer's source, which is the robot's, and on that source compiled and fed with made-up packets on another computer. No packet of the examined
-lidar has been stored, so nothing here was tried on its real bytes. Read first: [lidar serial protocol](../api/lidar-serial-protocol.md#packet-layout), for the layout and the checksum of a packet.
+This page rests on the manufacturer's source, which is the robot's, and on that source compiled and fed with made-up packets on another computer. One packet of the examined
+lidar [is published](../api/lidar-serial-protocol.md#one-captured-packet), but the compiled original was not fed with its real bytes. Read first: [lidar serial protocol](../api/lidar-serial-protocol.md#packet-layout), for the layout and the checksum of a packet.
 
 The drawing shows the driver's two loops. The first one collects points until a turn is complete, and the second one fetches the newest turn and publishes it.
 
@@ -187,7 +187,7 @@ A turn of a single point needs care, because n - 1 is then 0. The original write
 The lists `ranges` and `intensities` are filled point by point, in the order of measuring:
 
 1. The range is distance / 1000 in meters, and the strength is the intensity as it is.
-2. If distance **and** intensity are 0, both become NaN. A point with distance 0 and some intensity stays 0.0; this gave the three 0.0 readings in 4443 recorded scans.
+2. If distance **and** intensity are 0, both become NaN. This is how the lidar itself [marks a missing reading](../api/lidar-serial-protocol.md#packet-layout). A point with distance 0 and some intensity stays 0.0; this gave the three 0.0 readings in 4443 recorded scans.
 3. If the point's angle, clockwise, lies from 120.0 to 240.0 degrees, both ends included, both become NaN. This is the blind sector behind the robot.
 4. The place counted clockwise is `k = ceil(angle in radians / angle_increment)`, where `ceil` rounds up. Skip the point if k is n or more. Its place in the list is `n - 1 - k`.
 5. If that place holds NaN, write the range; otherwise write it only if it is smaller. Write the intensity in every case.
@@ -271,6 +271,7 @@ Packet C has angles too far apart for its speed:
 
 | Packet | Expected |
 |---|---|
+| The [captured packet](../api/lidar-serial-protocol.md#one-captured-packet) | taken: 12 points from 127.42 to 135.23 degrees, not to the 135.28 of the packet; distances 33 to 45 mm; intensities 125 to 67 (inferred) |
 | A | angles 359.00, 359.72, 0.44, 1.16 and on by 0.72 to 6.92; distances 1000, 1010 to 1110 mm; intensities 200 to 211. At the second packet the points from 0.44 on open a new turn |
 | B | 12 points from 10.00 to 17.92 degrees, not to the 18.00 of the packet |
 | B with end angle 24.99 or 25.00 degrees and a new checksum | taken at 24.99, dropped at 25.00 |
@@ -337,7 +338,7 @@ In the first and the third scan all three points are NaN either way.
 
 When all five pass, go on with the [tests on the robot](lidar-and-camera-integration.md#check-your-copy).
 
-How this is known: all results were worked out with the manufacturer's own code, on another computer.
+How this is known: the results were worked out with the manufacturer's own code, on another computer. Only the row of the captured packet in test 1 was worked out from the steps on this page (inferred).
 
 ## What a rebuild should not copy
 
@@ -374,13 +375,13 @@ While those faults can go, the programs behind the driver work with what it publ
 
 ## Open questions
 
-One stored second of real bytes would show how the lidar marks a point that it could not measure, and would test the whole page at once.
+Real bytes of the examined lidar fit the packets described here. What is missing is a comparison of a copy with the original on the same bytes, which would test the whole page at once.
 
 <details>
 <summary>Still to be entered on this page</summary>
 
 - TODO(robot-on): **From bytes to points:** look in the robot's compiled lidar driver for the instruction `fmadd`, which multiplies and adds with one rounding. It settles which row of test 5 is the robot's, and it moves nothing.
-- TODO(robot-on): **Check your copy:** end the lidar's driver, store two seconds of raw bytes from `/dev/lidar` at 230400 bit/s, start the driver again, and run them through the steps above. It moves nothing. Enter one packet on [lidar serial protocol](../api/lidar-serial-protocol.md#packet-layout).
+- TODO(robot-on): **Check your copy:** end the lidar's driver, store two seconds of raw bytes from `/dev/lidar` at 230400 bit/s, start the driver again, and run them through the steps above and through the original compiled on another computer. Equal scans from both prove the copy. It moves nothing.
 
 </details>
 

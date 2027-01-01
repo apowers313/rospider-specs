@@ -164,7 +164,7 @@ If you already have a part of the robot, start further on:
 - **A kit bought without a computer** needs the computer, its system, the container and the programs.
 - **A complete kit whose memory card is lost** needs the same system, container and programs on a new card. Keep the computer module's built-in storage as it is, because the computer [starts from it](../software/storage-and-boot.md#what-starts-from-where).
 
-How this is known: the order is this spec's advice, put together from the pages it links to. That the module starts from its built-in storage is inferred.
+How this is known: the order is this spec's advice, put together from the pages it links to. That the module starts from its built-in storage was measured on 2026-12-30.
 
 ## The programs, one by one
 
@@ -286,7 +286,7 @@ Now you can test the plan, before the first order goes out. It is complete when 
 A faithful copy would also repeat the original's faults. **Do not copy** these:
 
 - **No fuse between battery and board.** Put [one into the battery lead](wiring-harness.md#battery-and-its-lead), because a short circuit there [can start a fire](../hardware/power.md#what-is-protected-and-what-is-not).
-- **Misleading names of the holding-force commands.** In the maker's library "enable" most likely [releases the servo](../api/servo-control.md#holding-force). Keep the bytes, and give your own functions right names.
+- **Misleading names of the holding-force commands.** In the maker's library "enable" [releases the servo](../api/servo-control.md#holding-force). Keep the bytes, and give your own functions right names.
 - **Requests that end the board driver,** such as [asking a servo for its voltage](../api/servo-control.md#ask-a-servo-where-it-really-is) through ROS.
 - **A serial reader that never comes back** after [five quiet seconds](../overview/known-problems.md#reports-from-the-control-board-can-end-for-good-after-five-quiet-seconds).
 - **A camera program whose shared memory is too small** for its pictures, so that they [stop after some minutes](../overview/known-problems.md#camera-pictures-stop-arriving-after-some-minutes).
@@ -303,7 +303,7 @@ the leg itself moves rightly (inferred). Correct it in a robot of your own, and 
 
 More faults are on [known problems](../overview/known-problems.md), and the page of each program names its own.
 
-How this is known: the maker's code, except for four points. The missing fuse is read from the maker's schematic. What the holding-force commands do is read from the maker's published firmware file and was not tried on the robot. The label of the
+How this is known: the maker's code, except for four points. The missing fuse is read from the maker's schematic. What the holding-force commands do was [measured](../evidence/2026-12-30-servo-holding/README.md) on the examined robot, with packets sent by [another program than the maker's](../overview/as-examined.md#readings-under-another-system). The label of the
 depth picture and the stop of the camera pictures were measured; that the shared memory is the cause is inferred.
 
 **Next:** [the bill of materials](bill-of-materials.md), then [from parts to a walking robot](commissioning.md).

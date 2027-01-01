@@ -16,7 +16,7 @@ also passes the board driver, so a wrong number in a simple beep can end the pro
 
 This page rests on the maker's programs and on the published
 [firmware file](../overview/references.md#maker-control-board-firmware), the program inside the control board. On the examined robot only the
-names of the topics and the gamepad's messages at rest were read; no command on this page has been tried there. The examined board probably runs
+names of the topics and the gamepad's messages at rest were read; no command on this page has been tried there. But another program, which wrote to the serial line itself, made the buzzer sound and received a press of K1. The examined board probably runs
 another version than the published file (inferred; [comparison](../software/control-board-firmware.md#the-published-file-and-the-examined-board)).
 
 Read first: [ROS 2 basics](ros2-basics.md#get-a-shell), for the shell in the container in which you type the commands.
@@ -131,7 +131,7 @@ it plays no sound files. Keep both times in range, because this is the message t
 - HAZARD: **A beep or light time out of range can end the servo driver.** Do not publish on `/ros_robot_controller/set_buzzer` or `/ros_robot_controller/set_led` with an `on_time` or `off_time` below 0 or above 65.535. The time is packed as milliseconds into two bytes; a number that does not fit raises an error that nothing catches, and the error ends the node through which all 24 servos are commanded. Keep both times between 0 and 65 seconds. For a longer signal send `repeat` with a larger count. To recover: Rest the body and the arm on a support, not in your hands, then start the robot's programs again; legs and arm then move to the start pose within one second. Read from the code; not tried on the robot. (Known by: Hiwonder's code.)
 <!-- END GENERATED -->
 
-This command gives one beep of 0.2 seconds, the same as the maker's start beep (not tried as a command on the robot):
+This command gives one beep of 0.2 seconds, the same as the maker's start beep (not tried as a command on the robot; the buzzer itself works, and it is very loud, reported by its owner):
 
 ```sh
 ros2 topic pub --once /ros_robot_controller/set_buzzer ros_robot_controller_msgs/msg/BuzzerState "{freq: 1900, on_time: 0.2, off_time: 0.01, repeat: 1}"
@@ -157,6 +157,8 @@ The message `ros_robot_controller_msgs/msg/BuzzerState` has four fields. Look at
 Two values make a sound without end: `repeat` 0 beeps on and on, and an `off_time` of 0 gives one unbroken tone, whatever `repeat` says. Send the second command
 to stop either. A new command replaces the sound that is playing, and times count in steps of 30 ms.
 
+For a melody send one message for each tone, and the next one when the tone is over. Another program did this on the serial line, with four tones of 0.09 to 0.27 seconds, and the melody was heard (reported by its owner).
+
 Yours is not the only sound, and each of the others can cut yours off. The robot's own beeps lie between 1900 and 2500 Hz, and
 the maker's programs altogether use 1000 to 2500. The one to know is five beeps of 0.8 seconds: they mean a low battery, so charge it.
 
@@ -176,7 +178,7 @@ The gesture modes of the phone app and several examples beep too.
 
 </details>
 
-How this is known: Hiwonder's firmware file for the limits and the control board's own sounds, Hiwonder's code for the others.
+How this is known: Hiwonder's firmware file for the limits and the control board's own sounds, Hiwonder's code for the others. The owner of the examined robot heard the beep on 2026-12-30 and the melody on 2026-12-31; neither went through this topic, and no pitch was measured.
 
 ## Lights
 
@@ -219,16 +221,21 @@ How this is known: Hiwonder's firmware file for what the light does; the wrong b
 
 ## Buttons
 
-So far your program spoke. With the buttons K1 and K2 on the control board a person can answer it. Both are free, because none of the maker's programs listens to them. Two other buttons have similar names, sit on the expansion board and act on the
+So far your program spoke. With the button K1 on the control board a person can answer it. K1 and its neighbor K2 are free, because none of the maker's programs listens to them. But use K1 only, because holding K2 moved the legs of the examined robot. And use it only on a robot at rest: K1 is tiny and sits back inside the chassis, [no emergency stop](../hardware/display-and-controls.md#buttons-and-switches). Two other buttons have similar names, sit on the expansion board and act on the
 computer, so make sure which pair you press:
 
 | Button | Board | What it does as shipped | How a program reads it |
 |---|---|---|---|
-| K1, K2 | control board | A click beeps; nothing else | topic `/ros_robot_controller/button` |
+| K1 | control board | A click beeps; nothing else | topic `/ros_robot_controller/button` |
+| K2 | control board | A click beeps. **Held for about 2 seconds it made the legs move** | the same topic |
 | KEY1 | the computer's expansion board | **A press of about 0.1 seconds ends the network choice made in the phone app;** the robot goes back to what its settings file says, as shipped its own hotspot | a pin of the computer, not from the container |
 | KEY2 | the computer's expansion board | Held for about 1.5 seconds it shuts the computer down | the same |
 
-Watch the topic while you press K1 or K2. Each press should print one message with `state` 1 (not tried on the robot). End the command with Ctrl+C:
+<!-- BEGIN GENERATED hazards id=button-k2-moves-legs form=short -->
+- HAZARD: On the examined robot the legs moved for about 7 seconds after button `K2` of the control board was held for about 2 seconds; no program had ordered it. ([full text](../software/control-board-firmware.md#what-the-board-does-by-itself))
+<!-- END GENERATED -->
+
+Watch the topic while you press K1. Each press should print one message with `state` 1 (not tried on the robot; a short press did reach another program that read the serial line). End the command with Ctrl+C:
 
 ```sh
 ros2 topic echo /ros_robot_controller/button
@@ -537,9 +544,9 @@ gamepad is switched off. Tests that settle what is fitted (the display's type, l
 <summary>Still to be entered on this page</summary>
 
 - TODO(robot-on): **Display:** publish texts of 18, 20 and 23 characters on line 1 and count the characters that show; then send an empty text and see whether the line goes blank. It settles the line length and the clearing.
-- TODO(robot-on): **Buzzer:** send the one beep of that section and listen; never send `repeat` 0. It settles whether the command works.
+- TODO(robot-on): **Buzzer:** with the robot's programs running, send the one beep of that section on the topic and record its sound; never send `repeat` 0. That the buzzer works is reported by the robot's owner; this settles whether the topic reaches it, and with which pitch and length.
 - TODO(robot-on): **Lights:** send the three blinks and watch which light blinks and how long; then send light 2 and see that nothing happens. It settles which light is LED1 and which byte order the board expects.
-- TODO(robot-on): **Buttons:** echo the topic and click K1, then K2, twenty times each; count how often `state` 1 and `state` 0 arrive, and listen for the board's own beep. Then hold each for 3 seconds. It settles whether clicks and long presses reach ROS.
+- TODO(robot-on): **Buttons:** echo the topic and click K1 twenty times; count how often `state` 1 and `state` 0 arrive, and listen for the board's own beep. Then hold K1 for 3 seconds with the robot on a stand and hands away. It settles whether clicks and long presses reach ROS. Leave K2 alone, because the legs can move.
 - TODO(robot-on): **Gamepad:** with `/joystick_control` ended and the robot supported, echo the topic and move every control of the pad. It settles the order, the signs and which letter is which shape. Then switch the pad off and say what the topic does.
 - TODO(robot-on): **Gamepad:** with the robot on a stand, walk with the left stick, let go, and see whether the legs go on stepping; then switch the pad off during a walk. It settles what stops the robot.
 - TODO(ask-maker): **Display:** the type of the display, and whether every kit has one.

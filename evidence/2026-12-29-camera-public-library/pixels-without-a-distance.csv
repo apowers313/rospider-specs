@@ -1,0 +1,6 @@
+# The share of pixels without a distance in the depth picture of empty-edges.csv, and the median of the others, 2026-12-29.
+# Worked out from the picture as README.md says.
+# State of the robot: the computer alone on its own supply and run by another system than the maker's; no ROS, no other program at the camera.
+# Cleaned as CONTRIBUTING.md says.
+percent_of_all_pixels_without_a_distance,percent_without_the_15_outermost_rows_and_columns,median_distance_mm
+29.1,19.6,867

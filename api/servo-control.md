@@ -21,7 +21,7 @@ examined robot, but none of the commands below was run there. Read first: [ROS 2
 <!-- BEGIN GENERATED hazards page=api/servo-control.md severity=critical form=short -->
 - HAZARD: Asking through ROS for a servo's voltage or torque state ends the program that drives all 24 servos. ([full text](#ask-a-servo-where-it-really-is))
 - HAZARD: A robot whose servos lose power or holding force drops to the floor. ([full text](#holding-force))
-- HAZARD: Setting `enable_torque` to 1 most likely makes the servo go limp; the name is the wrong way round. ([full text](#holding-force))
+- HAZARD: Setting `enable_torque` to 1 makes the servo go limp; the name is the wrong way round. ([full text](#holding-force))
 <!-- END GENERATED -->
 
 The drawing shows the way of a command from top to bottom, and with dotted arrows what your program can read. The joint states, which are the published
@@ -65,10 +65,10 @@ This has three consequences:
 - **A blocked joint seems to arrive, and at once.** The states change when the command is sent, not when the servo moves.
 - **The newest command wins.** The servo program does not keep two senders apart, so stop a walk before you command a leg servo
   ([when two sources command at once](control-layers.md#when-two-sources-command-at-once)).
-- **The servos of one message do not start together.** The packets go out one after the other, which takes about 20 ms for all 24 (inferred).
+- **The servos of one message do not start together.** The packets go out one after the other, which takes about 24 ms for all 24.
 
-How this is known: Hiwonder's code (`controller_manager.py`, `servo_controller.py`, `ros_robot_controller_node.py`); the rate is measured; the 20 ms are
-worked out from the speed of the servo bus and the length of a packet. The two programs are described step by step on
+How this is known: Hiwonder's code (`controller_manager.py`, `servo_controller.py`, `ros_robot_controller_node.py`); the rate is measured; the 24 ms are
+worked out from the measured [1.00 ms for each servo](control-board-serial-protocol.md#timing). The two programs are described step by step on
 [servo program](../rebuild/servo-program.md) and [board driver program](../rebuild/board-driver-program.md).
 
 ## Which interface to use
@@ -85,7 +85,7 @@ task on the left.
 | Read where a servo really is | the [control board library](python-libraries.md#control-board-library) with the robot's programs stopped, or, with care, service [`/ros_robot_controller/bus_servo/get_state`](#ask-a-servo-where-it-really-is) |
 | Read the supply voltage | the [battery report](sensor-interfaces.md#battery) |
 | Halt a servo's move | topic `/ros_robot_controller/bus_servo/set_state` with [`stop`](#move-joints-to-a-position) |
-| Release or switch on the holding force | the same topic with `enable_torque`, whose values most likely work the wrong way round: read [holding force](#holding-force) first |
+| Release or switch on the holding force | the same topic with `enable_torque`, whose values work the wrong way round: read [holding force](#holding-force) first |
 | Change what a servo stores | the same topic: read [settings that a servo keeps](#settings-that-a-servo-keeps) first |
 | Know which servo is which joint | the [servo map](../hardware/servos.md#servo-map) |
 
@@ -106,7 +106,9 @@ ros2 topic pub --once /servo_controller servo_controller_msgs/msg/ServosPosition
 
 Look at the joint to see whether it worked, because the published states change even if the servo did not get there. After a normal start the gripper
 already stands at 500, so choose another number to see it move. Go clearly more than 3 counts away, because another team found that to be about the
-[smallest step that moves a servo](../rebuild/servo-behavior-and-adapter.md#figures-for-a-simulation).
+[smallest step that moves a servo](../rebuild/servo-behavior-and-adapter.md#figures-for-a-simulation). Do not expect it to stop on the exact count either: on the examined robot joints without
+load came to rest [up to 5 counts away](../hardware/servos-at-work.md#how-closely-a-joint-follows-its-target) after a single move, and servo 21 in the arm
+[up to 10](manipulator.md#how-closely-the-arm-reaches-a-position).
 
 The message has one time and one unit for all servos, and a list `position` that holds one `id` and one `position` for each servo. The
 servo program keeps the time between 0.02 and 30 s:
@@ -137,7 +139,7 @@ In this message every field is a list, and a 1 in front means "use this field". 
 
 The stop goes past the servo program, so the published states do not learn of it. They go on showing the target of the move.
 
-How this is known: Hiwonder's code (`controller_manager.py`, function `servo_controller_callback`; `servo_controller.py`, function `set_position`;
+How this is known: the 5 and the 10 counts measured on 2026-12-30 and 2026-12-31 with [another program than the maker's](../overview/as-examined.md#readings-under-another-system); Hiwonder's code (`controller_manager.py`, function `servo_controller_callback`; `servo_controller.py`, function `set_position`;
 `ros_robot_controller_node.py`). That a stopped servo holds where it is comes from the maker's
 [servo bus protocol](../overview/references.md#maker-servo-bus-protocol) section 4, command 12. The position 500 after a start is measured, as the
 position commanded.
@@ -175,14 +177,14 @@ While the programs run, the only way is the service `/ros_robot_controller/bus_s
 motion, so read this first:
 
 <!-- BEGIN GENERATED hazards id=servo-state-request-ends-driver -->
-- HAZARD: **Requests for servo state can end the program that drives every servo.** Do not call the service `/ros_robot_controller/pwm_servo/get_state` at all, and do not call `/ros_robot_controller/bus_servo/get_state` with `get_voltage` or `get_torque_state` set. Each of these raises an error that nothing catches, and the error ends the node through which all 24 servos are commanded. The robot's other programs run on, and nothing starts the node again. Read servos through the control board with the robot's programs stopped: support the body and the arm, stop the programs, then open the control board's port only with RTS and DTR off. If you must ask through ROS, ask `bus_servo/get_state` only for ID, position, offset, temperature and limits, one servo at a time: by the code even these can end the node (a position below 0 does not fit the reply's unsigned field) or block it for good (it waits for each servo's reply without a time limit). For the supply voltage use the battery report. To recover: Rest the body and the arm on a support, not in your hands, then start the robot's programs again or switch the robot off and on; legs and arm then move to the start pose within one second. Read from the code; deliberately not tried on the robot. (Known by: Hiwonder's code.)
+- HAZARD: **Requests for servo state can end the program that drives every servo.** Do not call the service `/ros_robot_controller/pwm_servo/get_state` at all, and do not call `/ros_robot_controller/bus_servo/get_state` with `get_voltage` or `get_torque_state` set. Each of these raises an error that nothing catches, and the error ends the node through which all 24 servos are commanded. The robot's other programs run on, and nothing starts the node again. Read servos through the control board with the robot's programs stopped: support the body and the arm, stop the programs, then open the control board's port only with RTS and DTR off. If you must ask through ROS, ask `bus_servo/get_state` only for ID, position, offset, temperature and limits, one servo at a time: by the code even these can end the node (a position below 0, which a limp leg of the examined robot did report, does not fit the reply's unsigned field) or block it for good (it waits for each servo's reply without a time limit). For the supply voltage use the battery report. To recover: Rest the body and the arm on a support, not in your hands, then start the robot's programs again or switch the robot off and on; legs and arm then move to the start pose within one second. Read from the code; deliberately not tried on the robot. (Known by: Hiwonder's code.)
 <!-- END GENERATED -->
 
 The request holds the servo's number and one switch for each value. The table says which switches you may set to 1:
 
 | In the request | May you set it? |
 |---|---|
-| `get_position` | Only if you must, one servo at a time. A servo that stands below 0 ends the node too: the reply's field cannot hold a negative number |
+| `get_position` | Only if you must, one servo at a time. A servo that stands below 0 ends the node too: the reply's field cannot hold a negative number. This can happen: a limp upper leg of the examined robot [stood at about -9](../hardware/servos.md#a-limp-joint-can-stand-outside-the-range) |
 | `get_id`, `get_offset`, `get_temperature`, `get_position_limit`, `get_voltage_limit`, `get_max_temperature_limit` | Only if you must, one servo at a time |
 | `get_voltage` | **Never** |
 | `get_torque_state` | **Never** |
@@ -209,39 +211,44 @@ ended, servo commands, battery, motion sensor and gamepad are gone. In both case
 start, and [start the robot's programs again](../software/operations.md#start-the-robots-programs-again).
 
 How this is known: Hiwonder's code (`ros_robot_controller_node.py`, function `get_bus_servo_state`); the answers with the programs stopped were measured on
-2026-12-28. How long the service takes is not known. Another team needed 2.7 ms on average for
-[one read through the control board](../rebuild/servo-behavior-and-adapter.md#figures-for-a-simulation).
+2026-12-28. How long the service takes is not known. Asked straight over the serial port the control board
+needs [2.1 ms for one servo and 53 ms for all 24](control-board-serial-protocol.md#timing); the service adds its own time to that.
 
 ## Holding force
 
 A servo that has reached its position keeps pushing toward it. This holding force carries the robot, and without it the joint goes limp:
 
 <!-- BEGIN GENERATED hazards id=servos-go-limp -->
-- HAZARD: **Servos without power or holding force let the robot fall.** Do not switch the robot off, or tell a servo to release its holding force, while the robot stands unsupported or the arm is raised. Without power or holding force the joints go limp, so the body drops and the arm falls with the camera on it. Lower the robot onto a stand, or hold the body and the arm, first. Ending the robot's programs did not release the servos: with the programs stopped, all 24 servos still reported their holding force on (two readings on 2026-12-28). (Known by: inferred.)
+- HAZARD: **Servos without power or holding force let the robot fall.** Do not switch the robot off, or tell a servo to release its holding force, while the robot stands unsupported or the arm is raised. Without power or holding force the joints go limp, so the body drops and the arm falls with the camera on it. Lower the robot onto a stand, or hold the body and the arm, first. Ending the robot's programs did not release the servos: with the programs stopped, all 24 servos still reported their holding force on (two readings on 2026-12-28). Legs in the air moved by at most 2 counts, half a degree, when they were released, and in the folded start pose of the arm the elbow sank by 4 to 7 degrees; neither says anything about a standing robot or a raised arm. (Known by: inferred.)
 <!-- END GENERATED -->
+
+**After switching on no servo holds until a program commands it.** About a minute after the power came, all 24 servos of the examined robot answered that they were released.
+They held as soon as each had got one position command. So keep the body and the arm on a support until your program, or the start pose of the maker's programs, has made them hold.
+Nobody has watched the first seconds, in which a joint might twitch.
 
 A servo also lets go by itself when it is hotter than its limit, or when its supply leaves its voltage limits
 ([what makes a servo let go](../hardware/servos.md#what-makes-a-servo-let-go)).
 
 You can switch the force yourself, for example to turn a joint by hand. The field is `enable_torque` on the topic
-`/ros_robot_controller/bus_servo/set_state`, and **its name most likely means the opposite of what it says**:
+`/ros_robot_controller/bus_servo/set_state`, and **its name means the opposite of what it says**:
 
 <!-- BEGIN GENERATED hazards id=enable-torque-releases-servo -->
-- HAZARD: **Asking to enable the holding force releases the servo.** Do not send `enable_torque` with the value 1 (`[1, 1]`) on `/ros_robot_controller/bus_servo/set_state`, or call `bus_servo_enable_torque(id, True)`, for a servo that carries weight. The maker's library sends command 0x0B for "enable", and the control board's published firmware passes 0x0B on to the servo as "release" (load 0). The maker's protocol documents name it so too. A leg or arm joint would go limp and the robot or the arm would drop. By the same sources the value 0 (command 0x0C) makes a servo hold. In the message that is `[1, 0]`: the first number says that the field is to be used, the second is the value; `[0, 0]` does nothing. Before you rely on it, try both values on the empty gripper, servo 24, with the robot resting on a support. To recover: Support the body and the arm, keep fingers away from the joint, then send the value 0 (`[1, 0]`) to the same servo. Whether it holds where it is or jumps back to its last commanded position is not known. Read from the firmware file, the code and the protocol; not tried on the robot. The examined board probably runs another version than the published file (inferred). One of the maker's files says the opposite: in the program `servo_tool` the function that is to free a servo sends the value 0. Nothing in that program calls it; the same function in the program `actionset_editor`, which is called, sends 1. (Known by: Hiwonder's firmware file.)
+- HAZARD: **Asking to enable the holding force releases the servo.** Do not send `enable_torque` with the value 1 (`[1, 1]`) on `/ros_robot_controller/bus_servo/set_state`, or call `bus_servo_enable_torque(id, True)`, for a servo that carries weight. The maker's library sends command 0x0B for "enable", and on the examined robot 0x0B released every servo that got it. A leg or arm joint goes limp, and the robot or the arm drops. The value 0 (command 0x0C) makes a servo hold. In the message that is `[1, 0]`: the first number says that the field is to be used, the second is the value; `[0, 0]` does nothing. Before you rely on the message, try both values on the empty gripper, servo 24, with the robot resting on a support. To recover: Support the body and the arm, keep fingers away from the joint, then send the value 0 (`[1, 0]`) to the same servo. Two servos that had hardly moved since their release stayed where they were; whether one that was turned away jumps back to its last commanded position is not known. What 0x0B and 0x0C do was measured on 2026-12-30, with packets that another program than the maker's sent to the control board. That the ROS field and the library call send them is read from the code; neither was run. The published firmware file and the maker's protocol documents agree with the measurement. One of the maker's files says the opposite: in the program `servo_tool` the function that is to free a servo sends the value 0. Nothing in that program calls it; the same function in the program `actionset_editor`, which is called, sends 1. (Known by: Hiwonder's code.)
 <!-- END GENERATED -->
 
 The table follows both values down to the servo. As in the stop message, the first number says "use this field"; the second is the value:
 
-| `enable_torque` | The maker's library sends | What the control board's firmware file makes of it |
+| `enable_torque` | The maker's library sends | What the servo does |
 |---|---|---|
-| `[1, 1]` | `0x0B` | tells the servo to let go |
-| `[1, 0]` | `0x0C` | tells the servo to hold |
+| `[1, 1]` | `0x0B` | lets go |
+| `[1, 0]` | `0x0C` | holds |
 
-So send `[1, 0]` to hold and `[1, 1]` to release, but only after you have checked it on your robot.
+The last column was measured on the examined robot, with the two packets themselves. After `0x0B` each servo answered that it was released, and a leg gave way to a push by hand. After `0x0C` it answered
+that it was holding. So send `[1, 0]` to hold and `[1, 1]` to release. But check it on your robot first, because nobody has yet sent the ROS message itself.
 
 ### Try it first on the gripper
 
-Servo 24 carries no weight when the gripper is empty, so nothing drops if the guess is wrong. Rest the robot's belly on a support, fold the arm, and keep one
+Servo 24 carries no weight when the gripper is empty, so nothing drops if the message does something else than the code says. Rest the robot's belly on a support, fold the arm, and keep one
 hand at the power switch. The first message should make the fingers hold against a light push (not tried on the robot):
 
 ```sh
@@ -258,14 +265,38 @@ Then take your fingers out of the gripper and send the first message again, so t
 
 ### Take hold again without a jump
 
-After a release the joint may stand far from its last target. Whether the servo jumps back there when the force returns is not known. To avoid the
-question, [read the servo's position](#ask-a-servo-where-it-really-is) and send exactly that position with a time of 1 s. By the maker's example programs a
-position command makes a released servo hold again (not tried on the robot). The rules that a servo follows are on
-[servo behavior and bus adapter](../rebuild/servo-behavior-and-adapter.md#take-hold-without-a-jump).
+After a release the joint may stand far from its last target. Whether the servo jumps back there when only the force is switched on again is not known; two servos that had hardly moved stayed where they were. To avoid the
+question, [read the servo's position](#ask-a-servo-where-it-really-is) and send exactly that position with a time of 1 s, because a position command alone makes a limp servo hold.
+On the examined robot one such command made all 24 limp servos hold, and a little over a second later each stood within 1 count of its place. In 101 more commands of this kind, to servos that held already wherever they had been asked, the
+difference was at most 2 counts, half a degree. A shorter twitch would not have been seen.
+The rules that a servo follows are on [servo behavior and bus adapter](../rebuild/servo-behavior-and-adapter.md#take-hold-without-a-jump).
 
-How this is known: the middle column from Hiwonder's code (`ros_robot_controller_sdk.py`, function `bus_servo_enable_torque`), the last from
-[Hiwonder's firmware file](../overview/references.md#maker-control-board-firmware), addresses `0x080118F2` and `0x08011904`. Three more sources agree with
-the firmware. The [servo bus protocol](../overview/references.md#maker-servo-bus-protocol) section 4, command 31, says that 0 is no force and 1 is force.
+The way fails in one case. A limp joint can lie outside the limits stored in its servo, and then it moves although it is told to stay:
+
+<!-- BEGIN GENERATED hazards id=limp-joint-beyond-limit-moves -->
+- HAZARD: **A limp joint beyond its stored limits moves even when it is ordered to the place where it lies.** Do not send a limp servo a position command, not even to the position that it has just reported, while that position is outside its stored limits and a hand, a cable or a part is in the way of the joint. The servo cuts the order to its nearer limit and turns there. On the examined robot the elbow of the arm, servo 21, lay limp at count 4, below its limit of 50. Ordered to stay at 4, it turned by about 10 degrees within a quarter of a second, in both of two trials. Read the position and the stored limits first (control board subcommands 0x05 and 0x32). If the joint lies outside, turn it back inside by hand while it is limp, or keep clear and let it move. To recover: The servo stops at its limit by itself. If the joint presses against something, support the body and the arm and release that servo (subcommand 0x0B). One servo of one robot, most likely an HX-12H, on 2026-12-31. Another program than the maker's gave the order, with a move time of at most 100 ms; a longer time probably makes the movement slower (not tried). The order was a position command (0x01) to the place where the joint lay; the bare hold command (0x0C) was not tried on a joint beyond its limits, so keep clear with that one too. (Known by: measured.)
+<!-- END GENERATED -->
+
+So compare the position with the [stored limits](../hardware/servos.md#every-servo-with-its-model-and-position-limits) before you send it. The arm is concerned most, because servos 19 and 21 to 24 have narrower limits.
+The leg servos and servo 20 accept 0 to 1000, but a limp upper leg can lie a few counts below 0 ([seen on servo 3](../hardware/servos.md#a-limp-joint-can-stand-outside-the-range)). The maker's library cannot send a number below 0, so send 0
+there and expect a small movement (not tried on the robot).
+
+### A joint that stays up can still be limp
+
+Do not judge by eye whether a servo holds. With the body on a box and the feet in the air, the 18 leg servos of the examined robot were released one after the other, and no joint moved by more than
+1 count, 0.24 degrees. More than a minute later the legs that nobody had touched still stood within 2 counts. Most likely the gears resist enough to carry a leg that bears nothing (inferred). So ask the servo for its
+holding state, [subcommand 0x0D](control-board-serial-protocol.md#reading-a-servo), before you rely on it or put a hand near it.
+
+The folded arm settles a little. In its start pose, with the robot lying, it was released twelve times. The elbow, servo 21, sank by 4 to 7 degrees within about 0.2 seconds and then lay still. Servo 20 moved by 1 degree at most, and the
+others hardly at all. So after a release the last targets are no longer true: read the positions again before the next movement.
+
+Neither trial loaded a joint. A robot that stands, or an arm that is raised, still drops when its servos let go.
+
+How this is known: measured on 2026-12-30 and 2026-12-31 on one robot, on its battery, while another system and another program than the maker's ran: the
+[state after switching on, taking hold and letting go](../evidence/2026-12-30-servo-holding/README.md), the [folded arm](../evidence/2026-12-30-arm-servos-released/README.md) and the
+[joint beyond its limits](../evidence/2026-12-31-servo-limits/README.md). The middle column of the table is from Hiwonder's code (`ros_robot_controller_sdk.py`, function `bus_servo_enable_torque`).
+[Hiwonder's firmware file](../overview/references.md#maker-control-board-firmware), addresses `0x080118F2` and `0x08011904`, and three more sources agree with
+what was measured. The [servo bus protocol](../overview/references.md#maker-servo-bus-protocol) section 4, command 31, says that 0 is no force and 1 is force.
 The protocol of a [sister board](../overview/references.md#maker-rrc-host-protocol) pages 14 and 15 calls `0x0B` power-off. The maker's own motion editor
 on the robot calls the library with 1 where it means to free the servos. One file speaks against it: in the maker's `servo_tool` a function for freeing a
 servo calls the library with 0, but nothing in that program calls the function.
@@ -347,7 +378,7 @@ The worst of the three ends the servo program, and with it all leg and arm comma
 - **Why:** The settings of the servo program give this hip the opposite direction from the other five, while the walking code gives all six the same.
 - **What to do:** Reverse the sign of this joint in your own program after you have checked it on the robot.
 - **Known by:** inferred
-- **Evidence:** [maker-code](../overview/references.md#maker-code) src/driver/servo_controller/config/servo_controller.yaml, coxa_RM_joint; [maker-code](../overview/references.md#maker-code) src/driver/kinematics/kinematics/config.py, coxa_joint_RM; robot:/home/ubuntu/software/actionset_editor/ActionGroups/go_forward_high.d6a; [cosmo0511-rospider-measurements](../overview/references.md#cosmo0511-rospider-measurements) section 2; [maker-code](../overview/references.md#maker-code) src/simulations/rospider_description/meshes/body/base_link.STL
+- **Evidence:** [maker-code](../overview/references.md#maker-code) src/driver/servo_controller/config/servo_controller.yaml, coxa_RM_joint; [maker-code](../overview/references.md#maker-code) src/driver/kinematics/kinematics/config.py, coxa_joint_RM; robot:/home/ubuntu/software/actionset_editor/ActionGroups/go_forward_high.d6a; [cosmo0511-rospider-measurements](../overview/references.md#cosmo0511-rospider-measurements) section 2; [maker-code](../overview/references.md#maker-code) src/simulations/rospider_description/meshes/body/base_link.STL; [evidence/2026-12-31-hip-joint-signs/ordered-and-by-lidar.csv](../evidence/2026-12-31-hip-joint-signs/ordered-and-by-lidar.csv)
 <!-- END GENERATED -->
 
 ## Reference
@@ -477,7 +508,7 @@ Every field with its unit and allowed values is in the list below; the definitio
 | /ros_robot_controller/bus_servo/set_state | message | state.position_limit | servo counts | three numbers: 1, then the lowest and the highest position | Range that the servo accepts. | Hiwonder's code |
 | /ros_robot_controller/bus_servo/set_state | message | state.voltage_limit | mV | three numbers: 1, then the lowest and the highest supply voltage | Supply range outside which the servo switches its motor off, so the joint goes limp. Nothing is announced. | Hiwonder's code |
 | /ros_robot_controller/bus_servo/set_state | message | state.max_temperature_limit | degrees Celsius | two numbers: 1 to use the field, then the value. Left empty, or with 0 first, the field does nothing. The published firmware cuts it to 100. | Inside temperature above which the servo switches its motor off, so the joint goes limp until it has cooled. Nothing is announced. | Hiwonder's code |
-| /ros_robot_controller/bus_servo/set_state | message | state.enable_torque | does not apply | two numbers: 1 to use the field, then by the published firmware 0 to hold and 1 to let go (Hiwonder's firmware file) | Switches the holding force, but most likely the opposite way of its name. | Hiwonder's code |
+| /ros_robot_controller/bus_servo/set_state | message | state.enable_torque | does not apply | two numbers: 1 to use the field, then 0 to hold or 1 to let go (Hiwonder's code) | Switches the holding force, but the opposite way of its name. | Hiwonder's code |
 | /ros_robot_controller/bus_servo/set_state | message | state.save_offset | does not apply | 1 as the first number: do it. Empty or 0: do nothing. | Makes the servo keep its present offset. | Hiwonder's code |
 | /ros_robot_controller/bus_servo/set_state | message | state.stop | does not apply | 1 as the first number: do it. Empty or 0: do nothing. | Stops the servo's move under way. | Hiwonder's code |
 | /ros_robot_controller/bus_servo/set_state | message | duration | s | 0 to 65.535; not checked | Time for the move, if any entry holds a position. | Hiwonder's code |
@@ -508,7 +539,7 @@ Every field with its unit and allowed values is in the list below; the definitio
 - **/ros_robot_controller/bus_servo/set_state:** On 2026-12-28 servos 1 to 18 and 20 of the examined robot held 0 and 1000, servo 19 held 20 and 980, 21 and 23 held 50 and 950, 22 held 80 and 980, and 24, the gripper, held 380 and 800. By the published firmware the control board cuts both numbers to 1000 and puts the smaller first.
 - **/ros_robot_controller/bus_servo/set_state:** The 24 servos of the examined robot held 4500 and 14000 on 2026-12-28. By the published firmware the control board forces both numbers into the range 4500 to 14000.
 - **/ros_robot_controller/bus_servo/set_state:** On 2026-12-28 servos 1 to 20 of the examined robot held 85 and servos 21 to 24 held 70.
-- **/ros_robot_controller/bus_servo/set_state:** The node sends command 0x0B for 1 and 0x0C for 0. The firmware turns 0x0B into the servo command for no holding force and 0x0C into the one for holding. It has not been tried on the robot: try it first on a supported, empty gripper. Another source says: The name of the field, and of the library's function bus_servo_enable_torque, say that 1 switches the holding force on. The maker's description of its sister control board (chapter 3, section 3.14.2) agrees with the firmware: 0x0B power off, 0x0C power on.
+- **/ros_robot_controller/bus_servo/set_state:** The node sends command 0x0B for 1 and 0x0C for 0. On the examined robot 0x0B released a servo and 0x0C made it hold. The message itself has not been tried: try it first on a supported, empty gripper. Another source says: The name of the field, and of the library's function bus_servo_enable_torque, say that 1 switches the holding force on. The maker's description of its sister control board (chapter 3, section 3.14.2) agrees with the firmware: 0x0B power off, 0x0C power on.
 - **/ros_robot_controller/set_motor:** Without effect on this robot: by the schematic the control board has no motor circuit, and the published firmware ignores the command.
 - _This list is not complete yet; a missing row does not mean the robot lacks it._
 <!-- END GENERATED -->
@@ -568,8 +599,8 @@ command step by step.
 
 ## Open questions
 
-What matters most is untested: whether `enable_torque` really works the opposite way of its name, whether a released servo jumps when it takes hold again,
-and how long the service for asking a servo takes. Until somebody has tried them, treat every release and every request to a servo as able to drop the robot or stop its programs.
+What matters most is untested: whether the ROS message with `enable_torque` does what its packets do, and whether a servo that was turned by hand jumps back when only its force is switched on.
+Nor is it known how long the service for asking a servo takes. Until somebody has tried them, treat every release and every request to a servo as able to drop the robot or stop its programs.
 
 <details>
 <summary>Values not known yet: one to read from the robot, six to ask the maker</summary>
@@ -592,10 +623,9 @@ and how long the service for asking a servo takes. Until somebody has tried them
 - TODO(saved-files): **Ask a servo where it really is:** add the definition of the service `/ros_robot_controller/bus_servo/get_state`, copied unchanged with its credit from the copy under `upstream/`.
 - TODO(robot-on): **Ask a servo where it really is:** with the robot on a stand and never during a walk, measure the time to read the position of one servo and of all servos, one request at a time. The request can block or end the program that drives the servos; if it does, start the robot's programs again.
 - TODO(robot-on): **Ask a servo where it really is:** add a tested request that asks every servo for its ID, position, offset, temperature and limits and for nothing else, with its output; link to the script named on [operations](../software/operations.md#save-the-state-of-the-robot).
-- TODO(robot-on): **Holding force:** run the two messages under "Try it first on the gripper" with the robot resting on a support, and say after each whether the fingers hold or are loose. It settles which way round `enable_torque` works.
-- TODO(robot-on): **Holding force:** with the robot on a support and the gripper empty, after servo 24 was released: command it a move of 10 counts, then push lightly from outside to feel whether it holds. Release it again, move it by hand, **take your fingers out,** switch the force on, and see whether it stays or jumps back to its last target. It settles how to take hold again without a jump.
-- TODO(robot-on): **Holding force:** read the state of all servos after switching on, before the robot's programs start. It settles whether the servos hold by themselves.
-- TODO(robot-on): **Move joints to a position:** send the example and the stop to one arm servo on a stand, and measure the shortest useful move time, the highest useful rate and the delay to the first motion.
+- TODO(robot-on): **Holding force:** run the two messages under "Try it first on the gripper" with the robot resting on a support, and say after each whether the fingers hold or are loose. The two packets were measured with another program; this settles that the ROS message sends them.
+- TODO(robot-on): **Holding force:** with the robot on a support and the gripper empty, after servo 24 was released: move it by hand, **take your fingers out,** switch only the force on, and see whether it stays or jumps back to its last target.
+- TODO(robot-on): **Move joints to a position:** send the example and the stop to one arm servo on a stand, and measure the shortest useful move time, the highest useful rate and the delay to the first motion. Without ROS, straight at the serial port, the delay has been measured.
 - TODO(robot-on): **Ask a servo where it really is:** as the last test of a session, with the robot supported, ask for the voltage of servo 24 and look at the list of nodes. If `/ros_robot_controller` is gone, the hazard is confirmed; start the robot's programs again.
 
 </details>

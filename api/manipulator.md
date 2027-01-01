@@ -84,7 +84,8 @@ the next three tilt it, the fifth rolls the wrist, and servo 24 moves the grippe
 For the tilting joints, "backward" means from upright toward the rear. So servo 20 leans the arm to the rear above 500 and to the front below 500, where the floor is
 within reach. **Do not send servo 20 above 875 while the arm is straight,** although the servo accepts 1000. By the robot model the arm is then level to the rear, and
 [at about 901 it hits the top plate](../rebuild/frame-and-legs.md#move-every-joint-by-hand). With the six-microphone array on the plate stay below 840, because the arm hits the array at about 858 and the model is good only to about 12 counts. With servo 21 or 22 bent
-down to the rear the arm hits earlier (worked out, not tried on the robot).
+down to the rear the arm hits earlier (worked out, not tried on the robot). Folded the other way, with servo 21 at its low end, the arm of the examined robot was
+[held back at about 920 counts](../rebuild/commissioning-joints.md#how-far-a-joint-may-go), most likely by the same plate.
 
 The message below puts the arm in the pose in which the maker's programs carry it: folded back, with the camera looking ahead and down. After a normal start the arm already stands there; then change one number a
 little to see a joint move. The robot's programs must be running. Keep hands and objects out of the arm's way. Then type this in [a shell in the container](ros2-basics.md#get-a-shell), the Docker container in which
@@ -97,11 +98,40 @@ ros2 topic pub --once /servo_controller servo_controller_msgs/msg/ServosPosition
 The arm should reach the pose in two seconds and stay there. Look at the joints to be sure, because the published states change even if a servo did not get there. The move ends by itself. To halt it earlier, send
 [`stop`](servo-control.md#move-joints-to-a-position) for the servos 19 to 24.
 
+The arm can also be folded lower, which brings its weight down. With servos 19 to 23 at 500, 896, 62, 167 and 500 the examined robot stood up, walked, turned and lay down, and the arm stayed within 3 counts of its orders. This is not a
+pose of the maker's, and it leaves little room: 896 is only about 5 counts short of where the straight arm meets the plate by the robot model. So bring servo 21 to 62 first, and lean servo 20 back last, in small steps.
+
 Nothing compares the arm with the body, the legs or the floor, so approach a new pose in small steps. The arm and a walk use different servos, so both can run at once (inferred; not tried).
 
 How this is known: servo numbers and limits measured on 2026-12-28; joint names and the pose from Hiwonder's code; directions from the
 [maker's manual, chapter 2](../overview/references.md#maker-manual-chapter-2) page 44; the parts of the arm from the [maker's manual](../overview/references.md#maker-manual) section 1.3.5.3. Models, readings and all other
 data of these servos are on [servos](../hardware/servos.md#every-servo-with-its-model-and-position-limits).
+The count at which the folded arm was held back and the lower pose were measured on 2026-12-31 under [another program than the maker's](../overview/as-examined.md#readings-under-another-system)
+([arm turned](../evidence/2026-12-31-arm-joint-ranges/README.md), [arm while walking](../evidence/2026-12-31-folded-posture-joints/arm-while-walking.csv)); the room left over the plate was not.
+
+### How closely the arm reaches a position
+
+A joint that has stopped is not exactly where you sent it. With an empty gripper the arm of the examined robot went through five poses, and half a second after each move every joint read within 1.7 degrees of its
+target. That is good enough to point a camera, but it adds up over three tilting joints.
+
+Servo 21 misses most, and by more or less depending on the side from which it comes. The maker's carrying pose above asks it for 130. Sent there from a lower number it stopped 4 to 9 counts early. From a higher number it went 2 counts too far, both times it was tried.
+The camera sits beyond this joint, so 9 counts tilt its view by about 2 degrees, or 4 cm at a distance of 1 m.
+
+<!-- BEGIN GENERATED table file=data/hardware/servo-measurements.yaml columns=name,state,result where=group:arm -->
+| What was measured | Robot | Result |
+|---|---|---|
+| distance of servo 21, the arm's second tilt joint (joint3), from its target at rest | standing or feet in the air | sent up to 130 it stops 4 to 9 counts short (up to 2.2 degrees); sent down to 130, 2 counts too far |
+| distance of all arm joints from their targets after a move, five poses, empty gripper | standing | 0 to 1.7 degrees (0 to 7 counts) |
+
+- **distance of servo 21, the arm's second tilt joint (joint3), from its target at rest:** The largest single reading was 10 counts (2.4 degrees). Sent from 53 to 62 with the robot on a box it hardly moved, five times of five; sent down to 62 from 500 it stopped within 1 count. Whenever it was off by more than 3 counts it had been sent up, toward the straight arm. Why this joint stops so early was not looked into.
+- **distance of all arm joints from their targets after a move, five poses, empty gripper:** The 1.7 degrees belong to servo 21; every other joint was within 0.7. The body's tilt changed by no more than 0.2 degrees. Read from the servos, so bending and play are not in it, and the gripper held nothing.
+- _This list is not complete yet; a missing row does not mean the robot lacks it._
+<!-- END GENERATED -->
+
+So read the servos when the angle matters, instead of taking the command for it. Do not wait for the exact count, because this joint may never get there. If you need the same place every time, let servo 21 always arrive from the same side.
+
+How this is known: measured on 2026-12-30 and 2026-12-31 on one robot, on its battery, while the computer ran another system than the maker's and another program than the maker's held the serial port
+([on a box](../evidence/2026-12-30-servos-following-in-the-air/README.md), [on the floor](../evidence/2026-12-31-servos-under-weight/README.md)). The effect on the camera is calculated.
 
 ## Opening and closing the gripper
 
@@ -118,8 +148,11 @@ The gripper is one more servo, number 24, so you command it with the same messag
 **Do not open the gripper to 800, although the servo accepts it.** How its opening was worked out is on [arm parts](../rebuild/frame-arm-parts.md#how-far-you-may-open-it):
 
 <!-- BEGIN GENERATED hazards id=gripper-opens-too-far -->
-- HAZARD: **The gripper can open so far that its gears part.** Do not command servo 24 to more than 700 counts, neither in a test nor to find its end. By the robot model the last teeth of the two gear links leave each other when the links stand about 100 degrees from straight ahead. The servo's own upper limit of 800 can turn them that far, so it does not protect the gripper. The right finger is then no longer driven, and the teeth can meet again in a wrong place. Stay between 450 and 700, the positions that the maker's programs use. To find the closed end go down in steps of 10 and stop when the servo no longer follows. To recover: Rest the body and the arm on a support, switch the robot off, and turn both gear links by hand to the same angle before their teeth meet again. Worked out from the robot model; not tried on the robot. (Known by: inferred.)
+- HAZARD: **The gripper can open so far that its gears part.** Do not command servo 24 to more than 700 counts, neither in a test nor to find its end. By the robot model the last teeth of the two gear links leave each other when the links stand about 100 degrees from straight ahead. The servo's own upper limit of 800 can turn them that far, and on the examined robot nothing in the gripper stopped the servo before it, so neither protects the gripper. The right finger is then no longer driven, and the teeth can meet again in a wrong place. Stay between 450 and 700, the positions that the maker's programs use. To find the closed end go down in steps of 10 and stop when the servo no longer follows. To recover: Rest the body and the arm on a support, switch the robot off, and turn both gear links by hand to the same angle before their teeth meet again. The parting of the teeth is worked out from the robot model. On the examined robot servo 24 went to 799 counts once and to 791 twice on 2026-12-31, with empty jaws and under another program than the maker's, and followed its orders back. Whether both fingers moved together up there was not looked at. (Known by: inferred.)
 <!-- END GENERATED -->
+
+You will feel no stop at 700. With empty jaws the servo of the examined robot was ordered beyond both its limits. It closed to 380 and opened to 799, and nothing in the gripper held it back before. Later that day it followed its orders as before. But a servo reports only its own shaft,
+and nobody looked whether both fingers still moved together. So this is no proof that the way to 800 is safe.
 
 Do not grip by millimeters. By the robot model the gap between the jaws is 26 mm at 450 and 36 mm at 500, but the openings of the real gripper have not been measured
 ([opening of the gripper](../hardware/mechanical.md#opening-of-the-gripper)). Find the position for your object in small steps instead.
@@ -129,7 +162,7 @@ ruin the servo.
 
 An example message for servo 24 alone is on [servo control](servo-control.md#move-joints-to-a-position).
 
-How this is known: limits measured. The other three positions are from Hiwonder's code (`src/example/example/navigation_transport/automatic_pick.py`). So is the direction: in `joystick_control.py` the button
+How this is known: limits measured; the turn to both limits on 2026-12-31, robot lying, under another program than the maker's ([motor-test.csv](../evidence/2026-12-31-arm-joint-ranges/motor-test.csv)). The other three positions are from Hiwonder's code (`src/example/example/navigation_transport/automatic_pick.py`). So is the direction: in `joystick_control.py` the button
 that the manual calls "gripper open" adds to the position. The gaps and the parting of the teeth are worked out from the maker's robot model.
 
 ## Coordinates and working area
@@ -150,7 +183,7 @@ These are the lengths that the calculation uses, on the left of the first drawin
 | servo 22 to the point that is meant | 0.05186 + 0.115 |
 
 By these lengths the point reaches at most 0.327 m from the axis of servo 20, with the arm stretched out, and so up to 0.522 m high (inferred). Where the arm hits the body, the legs or
-the floor is not known, except for [each joint moved alone](../rebuild/frame-and-legs.md#move-every-joint-by-hand). A place within reach can therefore still be one that the arm must not go to.
+the floor is not known, except for [each joint moved alone](../rebuild/frame-and-legs.md#move-every-joint-by-hand) and for the arm [leaned back with the elbow folded](#moving-the-arm-joint-by-joint). A place within reach can therefore still be one that the arm must not go to.
 
 The services `/arm_kinematics/set_link` and `/arm_kinematics/set_joint_range` change the lengths and the joint ranges of the calculation until the program ends. They do
 not limit commands on `/servo_controller`.
@@ -488,8 +521,8 @@ What is open is how the real arm behaves. The calculation is known, but not how 
 
 - TODO(robot-on): **Moving the arm joint by joint:** a tested script that moves the arm from its rest pose to a second pose and back, stops on error and on exit, and is kept under `examples/`.
 - TODO(robot-on): **Opening and closing the gripper:** with a soft object and fingers out of the jaws, how the gripper behaves when it closes on it: whether it stops, keeps pressing or heats up, how to tell that something is held, and how to release it. Close in steps of 10, and open again after a few seconds, because a stalled servo can be damaged.
-- TODO(robot-on): **Coordinates and working area:** the area the gripper can reach, checked at a few points, and the places where the arm can hit the body, the legs or the floor. Find these places by hand, with the robot switched off on a stand; do not drive the arm against them.
-- TODO(robot-on): **From a gripper position to joint values:** the distance between the wanted and the reached place at a few points, and a tested script that checks the reply before it moves the arm.
+- TODO(robot-on): **Coordinates and working area:** the area the gripper can reach, checked at a few points, and the places where the arm can hit the body, the legs or the floor. One is known: leaned back with the elbow folded it is held at about 920 counts of servo 20. Find the others by hand, with the robot switched off on a stand; do not drive the arm against them.
+- TODO(robot-on): **From a gripper position to joint values:** the distance between the wanted and the reached place of the gripper at a few points (how closely each joint reaches its position has been measured), and a tested script that checks the reply before it moves the arm.
 - TODO(robot-on): **From a gripper position to joint values:** the returned place against a ruler, for a few poses.
 - TODO(robot-on): the load the arm can lift at full reach and close to the body: on a stand, in small steps, a soft surface under the load and hands clear; stop as soon as a joint no longer reaches its position. Do not hold a stalled joint: it can ruin the servo.
 - TODO(ask-maker): the rated load of the arm and the intended rest pose for transport.

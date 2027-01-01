@@ -1,0 +1,98 @@
+# Where the joints stood while no servo held, four readings, 2026-12-30 and 2026-12-31.
+# State of the robot: on its battery, all servos without holding force, lying, in the readings of 16:23 and 16:25 not in its folded posture;
+# before the last reading a person had moved joints by hand. Another system than the maker's ran on the computer, and another program than the maker's held the control board's serial port.
+# Each line: joint, degrees from count 500 (arm: + is more counts; leg: see README), no order, temperature.
+# The joints of the arm are named by the ID of their servo; servo_24 is the gripper. [...] marks output left out; voltage is the battery's.
+# OUTSIDE is a remark of that program about its own limits.
+# Cleaned as CONTRIBUTING.md says.
+[2026-12-30, 23:54 UTC]
+[...] voltage=12.369 [...]
+lf_hip            7.2 order     nan 26 C
+lf_upper        121.9 order     nan 25 C OUTSIDE 116.9
+lf_lower        -55.0 order     nan 26 C
+lm_hip            0.2 order     nan 26 C
+lm_upper        117.1 order     nan 26 C OUTSIDE 116.9
+lm_lower        -67.2 order     nan 26 C
+lr_hip          -10.6 order     nan 27 C
+lr_upper        104.6 order     nan 26 C
+lr_lower        -67.0 order     nan 26 C
+rf_hip           -9.1 order     nan 26 C
+rf_upper        106.8 order     nan 25 C
+rf_lower        -64.6 order     nan 25 C
+rm_hip           -0.2 order     nan 26 C
+rm_upper        109.9 order     nan 25 C
+rm_lower        -68.2 order     nan 25 C
+rr_hip            7.2 order     nan 26 C
+rr_upper        103.0 order     nan 25 C
+rr_lower        -67.7 order     nan 26 C
+servo_19          6.0 order     nan 32 C
+servo_20        103.2 order     nan 26 C OUTSIDE 85.9
+servo_21       -106.1 order     nan 23 C
+servo_22       -100.3 order     nan 22 C OUTSIDE -100.3
+servo_23          2.6 order     nan 22 C
+servo_24        -15.6 order     nan 21 C
+[2026-12-31, 16:23 UTC]
+[...] voltage=12.282 [...]
+lf_hip            7.0 order     nan 24 C
+lf_upper        121.2 order     nan 23 C OUTSIDE 116.9
+lf_lower        -65.3 order     nan 23 C
+lm_hip            6.2 order     nan 25 C
+lm_upper        115.9 order     nan 24 C
+lm_lower        -91.2 order     nan 24 C OUTSIDE -85.9
+lr_hip           -7.0 order     nan 25 C
+lr_upper        103.2 order     nan 24 C
+lr_lower        -67.0 order     nan 24 C
+rf_hip           -7.2 order     nan 25 C
+rf_upper        103.9 order     nan 23 C
+rf_lower        -67.7 order     nan 23 C
+rm_hip           -0.2 order     nan 24 C
+rm_upper        103.4 order     nan 23 C
+rm_lower        -67.9 order     nan 23 C
+rr_hip            7.2 order     nan 25 C
+rr_upper        103.0 order     nan 24 C
+rr_lower        -67.7 order     nan 24 C
+servo_19          0.5 order     nan 27 C
+servo_20         99.8 order     nan 25 C
+servo_21       -114.5 order     nan 20 C OUTSIDE -108.9
+servo_22        -93.1 order     nan 19 C
+servo_23          0.5 order     nan 19 C
+servo_24        -15.6 order     nan 18 C
+[2026-12-31, 16:25 UTC]
+[...] voltage=12.259 [...]
+lf_hip            7.0 order     nan 25 C
+lf_upper        121.4 order     nan 23 C OUTSIDE 116.9
+lf_lower        -65.3 order     nan 24 C
+lm_hip            6.2 order     nan 25 C
+lm_upper        115.9 order     nan 24 C
+lm_lower        -91.2 order     nan 24 C OUTSIDE -85.9
+servo_19          0.5 order     nan 27 C
+servo_20        100.1 order     nan 25 C
+servo_21       -114.5 order     nan 20 C OUTSIDE -108.9
+servo_22        -93.1 order     nan 20 C
+servo_23          0.5 order     nan 19 C
+[2026-12-31, 16:28 UTC]
+[...] voltage=12.227 [...]
+lf_hip            7.0 order     nan 25 C
+lf_upper         88.1 order     nan 23 C
+lf_lower        -65.3 order     nan 24 C
+lm_hip            6.5 order     nan 25 C
+lm_upper         81.8 order     nan 24 C
+lm_lower        -59.3 order     nan 25 C
+lr_hip           -7.0 order     nan 25 C
+lr_upper        103.2 order     nan 24 C
+lr_lower        -67.0 order     nan 24 C
+rf_hip           -7.2 order     nan 25 C
+rf_upper        103.9 order     nan 23 C
+rf_lower        -67.7 order     nan 24 C
+rm_hip           -0.2 order     nan 25 C
+rm_upper        103.4 order     nan 23 C
+rm_lower        -67.7 order     nan 23 C
+rr_hip            7.2 order     nan 25 C
+rr_upper        103.0 order     nan 24 C
+rr_lower        -67.7 order     nan 24 C
+servo_19          0.5 order     nan 27 C
+servo_20         39.1 order     nan 25 C
+servo_21       -119.0 order     nan 21 C OUTSIDE -108.9
+servo_22        -44.2 order     nan 20 C
+servo_23         -0.2 order     nan 19 C
+servo_24        -16.1 order     nan 18 C

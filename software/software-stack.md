@@ -71,7 +71,7 @@ The table tells you on which side to look for a tool. The first row matters most
 |---|---|---|
 | ROS | ROS 1 Melodic, not used by the robot's programs | ROS 2 Humble |
 | Python 3 | 3.6 | 3.10 |
-| CUDA and TensorRT, for the graphics processor | CUDA 10.2 and TensorRT, not used by the robot's programs | none; [programs use the main processor](container.md#no-graphics-processor) |
+| CUDA and TensorRT, for the graphics processor | CUDA 10.2 and TensorRT, not used by the robot's programs | none as shipped; [programs use the main processor](container.md#no-graphics-processor-as-shipped) |
 | The library for the 40-pin header, Jetson.GPIO | yes | no |
 | Docker | yes | no |
 | systemd (`systemctl`), which manages services | yes | installed, but not running: the container's first program is a shell |
@@ -111,7 +111,7 @@ To change how the robot moves, begin with the last row, because the programs tha
 run on the computer: the control board's own program. It drives the servo bus, the one wire that all servos share, and is described on
 [the control board's firmware](control-board-firmware.md).
 
-How this is known: measured on 2026-12-29, except the start-up code, whose copy in use was not read (inferred).
+How this is known: measured on 2026-12-29, except the start-up code, of which only the version of its last part, U-Boot, was read.
 
 ## Who made which part
 
@@ -225,7 +225,7 @@ Who made a part, in which version, and does it exist apart from this robot? The 
 <!-- BEGIN GENERATED table file=data/components.yaml columns=name,role,made_by,model,origin,public_design,page where=layer:software notes=no -->
 | Name | Role | Made by | Model | Origin | Source or design public | Page |
 |---|---|---|---|---|---|---|
-| Start-up code of the computer | Starts the module from its built-in memory and loads the kernel. | NVIDIA | from L4T R32.7.5, by the kernel that it starts (the copy in use was not read) | off the shelf | partly | [software/storage-and-boot.md](storage-and-boot.md) |
+| Start-up code of the computer | Starts the module from its built-in memory and loads the kernel. | NVIDIA | its last part: U-Boot 2020.04-g4335beb692, built 2024-06-11 (measured) | off the shelf | partly | [software/storage-and-boot.md](storage-and-boot.md) |
 | Linux kernel of the computer | Runs the hardware for the computer's system and for the container, which has no kernel of its own. | NVIDIA | 4.9.337-tegra | off the shelf | yes | [software/operating-system.md](operating-system.md) |
 | Operating system of the computer | Starts the computer, the network and Docker. ROS 2 does not run here. | Canonical and NVIDIA | Ubuntu 18.04.6 with NVIDIA L4T R32.7.6 | off the shelf | partly | [software/operating-system.md](operating-system.md) |
 | Docker | Runs the container that holds ROS 2. | Docker, packaged by Canonical | 20.10.21 | off the shelf | yes | [software/container.md](container.md) |

@@ -1,0 +1,22 @@
+# What a program that reads the camera through the library 1.1.19 answered when no set of pictures came within its short wait, 2026-12-30.
+# First part: one picture asked for right after a start of that program; nine starts in a row, 08:11:56 to 08:12:30 UTC.
+# Last three lines: three readers that ran at the same time beside four programs that each kept one core busy, 08:18 UTC.
+# A line in square brackets stands for what the program itself answered: its result, not its words. The number before it
+# is the time of the answer, in seconds of the computer's clock; the last three answers had none.
+# State of the robot: only the computer powered, robot not moving, another system than the maker's.
+# Cleaned as CONTRIBUTING.md says.
+[...]
+444.950460997 [error while reading pictures, library code 0x22010]
+447.058947219 [one color picture, 640 x 400, as JPEG]
+449.759486755 [one color picture, 640 x 400, as JPEG]
+452.424902921 [one color picture, 640 x 400, as JPEG]
+[...]
+460.658702589 [one color picture, 640 x 400, as JPEG]
+463.26449076 [one color picture, 640 x 400, as JPEG]
+465.933334115 [one color picture, 640 x 400, as JPEG]
+468.617451509 [one color picture, 640 x 400, as JPEG]
+473.973343725 [one color picture, 640 x 400, as JPEG]
+[...]
+[error while reading pictures, library code 0x22010]
+[error while reading pictures, library code 0x22010]
+[error while reading pictures, library code 0x22010]

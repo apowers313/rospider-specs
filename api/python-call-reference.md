@@ -1079,12 +1079,12 @@ Not tried on the robot.
 
 #### `Board.bus_servo_enable_torque`
 
-Releases a servo or makes it hold. The name is most likely the wrong way round: True releases, False holds. (Hiwonder's firmware file)
+Releases a servo or makes it hold. The name is the wrong way round: True releases, False holds. (Hiwonder's code)
 
 - **Call:** `bus_servo_enable_torque(servo_id, enable)`
 - **Arguments:**
   - `servo_id` -- ID of the servo, 1 to 24
-  - `enable` -- True most likely lets the servo go limp, False makes it hold
+  - `enable` -- True lets the servo go limp, False makes it hold
 - **Returns:** nothing; no error is reported
 - **Moves the robot:** yes
 - **Needs ROS:** no
@@ -1094,7 +1094,7 @@ Releases a servo or makes it hold. The name is most likely the wrong way round: 
 - **Known by:** Hiwonder's code
 - **Evidence:** [maker-code](../overview/references.md#maker-code) src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py function bus_servo_enable_torque; [maker-control-board-firmware](../overview/references.md#maker-control-board-firmware) address 0x080118F2
 
-By the published firmware file the packet for True sends the servo the command to release. Not tried on the robot.
+On the examined robot the packet for True released a servo and the packet for False made it hold. They were sent by another program; the call itself was not tried.
 
 #### `Board.bus_servo_set_id`
 

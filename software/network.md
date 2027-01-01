@@ -59,6 +59,10 @@ Later in the start, two of the robot's other programs write the robot's address 
 [the display](../hardware/display-and-controls.md#display) in the front plate, if one is fitted. With this address you log in
 over SSH, the usual way to a command line on another computer.
 
+In an existing network you can expect the first login about half a minute after the kernel has started. In eleven starts of the examined robot it succeeded after 22 to 33 seconds, and the robot may have been ready a little
+earlier, because a login was tried only every few seconds. The start-up code before the kernel takes more time. In one restart, ordered while [another system than the maker's](../overview/as-examined.md#readings-under-another-system) was running, 44 seconds passed from the command to the login; the shutdown of that system and the start-up code are in this time. A login at that moment does not mean that the robot is ready: its programs
+[come up later](startup.md#the-steps-in-order), and only then do the joints move. How long the robot's own hotspot takes was not measured.
+
 This has three consequences:
 
 - A connection that you set up yourself in NetworkManager is deleted at the next start of the program (inferred). Use the ways
@@ -68,7 +72,8 @@ This has three consequences:
   none was plugged in at the reading.
 
 How this is known: Hiwonder's code (`/home/ubuntu/wifi_manager/wifi.py` on the robot, and for the display the two programs named
-on [its page](../hardware/display-and-controls.md#when-the-text-changes)). The ten seconds were measured on 2026-12-29.
+on [its page](../hardware/display-and-controls.md#when-the-text-changes)). The ten seconds were measured on 2026-12-29, and so were the [times to the first login](../evidence/2026-12-29-makers-system-after-restarts/README.md), with the computer on a supply of its own and the servos without power; one of
+the eleven starts followed a cut of that supply, nine followed a failed trial of another kernel, mostly with a reset by a watchdog, and one was an ordered restart.
 
 ## Connect to the robot
 
@@ -302,7 +307,7 @@ Unknown values of the Wi-Fi settings are listed on [configuration](configuration
 - TODO(saved-files): **Changing the network:** enter how to get back in when the robot joins neither network (screen and keyboard, cable, storage card).
 - TODO(robot-on): **Changing the network:** plug a network cable into the computer and enter which address the robot takes on it.
 - TODO(robot-on): **Changing the network:** test the commands that show the mode, the address and the signal strength now in use.
-- TODO(robot-on): **Changing the network:** measure the time from power-on until the robot can be reached, in each mode.
+- TODO(robot-on): **Changing the network:** measure the time from the power switch until the robot can be reached, in each mode. From the kernel's start it is 22 to 33 seconds in an existing network; the time before the kernel and the hotspot are missing.
 - TODO(robot-on): **Connect to the robot:** test from a second computer that the robot's topics are visible and that a picture arrives; enter the rate.
 - TODO(robot-on): **Connections the robot makes by itself:** record which outside servers the robot contacts after power-on with nothing else started, for example for the time or for updates; name the program and how to switch it off.
 - TODO(robot-on): **Connections the robot makes by itself:** whether the phone app itself contacts outside servers.

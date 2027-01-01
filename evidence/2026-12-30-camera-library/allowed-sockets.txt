@@ -1,0 +1,27 @@
+# A program on the library 1.1.19, started by systemd with and without leave to use AF_NETLINK sockets, 2026-12-30.
+# Command, for each try: RestrictAddressFamilies= changed, the program started again, one color picture asked for.
+# == names what was changed against the first try.
+# A line in square brackets stands for what the program itself wrote or answered: its result, not its words. The number before it
+# is the time of the answer, in seconds of the computer's clock.
+# State of the robot: not moving, only the computer powered, from its own supply; another system than the maker's.
+# Cleaned as CONTRIBUTING.md says.
+## RestrictAddressFamilies=AF_UNIX
+Dec 30 08:10:36 [the program reports: camera not found]
+## AF_NETLINK allowed beside it
+== RestrictAddressFamilies=AF_NETLINK
+444.950460997 [error while reading pictures, library code 0x22010]
+== RestrictAddressFamilies=AF_NETLINK\nPrivateNetwork=no
+447.058947219 [one color picture, 640 x 400, as JPEG]
+== RestrictAddressFamilies=AF_NETLINK\nPrivateNetwork=no\nBindReadOnlyPaths=/run/udev
+449.759486755 [one color picture, 640 x 400, as JPEG]
+== RestrictAddressFamilies=AF_NETLINK\nBindReadOnlyPaths=/run/udev
+452.424902921 [one color picture, 640 x 400, as JPEG]
+== RestrictAddressFamilies=AF_NETLINK
+460.658702589 [one color picture, 640 x 400, as JPEG]
+== RestrictAddressFamilies=AF_NETLINK
+463.26449076 [one color picture, 640 x 400, as JPEG]
+== RestrictAddressFamilies=AF_NETLINK
+465.933334115 [one color picture, 640 x 400, as JPEG]
+== RestrictAddressFamilies=AF_NETLINK
+468.617451509 [one color picture, 640 x 400, as JPEG]
+473.973343725 [one color picture, 640 x 400, as JPEG]

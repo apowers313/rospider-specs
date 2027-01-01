@@ -1,0 +1,11 @@
+# How much the distance in one direction scatters from turn to turn, from the 10 seconds of raw bytes of first-listening.txt (second reading), 2026-12-30.
+# State of the robot: at rest, its main switch off by its owner's report, the computer on a wall supply of its own, the data cable to the
+# control board plugged in. Another system than the maker's ran on the computer, without any program for the lidar.
+# How each value was worked out is in README.md.
+# Cleaned as CONTRIBUTING.md says.
+distance_from_m,distance_to_m,directions,middle_standard_deviation_mm,lower_quartile_mm,upper_quartile_mm
+0.0,0.3,292,1.6,1.2,2.0
+0.3,1.0,46,4.8,2.7,7.0
+1.0,2.0,85,11.5,5.2,20.8
+2.0,4.0,34,27.2,10.9,35.4
+4.0,8.0,15,5.8,5.2,20.8

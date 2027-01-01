@@ -1,0 +1,9 @@
+# How well the leg servos keep up with fast targets in walking, 2026-12-31. Worked out from that program's recordings.
+# The examined robot on its battery. Another system than the maker's ran on the computer, and another program than the maker's
+# held the control board's serial port.
+# fast: readings at which the target moved faster than 2 rad/s. Each position is compared with the target of 100 ms before it.
+# Cleaned as CONTRIBUTING.md says.
+place,readings,fastest_target_rad_s,fast_readings,p95_deg,largest_deg,servo_of_largest
+air,8696,2.90,484,2.43,2.94,1
+tiles,19922,3.24,1336,2.35,3.27,1
+carpet,13492,3.22,749,2.44,3.36,15

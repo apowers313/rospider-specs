@@ -1,0 +1,25 @@
+# How much of an ordered step the leg joints make, 2026-12-31. Worked out from that program's recordings.
+# The examined robot on its battery. Another system than the maker's ran on the computer, and another program than the maker's
+# held the control board's serial port; stance and gait were its own.
+# ordered: way of the body that follows from the angles sent. by_joints: way that follows from the angles read, with the feet that should stand taken as fixed.
+# Each joint was read only about 6 times a second, so the gaps were filled with the pattern that repeats from step to step; least and most: the share with
+# other ways of filling them. really_gone: way by the lidar, as a share of ordered (feet in the air: the robot stayed where it was).
+# lift: height to which a foot is raised above the floor, in mm, ordered and by the angles read, smallest and largest of the six legs.
+# Cleaned as CONTRIBUTING.md says.
+place,direction,speed,ordered,by_joints,unit,share,share_least,share_most,really_gone,lift_ordered,lift_by_joints_least,lift_by_joints_most
+air,ahead,0.05 m/s,1070,1004,mm,0.94,0.94,0.95,0.00,25,21,24
+air,turning left,0.2 rad/s,246,232,degrees,0.94,0.94,0.95,0.00,25,23,24
+air,left,0.04 m/s,857,816,mm,0.95,0.94,0.96,0.00,12,11,11
+carpet,ahead,0.05 m/s,495,440,mm,0.89,0.88,0.92,0.76,25,18,22
+carpet,ahead,0.02 m/s,498,445,mm,0.89,0.88,0.91,0.74,24,21,23
+carpet,backward,0.05 m/s,296,258,mm,0.87,0.86,0.91,0.77,24,17,22
+carpet,left,0.04 m/s,298,232,mm,0.78,0.75,0.81,0.50,12,6,9
+carpet,turning left,0.2 rad/s,90,80,degrees,0.90,0.88,0.92,0.78,25,21,22
+carpet,ahead,0.075 m/s,500,449,mm,0.90,0.88,0.90,0.70,24,19,24
+carpet,turning right,0.25 rad/s,119,103,degrees,0.87,0.86,0.91,0.77,25,19,22
+tiles,ahead,0.075 m/s,851,795,mm,0.93,0.93,0.95,0.88,25,20,22
+tiles,ahead,0.11 m/s,529,516,mm,0.98,0.89,0.98,0.93,18,13,14
+tiles,ahead,0.15 m/s,1035,992,mm,0.96,0.88,0.97,0.86,12,7,9
+tiles,left,0.05 m/s,707,663,mm,0.94,0.94,0.94,0.90,12,6,10
+tiles,right,0.05 m/s,326,303,mm,0.93,0.93,0.94,0.85,12,7,10
+tiles,turning left,0.25 rad/s,88,84,degrees,0.96,0.95,0.96,0.88,25,20,22

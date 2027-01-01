@@ -1,0 +1,57 @@
+# The computer's and the robot's devices under Ubuntu 26.04 with the kernels 7.2.11 and 7.3.11
+# 2026-12-29 and 2026-12-30, times in UTC. State of the robot: another system than the maker's, from another card; computer on a supply of its own, main power switch off, so the servos had no power; robot not moving
+# Commands: as named in each part; the kernels were patched and had a device tree of their own
+# Cleaned as CONTRIBUTING.md says.
+
+## 2026-12-29 19:36, kernel 7.2.11, the card still in a USB card reader: PRETTY_NAME of /etc/os-release; uname -r; systemctl is-system-running; the USB devices
+Ubuntu 26.04.1 LTS
+7.2.11-[...]
+[...]
+running
+[...]
+1-2 0bda:5411 480 USB2.1 Hub
+1-2.1 3251:1930 480 Aurora 930
+1-2.3 1a86:55d4 12 USB Single Serial
+1-3 0bda:c822 12 Bluetooth Radio
+2-1 0bda:0411 5000 USB3.2 Hub
+[...]
+/dev/ttyACM0
+
+## 2026-12-29 19:57, kernel 7.2.11: ROS 2 Lyrical, its demonstration talker and listener; the last number counts the messages heard
+lyrical rmw=default
+[...]
+9
+
+## 2026-12-29 20:05, kernel 7.2.11: /sys/kernel/debug/clk/emc/clk_rate, the clock of the working memory in Hz
+1600000000
+
+## later the same day, kernel 7.2.11: kernel messages of the Bluetooth radio
+[    7.711610] Bluetooth: hci0: RTL: loading rtl_bt/rtl8822cu_fw.bin
+[...]
+[    8.205608] Bluetooth: hci0: RTL: fw version 0x06730edc
+
+## 2026-12-30 00:56, kernel 7.2.11, the card in the computer's own slot: a CUDA test program; the power monitor at the computer's supply; the network
+200 rounds over 4194304 numbers in 0.590 s, wrong answers: 0
+[...]
+4872 mV 672 mA
+[...]
+wlan0            UP [...]
+
+## 2026-12-30 02:20, kernel 7.3.11: uname -r; the CUDA test program; the depth camera read for 5 s with its maker's library 1.1.19; supply voltage, fan output and temperature; serial port; Bluetooth
+7.3.11-[...]
+[...]
+200 rounds over 4194304 numbers in 0.587 s, wrong answers: 0
+kind 1 (1 color, 2 infrared, 3 depth): 10.2 a second
+kind 2 (1 color, 2 infrared, 3 depth): 10.2 a second
+kind 3 (1 color, 2 infrared, 3 depth): 10.2 a second
+[...]
+4880 mV, fan 0, 44500
+[...]
+/dev/ttyACM0
+hci0
+
+## 2026-12-30 04:11, kernel 7.3.11: the lidar's serial port, read for 3 s at 230400 baud
+crw-rw---- 1 root dialout 510, 1 Sep 16 14:55 /dev/ttyTHS1
+[    1.063050] 70006040.serial: ttyTHS1 MMIO32:0x0000000070006040 (irq = 60, base_baud = 0) is a TEGRA_UART
+58552 bytes in 3 s, 1246 packet heads
+speed 9.925 turns/s

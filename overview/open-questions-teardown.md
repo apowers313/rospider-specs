@@ -112,7 +112,7 @@ These points need a picture: labels, printed names, chip markings, plugs, and ca
 <summary>Everything to photograph, about 300 points by data file and page</summary>
 
 <!-- BEGIN GENERATED unknowns files=all todos=all how=teardown-photo -->
-**Photograph it during the teardown** (290)
+**Photograph it during the teardown** (289)
 
 - `data/as-examined.yaml` computer-carrier, control-board-revision: the whole record
 - `data/as-examined.yaml` computer-carrier, value: printed name and revision; the system names NVIDIA's P3449-0000 revision B00, but that is only what the software was built for
@@ -122,7 +122,7 @@ These points need a picture: labels, printed names, chip markings, plugs, and ca
 - `data/components.yaml` expansion-board, model: the text printed on the board; the manual shows one marked JetsonAdapter V1.0 on another computer (page 94)
 - `data/components.yaml` memory-card, made by: the print on the card
 - `data/components.yaml` computer-fan, buzzer, made by
-- `data/components.yaml` computer-fan, model: look first whether a fan is fitted
+- `data/components.yaml` computer-fan, model: read its label
 - `data/components.yaml` battery: the whole record
 - `data/components.yaml` battery, made by: the label on the pack
 - `data/components.yaml` charger, made by: the label on the charger
@@ -143,7 +143,6 @@ These points need a picture: labels, printed names, chip markings, plugs, and ca
 - `data/hardware/connections.yaml` lidar-cable, route: from the left end of the expansion board forward to the lidar behind the front of the body
 - `data/hardware/connections.yaml` display-cable, antenna-cable, to connector
 - `data/hardware/connections.yaml` display-cable, route: from the rear edge of the control board down through the deck and forward to the front plate; the display's socket is at its end on the robot's right
-- `data/hardware/connections.yaml` antenna-cable, wires: number of leads: one or two
 - `data/hardware/connections.yaml` antenna-cable, plug shapes
 - `data/hardware/connectors.yaml` computer-carrier-header, computer-carrier-supply, printed label
 - `data/hardware/connectors.yaml` computer-carrier-header, pin 1 mark
@@ -171,12 +170,12 @@ These points need a picture: labels, printed names, chip markings, plugs, and ca
 - `data/hardware/rails.yaml` control-board-battery, limit set by: the label of the battery
 - `data/hardware/rails.yaml` control-board-vin, current limit ma: the type and rating printed on S1
 - `data/hardware/rails.yaml` control-board-vdda, measure at
-- `data/hardware/sensors.yaml` computer-fan-speed, fitted: whether the fan has a wire that reports its speed
-- `data/software/storage.yaml` memory-card, removable: where the card slot is on the examined unit and whether the card can be reached without tools; the system does not report the card as removable
+- `data/software/storage.yaml` memory-card, removable: where the card slot is on the examined unit and whether the card can be reached without tools; the system does not report the card as removable, but its owner has taken it out and put another one in; how was not recorded
 - [hardware/components.md](../hardware/components.md): **All hardware parts:** photograph the label or printed marking of every part and enter the model as printed.
 - [hardware/components.md](../hardware/components.md): **All hardware parts:** look on every part whose maker is unknown for a brand, a model number or an approval mark that names its manufacturer.
 - [hardware/components.md](../hardware/components.md): **Kits:** lay out and count what came in the box of the examined robot, and enter how many of each item there are. No photograph of its packing list was found, so only the owner can answer it.
 - [hardware/components.md](../hardware/components.md): **Photographs:** one picture of all removed parts laid out flat with a ruler, each with a number, and a table under it that gives the name for each number.
+- [hardware/computer-under-another-system.md](../hardware/computer-under-another-system.md): **Switch off the search for a start-up chip:** photograph both sides of the computer module and say whether it carries a small flash chip beside the built-in memory, or an empty place for one.
 - [hardware/computer.md](../hardware/computer.md): **At a glance:** add rows for the storage card, the radio card, and any fan, heat sink, antenna, USB hub or adapter.
 - [hardware/computer.md](../hardware/computer.md): **Which carrier board you have:** enter the module's name and part number from its label, with the serial number covered.
 - [hardware/computer.md](../hardware/computer.md): **Which carrier board you have:** enter the carrier board's printed name, manufacturer, revision and date, and say whether the module's manufacturer makes it too.
@@ -187,8 +186,8 @@ These points need a picture: labels, printed names, chip markings, plugs, and ca
 - [hardware/computer.md](../hardware/computer.md): **Connectors:** enter every port and header of the carrier board, with what is plugged into it on the examined robot.
 - [hardware/computer.md](../hardware/computer.md): **Supply input:** photograph the round supply socket with the cable from the control board in it, and enter the plug's size and polarity; look for a jumper beside it that chooses between this socket and the small USB socket.
 - [hardware/computer.md](../hardware/computer.md): **Wi-Fi and Bluetooth:** enter the radio card's label, its slot and its antenna sockets, with the network addresses covered.
-- [hardware/computer.md](../hardware/computer.md): **Storage and working memory:** enter the brand, size and speed class of the storage card, where its slot is, and how it is taken out.
-- [hardware/computer.md](../hardware/computer.md): **Temperature sensors and cooling:** look at the heat sink: is a fan fitted? If so, enter its label, its connector and its number of wires.
+- [hardware/computer.md](../hardware/computer.md): **Storage and working memory:** enter the brand, size and speed class of the storage card, where its slot is, and whether the card comes out without a tool and without taking a part off.
+- [hardware/computer.md](../hardware/computer.md): **Temperature sensors and cooling:** photograph the fan at the heat sink, and enter its label, its connector and its number of wires.
 - [hardware/computer.md](../hardware/computer.md): **Recovery mode:** show the pins or button for recovery mode on the examined carrier board, and say whether they can be reached in the assembled robot.
 - [hardware/computer.md](../hardware/computer.md): **Which carrier board you have:** enter every button, jumper and light on the carrier board, with its printed name and each jumper's position as found.
 - [hardware/computer.md](../hardware/computer.md): **Which carrier board you have:** find the carrier board's manual and schematic once its maker is known. One example of such a board from another company takes the same module and has a card slot of its own; nothing shows that it is this one.
@@ -282,7 +281,7 @@ These points need a picture: labels, printed names, chip markings, plugs, and ca
 - [rebuild/wiring-harness.md](../rebuild/wiring-harness.md): **Where the sockets are:** the six sockets under the control board from the side, with a plug in one of them: which way does the plug go in, and how much height is left to the deck?
 - [rebuild/wiring-harness.md](../rebuild/wiring-harness.md): **Which way the angled plugs turn:** the right side of the computer with all plugs in: which way the round plug turns its cable, and whether a jumper sits beside the round socket.
 - [rebuild/wiring-harness.md](../rebuild/wiring-harness.md): **Servo cables:** follow every cable from the board to the last servo, and photograph the plugs of servos 20 to 24.
-- [rebuild/wiring-harness.md](../rebuild/wiring-harness.md): **Sensor and display cables:** the display's cable with both plugs and its way through the deck; the antenna leads; a fan, if there is one.
+- [rebuild/wiring-harness.md](../rebuild/wiring-harness.md): **Sensor and display cables:** the display's cable with both plugs and its way through the deck; the antenna leads; the computer's fan with its lead and plug.
 - [rebuild/wiring-harness.md](../rebuild/wiring-harness.md): **Where the sockets are:** the box under the deck behind the battery, most likely a loudspeaker (sizes). In the maker's video a black part with a white label stands there. What is it, and where does its cable go?
 - [software/storage-and-boot.md](../software/storage-and-boot.md): **Memory devices:** photograph every removable memory card and its slot, and enter the card's make, capacity and speed class; cover its serial number.
 - [software/storage-and-boot.md](../software/storage-and-boot.md): photograph how the computer is put into its recovery mode (which button, pins or jumper, if any).
@@ -349,7 +348,7 @@ A picture does not settle the rest. These points need a ruler, a caliper, a scal
 - [hardware/imu.md](../hardware/imu.md): **Mounting and axes:** measure the chip's position on the board and the board's position in the body.
 - [hardware/lidar.md](../hardware/lidar.md): **Mounting and scan direction:** measure the position of the scan plane on the body.
 - [hardware/lidar.md](../hardware/lidar.md): **Connector and cable:** check that the socket on the lidar has the 1.5 mm pitch of the data sheets. Its cable is an open point of wiring.
-- [hardware/lidar.md](../hardware/lidar.md): **Connector and cable:** name the supply that feeds the lidar and trace it to its source on power.
+- [hardware/lidar.md](../hardware/lidar.md): **Connector and cable:** trace the lidar's 5 V with a meter from the computer's header through the expansion board, and enter the supply on power. So far it is only known that the lidar runs on what the computer gets.
 - [hardware/mechanical.md](../hardware/mechanical.md): **Legs:** measure the link lengths of one leg, axis to axis, and the distance from the model's foot point to the real tip.
 - [hardware/mechanical.md](../hardware/mechanical.md): **Arm and gripper:** measure the arm's link lengths, axis to axis.
 - [hardware/mechanical.md](../hardware/mechanical.md): **Masses:** weigh one leg and the arm, whole and then in the parts that the robot model counts as links.
@@ -361,7 +360,7 @@ A picture does not settle the rest. These points need a ruler, a caliper, a scal
 - [hardware/mechanical.md](../hardware/mechanical.md): **Size and mounting of boards and parts:** before any board is unscrewed, measure its distances from two named edges of the body and its height, and note which way its printed text faces.
 - [hardware/mechanical.md](../hardware/mechanical.md): **Size and mounting of boards and parts:** enter thickness and material of each plate and of the foot tips, and the size of each kind of bearing.
 - [hardware/mechanical.md](../hardware/mechanical.md): **Plates, bearings and fasteners:** measure the diameter and spacing of the free mounting holes, from two named edges of their plate.
-- [hardware/mechanical.md](../hardware/mechanical.md): **Known limits:** with the battery out, move each leg joint slowly by hand, without force, and measure the angle at which it meets another part.
+- [hardware/mechanical.md](../hardware/mechanical.md): **Known limits:** with the battery out, move each leg joint slowly by hand, without force, and measure the angle at which it meets another part. It lies beyond the counts that the servos have reached so far.
 - [hardware/mechanical.md](../hardware/mechanical.md): **Size and mounting of boards and parts:** measure the control board's outline, thickness and holes. The figures in the table are worked out from the maker's photograph. The plate that the model calls `imu_link` (63 x 90 mm, four holes 49 x 58 mm apart) is not this board.
 - [hardware/power.md](../hardware/power.md): **Battery and charger:** measure the inner and outer size of the charger's plug, check which contact is positive, and compare it with the round supply socket of the computer, with everything unplugged.
 - [hardware/power.md](../hardware/power.md): **What is protected, and what is not:** look for a fuse or other protection between the battery and the servos, in the pack, the lead and the board.

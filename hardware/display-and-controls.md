@@ -15,8 +15,8 @@ the computer. Two buttons and one light sit on the [expansion board](expansion-b
 one thing: the gamepad is live as soon as the robot's programs run, so a touched stick makes the robot walk.
 
 This page rests on the maker's programs, manual, schematic and published
-[firmware file](../overview/references.md#maker-control-board-firmware), the program of the control board. On the examined robot only the gamepad's reports
-at rest and the pin of the Wi-Fi light were read: nobody has looked at the display or tried the buzzer, the buttons or the sticks. The examined board probably runs
+[firmware file](../overview/references.md#maker-control-board-firmware), the program of the control board. On the examined robot the gamepad's reports
+at rest and the pin of the Wi-Fi light were read, the buttons `K1` and `K2` were pressed once each, and the buzzer was heard. Nobody has read the display, moved the sticks or pressed the other buttons. The examined board probably runs
 another version than the published file (inferred; [comparison](../software/control-board-firmware.md#the-published-file-and-the-examined-board)).
 
 <!-- BEGIN GENERATED hazards id=gamepad-moves-robot form=short -->
@@ -71,13 +71,13 @@ With that path in mind, the table says where to look or press, and what each par
 | [Lights of the control board](#lights) | control board | two show that a supply is up, one stays lit, two stay dark | one of five: [lights](../api/using-display-and-controls.md#lights) |
 | [Light of the expansion board](#lights) | board on the computer's header | state of the Wi-Fi | not while the maker's Wi-Fi service runs |
 | [Buzzer](#buzzer) | control board | start, low battery, button clicks | any tone: [buzzer](../api/using-display-and-controls.md#buzzer) |
-| [Buttons `K1` and `K2`](#buttons-and-switches) | control board | a beep at a click, nothing else | yes: [buttons](../api/using-display-and-controls.md#buttons) |
+| [Buttons `K1` and `K2`](#buttons-and-switches) | control board | a beep at a click; **after `K2` was held the legs moved** | yes, but do not hold `K2`: [buttons](../api/using-display-and-controls.md#buttons) |
 | [Buttons `KEY1` and `KEY2`](#buttons-and-switches) | expansion board | `KEY1` ends the network choice made in the phone app, `KEY2` halts the computer | only with the maker's button service stopped |
 | [Buttons `RST` and `BOOT`](#buttons-and-switches) | control board | `RST` restarts the control board, `BOOT` acts only during such a restart | no |
 | [Power switch `S1`](#power-switch) | control board, on the robot's right side | cuts the battery from the servos and the computer | no |
 | [Gamepad](#gamepad) | in your hand; its receiver is on the control board | walks the robot and moves the arm | yes: [gamepad](../api/using-display-and-controls.md#gamepad) |
 
-Two pairs of names are easy to mix up. `K1` and `K2` only beep and sit on the control board; `KEY1` and `KEY2` act on the network and the computer and sit on
+Two pairs of names are easy to mix up. `K1` and `K2` report to the computer and sit on the control board; `KEY1` and `KEY2` act on the network and the computer and sit on
 the expansion board. Both boards also have a light called `LED1`.
 
 ## Display
@@ -115,7 +115,7 @@ You need this only to repair or replace the display. It hangs on the control boa
 wires lead to the socket [`P02`](control-board.md#display-and-i2c-headers) (inferred). The socket `P01` carries the same print, but the firmware does not serve it. The window, the screws, the wiring and the text
 lengths for making it again are on [small devices](../rebuild/small-devices-integration.md#display).
 
-The maker sells a [display module](../overview/references.md#maker-oled-module-manual) of the same type and size, and it is probably the one in the robot (inferred): its
+The maker sells a [display module](../overview/references.md#maker-oled-module-manual) of the same type and size, and it is probably the one in the robot (inferred). Its
 board is 50 x 20 mm, and the maker's robot model draws a display board of just that size behind the front plate. The [module's schematic](../overview/references.md#maker-oled-module-schematic) gives its four pins as
 supply, ground, `SDA` and `SCL`, which is the order of `P02`. The module makes its own 3.3 V, to which 5.1 kiloohm resistors pull the two
 signal wires up.
@@ -178,12 +178,17 @@ You can [send tones of your own](../api/using-display-and-controls.md#buzzer), b
 - HAZARD: A time below 0 or above 65.535 seconds sent to the buzzer or the light ends the program that drives every servo. ([full text](../api/using-display-and-controls.md#buzzer))
 <!-- END GENERATED -->
 
-How this is known: the board's own sounds from the firmware file, the others from Hiwonder's code.
+How this is known: the board's own sounds from the firmware file, the others from Hiwonder's code. When `K2` was held on 2026-12-30, a beep was heard (reported by the person at the robot). The [program that held the port](../evidence/2026-12-30-control-board-after-k2/README.md) was written to order a tone at that press, so the beep does not show that the board makes one by itself. No other of these sounds was noted on the examined robot. That its buzzer works, and is very loud, was reported by its owner on 2026-12-30 and 2026-12-31, when [another program than the maker's](../overview/as-examined.md#readings-under-another-system) sent it tones.
 
 ## Buttons and switches
 
 Some of those beeps answer a button. Read the table before you press one to see what it does, because three buttons interrupt your work. `KEY1` ends your Wi-Fi connection, `KEY2` halts the
-computer, and `RST` restarts the control board, which meanwhile commands no servo. `K1` and `K2` are free for your program, because by the firmware file they only report and beep.
+computer, and `RST` restarts the control board, which meanwhile commands no servo. `K1` and `K2` are free for your program, because by the firmware file they only report and beep. But the examined
+robot did more, so use `K1` and leave `K2` alone:
+
+<!-- BEGIN GENERATED hazards id=button-k2-moves-legs form=short -->
+- HAZARD: On the examined robot the legs moved for about 7 seconds after button `K2` of the control board was held for about 2 seconds; no program had ordered it. ([full text](../software/control-board-firmware.md#what-the-board-does-by-itself))
+<!-- END GENERATED -->
 
 <!-- BEGIN GENERATED table file=data/hardware/controls-and-lights.yaml columns=name,what_it_does where=kind:button notes=no -->
 | Name | What it does |
@@ -193,7 +198,7 @@ computer, and `RST` restarts the control board, which meanwhile commands no serv
 | Button RST of the control board | Restarts the control board's program. Meanwhile nobody commands the servos, so support the robot first. Texts on the display and the state of the light LED1 are lost. |
 | Button BOOT of the control board | Held while the board restarts: the microcontroller starts the program loader of its manufacturer instead of the maker's program, and nobody commands the servos. Pressed at any other time it does nothing. |
 | Button K1 of the control board | Each press, release, click, double click, triple click and long press (1.5 s) is reported to the computer. On a click the board also beeps once (2000 Hz, 0.05 s). Nothing else happens: no servo moves and nothing is switched off. It is button 1 on the ROS topic. (Hiwonder's firmware file) |
-| Button K2 of the control board | Each press, release, click, double click, triple click and long press (1.5 s) is reported to the computer. On a click the board also beeps once (2000 Hz, 0.05 s). Nothing else happens: no servo moves and nothing is switched off. It is button 2 on the ROS topic. (Hiwonder's firmware file) |
+| Button K2 of the control board | **Do not hold it:** after a hold of about 2 s the legs moved for about 7 s (measured). By the firmware file each press, release, click, double click, triple click and long press (1.5 s) is reported to the computer, and a click beeps once (2000 Hz, 0.05 s). (Hiwonder's firmware file) |
 <!-- END GENERATED -->
 
 **Do not press `KEY1` as a test,** although the manual suggests it, because a tap is already enough to lose the network you chose in the phone app
@@ -202,10 +207,14 @@ computer, and `RST` restarts the control board, which meanwhile commands no serv
 `KEY2` is of real use, because it [shuts the computer down](../software/operations.md#shut-down-and-switch-off) without a command. Both keys need the control board: the program that reads them first opens the
 board's port, for the beep, so with the board unplugged they do nothing (inferred).
 
+**Do not plan `K1` as an emergency stop.** It is a tiny button that sits back inside the chassis, so nobody can press it while the robot moves, and it is hard to find the first time (reported by its owner). It only sends a report, too, so it stops nothing unless your program is still running. Use it for things that a person does at
+a robot at rest, such as "go on". To stop a robot that walks, use your program or, as the last resort, the [power switch](#power-switch).
+
 If your program uses `K1` or `K2`, act on the press (`state` 1) and not on the click. The board reports press, release and click, but the
 board driver keeps one report at a time and drops the click that follows directly on the release.
 
-How this is known: `KEY1` and `KEY2` from the program `button_scan.py` on the robot, `K1` and `K2` from the firmware file and Hiwonder's code, `RST` and `BOOT` from the schematic. None was pressed on the examined robot.
+How this is known: `KEY1` and `KEY2` from the program `button_scan.py` on the robot, `K1` and `K2` from the firmware file and Hiwonder's code, `RST` and `BOOT` from the schematic. On the examined robot only `K1` (once, briefly; the robot stood, and [all 24 servos held their places](../evidence/2026-12-30-control-board-after-k2/joints-after-k1.csv) for the next half minute) and `K2` (once, held) were pressed,
+on 2026-12-30, while [another program than the maker's](../evidence/2026-12-30-control-board-after-k2/README.md) held the serial port.
 
 ### Power switch
 
@@ -217,10 +226,10 @@ One switch cuts everything at once, the servos included, so hold or rest the bod
 
 The slide switch `S1` on the control board, on the right side of the robot, connects the battery to the servos, to the board's own 5 V and to the supply of the computer. Switched off, it also
 stops the computer without shutting it down; [power](power.md#charge-switch-on-switch-off) has the order of steps that avoids this. ON is toward the robot's front and OFF toward the rear
-(inferred).
+(inferred). The switch is large and easy to reach from outside (reported by its owner), so it is the one thing on the robot with which a person beside it can end any motion. But the robot drops, so keep it low over the floor while you try something new.
 
-Off does not mean dead. The battery input and the charger jack stay live, and the computer's USB port keeps the board's logic running as long as the
-data cable is plugged in. The manual cannot help you tell the two positions apart, because its pages 34 and 37 print the same picture for OFF and for ON. Go by
+Off does not mean dead. The battery input and the charger jack stay live, and the computer's USB port keeps the board under voltage as long as the
+data cable is plugged in, although the board [may not answer then](power.md#what-the-data-cable-keeps-alive). The manual cannot help you tell the two positions apart, because its pages 34 and 37 print the same picture for OFF and for ON. Go by
 the lights `PWR1` and `PWR2` instead. With the switch off `PWR1` is dark (inferred), but the data cable alone can keep `PWR2` lit.
 
 How this is known: the maker's schematic for what the switch cuts, the manual for its place; the print beside it was read in a drawing of the maker's.
@@ -308,12 +317,12 @@ name by which the computer's programs call a header pin.
 - **Button KEY1 of the expansion board:** Read from the program; not pressed on the examined robot. The manual says to hold KEY1 until the light flashes.
 - **Button KEY2 of the expansion board:** Read from the program; not pressed on the examined robot.
 - **Light LED1 of the expansion board:** The patterns are read from the program. On 2026-12-29 the robot had joined a network and the pin was low, which is the lit state.
-- **Power switch S1 of the control board:** Also with the switch off, the battery input and the charger jack stay live, and with the data cable plugged in the computer's USB port keeps the board's logic running. The manual places the switch on the right side of the robot. It is a slide switch, type SK22F12/G5 in the drawing, with its two contacts wired side by side. The current it is made for is not known: a dimension drawing of a switch of that name gives none. The manual prints one and the same picture, with the knob at the rear, both where it asks for OFF and where it asks for ON (pages 34 and 37), so do not go by that picture; go by the lights PWR1 and PWR2.
+- **Power switch S1 of the control board:** Also with the switch off, the battery input and the charger jack stay live, and with the data cable plugged in the computer's USB port keeps the board under voltage, although it may not answer then. The manual places the switch on the right side of the robot. It is a slide switch, type SK22F12/G5 in the drawing, with its two contacts wired side by side. The current it is made for is not known: a dimension drawing of a switch of that name gives none. The manual prints one and the same picture, with the knob at the rear, both where it asks for OFF and where it asks for ON (pages 34 and 37), so do not go by that picture; go by the lights PWR1 and PWR2. On the examined robot the switch is large and easy to reach (reported by its owner).
 - **Button BOOT of the control board:** Not tried on the examined robot.
-- **Button K1 of the control board:** The robot's driver passes on only the press and the click. Read from the maker's published firmware file; not tried on the examined robot. The examined board probably runs another version than the published file (inferred). Not the button KEY1 of the expansion board.
-- **Button K2 of the control board:** The robot's driver passes on only the press and the click. Read from the maker's published firmware file; not tried on the examined robot. The examined board probably runs another version than the published file (inferred). Not the button KEY2 of the expansion board, which halts the computer.
+- **Button K1 of the control board:** The robot's driver passes on only the press and the click. Read from the maker's published firmware file. On the examined robot one short press was reported to the computer, and all 24 servos held their places (2026-12-30, another program than the maker's); nothing else was tried. The button is tiny and sits back inside the chassis, so nobody can press it while the robot moves (reported by its owner). Do not plan it as an emergency stop. The examined board probably runs another version than the published file (inferred). Not the button KEY1 of the expansion board.
+- **Button K2 of the control board:** It is button 2 on the ROS topic. The robot's driver passes on only the press and the click. What it reports is read from the maker's published firmware file. On the examined robot it was pressed once, for about 2 seconds, on 2026-12-30: the board reported it, and the legs moved, which the firmware file does not explain. A click was not tried. The examined board probably runs another version than the published file (inferred). Not the button KEY2 of the expansion board, which halts the computer.
 - **Light LED1 of the control board:** The manual says that a blue light of the control board is on after power-on; its photograph shows one lit in the row of three beside the battery terminal. Read from the maker's published firmware file; not tried on the examined robot. The examined board probably runs another version than the published file (inferred). That file reads the times of a light command one byte later than the maker's library writes them, so with it the light would not follow the times you send. Not the light LED1 of the expansion board.
-- **Buzzer of the control board:** Type MLT-8530, loudest at about 2700 Hz by its data sheet. The alarm switches nothing off; it is silent below 4.9 V, so that it does not sound when only the data cable supplies the board. Read from the maker's published firmware file; not tried on the examined robot. The examined board probably runs another version than the published file (inferred).
+- **Buzzer of the control board:** Type MLT-8530, loudest at about 2700 Hz by its data sheet. The alarm switches nothing off; it is silent below 4.9 V, so that it does not sound when only the data cable supplies the board. Read from the maker's published firmware file. On the examined robot it beeps very loudly and plays a melody when a program sends the tones (reported by its owner, 2026-12-30 and 2026-12-31); when K2 was held on 2026-12-30 a beep was heard (reported by the person at the robot), but the program that held the port was written to order a tone at that press, so whether the board also made one is not known. No other of the board's own sounds was noted. The examined board probably runs another version than the published file (inferred).
 - **Display of the robot (OLED):** The firmware file is written for a display of 128 x 32 dots with the driver chip SSD1306 (address 0x08019539). It redraws every half second. It keeps 24 bytes for a line and does not check the length, so never send more than 23 plain characters. In the maker's pictures the display sits behind a window in the front plate, between the front legs; it is in no packing list, and the examined robot's display has not been looked at. A photograph of it shows private data.
 - **Light in each bus servo:** The maker's document numbers the state 0 as on and 1 as off.
 - _This list is not complete yet; a missing row does not mean the robot lacks it._
@@ -349,8 +358,8 @@ The board driver also has topics for motors, hobby (PWM) servos and a radio rece
 
 ## Open questions
 
-Nobody has tried these parts on the examined robot, so check three things on yours: whether a display is fitted, which lights are lit after power-on, and whether `KEY2` switches the
-computer off or only halts it. Until the receiver has been read, nobody can say for certain which gamepad to buy as a replacement.
+For the examined robot this spec has no record yet of what the display shows or which lights glow, and nobody has pressed the keys of the expansion board or moved a stick. So check three things on yours:
+what the display shows (that the examined robot has one is reported by its owner), which lights are lit after power-on, and whether `KEY2` switches the computer off or only halts it. Until the receiver has been read, nobody can say for certain which gamepad to buy as a replacement.
 
 <details>
 <summary>Unknown markings and light colors</summary>
@@ -374,6 +383,7 @@ computer off or only halts it. Until the receiver has been read, nobody can say 
 - TODO(teardown-photo): **Display:** the control board's sockets `P01` and `P02` with the display's cable in them, and the display from front and back with any marking, its text covered. This settles the socket, the type and whether it is the module that the maker sells; the firmware file needs `P02`.
 - TODO(robot-on): **Lights:** with the robot supported, look at the row of lights beside the battery terminal right after switching on, before any command: which are lit, and in which color? By the firmware file `LED1` is steadily on and the other two stay dark. Note the color of `PWR1` and `PWR2` too, and leave the display out of any picture.
 - TODO(robot-on): **Buttons and switches:** with the robot supported and all work saved, hold `KEY2` for two seconds: a beep, then the computer halts. Watch the computer's power light. This settles whether the computer switches off or only halts.
+- TODO(robot-on): **Buttons and switches:** photograph the assembled robot from its right side, with a ruler, so that `K1`, `K2` and the switch `S1` can be seen. Its owner reports that `K1` is out of reach on a moving robot and that the switch is easy to reach; the photograph makes that evidence and shows how deep the buttons sit.
 - TODO(robot-on): **Gamepad:** plug the receiver into any Linux computer and read its USB numbers with `lsusb`. By the firmware file they are `2563:0526` or `2563:0575`.
 - TODO(teardown-photo): **Gamepad:** the gamepad and its receiver with their labels, and the size of the battery cells.
 

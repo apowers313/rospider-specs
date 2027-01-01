@@ -1,0 +1,30 @@
+# The battery voltage as the control board reports it, during a session on a box, 2026-12-30, UTC.
+# Made from the recordings of another program than the maker's that held the serial port, about 30 entries a second. Volts.
+# State of the robot: on its battery, the body on a box with the feet in the air; computer and lidar running; the maker's programs not running.
+# Cleaned as CONTRIBUTING.md says. How the table was worked out is in README.md.
+start_utc,seconds,state,first_v,last_v,lowest_v
+20:42:00,14.7,limp,11.389,11.412,11.386
+20:42:57,34.0,holding,11.414,11.189,11.189
+20:43:31,59.9,limp,11.189,11.396,11.189
+20:44:34,22.9,holding,11.387,11.154,11.154
+20:44:57,32.6,limp,11.154,11.362,11.154
+20:45:29,10.3,holding,11.362,11.273,11.164
+20:45:41,3.1,walking,11.216,10.999,10.999
+20:45:47,6.1,walking,11.090,11.060,11.058
+20:45:54,3.6,walking,11.064,11.038,11.038
+20:46:02,19.9,holding,10.987,11.101,10.987
+20:46:22,60.0,limp,11.101,11.318,11.101
+20:50:33,10.0,holding,11.304,11.233,11.131
+20:50:43,3.0,walking,11.233,11.006,11.006
+20:50:47,3.6,walking,11.054,10.978,10.978
+20:50:56,2.1,walking,10.985,10.993,10.985
+20:51:01,3.1,holding,11.015,11.128,11.015
+20:51:14,13.6,holding,11.016,11.157,10.995
+20:51:27,4.7,walking,11.157,10.917,10.917
+20:51:33,3.4,walking,10.973,10.903,10.903
+20:51:37,4.2,walking,10.979,10.922,10.922
+20:51:42,3.4,walking,10.991,10.929,10.929
+20:51:46,19.5,holding,10.929,11.068,10.929
+20:52:05,60.0,limp,11.068,11.231,11.068
+20:54:38,132.9,holding,11.269,11.043,10.729
+20:56:51,59.9,limp,11.043,11.227,11.043

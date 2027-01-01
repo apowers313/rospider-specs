@@ -1,0 +1,77 @@
+# The two copies checked on a PC, 2026-12-28. The robot took no part; nothing was written back to it
+# Commands: gzip -dc; sfdisk -l on the unpacked file; partition 1 cut out of it into a file of its own, then e2fsck -fy and e2fsck -fn on that file
+# Cleaned as CONTRIBUTING.md says.
+
+================ sd-card-58GB
+gzip unpack exit code: 0 (0 = file is whole)
+unpacked bytes: 62534975488
+--- partition table
+[...] 58.24 GiB, 62534975488 bytes, 122138624 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Disklabel type: gpt
+[...]
+Device  Start       End   Sectors  Size Type
+.img1  28672 122138590 122109919 58.2G Linux filesystem
+.img2   2048      2303       256  128K Linux filesystem
+.img3   4096      4991       896  448K Linux filesystem
+.img4   6144      7295      1152  576K Linux filesystem
+.img5   8192      8319       128   64K Linux filesystem
+.img6  10240     10623       384  192K Linux filesystem
+.img7  12288     13055       768  384K Linux filesystem
+.img8  14336     14463       128   64K Linux filesystem
+.img9  16384     17279       896  448K Linux filesystem
+.img10 18432     19327       896  448K Linux filesystem
+.img11 20480     22015      1536  768K Linux filesystem
+.img12 22528     22655       128   64K Linux filesystem
+.img13 24576     24959       384  192K Linux filesystem
+.img14 26624     26879       256  128K Linux filesystem
+Partition table entries are not in disk order.
+[...]
+partition copy: 62520278528 bytes (expected 62520278528)
+repair exit code: 1 (0 = nothing to fix, 1 = fixed everything, 4 or more = could not)
+kinds of findings (numbers replaced by N):
+     16 Clearing orphaned inode N (uid=N, gid=N, mode=N, size=N)
+      8 Inode N extent tree (at level N) could be narrower.  Optimize? yes
+[...]
+      2 Fix? yes
+      1 Free inodes count wrong (N, counted=N).
+      1 Free blocks count wrong (N, counted=N).
+check after repair, exit code: 0 (0 = clean)
+sd-card-58GB.partition1.img: 1057452/3817472 files (0.6% non-contiguous), 13282402/15263739 blocks
+
+================ built-in-memory-15GB
+gzip unpack exit code: 0 (0 = file is whole)
+unpacked bytes: 15758000128
+--- partition table
+[...] 14.68 GiB, 15758000128 bytes, 30777344 sector
+Units: sectors of 1 * 512 = 512 bytes
+Disklabel type: gpt
+[...]
+Device    Start      End  Sectors   Size Type
+.img1        34 29360161 29360128    14G Microsoft basic
+.img2  29360162 29362209     2048     1M Microsoft basic
+.img3  29362210 29374497    12288     6M Microsoft basic
+.img4  29374498 29374657      160    80K Microsoft basic
+.img5  29374658 29505697   131040    64M Microsoft basic
+.img6  29505698 29507745     2048     1M Microsoft basic
+.img7  29507746 29520033    12288     6M Microsoft basic
+.img8  29520034 29520193      160    80K Microsoft basic
+.img9  29520194 29651233   131040    64M Microsoft basic
+.img10 29651234 29651617      384   192K Microsoft basic
+.img11 29651618 29652129      512   256K Microsoft basic
+.img12 29652130 29781153   129024    63M Microsoft basic
+.img13 29781154 29782177     1024   512K Microsoft basic
+.img14 29782178 29782689      512   256K Microsoft basic
+.img15 29782690 29783201      512   256K Microsoft basic
+.img16 29783202 30397601   614400   300M Microsoft basic
+.img17 30397602 30777310   379709 185.4M Microsoft basic
+[...]
+MISSING: /home/ubuntu/software/start_node.sh
+present: /boot/extlinux/extlinux.conf
+[...]
+partition copy: 15032385536 bytes (expected 15032385536)
+repair exit code: 0 (0 = nothing to fix, 1 = fixed everything, 4 or more = could not)
+[...]
+check after repair, exit code: 0 (0 = clean)
+built-in-memory-15GB.partition1.img: 167452/917504 files (0.1% non-contiguous), 1452712/3670016 blocks
+[...]

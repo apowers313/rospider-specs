@@ -1,0 +1,31 @@
+# Lowest and highest position that each servo reported while all servos held or moved by order, in counts, 2026-12-31.
+# State of the robot: on the floor, for some minutes on a box with its feet in the air, on its battery; standing up, walking, turning, moving the arm,
+# and standing on five legs while the joints of the sixth were turned. Another system than the maker's ran on the computer, and another program than the maker's held the control board's serial port.
+# Made from that program's recording of the answers, 30 times a second, about 26 minutes in all. The 4 of servo 21 is where a person had left
+# that joint; its motor only brought it back from there.
+# Cleaned as CONTRIBUTING.md says.
+servo,low,high
+1,559,849
+2,150,450
+3,57,417
+4,581,940
+5,369,518
+6,467,625
+7,531,849
+8,149,439
+9,58,414
+10,586,939
+11,425,571
+12,420,575
+13,514,850
+14,150,453
+15,56,432
+16,579,942
+17,473,619
+18,377,524
+19,20,980
+20,303,914
+21,4,586
+22,91,690
+23,416,585
+24,381,791

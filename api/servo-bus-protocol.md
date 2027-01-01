@@ -15,7 +15,7 @@ joints from a program, use [servo control](servo-control.md). You need the bytes
 servo can do. Remember one consequence: a servo confirms no order, so you learn where it stands only by asking.
 
 This page rests on the maker's document [Servo bus protocol](../overview/references.md#maker-servo-bus-protocol), which does not say for which servo models it holds, and, for the control board's part, on the
-[firmware file](../overview/references.md#maker-control-board-firmware) that the maker publishes, the program for the board's own processor. On the examined robot only the move command and nine read commands were used, always through the control board, and no packet was captured from the wire.
+[firmware file](../overview/references.md#maker-control-board-firmware) that the maker publishes, the program for the board's own processor. On the examined robot only the move command, the command that releases a servo or makes it hold (inferred), and nine read commands were used, always through the control board, and no packet was captured from the wire.
 
 <!-- BEGIN GENERATED hazards id=servos-go-limp form=short -->
 - HAZARD: A robot whose servos lose power or holding force drops to the floor. ([full text](servo-control.md#holding-force))
@@ -162,7 +162,7 @@ Every command that tells something can go to all servos at once, with ID 254. Of
 
 A position that you read is a signed number. It can be negative or above 1000, because the stored position limits do not bound where the shaft really stands. A supply voltage comes in millivolts and a temperature in whole degrees C.
 
-How this is known: Hiwonder's document section 4. Measured on 2026-12-28, through the control board: all 24 servos of the examined robot answered the reads 0x0E, 0x13, 0x15, 0x17, 0x19, 0x1A, 0x1B, 0x1C and 0x20. The other commands have not been compared.
+How this is known: Hiwonder's document section 4. Measured on 2026-12-28, through the control board: all 24 servos of the examined robot answered the reads 0x0E, 0x13, 0x15, 0x17, 0x19, 0x1A, 0x1B, 0x1C and 0x20. On 2026-12-30, also through the control board, its servos [followed position commands](../evidence/2026-12-30-servos-following-in-the-air/README.md) and [were released and made to hold](../evidence/2026-12-30-servo-holding/README.md). By the published firmware file the board sends 0x01 and 0x1F for these (inferred: no packet of the bus itself was captured). The other commands have not been tried on the robot.
 
 ## Commands that move a joint or let it go limp
 
@@ -175,11 +175,11 @@ The table says what each can do, and whether switching off would undo it. The ga
 | SERVO_MOVE_TIME_WRITE | 0x01 | The joint moves at once, however far it is. A new command cuts the running movement short. | does not apply |
 | SERVO_MOVE_START | 0x0B | Every servo with a waiting movement starts if it is sent to all. | does not apply |
 | SERVO_ANGLE_OFFSET_ADJUST | 0x11 | The joint moves at once. Read and note the old offset first. | no |
-| SERVO_ANGLE_LIMIT_WRITE | 0x14 | Wrong limits stop a joint short of where the gait needs it; note the old ones first. A position command beyond the limits takes the servo to the nearer limit and no further (the HX-35H's manual, and seen by a student team on an HX-12H). | yes |
+| SERVO_ANGLE_LIMIT_WRITE | 0x14 | Wrong limits stop a joint short of where the gait needs it; note the old ones first. A position command beyond the limits takes the servo to the nearer limit and no further (the HX-35H's manual; measured on servos 21 to 24 of the examined robot). | yes |
 | SERVO_VIN_LIMIT_WRITE | 0x16 | A servo whose supply is outside the limits goes limp, so a lower limit above the battery voltage drops the robot. An upper limit below it does the same: a full battery gives about 12600 mV, more than the 12000 that the document allows as the highest value. | yes |
 | SERVO_TEMP_MAX_LIMIT_WRITE | 0x18 | A limit below the present temperature makes the servo limp at once; a high one lets it overheat. | yes |
 | SERVO_OR_MOTOR_MODE_WRITE | 0x1D | A joint of the robot has end stops; turning without end would drive it against them. | no |
-| SERVO_LOAD_OR_UNLOAD_WRITE | 0x1F | With 0 the joint goes limp and the robot can fall. Undo with 1. A position command also makes a released servo hold again, by the maker's example programs. | unknown (read it from the robot while it is switched on) |
+| SERVO_LOAD_OR_UNLOAD_WRITE | 0x1F | With 0 the joint goes limp and the robot can fall. Undo with 1. A position command also makes a released servo hold again. | no (inferred) |
 <!-- END GENERATED -->
 
 Take most care with the two limits that can make a servo limp, voltage (0x16) and temperature (0x18). A wrong value drops the robot, and the servo keeps that value after switching off. For the position limits, the document does not say what a servo does that already stands outside new ones, so
@@ -190,7 +190,7 @@ The manual of the maker's debugging board says the opposite for its slider from 
 
 What makes a servo let go, and what brings it back, is told as a whole on [servos](../hardware/servos.md#what-makes-a-servo-let-go).
 
-How this is known: Hiwonder's document section 4; other sources stand in the rows and beside the statements about motor mode. Of these eight, only 0x01 was used on the examined robot.
+How this is known: Hiwonder's document section 4; other sources stand in the rows and beside the statements about motor mode. Of these eight, only 0x01 and 0x1F were used on the examined robot, both through the control board. That the board sends 0x1F to [release a servo and to make it hold](../evidence/2026-12-30-servo-holding/README.md) is known from its published firmware file and not from the wire (inferred).
 
 ## Commands that change what a servo stores
 
@@ -234,7 +234,7 @@ The library's name for each command that does pass is in a [folded table](#board
 [control board firmware design](../rebuild/control-board-firmware-design.md#the-servo-bus). One name misleads. Called with true, `bus_servo_enable_torque` makes the board send 0x1F with 0, which releases the servo. Called with false, it makes the board send 1, which holds:
 
 <!-- BEGIN GENERATED hazards id=enable-torque-releases-servo form=short -->
-- HAZARD: Setting `enable_torque` to 1 most likely makes the servo go limp; the name is the wrong way round. ([full text](servo-control.md#holding-force))
+- HAZARD: Setting `enable_torque` to 1 makes the servo go limp; the name is the wrong way round. ([full text](servo-control.md#holding-force))
 <!-- END GENERATED -->
 
 How this is known: Hiwonder's firmware file, the table of subcommands at address 0x0801175E.
@@ -265,21 +265,21 @@ Because all servos share one wire, the time that packets take on it limits how o
 
 | Situation | Time |
 |---|---|
-| One move command, 10 bytes | 0.87 ms |
-| Move commands for all 24 servos | at least 20.8 ms |
-| A position read and its answer, 6 and 8 bytes | 1.2 ms and the servo's own delay |
+| One move command, 10 bytes | 0.87 ms; the examined board needed 1.00 ms for each |
+| Move commands for all 24 servos | about 24 ms; the bytes alone take 20.8 ms |
+| A position read and its answer, 6 and 8 bytes | 1.2 ms and the servo's own delay; 2.1 ms in the middle, seen from the computer |
 | The control board waits for an answer | at most 5 ms, counted from the start of its request to the last byte of the answer; a request takes 0.5 ms, so about 3.5 to 4.5 ms are left |
-| The control board's pause between two commands | none: the next starts as soon as the last byte of the one before has left |
+| The control board's pause between two commands | none by the firmware file: the next starts as soon as the last byte of the one before has left. The measured times leave about 0.13 ms (inferred) |
 
-The second row matters most: a new target for all 24 servos fills the wire for about 21 ms, so you cannot send them all new targets more often than that. While the robot walks, a new target comes about every 22 ms, each with a time of 20 ms.
+The second row matters most: a new target for all 24 servos keeps the board busy for about 24 ms, so you cannot send them all new targets more often than that. While the robot walks, a new target comes about every 22 ms, each with a time of 20 ms. That fits, because it goes to the 18 leg servos only and keeps the board busy for about 18 ms.
 
 A new move command that arrives while a servo is still moving cuts the first move short. The document advises to let a movement end first, but the robot's own walking does not wait. It [relies on the cut](../rebuild/servo-behavior-and-adapter.md#moving-and-holding).
 
-How long a servo of this robot takes to answer has not been measured. A student team needed [2.7 ms on average](../overview/references.md#rospider-2nd-robot-measurements) for one position read through the control
-board of its ROSpider, and 46 ms for 17 servos. So the servo's own delay is at most about 1.5 ms (inferred). How often the maker's programs ask again after a missing answer is on
+How long a servo itself takes to answer has not been measured on the wire. Through the control board of the examined robot one read took 2.1 ms in the middle and 4.49 ms at most, and one value of all 24 servos 53 ms. So the servo's own delay is about 0.9 ms or less in the middle case (inferred). A student team needed [2.7 ms on average](../overview/references.md#rospider-2nd-robot-measurements) for one position read through the control
+board of its ROSpider, and 46 ms for 17 servos. How often the maker's programs ask again after a missing answer is on
 [servo behavior and bus adapter](../rebuild/servo-behavior-and-adapter.md#talking-to-a-servo-without-the-control-board).
 
-How this is known: the first three rows are worked out from 10 bits for each byte at 115200 bit/s (inferred). The waiting time is from Hiwonder's firmware file, addresses 0x0801383A and 0x0801409C, and the missing pause from address 0x0800A25A. The 22 and 20 ms were measured on 2026-12-28. The cut move
+How this is known: the times of bytes are worked out from 10 bits for each byte at 115200 bit/s (inferred). The times of the examined board were [measured](../evidence/2026-12-30-control-board-timing/README.md) on 2026-12-30 at the computer, by [another program than the maker's](../overview/as-examined.md#readings-under-another-system). The waiting time is from Hiwonder's firmware file, addresses 0x0801383A and 0x0801409C, and the missing pause from address 0x0800A25A. The 22 and 20 ms were measured on 2026-12-28. The cut move
 is from Hiwonder's document, [Servo bus protocol](../overview/references.md#maker-servo-bus-protocol) section 4.
 
 ## When something goes wrong
@@ -304,10 +304,10 @@ A target beyond the stored position limits is no fault to a servo. It goes to th
 [servo behavior and bus adapter](../rebuild/servo-behavior-and-adapter.md#how-a-servo-behaves).
 
 Damaged packets are the other kind of trouble. What a servo does with a wrong checksum or an unknown command is not known. When a servo's answer arrives damaged, the control board reports "no answer" and leaves it to your program to ask again
-([what the board accepts](#what-the-board-does-with-a-servo-command)).
+([what the board accepts](#what-the-board-does-with-a-servo-command)). Count on it: on the examined robot [about one question in 4,700](control-board-serial-protocol.md#behavior-on-errors) to a healthy servo brought no value.
 
 How this is known: the servo's faults from Hiwonder's document, [Servo bus protocol](../overview/references.md#maker-servo-bus-protocol) section 4. The nearer limit is from the
-[HX-35H manual](../overview/references.md#maker-hx-35h-user-manual) pages 18, 23 and 24, and was also seen on [another ROSpider](../overview/references.md#rospider-2nd-servo-map). The board's side is from Hiwonder's firmware file.
+[HX-35H manual](../overview/references.md#maker-hx-35h-user-manual) pages 18, 23 and 24. It was also seen on [another ROSpider](../overview/references.md#rospider-2nd-servo-map) and [measured](../evidence/2026-12-31-servo-limits/README.md) on servos 21 to 24 of the examined robot. The board's side is from Hiwonder's firmware file.
 
 ## Limits and known problems
 
@@ -369,7 +369,7 @@ To build a packet, take the number and the parameter bytes from the row of your 
 - **SERVO_MOVE_TIME_WAIT_READ:** The document heads the answer to this command with the name of command 2, but with the number 8.
 - **SERVO_ID_READ:** The only read command that is answered when it is sent to ID 254.
 - **SERVO_ANGLE_OFFSET_READ:** Another source says: One place in the maker's document gives this command the number 9 and the length 7. Its two tables say 19, the published firmware file sends 19, and the examined robot's servos answered the read.
-- **SERVO_LOAD_OR_UNLOAD_WRITE:** By the published firmware file the library's bus_servo_enable_torque sends 1 (hold) when it is called with false, and 0 (release) when it is called with true, the opposite of its name.
+- **SERVO_LOAD_OR_UNLOAD_WRITE:** By the published firmware file the library's bus_servo_enable_torque sends 1 (hold) when it is called with false, and 0 (release) when it is called with true, the opposite of its name. On the examined robot the control board's subcommand 0x0B released servos and 0x0C made them hold again (2026-12-30); which value the board then sent on the servo bus was not recorded.
 <!-- END GENERATED -->
 
 ### Units and values of every parameter
@@ -417,7 +417,7 @@ outer layout that every packet shares, and `-reply` marks the parameters of an a
 | servo-or-motor-mode-write | mode | uint8 | none | 0 = goes to positions, 1 = turns like a motor; 0 as delivered | How the servo works. |
 | servo-or-motor-mode-write | empty | uint8 | none | 0 | Not used. |
 | servo-or-motor-mode-write | speed | int16 | none | -1000 to 1000 | Speed when it turns like a motor. By the manuals of the HX-35H and the HTS-20H a positive number turns the shaft counterclockwise and a larger one faster; no unit is stated. |
-| servo-pos-read-reply | position | int16 | counts | 0 to 1000, and beyond on both sides; a student team read -190 from an HX-12H that had been put together wrongly | Where the servo is; one count is 0.24 degrees. It can be negative. The stored position limits do not bound it. |
+| servo-pos-read-reply | position | int16 | counts | 0 to 1000, and beyond on both sides; a limp leg servo of the examined robot read about -9, and a student team read -190 from an HX-12H that had been put together wrongly | Where the servo is; one count is 0.24 degrees. It can be negative. The stored position limits do not bound it. |
 | servo-temp-max-limit-read-reply | temperature_limit | uint8 | degrees C | 50 to 100; 85 as delivered | Above it the motor is off until the servo has cooled below it. |
 | servo-temp-max-limit-write | temperature_limit | uint8 | degrees C | 50 to 100; 85 as delivered | Above it the motor is off until the servo has cooled below it. |
 | servo-temp-read-reply | temperature | uint8 | degrees C | does not apply | Temperature inside the servo. |
@@ -522,7 +522,7 @@ Before you send a command, look here for what it can do to the robot and whether
 | SERVO_ANGLE_OFFSET_ADJUST | to-servo | yes | yes | no | The joint moves at once. Read and note the old offset first. | does not apply |
 | SERVO_ANGLE_OFFSET_WRITE | to-servo | yes | no | yes | Overwrites the stored offset; the old one is lost unless you noted it. Sent to all it does so in every servo. | does not apply |
 | SERVO_ANGLE_OFFSET_READ | to-servo-and-back | no | no | does not apply | none known | does not apply |
-| SERVO_ANGLE_LIMIT_WRITE | to-servo | yes | yes (inferred) | yes | Wrong limits stop a joint short of where the gait needs it; note the old ones first. A position command beyond the limits takes the servo to the nearer limit and no further (the HX-35H's manual, and seen by a student team on an HX-12H). | does not apply |
+| SERVO_ANGLE_LIMIT_WRITE | to-servo | yes | yes (inferred) | yes | Wrong limits stop a joint short of where the gait needs it; note the old ones first. A position command beyond the limits takes the servo to the nearer limit and no further (the HX-35H's manual; measured on servos 21 to 24 of the examined robot). | does not apply |
 | SERVO_ANGLE_LIMIT_READ | to-servo-and-back | no | no | does not apply | none known | does not apply |
 | SERVO_VIN_LIMIT_WRITE | to-servo | yes | yes | yes | A servo whose supply is outside the limits goes limp, so a lower limit above the battery voltage drops the robot. An upper limit below it does the same: a full battery gives about 12600 mV, more than the 12000 that the document allows as the highest value. | servos-go-limp; hot-servo-lets-go |
 | SERVO_VIN_LIMIT_READ | to-servo-and-back | no | no | does not apply | none known | does not apply |
@@ -533,7 +533,7 @@ Before you send a command, look here for what it can do to the robot and whether
 | SERVO_POS_READ | to-servo-and-back | no | no | does not apply | none known | does not apply |
 | SERVO_OR_MOTOR_MODE_WRITE | to-servo | yes | yes | no | A joint of the robot has end stops; turning without end would drive it against them. | does not apply |
 | SERVO_OR_MOTOR_MODE_READ | to-servo-and-back | no | no | does not apply | none known | does not apply |
-| SERVO_LOAD_OR_UNLOAD_WRITE | to-servo | yes | yes | unknown (read it from the robot while it is switched on) | With 0 the joint goes limp and the robot can fall. Undo with 1. A position command also makes a released servo hold again, by the maker's example programs. | servos-go-limp; enable-torque-releases-servo |
+| SERVO_LOAD_OR_UNLOAD_WRITE | to-servo | yes | yes | no (inferred) | With 0 the joint goes limp and the robot can fall. Undo with 1. A position command also makes a released servo hold again. | servos-go-limp; enable-torque-releases-servo |
 | SERVO_LOAD_OR_UNLOAD_READ | to-servo-and-back | no | no | does not apply | none known | does not apply |
 | SERVO_LED_CTRL_WRITE | to-servo | yes | no | yes | none known | does not apply |
 | SERVO_LED_CTRL_READ | to-servo-and-back | no | no | does not apply | none known | does not apply |
@@ -575,7 +575,7 @@ This table answers two questions: which function of the maker's library makes th
 | SERVO_POS_READ | bus_servo_read_position (Hiwonder's firmware file) | HX-35H, HTS-20H and HX-12H (inferred) | 0 | off the shelf | Hiwonder's document |
 | SERVO_OR_MOTOR_MODE_WRITE | does not apply | none | 4 | off the shelf | Hiwonder's document |
 | SERVO_OR_MOTOR_MODE_READ | does not apply | none | 0 | off the shelf | Hiwonder's document |
-| SERVO_LOAD_OR_UNLOAD_WRITE | bus_servo_enable_torque (false) (Hiwonder's firmware file) | none | 1 | off the shelf | Hiwonder's document |
+| SERVO_LOAD_OR_UNLOAD_WRITE | bus_servo_enable_torque (false) (Hiwonder's firmware file) | HX-35H and HTS-20H (inferred) | 1 | off the shelf | Hiwonder's document |
 | SERVO_LOAD_OR_UNLOAD_READ | bus_servo_read_torque_state (Hiwonder's firmware file) | HX-35H, HTS-20H and HX-12H (inferred) | 0 | off the shelf | Hiwonder's document |
 | SERVO_LED_CTRL_WRITE | does not apply | none | 1 | off the shelf | Hiwonder's document |
 | SERVO_LED_CTRL_READ | does not apply | none | 0 | off the shelf | Hiwonder's document |
@@ -617,10 +617,9 @@ one on purpose to a servo of a standing robot.
 <summary>Commands of which it is not known whether they outlast switching off</summary>
 
 <!-- BEGIN GENERATED unknowns files=data/api/servo-bus-commands.yaml -->
-**Read it from the robot while it is switched on** (3)
+**Read it from the robot while it is switched on** (2)
 
 - `data/api/servo-bus-commands.yaml` servo-move-time-wait-write, stored when off: the document does not say whether a waiting movement survives switching off
-- `data/api/servo-bus-commands.yaml` servo-load-or-unload-write, stored when off: the document gives 0, released, as the default and does not say whether the state is stored
 - `data/api/servo-bus-commands.yaml` servo-led-error-write, stored when off: the document does not say whether it is stored
 <!-- END GENERATED -->
 
@@ -641,8 +640,7 @@ one on purpose to a servo of a standing robot.
 <details>
 <summary>Still to be entered on this page</summary>
 
-- TODO(robot-on): **What the control board passes on:** read command 0x20 through the control board directly after the robot is switched on, before its programs start; the maker's document gives "no holding force" as the default.
-- TODO(robot-on): **Timing:** measure the reply delay and the shortest pause between packets.
+- TODO(robot-on): **Timing:** measure on the wire how long a servo waits before it answers, and the shortest pause between packets; from the computer only the whole read was timed.
 - TODO(robot-on): **Timing:** record with a logic analyzer how the control board shares the bus between position commands and reads. Robot on a stand; clip the analyzer to signal and ground only, with battery and data cable out, because the middle contact beside them carries the battery's voltage without a fuse.
 - TODO(robot-on): **When something goes wrong:** with one spare servo off the robot, enter what it does with a wrong checksum and an unknown command; the maker's document does not say.
 - TODO(robot-on): **Packet layout:** record one request and its reply on the bus with a logic analyzer, clipped on as under Timing, add the capture under `evidence/`, and fill the example fields of their records.

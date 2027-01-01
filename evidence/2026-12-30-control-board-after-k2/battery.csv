@@ -1,0 +1,24 @@
+# The control board's battery reports around the time in which it moved the legs by itself after button K2, 2026-12-30.
+# State of the robot: on a box, feet in the air, on its battery (11.2 V), servos holding; the maker's programs not running.
+# Read out of the recording of another program that held the serial port. Seconds as in board-answers.csv.
+# Cleaned as CONTRIBUTING.md says.
+seconds,battery_mv
+-5.8,11180
+-4.8,11167
+-3.7,11173
+-2.7,11169
+-1.6,11170
+-0.6,11182
+0.5,11096
+1.5,10884
+2.6,10809
+3.6,10806
+4.7,10775
+5.7,10750
+6.8,10729
+7.8,10864
+8.9,11041
+9.9,11107
+11.0,11128
+12.0,11145
+13.1,11131

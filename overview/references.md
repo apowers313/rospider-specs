@@ -95,7 +95,7 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 <!-- BEGIN GENERATED reference-list -->
 ## By kind
 
-[Data sheets](#data-sheets) (48) | [Reference manuals](#reference-manuals) (5) | [Application notes](#application-notes) (2) | [Standards](#standards) (1) | [Software documentation](#software-documentation) (45) | [Hiwonder's publications](#hiwonders-publications) (72) | [Product pages](#product-pages) (19) | [Source code](#source-code) (100) | [Firmware files](#firmware-files) (4) | [Forums and community pages](#forums-and-community-pages) (41)
+[Data sheets](#data-sheets) (48) | [Reference manuals](#reference-manuals) (5) | [Application notes](#application-notes) (2) | [Standards](#standards) (1) | [Software documentation](#software-documentation) (45) | [Hiwonder's publications](#hiwonders-publications) (72) | [Product pages](#product-pages) (19) | [Source code](#source-code) (101) | [Firmware files](#firmware-files) (4) | [Forums and community pages](#forums-and-community-pages) (42)
 
 ### Data sheets
 
@@ -350,6 +350,7 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 - [launch_ros](https://github.com/ros2/launch_ros/tree/humble) -- [details](#ros2-launch-ros-source)
 - [LDROBOT lidar driver](https://github.com/ldrobotSensorTeam/ldlidar_stl_ros2) -- [details](#ldrobot-ldlidar-ros2-source)
 - [Linux 4.9 serial port source](https://github.com/torvalds/linux/tree/v4.9/drivers/tty) -- [details](#linux-tty-source)
+- [Linux's Tegra210 description](https://github.com/torvalds/linux/blob/v6.12/arch/arm64/boot/dts/nvidia/tegra210.dtsi) -- [details](#linux-tegra210-device-tree)
 - [MediaPipe](https://github.com/google-ai-edge/mediapipe/tree/v0.10.9) -- [details](#google-mediapipe-source)
 - [MentorPi code](https://github.com/Hiwonder/MentorPi-ROS/tree/MentorPi-M1) -- [details](#maker-mentorpi-source)
 - [message_filters](https://github.com/ros2/message_filters/tree/humble) -- [details](#ros2-message-filters-source)
@@ -426,6 +427,7 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 - [Community copy of the camera driver](https://github.com/SaiOogcn/dev_ws_DanZhao) -- [details](#saioogcn-aurora-930-driver-copy)
 - [Community copy of the Lite firmware](https://github.com/GrzegorzewskiSzymon/RosRobotController) -- [details](#grzegorzewskiszymon-rrc-lite-firmware-source)
 - [Community copy of the maker's Mini firmware](https://github.com/JacksonW1025/JetAuto_RCM) -- [details](#jacksonw1025-rrc-mini-firmware-source)
+- [Community copy with the camera library 1.1.22](https://github.com/gitwangkai/Haier_robot_ws) -- [details](#gitwangkai-aurora-930-library-copy)
 - [Community description of the board protocol](https://github.com/JRavenelco/hiwonder-rrc-extended-firmware/blob/main/docs/PROTOCOL.md) -- [details](#jravenelco-rrc-host-protocol)
 - [Community firmware for the sister board](https://github.com/JRavenelco/hiwonder-rrc-extended-firmware) -- [details](#jravenelco-rrc-extended-firmware-source)
 - [Control board driver in C++](https://github.com/hinoonyaso/AI_secretary_robot/tree/main/src/control/ros_robot_controller_cpp) -- [details](#hinoonyaso-ros-robot-controller-source)
@@ -979,6 +981,15 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 - **Terms found:** the drawing says that it must not be copied without permission
 - **Cited by:** [Control board: nets and parts](../rebuild/control-board-nets-and-parts.md)
 
+### gitwangkai-aurora-930-library-copy
+
+- **What:** [Haier_robot_ws, folder src/aid-ros-driver/src/deptrum-ros-driver-aurora930](https://github.com/gitwangkai/Haier_robot_ws), published by GitHub user gitwangkai; library and driver by Deptrum
+- **Edition read:** commit 8c0dbc2, 2026-12-23, read on 2027-01-01
+- **Covers:** A copy of the depth camera's driver in the code of another robot, with the compiled library 1.1.22 for 64-bit ARM in the folder ext/deptrum-stream-aurora900-linux-aarch64-v1.1.22-18.04/samples/bin. By size and SHA-256 that library equals the examined robot's. Of the driver's other files, 13 differ from the robot's and five header files of glog are missing. Published by someone other than the camera's maker.
+- **Terms found:** no license found on the repository; the driver's files say all rights reserved
+- **How this spec uses it:** restated
+- **Cited by:** [Software without source](../rebuild/software-without-source.md); [Third-party software](../rebuild/third-party-software.md); [The maker's ROS 2 workspace](../software/ros2-workspace.md)
+
 ### google-hand-landmarker-model
 
 - **What:** [hand_landmarker.task, float16, version 1](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task), published by Google
@@ -1384,6 +1395,15 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 - **Terms found:** none found
 - **Describes:** Makes the four USB sockets from one USB port of the module. The system sees it twice, once for USB 2 and once for USB 3. ([Computer](../hardware/computer.md#chips-of-the-carrier-board-and-the-radio))
 - **Cited by:** [Computer](../hardware/computer.md)
+
+### linux-tegra210-device-tree
+
+- **What:** [tegra210.dtsi: the Linux kernel's description of the processor Tegra X1 (Tegra210)](https://github.com/torvalds/linux/blob/v6.12/arch/arm64/boot/dts/nvidia/tegra210.dtsi), published by Linux kernel project
+- **Edition read:** tag v6.12, read on 2027-01-01
+- **Covers:** The names and base addresses of the processor's built-in units. NVIDIA's reference manual, which needs a login, may spell the names otherwise.
+- **Terms found:** GPL-2.0 in the file's header
+- **How this spec uses it:** restated
+- **Cited by:** [Buses and registers](../hardware/buses-and-registers.md)
 
 ### linux-tty-source
 
@@ -1853,9 +1873,10 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 - **Describes:** Battery pack ([Power](../hardware/power.md#battery-charger-and-voltage-limits))
 
 <details>
-<summary>Cited by 8 pages</summary>
+<summary>Cited by 9 pages</summary>
 
 - [Components](../hardware/components.md)
+- [Supply of the computer](../hardware/computer-supply.md)
 - [Control board](../hardware/control-board.md)
 - [Power](../hardware/power.md)
 - [Specifications](../hardware/specifications.md)
@@ -2190,7 +2211,7 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 - **Describes:** Control board ([Control board](../hardware/control-board.md#identity-and-photographs)); Expansion board on the computer's 40-pin header ([Expansion board](../hardware/expansion-board.md#at-a-glance)); Battery pack ([Power](../hardware/power.md#battery-charger-and-voltage-limits)); Battery charger ([Power](../hardware/power.md#battery-charger-and-voltage-limits)); Display of the robot (OLED) ([Display, buzzer, lights, buttons and gamepad](../hardware/display-and-controls.md)); Wireless gamepad with its receiver ([Display, buzzer, lights, buttons and gamepad](../hardware/display-and-controls.md)); The maker's settings program ([Software stack](../software/software-stack.md#who-made-which-part)); WonderNex, phone program for Android ([Software stack](../software/software-stack.md#every-software-part)); Wireless gamepad with its receiver ([Sensors](../hardware/sensors.md#where-each-one-sits)); nomachine ([Operating system](../software/operating-system.md#reference))
 
 <details>
-<summary>Cited by 63 pages</summary>
+<summary>Cited by 64 pages</summary>
 
 - [Control board reports](../api/control-board-reports.md)
 - [Control layers](../api/control-layers.md)
@@ -2202,6 +2223,7 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 - [Display, buzzer, lights, buttons and gamepad from a program](../api/using-display-and-controls.md)
 - [Walking](../api/walking.md)
 - [Components](../hardware/components.md)
+- [Supply of the computer](../hardware/computer-supply.md)
 - [Computer](../hardware/computer.md)
 - [Control board](../hardware/control-board.md)
 - [Depth camera](../hardware/depth-camera.md)
@@ -2968,7 +2990,7 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 - **Describes:** Control board ([Control board](../hardware/control-board.md#identity-and-photographs)); Buzzer of the control board ([Display, buzzer, lights, buttons and gamepad](../hardware/display-and-controls.md)); Battery voltage measurement ([Sensors](../hardware/sensors.md#where-each-one-sits))
 
 <details>
-<summary>Cited by 54 pages</summary>
+<summary>Cited by 55 pages</summary>
 
 - [Control board reports](../api/control-board-reports.md)
 - [Control board serial protocol](../api/control-board-serial-protocol.md)
@@ -2981,6 +3003,7 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 - [Display, buzzer, lights, buttons and gamepad from a program](../api/using-display-and-controls.md)
 - [Buses and registers](../hardware/buses-and-registers.md)
 - [Components](../hardware/components.md)
+- [Supply of the computer](../hardware/computer-supply.md)
 - [Computer](../hardware/computer.md)
 - [Control board microcontroller](../hardware/control-board-microcontroller.md)
 - [Control board](../hardware/control-board.md)
@@ -3037,7 +3060,7 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 - **Describes:** Serial bus servos (24) ([Servos](../hardware/servos.md#more-about-each-model)); Servo bus protocol ([Software stack](../software/software-stack.md#every-software-part)); Servo position (one in each of the 24 servos) ([Sensors](../hardware/sensors.md#where-each-one-sits)); Servo temperature (one in each of the 24 servos) ([Sensors](../hardware/sensors.md#where-each-one-sits)); Servo voltage (one in each of the 24 servos) ([Sensors](../hardware/sensors.md#where-each-one-sits)); HX-35H ([Servos](../hardware/servos.md#models)); HTS-20H ([Servos](../hardware/servos.md#models)); HX-12H ([Servos](../hardware/servos.md#models))
 
 <details>
-<summary>Cited by 29 pages</summary>
+<summary>Cited by 30 pages</summary>
 
 - [Control board serial protocol](../api/control-board-serial-protocol.md)
 - [Python libraries](../api/python-libraries.md)
@@ -3049,6 +3072,7 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 - [Display, buzzer, lights, buttons and gamepad](../hardware/display-and-controls.md)
 - [Power](../hardware/power.md)
 - [Sensors](../hardware/sensors.md)
+- [Servos at work](../hardware/servos-at-work.md)
 - [Servos](../hardware/servos.md)
 - [Specifications](../hardware/specifications.md)
 - [Hazards](hazards.md)
@@ -3699,10 +3723,11 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 - **Describes:** Carrier board under the computer module ([Computer](../hardware/computer.md#at-a-glance))
 
 <details>
-<summary>Cited by 11 pages</summary>
+<summary>Cited by 12 pages</summary>
 
 - [Buses and registers](../hardware/buses-and-registers.md)
 - [Components](../hardware/components.md)
+- [Supply of the computer](../hardware/computer-supply.md)
 - [Computer](../hardware/computer.md)
 - [Power](../hardware/power.md)
 - [Wiring](../hardware/wiring.md)
@@ -3759,10 +3784,11 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 - **Describes:** Computer module ([Computer](../hardware/computer.md#at-a-glance)); Tegra X1 (T210, chip identity 0x21) ([Computer](../hardware/computer.md#chips-of-the-module)); computer-module-memory ([Computer](../hardware/computer.md#chips-of-the-module)); Built-in storage (eMMC) of 14.7 GiB. It holds a second set of system partitions; the robot does not run from it. ([Computer](../hardware/computer.md#chips-of-the-module)); computer-module-ethernet ([Computer](../hardware/computer.md#chips-of-the-module))
 
 <details>
-<summary>Cited by 15 pages</summary>
+<summary>Cited by 16 pages</summary>
 
 - [Buses and registers](../hardware/buses-and-registers.md)
 - [Components](../hardware/components.md)
+- [Supply of the computer](../hardware/computer-supply.md)
 - [Computer](../hardware/computer.md)
 - [Expansion board](../hardware/expansion-board.md)
 - [Mechanical](../hardware/mechanical.md)
@@ -4407,7 +4433,7 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 - **Covers:** The layer between ROS 2 and Fast DDS; its README says which settings a file may override.
 - **Terms found:** Apache-2.0
 - **Describes:** ros-humble-rmw-fastrtps-cpp ([Software stack](../software/software-stack.md#packages-in-the-container-worth-knowing))
-- **Cited by:** [Interface definitions](../rebuild/interface-definitions.md); [Software stack](../software/software-stack.md)
+- **Cited by:** [Depth camera](../hardware/depth-camera.md); [Known problems](known-problems.md); [Interface definitions](../rebuild/interface-definitions.md); [Camera driver: start, pictures and faults](../rebuild/lidar-and-camera-camera-driver.md); [Software stack](../software/software-stack.md)
 
 ### ros2-rmw-source
 
@@ -4488,7 +4514,20 @@ The complete list comes twice. Use "By kind" if you know what a document is call
 - **Edition read:** 2026-11-17, read on 2026-12-29
 - **Covers:** Topic rates, IMU noise, lidar and camera behavior, servo delay and bus timing, with methods, in Korean. By the same student team; the rates belong to an Orin Nano, not to a Jetson Nano.
 - **Terms found:** none found
-- **Cited by:** [Servo bus protocol](../api/servo-bus-protocol.md); [Lidar](../hardware/lidar.md); [Servos](../hardware/servos.md); [Servo behavior and bus adapter](../rebuild/servo-behavior-and-adapter.md); [Servo set-up](../rebuild/servo-setup.md)
+
+<details>
+<summary>Cited by 8 pages</summary>
+
+- [Servo bus protocol](../api/servo-bus-protocol.md)
+- [Depth camera](../hardware/depth-camera.md)
+- [Lidar](../hardware/lidar.md)
+- [Servos](../hardware/servos.md)
+- [Known problems](known-problems.md)
+- [Camera driver: start, pictures and faults](../rebuild/lidar-and-camera-camera-driver.md)
+- [Servo behavior and bus adapter](../rebuild/servo-behavior-and-adapter.md)
+- [Servo set-up](../rebuild/servo-setup.md)
+
+</details>
 
 ### rospider-2nd-servo-map
 

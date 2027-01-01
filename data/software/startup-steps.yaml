@@ -39,10 +39,10 @@ records:
     page: "software/storage-and-boot.md"
     how_to_tell: {unknown: robot-on, note: "what a person sees before the kernel starts"}
     if_it_fails: "The computer does not start at all."
-    note: "NVIDIA's description of the module, not a reading of this robot. It comes before the kernel, so the time is not in the kernel's records."
+    note: "NVIDIA's description of the module; of these programs only U-Boot was read on the robot. By its built-in settings U-Boot waits 2 s before it looks for a kernel. All this comes before the kernel, so the time is not in the kernel's records."
     origin: off-the-shelf
     known_by: part-datasheet
-    evidence: ["source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]
+    evidence: ["evidence/2026-12-29-start-up-code/u-boot-in-the-built-in-memory.txt bootdelay", "source:nvidia-jetson-linux-developer-guide topic \"Jetson Nano Boot Flow\""]
 
   - id: kernel
     step: 3
@@ -51,14 +51,15 @@ records:
     runs_on: computer
     time_after_kernel_start_s: 0
     time_after_power_on_s: {unknown: robot-on, note: "measure from the power switch, on the battery"}
-    command: "a file named Image in a folder /boot; software/storage-and-boot.md says which copy"
+    command: {value: "the file /boot/Image of the built-in memory", known_by: inferred, reason: "The kernel comes from the built-in memory; that it is the file in this folder follows from the settings file beside it and NVIDIA's guide.", evidence: ["evidence/2026-12-29-start-up-settings/start-up-files-in-the-built-in-memory.txt", "evidence/2026-12-30-start-from-another-card/start-from-another-card.txt", "source:nvidia-jetson-linux-developer-guide topic \"Partition Configuration\", Jetson Nano Production Module (P3448-0002)"]}
     waits_for: "the memory card, found after 2.3 s; its system partition is mounted after 3.1 s"
     log: dmesg
     how_to_tell: "uname -r prints 4.9.337-tegra"
+    if_it_fails: {value: "Without the memory card the start stops with an error message after about 10 s, and nothing tries again.", known_by: inferred, reason: "Read in NVIDIA's script that runs before the change to the card; no start without a card was made.", evidence: ["robot:/boot/initrd of the built-in memory, script init"]}
     page: "software/storage-and-boot.md"
     origin: off-the-shelf
     known_by: measured
-    evidence: ["evidence/2026-12-29-computer-and-container/kernel.txt", "pending: reading of 2026-12-29, the kernel's messages (not published)"]
+    evidence: ["evidence/2026-12-29-computer-and-container/kernel.txt", "evidence/2026-12-29-start-up-settings/start-up-files-in-the-built-in-memory.txt", "evidence/2026-12-30-start-from-another-card/start-from-another-card.txt", "pending: reading of 2026-12-29, the kernel's messages (not published)"]
 
   - id: systemd
     step: 4
@@ -103,9 +104,10 @@ records:
     how_to_tell: "the blue network light flashes, then follows the state of the network"
     if_it_fails: "If your network cannot be joined, the hotspot opens. The other three services are started again by systemd after 5 s."
     page: "software/network.md"
+    note: "With an existing network chosen, the first login over SSH succeeded 22 to 33 s after the kernel started, in eleven starts on 2026-12-29. These are upper limits, because a login was tried only every few seconds. The computer was on a supply of its own; the robot's own hotspot was not timed."
     origin: maker-custom
     known_by: measured
-    evidence: ["pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)", "robot:/etc/systemd/system/wifi.service"]
+    evidence: ["pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)", "robot:/etc/systemd/system/wifi.service", "evidence/2026-12-29-makers-system-after-restarts/time-to-first-login.txt"]
 
   - id: start-node
     step: 7
@@ -203,10 +205,10 @@ records:
     how_to_tell: "ros2 node list shows about forty names"
     if_it_fails: {value: "A program that ends is not started again; the others go on.", known_by: maker-code, evidence: ["robot:/home/ubuntu/ros2_ws/src/bringup/launch/bringup.launch.py (no restart is asked for)"]}
     page: "api/ros2-nodes.md"
-    note: "They start within 1 s of each other and get ready at different times. On 2026-12-28, when the launch file was started by hand on a computer that was already warm, the programs were started within 8 s; the control board driver was ready 29 s and the servo program 40 s after the launch. Some are not the maker's own work."
+    note: "They start within 1 s of each other and get ready at different times. On 2026-12-28, when the launch file was started by hand on a computer that was already warm, the programs were started within 8 s; the control board driver was ready 29 s and the servo program 40 s after the launch. On 2026-12-29 all 26 were still running 19 hours and 53 minutes after the start of the computer; the robot had not moved and its servos had no power. Some are not the maker's own work."
     origin: maker-custom
     known_by: measured
-    evidence: ["pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)", "pending: reading of 2026-12-29, the container's list of running programs with their command lines (not published)", "robot:/home/ubuntu/ros2_ws/src/bringup/launch/bringup.launch.py", "pending: reading of 2026-12-28, maker-programs-restarted.log, the start of the robot's programs by hand on the battery"]
+    evidence: ["evidence/2026-12-29-system-load-and-graphics/programs-after-20-hours.txt","pending: reading of 2026-12-29, the computer's list of running programs with their start times (not published)", "pending: reading of 2026-12-29, the container's list of running programs with their command lines (not published)", "robot:/home/ubuntu/ros2_ws/src/bringup/launch/bringup.launch.py", "pending: reading of 2026-12-28, maker-programs-restarted.log, the start of the robot's programs by hand on the battery"]
 
   - id: gyro-zero
     step: 13

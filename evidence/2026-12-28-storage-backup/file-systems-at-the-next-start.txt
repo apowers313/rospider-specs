@@ -1,0 +1,14 @@
+# What the kernel said about the file systems at a start that most likely followed a loss of power
+# Read on 2026-12-28, 03:33 UTC. State of the robot: the maker's system, about 1 minute after its start, the maker's programs starting; the computer alone on a power bank, the robot switched off, so the servos had no power
+# Command: uptime; dmesg | grep -i -E "EXT4-fs" | head -6 | cut -c1-150
+# Cleaned as CONTRIBUTING.md says.
+
+ 11:33:55 up 1 min,  1 user,  load average: 9.09, 2.34, 0.80
+[...]
+[    4.170423] EXT4-fs (mmcblk1p1): 14 orphan inodes deleted
+[    4.170427] EXT4-fs (mmcblk1p1): recovery complete
+[    4.201771] EXT4-fs (mmcblk1p1): mounted filesystem with ordered data mode. Opts: (null)
+[    5.052856] EXT4-fs (mmcblk1p1): re-mounted. Opts: (null)
+[   25.659337] EXT4-fs (mmcblk0p1): recovery complete
+[   25.660231] EXT4-fs (mmcblk0p1): mounted filesystem with ordered data mode. Opts: (null)
+[...]

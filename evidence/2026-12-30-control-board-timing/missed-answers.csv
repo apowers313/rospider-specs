@@ -1,0 +1,20 @@
+# How often servos that are there left a question without a value. Counted from two sets of recordings; README.md tells how.
+# Made by other programs than the maker's, alone on the control board's port, 2026-12-30 and 2026-12-31.
+# State of the robot: on its battery. First eight rows: body on a box, test scripts that asked servo after servo. Other rows: the program that ran the robot, on a box and on a floor.
+# "values" is the number of questions to servos 1 to 24 that brought a value, "misses" the number that brought none.
+# Cleaned as CONTRIBUTING.md says.
+recording,minutes,values,misses
+"test script, all steps, 2026-12-30 20:18",8.1,15200,1
+"test script, each joint in turn, 20:26",1.0,6721,1
+"test script, warming, 20:27",0.7,59,0
+"test script, small swings, 20:28",0.5,113,0
+"test script, temperatures, 20:28",0.0,72,0
+"test script, resting, 20:29",0.4,96,0
+"test script, joints turned by hand, 20:30",1.7,44276,0
+"test script, slow sweeps, 20:33",3.2,1090,0
+"robot program, servos released",10.1,209258,28
+"robot program, just watching",1.4,29478,4
+"robot program, ready and holding still",6.2,127429,28
+"robot program, moving",7.0,82874,29
+"robot program, lying down",0.9,14673,12
+"robot program, stopped and holding",0.6,11810,1

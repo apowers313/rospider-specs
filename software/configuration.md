@@ -265,7 +265,17 @@ company, Orbbec, that are not in this kit.
 Do not run the maker's script `create_udev_rules.sh` to repair a rule. It exists twice, and each copy would take a name away, one `/dev/lidar` and the other `/dev/rrc`
 ([scripts to leave alone](scripts.md#scripts-to-leave-alone)).
 
-How this is known: the rules and the names are measured; which programs open them, and what the script does, is from Hiwonder's code. That a second device takes over `/dev/rrc` is inferred from the rule. The USB IDs are on [buses and registers](../hardware/buses-and-registers.md), and what each rule looks at is in the
+If you change or add a rule yourself, you need not switch the robot off. Type two commands on the computer. The first makes udev read the rule files again, the second applies them to the devices that are already plugged in:
+
+```sh
+sudo udevadm control --reload
+sudo udevadm trigger
+```
+
+This was tried with a rule that lets the group `video` open the depth camera. Before it, a program of an ordinary user found no camera; directly after it the same program found the camera and received pictures, without a restart and without pulling the plug. The trial ran under another
+system than the maker's and limited the second command to USB devices (`-s usb`). For a rule that gives a name, such as `/dev/rrc`, and on the maker's system the same should hold (inferred). Afterwards check with `ls -l` that the name points to the right device.
+
+How this is known: the two commands [measured on 2026-12-30](../evidence/2026-12-30-system-device-rule/README.md) on one robot under Ubuntu 26.04; the rules and the names are measured; which programs open them, and what the script does, is from Hiwonder's code. That a second device takes over `/dev/rrc` is inferred from the rule. The USB IDs are on [buses and registers](../hardware/buses-and-registers.md), and what each rule looks at is in the
 [Reference](#more-about-each-device-name).
 
 ## What survives a restart
@@ -389,6 +399,7 @@ One row for each settings file on the computer or in the container, with its fol
 - **config.py (leg joints):** The file also holds two joints of a head, 19 and 20, which this robot does not have.
 - **config.xml:** A companion file, /etc/sysctl.d/10-cyclone-max.conf in the container, was added with it. The settings use the old form of version 0.7 and before (NetworkInterfaceAddress, MinimumSocketReceiveBufferSize), while Cyclone DDS 0.10.4 is installed; whether that version still takes them was not tried.
 - **ekf.yaml:** The four frame names in the file begin with namespace/. The launch file takes that text out, or puts the robot's name in its place.
+- **extlinux.conf:** The copy in the built-in memory was never missing; without it, or with a mistake in it, the computer may not start (inferred, not tried).
 - **garbage_classification_roi.yaml:** On the examined robot it holds x 367 to 397 and y 211 to 241. Started with debug:=true the program first shows with the arm where the block must lie, then writes the box anew, 15 pixels to each side of the card it sees.
 - **lab_config.yaml:** Change the list Stereo on a robot with the depth camera: most of the maker's programs always read that one, and color_detect_node reads it when DEPTH_CAMERA_TYPE is aurora. The program lab_tool opens with the list Mono on this robot, so switch it with its camera button first (read from its code, not tried).
 - **lidar_filters_config.yaml:** The file also holds three filters that are switched off with a #: one by angle, one that would bring every scan to 455 readings, and one that would cut out a box around the body. The maker's public file has only the last of them.
@@ -557,7 +568,7 @@ The first table holds every name, those for cameras outside this kit included, a
 ## Open questions
 
 The gaps do not stop you from changing a setting. They mean that the effect of a change, and of a missing file, is mostly read from code, so keep a copy of each file before you touch it. Leave the two files with which the computer starts, `extlinux.conf`
-and `fstab`, alone: what a mistake in them does was not tried.
+and `fstab`, alone: what a mistake in them does was not tried. Only the card's copy of `extlinux.conf` is known to be harmless, because the computer starts without it.
 
 <!-- BEGIN GENERATED unknowns files=data/software/settings.yaml,data/software/device-names.yaml -->
 **Read it from the robot while it is switched on** (2)
@@ -568,9 +579,8 @@ and `fstab`, alone: what a mistake in them does was not tried.
 
 - `data/software/settings.yaml` nvpmodel-conf, value if missing
 
-**Cannot be found without special equipment** (2)
+**Cannot be found without special equipment** (1)
 
-- `data/software/settings.yaml` extlinux, value if missing: a wrong or missing file can keep the computer from starting; not tried
 - `data/software/settings.yaml` fstab, value if missing: not tried
 <!-- END GENERATED -->
 
@@ -579,12 +589,13 @@ and `fstab`, alone: what a mistake in them does was not tried.
 
 - TODO(robot-on): **Environment variables:** list the variables that a program started at power-on really has, and compare them with those of a shell opened by hand.
 - TODO(robot-on): **Stable device names:** plug in the voice module and enter the device name it gets.
-- TODO(saved-files): **How to change a setting:** enter how to apply a changed device-name rule without switching the robot off and on.
+- TODO(robot-on): **Stable device names:** on the maker's system, change a rule that gives a name, apply it with the two `udevadm` commands, and record whether the name follows; only a rule for the rights of a USB device was tried.
 - TODO(robot-on): **How to change a setting:** test the commands that show the value now in use, the settings files, and what each device name points to.
 - TODO(ask-maker): which switches differ in the other kits and in the editions with another computer.
 - TODO(robot-on): **How to change a setting:** with the body and the arm supported, note the start time of `start_app_node.service` (`systemctl status`), press Save and then Apply in the Tool without a change, and read the time again. It shows whether Apply does anything.
 - TODO(robot-on): **What the maker's manual has you change:** from a second computer on the same network run `ros2 topic list` with `ROS_DOMAIN_ID` 14 and then 12; only 14 should show the robot's topics.
 - TODO(robot-on): **How to change a setting:** change one switch, start the programs again with the body and the arm on a support, because the joints move, and enter what a new shell prints before and after.
+- TODO(not-findable): **Settings files:** what the computer does when `extlinux.conf` is missing in the built-in memory. A trial can leave it unable to start, and writing that memory again was never tried.
 - TODO(saved-files): **Settings files:** enter the maker's settings program (`/home/ubuntu/software/tool`) in `data/components.yaml`.
 
 </details>

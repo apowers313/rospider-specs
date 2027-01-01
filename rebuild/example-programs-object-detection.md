@@ -69,7 +69,7 @@ Before you write the programs, have these ready. The [section on the package](ex
 | the stored motions `garbage_pick`, `garbage_pick_init`, `garbage_pick_debug`, `place_food_waste`, `place_hazardous_waste`, `place_recyclable_waste` and `place_residual_waste` | [picking and placing](stored-motion-files.md#picking-and-placing) | `garbage_classification` |
 | a desktop session for the windows | the computer | all; `yolo_node` alone can work without one |
 
-Ultralytics is the library that loads and runs the networks. The container [cannot use the graphics processor](../software/container.md#no-graphics-processor), so the detector runs its models with OpenVINO on the main processor.
+Ultralytics is the library that loads and runs the networks. As shipped, the container [cannot use the graphics processor](../software/container.md#no-graphics-processor-as-shipped), so the detector runs its models with OpenVINO on the main processor.
 
 How this is known: Hiwonder's code (`setup.py`); versions from `evidence/2026-12-29-computer-and-container/container-python.txt`.
 

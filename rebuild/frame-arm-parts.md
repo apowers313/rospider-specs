@@ -443,9 +443,9 @@ How this is known: inferred. The change of the gap was worked out from the drawn
 
 ### How far you may open it
 
-**Do not open the gripper to the servo's upper limit.** At 800 counts `f` would be 1.65 to 1.83 rad with the maker's trim and 1.95 rad with the zero of the model. But the gap is widest at 1.57 rad, and beyond about 1.75 rad (100 degrees) the last teeth of the two gear links leave each other, so the right finger is no longer driven. The model stops at 0.75 rad of `r_joint`, that is `f` = 1.45. Where the real linkage meets a stop is not known.
+**Do not open the gripper to the servo's upper limit.** At 800 counts `f` would be 1.65 to 1.83 rad with the maker's trim and 1.95 rad with the zero of the model. But the gap is widest at 1.57 rad, and beyond about 1.75 rad (100 degrees) the last teeth of the two gear links leave each other, so the right finger is no longer driven. The model stops at 0.75 rad of `r_joint`, that is `f` = 1.45. The real linkage gives no warning. With empty jaws servo 24 of the examined robot turned from 380 to 799 counts, and no stop held it before its own limits. Whether the teeth parted there was not looked at, so look at both fingers if a gripper has ever been opened that far.
 
-How this is known: pivots, lengths and gap worked out from the shapes and joints of the robot model; the formula agrees with the drawn jaws within 0.3 mm.
+How this is known: pivots, lengths and gap worked out from the shapes and joints of the robot model; the formula agrees with the drawn jaws within 0.3 mm. The turn of servo 24 was measured on 2026-12-31 under [another program than the maker's](../overview/as-examined.md#readings-under-another-system) ([motor-test.csv](../evidence/2026-12-31-arm-joint-ranges/motor-test.csv)).
 
 ## Check your copy
 

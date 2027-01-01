@@ -1,0 +1,21 @@
+# Share of floor pixels without a distance, by how far away the floor is there, 2026-12-28.
+# Worked out from the recorded pictures as README.md says; no command output.
+# State of the robot: walking, turning and standing on an indoor floor on its battery, maker's programs running; see README.md.
+# Cleaned as CONTRIBUTING.md says.
+walk,floor_from_m,floor_to_m,angle_to_floor_deg,pixels,share_without_distance
+2,0.60,0.80,27.4,1439643,0.204
+2,0.80,1.00,22.0,8251739,0.068
+2,1.00,1.25,17.9,6683482,0.135
+2,1.25,1.50,14.8,4455595,0.366
+2,1.50,2.00,11.7,5569492,0.881
+2,2.00,3.00,8.3,5569547,0.972
+2,3.00,4.00,5.9,2784725,0.981
+2,4.00,8.00,3.5,4177124,0.999
+3,0.60,0.80,26.0,1745387,0.181
+3,0.80,1.00,20.8,8590293,0.079
+3,1.00,1.25,16.9,6882306,0.164
+3,1.25,1.50,14.0,4587515,0.453
+3,1.50,2.00,11.1,5734403,0.915
+3,2.00,3.00,7.8,5734778,0.975
+3,3.00,4.00,5.6,2867698,0.982
+3,4.00,8.00,3.3,4300821,0.999

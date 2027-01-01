@@ -1,0 +1,63 @@
+# The memory card slot, its detect pin and the switched supplies in the running device tree, 2026-12-29.
+# State of the robot: computer on a wall supply, servos without supply, robot not moving; the maker's system, kernel 4.9.337-tegra, started from the maker's card.
+# The maker's card was in the slot.
+# Commands, as administrator: for each controller /proc/device-tree/sdhci@*: its status, and xxd -p of the properties named; the phandle of /proc/device-tree/gpio@*;
+# grep -iE 'cd|sd|wp' /sys/kernel/debug/gpio; grep -iE 'sd|mmc|3v3' /sys/kernel/debug/regulator/regulator_summary (use count, open count, bypass, voltage, current, lowest, highest);
+# for each /proc/device-tree/regulators/*: its regulator-name, phandle and gpio. Last: grep -rl sdmmc3-ap /proc/device-tree/i2c@7000d000.
+# Each group of eight digits is one 32-bit number in hexadecimal. A gpio property is the phandle of the controller, the number of the line, and flags.
+# Cleaned as CONTRIBUTING.md says.
+
+===== card controllers =====
+== /proc/device-tree/sdhci@700b0000 disabled
+cd-gpios 0000005b000000c900000000
+vmmc-supply 0000009d
+vqmmc-supply 0000009c
+bus-width 00000004
+uhs-mask 0000000c
+properties, of which only these are given here: cd-inverted disable-wp no-mmc no-sdio status wp-inverted
+== /proc/device-tree/sdhci@700b0400 okay
+cd-gpios 0000005b000000c200000000
+vmmc-supply 0000004c
+vqmmc-supply 0000005d
+bus-width 00000004
+uhs-mask 0000000c
+properties, of which only these are given here: cd-inverted no-mmc no-sdio status wp-inverted
+== /proc/device-tree/sdhci@700b0600 okay
+vmmc-supply 0000004c
+vqmmc-supply 0000003b
+bus-width 00000008
+uhs-mask 00000000
+properties, of which only these are given here: built-in non-removable no-sd no-sdio status
+
+===== phandle of the main pin controller =====
+/proc/device-tree/gpio@6000d000 0000005b
+
+===== pins in use =====
+ gpio-194 (GPIO12              |cd                  ) in  lo IRQ
+ gpio-203 (                    |vdd-3v3-sd          ) out hi
+
+===== supplies in use =====
+    vdd-3v3-sys                   7    7      0  3300mV     0mA  3300mV  3300mV
+       sdhci-tegra.2                                                0mV     0mV
+       sdhci-tegra.3                                                0mV     0mV
+       vdd-3v3-sd                 0    0      0  3300mV     0mA  3300mV  3300mV
+    sdhci-tegra.3                                                1800mV  1950mV
+ vddio-sdmmc-ap                   0    1      0  3300mV     0mA  1800mV  3300mV
+ vddio-sdmmc3-ap                  1    1      0  3300mV     0mA  1800mV  3300mV
+    sdhci-tegra.2                                                3300mV  3300mV
+
+===== fixed supplies =====
+vdd-ac-bat phandle 00000047 gpio
+vdd-usb-vbus2 phandle 00000048 gpio
+vdd-5v0-sys phandle 000000a6 gpio
+vdd-3v3-sys phandle 0000004c gpio 000000230000000300000000
+vdd-3v3-sd phandle 0000009d gpio 0000005b000000cb00000000
+avdd-io-edp-1v05 phandle 0000006c gpio 000000230000000700000000
+vdd-5v0-hdmi phandle 00000069 gpio
+vdd-1v8-sys phandle 000000a7 gpio
+vdd-fan phandle 000000a8 gpio
+vdd-usb-vbus phandle 00000046 gpio
+vdd-usb-hub-en phandle 000000b5 gpio
+
+===== the regulator named vddio-sdmmc3-ap =====
+/proc/device-tree/i2c@7000d000/max77620@3c/regulators/ldo6/regulator-name

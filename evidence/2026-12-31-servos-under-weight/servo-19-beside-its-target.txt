@@ -1,0 +1,37 @@
+Temperature of servo 19 (yaw C) and its distance from its target in counts (yaw err counts) every 20 s, from a recording of 2026-12-31, UTC.
+The examined robot on its battery, standing and walking on tiles, from 00:19:27 lying with no force in the servos; the maker's system and programs not running.
+wish: speed ahead, to the left (m/s) and of turning (rad/s). bat: volts reported by the control board. moved: by calculation.
+# Cleaned as CONTRIBUTING.md says.
+
+Every 20 s
+[...]
+00:07:54 ready wish [0.0, 0.0, 0.0] moved [1.08, -0.09, -2.4] yaw C 29.0 yaw err counts 0.0 bat 12.1
+00:08:00 moving wish [0.0, 0.0, 0.0] moved [1.08, -0.09, -2.4] yaw C 29.0 yaw err counts 0.0 bat 11.85
+00:08:20 moving wish [0.0, 0.0, 0.0] moved [1.08, -0.09, -2.4] yaw C 36.0 yaw err counts -8.1 bat 11.86
+00:08:40 moving wish [0.0, 0.0, 0.0] moved [1.08, -0.09, -2.4] yaw C 43.0 yaw err counts 5.9 bat 11.88
+00:09:00 moving wish [0.0, 0.0, 0.0] moved [1.08, -0.09, -2.4] yaw C 48.0 yaw err counts 7.8 bat 11.85
+00:09:20 moving wish [0.0, 0.0, 0.0] moved [1.08, -0.09, -2.4] yaw C 44.0 yaw err counts -2.1 bat 11.88
+00:09:40 ready wish [0.0, 0.0, 0.0] moved [1.08, -0.09, -2.4] yaw C 42.0 yaw err counts 1.5 bat 11.88
+00:10:00 ready wish [0.0, 0.0, 0.0] moved [1.08, -0.09, -2.4] yaw C 47.0 yaw err counts -0.1 bat 11.9
+00:10:20 ready wish [0.0, 0.0, 0.0] moved [1.08, -0.09, -2.4] yaw C 40.0 yaw err counts -0.1 bat 11.88
+00:10:40 ready wish [0.0, 0.0, 0.0] moved [0.76, -0.38, -4.26] yaw C 41.0 yaw err counts 1.9 bat 11.7
+00:11:00 watching wish None moved [0.62, -0.07, -4.26] yaw C 48.0 yaw err counts 1.9 bat 11.78
+00:11:20 watching wish None moved [0.62, -0.07, -4.26] yaw C 50.0 yaw err counts 3.0 bat 11.98
+00:11:40 watching wish None moved [0.62, -0.07, -4.26] yaw C 43.0 yaw err counts 3.0 bat 12.04
+00:12:00 watching wish None moved [0.62, -0.07, -4.26] yaw C 39.0 yaw err counts 3.0 bat 12.04
+00:15:54 ready wish [0.0, 0.0, 0.0] moved [0.62, -0.07, -4.26] yaw C 31.0 yaw err counts 2.0 bat 12.04
+00:16:00 ready wish [0.0, 0.0, 0.0] moved [0.62, -0.07, -4.26] yaw C 34.0 yaw err counts 3.0 bat 11.81
+00:16:20 watching wish None moved [0.55, 0.06, -2.12] yaw C 44.0 yaw err counts 3.0 bat 11.79
+00:16:40 moving wish [0.0, 0.0, 0.0] moved [0.55, 0.06, -2.12] yaw C 41.0 yaw err counts 3.0 bat 11.74
+00:17:00 ready wish [0.0, 0.0, 0.0] moved [0.55, 0.06, -2.12] yaw C 49.0 yaw err counts 3.0 bat 11.93
+00:17:20 moving wish [0.0, 0.0, -0.25] moved [0.68, 0.53, -5.65] yaw C 52.0 yaw err counts 3.0 bat 11.62
+00:17:40 moving wish [0.15, 0.0, 0.0] moved [1.68, 0.76, -6.38] yaw C 55.0 yaw err counts 3.0 bat 11.66
+00:18:00 moving wish [0.15, 0.0, 0.0] moved [3.94, 0.12, -6.83] yaw C 56.0 yaw err counts 3.0 bat 11.54
+00:18:20 ready wish [0.0, 0.0, 0.0] moved [5.58, 0.0, -5.16] yaw C 58.0 yaw err counts 3.0 bat 11.58
+00:18:40 ready wish [0.0, 0.0, 0.0] moved [5.58, 0.0, -5.16] yaw C 59.0 yaw err counts 3.0 bat 11.73
+00:19:00 ready wish [0.0, 0.0, 0.0] moved [5.84, 0.55, -6.17] yaw C 60.0 yaw err counts 3.0 bat 11.75
+00:19:20 watching wish None moved [5.84, 0.55, -8.15] yaw C 61.0 yaw err counts 3.0 bat 11.76
+00:19:40 watching wish None moved [5.84, 0.55, -8.15] yaw C 55.0 yaw err counts 3.0 bat 11.91
+00:20:00 watching wish None moved [5.84, 0.55, -8.15] yaw C 47.0 yaw err counts 3.0 bat 11.94
+00:20:20 watching wish None moved [5.84, 0.55, -8.15] yaw C 43.0 yaw err counts 3.0 bat 11.94
+[...]

@@ -1,0 +1,29 @@
+# Made by a script that asked all 24 servos through the control board with the library of the maker, 2026-12-28, 19:11 UTC.
+# State of the robot: standing on the floor after a walk, on its battery; the robot's programs stopped.
+# Each line is shortened by the command that printed it: "..." stands where the limits were. "motor_on" is the holding state.
+# Cleaned as CONTRIBUTING.md says.
+
+servo   1 {"position": 657, "id": 1, "offset": -17, ... "temperature_c": 49, "voltage_mv": 11014, "motor_on": 1}
+servo   2 {"position": 345, "id": 2, "offset": -2, ... "temperature_c": 36, "voltage_mv": 11043, "motor_on": 1}
+servo   3 {"position": 310, "id": 3, "offset": 7, ... "temperature_c": 60, "voltage_mv": 11054, "motor_on": 1}
+servo   4 {"position": 679, "id": 4, "offset": 26, ... "temperature_c": 32, "voltage_mv": 11134, "motor_on": 1}
+servo   5 {"position": 472, "id": 5, "offset": -5, ... "temperature_c": 39, "voltage_mv": 11001, "motor_on": 1}
+servo   6 {"position": 527, "id": 6, "offset": -5, ... "temperature_c": 36, "voltage_mv": 11149, "motor_on": 1}
+servo   7 {"position": 662, "id": 7, "offset": -7, ... "temperature_c": 45, "voltage_mv": 11038, "motor_on": 1}
+servo   8 {"position": 330, "id": 8, "offset": 8, ... "temperature_c": 53, "voltage_mv": 11098, "motor_on": 1}
+servo   9 {"position": 317, "id": 9, "offset": -12, ... "temperature_c": 40, "voltage_mv": 11001, "motor_on": 1}
+servo  10 {"position": 686, "id": 10, "offset": 5, ... "temperature_c": 56, "voltage_mv": 11109, "motor_on": 1}
+servo  11 {"position": 501, "id": 11, "offset": -2, ... "temperature_c": 37, "voltage_mv": 11067, "motor_on": 1}
+servo  12 {"position": 498, "id": 12, "offset": -2, ... "temperature_c": 40, "voltage_mv": 11174, "motor_on": 1}
+servo  13 {"position": 654, "id": 13, "offset": -24, ... "temperature_c": 40, "voltage_mv": 11043, "motor_on": 1}
+servo  14 {"position": 345, "id": 14, "offset": 11, ... "temperature_c": 39, "voltage_mv": 11040, "motor_on": 1}
+servo  15 {"position": 310, "id": 15, "offset": -4, ... "temperature_c": 62, "voltage_mv": 11149, "motor_on": 1}
+servo  16 {"position": 686, "id": 16, "offset": 4, ... "temperature_c": 58, "voltage_mv": 11067, "motor_on": 1}
+servo  17 {"position": 529, "id": 17, "offset": -2, ... "temperature_c": 50, "voltage_mv": 11040, "motor_on": 1}
+servo  18 {"position": 465, "id": 18, "offset": 3, ... "temperature_c": 55, "voltage_mv": 11125, "motor_on": 1}
+servo  19 {"position": 501, "id": 19, "offset": 1, ... "temperature_c": 37, "voltage_mv": 11020, "motor_on": 1}
+servo  20 {"position": 841, "id": 20, "offset": -1, ... "temperature_c": 31, "voltage_mv": 11178, "motor_on": 1}
+servo  21 {"position": 126, "id": 21, "offset": -1, ... "temperature_c": 35, "voltage_mv": 11100, "motor_on": 1}
+servo  22 {"position": 149, "id": 22, "offset": -1, ... "temperature_c": 34, "voltage_mv": 11000, "motor_on": 1}
+servo  23 {"position": 500, "id": 23, "offset": 3, ... "temperature_c": 26, "voltage_mv": 11000, "motor_on": 1}
+servo  24 {"position": 500, "id": 24, "offset": 5, ... "temperature_c": 23, "voltage_mv": 11000, "motor_on": 1}

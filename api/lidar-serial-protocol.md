@@ -14,8 +14,8 @@ ROS 2 program) reads them and publishes one scan for each turn of the lidar's he
 [sensor interfaces](sensor-interfaces.md#lidar). You need the bytes to read the lidar without ROS 2, or to find out why scans are missing. Remember that the lidar only talks: it sends as
 long as it runs and takes no commands on this line.
 
-This page rests on the manual of the lidar's manufacturer, LDROBOT, for its model LD19, and on the source of the driver. No packet of the examined robot's lidar has been stored to compare,
-and [which model it is](../hardware/lidar.md#which-lidar-it-is) is not settled, because its [number of points](#timing) does not fit an LD19. The layout fits it all the same: the maker's launch file (which starts the driver) sets the driver for an LD19, and in that setting it reads this lidar.
+This page rests on the manual of the lidar's manufacturer, LDROBOT, for its model LD19, on the source of the driver, and on 10 seconds of raw bytes of the examined lidar.
+[Which model it is](../hardware/lidar.md#which-lidar-it-is) is not settled, because its [number of points](#timing) does not fit an LD19. The layout fits it all the same: all 4160 packets of the recording had the header, the length and the checksum of the manual.
 
 The drawing shows one packet: only the first and the last angle are sent, each of the 12 points takes three bytes, and the last byte is a checksum over all 46 before it, the header included.
 
@@ -39,10 +39,11 @@ This has three consequences:
 
 - **A packet is never a whole scan.** One turn takes about 40 of them, so your program has to collect them.
 - **A packet can pass 360 degrees,** as this one does. Allow for that when you work out the step between two points.
-- **The two directions of counting differ.** The lidar counts clockwise; a scan in ROS 2 counts to the left, because the driver turns the order round.
+- **The two directions of counting differ.** The lidar counts clockwise; a scan in ROS 2 counts to the left, because the driver turns the order round. Without that your picture of the room is mirrored.
 
 How this is known: the part maker's document, [LD19 development manual](../overview/references.md#ldrobot-ld19-development-manual) sections 3 and 4, and the source of the
-[LDROBOT lidar driver](../overview/references.md#ldrobot-ldlidar-ros2-source). The number of packets in a turn is worked out (inferred).
+[LDROBOT lidar driver](../overview/references.md#ldrobot-ldlidar-ros2-source). The number of packets in a turn is worked out from [those in a second](#timing).
+That the examined lidar counts clockwise from about straight ahead was measured on 2026-12-31 ([mounting and scan direction](../hardware/lidar.md#mounting-and-scan-direction)).
 
 ## Link settings
 
@@ -51,9 +52,9 @@ To receive such a packet, a program opens the serial port with the settings in t
 <!-- BEGIN GENERATED table file=data/hardware/buses.yaml columns=name,speed_bps,settings,voltage_mv,host_device where=page:api/lidar-serial-protocol.md -->
 | Bus | Speed (bit/s) | Settings | Signal level (mV) | Device on the computer |
 |---|---|---|---|---|
-| lidar serial link | 230400 (Hiwonder's code) | 8 data bits, no parity, 1 stop bit, no flow control; the lidar only sends (part maker's document) | 3300 (part maker's document) | /dev/lidar, a link to /dev/ttyTHS1 |
+| lidar serial link | 230400 (measured) | 8 data bits, no parity, 1 stop bit, no flow control; the lidar only sends (part maker's document) | 3300 (part maker's document) | /dev/lidar, a link to /dev/ttyTHS1 |
 
-- **lidar serial link:** The link works at these settings: scans arrived about 10 times a second on 2026-12-29. NVIDIA's data sheet warns that this processor's receiver tolerates little error in the speed when a sender uses only 1 stop bit, as the lidar does. No loss was seen: a lost packet leaves 12 readings out of its turn, and all 4443 scans of 2026-12-28 held 501 to 506.
+- **lidar serial link:** The link works at these settings: scans arrived about 10 times a second on 2026-12-29. NVIDIA's data sheet warns that this processor's receiver tolerates little error in the speed when a sender uses only 1 stop bit, as the lidar does. No loss was seen: a lost packet leaves 12 readings out of its turn, and all 4443 scans of 2026-12-28 held 501 to 506. On 2026-12-30, read by another system than the maker's, 10 seconds of raw bytes held 4160 packets without a gap or a wrong checksum, and the port had counted 1 byte with a wrong stop bit and 2 breaks in 255296 bytes. The same counters showed that the computer had sent nothing on this port since its start, so the lidar needs no order to keep sending, and most likely none to begin (inferred). The packets fill about 85 percent of the line.
 - _This list is not complete yet; a missing row does not mean the robot lacks it._
 <!-- END GENERATED -->
 
@@ -62,9 +63,9 @@ connect it to another computer. You cannot change the turning speed over this li
 
 **Before you open the port yourself on the robot,** [stop the robot's programs](../software/operations.md#stop-the-robots-programs), and support the robot as told there. Otherwise two programs read the port and take bytes from each other,
 because the driver does not lock it. Keep the robot supported afterward too, because the legs and the arm move when you [start the programs again](../software/operations.md#start-the-robots-programs-again).
-Reading the raw bytes was not tried on the robot.
+With the maker's programs on the robot this was not tried. On another system, a program of a few lines read the port on the examined robot: it opened `/dev/ttyTHS1`, set raw input and 230400 bit/s, and packets came at once. The lidar needs no request: the port's counters showed that the computer had received 255296 bytes and sent none. A cable for it therefore works without a wire for the other direction.
 
-How this is known: the port and the rate of the scans were measured on the examined robot, the speed of the line is from Hiwonder's code, and the rest from the
+How this is known: the port and the rate of the scans were measured on the examined robot, the speed of the line by reading the raw bytes on 2026-12-30 ([first-listening.txt](../evidence/2026-12-30-lidar-raw-bytes/first-listening.txt), with the program), and the rest from the
 [LD19 development manual](../overview/references.md#ldrobot-ld19-development-manual) section 2. That the driver does not lock the port was read in its source.
 
 ## Packet layout
@@ -88,9 +89,10 @@ A `uint8` is one byte, and a `uint16` is two bytes, lowest first. Multiply the t
 
 A receiver finds the beginning of a packet by the first two bytes together, 0x54 and 0x2C. Do not trust 0x54 alone, because a distance or a strength can have the same value.
 
-A distance of 0 is not a wall right in front of the lidar. The driver takes distance 0 with intensity 0 for "no reading", so do the same. The manual does not say how the lidar itself marks a point that it could not measure.
+A distance of 0 is not a wall right in front of the lidar. The driver takes distance 0 with intensity 0 for "no reading", so do the same. The manual does not say so, but the examined lidar does it:
+of 49920 points 1839 had distance 0, all of them with intensity 0, and no point with a distance had intensity 0.
 
-How this is known: the part maker's document, [LD19 development manual](../overview/references.md#ldrobot-ld19-development-manual) section 3, for any LD19; the zeros from the driver's source. Sizes, allowed values and scales are in the
+How this is known: the part maker's document, [LD19 development manual](../overview/references.md#ldrobot-ld19-development-manual) section 3, for any LD19; the zeros from the driver's source and from [counts.csv](../evidence/2026-12-30-lidar-raw-bytes/counts.csv), 10 seconds at rest on 2026-12-30. Sizes, allowed values and scales are in the
 [reference](#every-field-in-full).
 
 ## Checksum
@@ -98,7 +100,7 @@ How this is known: the part maker's document, [LD19 development manual](../overv
 Two matching bytes can still turn up by chance in the middle of a packet, so only the checksum tells whether a packet is whole. It is a CRC-8, a remainder worked out over every byte before it, the start byte included.
 The polynomial is 0x4D, the highest bit goes first, the start value is 0, and nothing is inverted at the end.
 
-The function `crc8` below works it out. The function `points` takes one packet of 47 bytes, returns `None` if the packet is damaged, and otherwise returns angle, distance and intensity of its 12 points. Both only calculate, so you can try them on any computer. Neither was tried on bytes from the robot.
+The function `crc8` below works it out. The function `points` takes one packet of 47 bytes, returns `None` if the packet is damaged, and otherwise returns angle, distance and intensity of its 12 points. Both only calculate, so you can try them on any computer. Both give the right result for the [captured packet](#one-captured-packet).
 
 ```python
 import struct
@@ -123,7 +125,7 @@ def points(packet):
 ```
 
 To check your copy, feed it the packet in the drawing. All its 47 bytes are on [lidar driver](../rebuild/lidar-and-camera-lidar-driver.md#test-1-single-packets) as packet A, and `bytes.fromhex` turns that line into bytes. The first point must come out at 359.00 degrees, 1000 mm, intensity 200, and the last at
-6.92 degrees, 1110 mm, intensity 211.
+6.92 degrees, 1110 mm, intensity 211. Then feed it the [packet of the examined lidar](#one-captured-packet), which gives 127.42 degrees, 33 mm, intensity 125 first, and 135.28 degrees, 45 mm, intensity 67 last.
 
 You need nothing more. If you have the manual at hand, it has an example packet of its own in section 3.3, whose bytes are not repeated here. For that one the code gives a first point at 324.27 degrees, 224 mm, intensity 228, and a last one at 334.70 degrees, 192 mm, intensity 229. **Do not be misled by the manual's own explanation
 of that example:** the values it prints for the last point do not match its bytes.
@@ -134,24 +136,26 @@ How this is known: the [LD19 development manual](../overview/references.md#ldrob
 
 With single packets understood, the next question is how many to expect, for example to notice that some are missing. The table sets the figures for an LD19 beside those of the examined lidar.
 
-| Quantity | LD19, by its manual | Examined lidar, 2026-12-29 |
+| Quantity | LD19, by its manual | Examined lidar |
 |---|---|---|
-| Points in a second | 4500 | about 5000 |
-| Turns in a second | 10 | about 10 |
-| Points in a turn | 450 (inferred) | 504 |
-| Packets in a second | 375 (inferred) | about 420 (inferred) |
+| Points in a second | 4500 | 4995 |
+| Turns in a second | 10 | 9.9 |
+| Points in a turn | 450 (inferred) | 504 (499 to 510) |
+| Packets in a second | 375 (inferred) | 416 |
+| Bytes in a second | 17600 (inferred) | 19600 |
 | Up to speed after power-on | within 3 s | not measured |
 
 The two columns do not agree on the points. That is one reason to doubt that the lidar is an LD19; the other is that the maker's product page names a different model. So never count on a fixed number of points or
 packets in a turn. Watch for the angle that passes the front instead.
 
 **Lost packets show in the number of readings.** A scan has as many readings as the turn had points, so a packet that is lost or damaged leaves 12 of them out. On the examined robot none was lost: 4443 scans, about 187000 packets, held 501 to 506 readings each. If some of your scans hold 12 or 24 readings fewer than the rest, look at the cable and the serial port.
+In the raw bytes none was lost either: 4160 packets followed each other without a gap or a wrong checksum. The line is about 85 percent full, so a slower speed would not carry the data, and a program that looks at the port too seldom loses bytes.
 
 For the time of a packet use the field `timestamp`, but mind that it starts again from 0 after 30000 ms, so every half minute. The rate of finished scans is on [ROS 2 topics](ros2-topics.md#sensors-and-position), and
 all figures that the manufacturer states are on [lidar](../hardware/lidar.md#specified-performance).
 
-How this is known: the second column from the [LD19 development manual](../overview/references.md#ldrobot-ld19-development-manual) section 1, the time stamp from its [description of the fields](#every-field-in-full). The third column is worked out from the first scan and the rate of `/scan_raw` in
-[ros-graph.json](../evidence/2026-12-29-computer-and-container/ros-graph.json); the packets themselves have not been counted. The 4443 scans are the recordings of 2026-12-28; that no packet was lost is worked out from their numbers of readings (inferred).
+How this is known: the second column from the [LD19 development manual](../overview/references.md#ldrobot-ld19-development-manual) section 1, the time stamp from its [description of the fields](#every-field-in-full). The third column was measured on 2026-12-30 and 2026-12-31 with [another system than the maker's](../overview/as-examined.md#readings-under-another-system) on the computer: points, packets and bytes in
+[counts.csv](../evidence/2026-12-30-lidar-raw-bytes/counts.csv), by the lidar's own clock, and turns in [turns.csv](../evidence/2026-12-31-lidar-turns-and-own-body/turns.csv). The 4443 scans are the recordings of 2026-12-28; that no packet was lost is worked out from their numbers of readings (inferred).
 
 ## What the driver does with bad or missing packets
 
@@ -179,7 +183,7 @@ The complete tables follow, for looking up one value, and then the documents beh
 
 ### Every field in full
 
-This is the packet of [packet layout](#packet-layout) once more, with the size, the allowed values and the scale of each field. All fields come from the manual of the LD19.
+This is the packet of [packet layout](#packet-layout) once more, with the size, the allowed values and the scale of each field. The fields come from the manual of the LD19; how a missing reading looks was measured.
 
 <details>
 <summary>The 9 fields of a packet: size, scale, values, checksum</summary>
@@ -191,16 +195,42 @@ This is the packet of [packet layout](#packet-layout) once more, with the size, 
 | 1 | ver_len | 1 | none | 0x2C | yes | part maker's document |
 | 2 | speed | 2 | none | about 3600 at 10 turns per second | yes | part maker's document |
 | 4 | start_angle | 2 | 0.01 | 0 to 360 | yes | part maker's document |
-| 6 + 3 x n, n from 0 to 11 | distance | 2 for each of 12 points | none | does not apply | yes | part maker's document |
+| 6 + 3 x n, n from 0 to 11 | distance | 2 for each of 12 points | none | 0 together with intensity 0: no reading (measured) | yes | part maker's document |
 | 8 + 3 x n, n from 0 to 11 | intensity | 1 for each of 12 points | none | 0 to 255; about 200 for a white object within 6 m | yes | part maker's document |
 | 42 | end_angle | 2 | 0.01 | 0 to 360 | yes | part maker's document |
 | 44 | timestamp | 2 | none | 0 to 30000, then again from 0 | yes | part maker's document |
 | 46 | crc8 | 1 | none | does not apply | no | part maker's document |
 
-- **0; 1; 2; 4; 6 + 3 x n, n from 0 to 11; 8 + 3 x n, n from 0 to 11; 42; 44; 46:** Applies to: any LD19; that the examined lidar is one has not been read off its label
+- **0; 1; 2; 4; 6 + 3 x n, n from 0 to 11; 8 + 3 x n, n from 0 to 11; 42; 44; 46:** Applies to: any LD19; the packets of the examined lidar fit too, although its label has not been read
 <!-- END GENERATED -->
 
 </details>
+
+### One captured packet
+
+This packet came from the examined lidar on 2026-12-30, while the robot was at rest. Use it to test a decoder on real bytes. Its 12 points lie only 33 to 45 mm away, to the right behind the lidar, so they show [the robot itself](../hardware/lidar.md#which-directions-the-robot-hides-from-itself).
+
+```text
+54 2C F5 0D C6 31 21 00 7D 21 00 7D 22 00 7C 24 00 79 26 00 72 27 00 6B 28 00 64 29 00 5D 29 00 55 2A 00 4E 2B 00 48 2D 00 43 D8 34 09 3F 23
+```
+
+The table takes it apart. Distances and intensities stand there in the order of the points.
+
+<!-- BEGIN GENERATED table file=data/api/packet-fields.yaml columns=field,example_bytes,example_value where=protocol:lidar,packet:frame sort=order notes=no -->
+| Field | Example bytes | Example value |
+|---|---|---|
+| header | 54 (measured) | start of a packet (measured) |
+| ver_len | 2C (measured) | measurement packet with 12 points (measured) |
+| speed | F5 0D (measured) | 3573 degrees per second, 9.93 turns a second (measured) |
+| start_angle | C6 31 (measured) | 127.42 degrees (measured) |
+| distance | 21 00, 21 00, 22 00, 24 00, 26 00, 27 00, 28 00, 29 00, 29 00, 2A 00, 2B 00, 2D 00 (measured) | 33, 33, 34, 36, 38, 39, 40, 41, 41, 42, 43, 45 mm (measured) |
+| intensity | 7D, 7D, 7C, 79, 72, 6B, 64, 5D, 55, 4E, 48, 43 (measured) | 125, 125, 124, 121, 114, 107, 100, 93, 85, 78, 72, 67 (measured) |
+| end_angle | D8 34 (measured) | 135.28 degrees (measured) |
+| timestamp | 09 3F (measured) | 16137 ms (measured) |
+| crc8 | 23 (measured) | 0x23, right for the 46 bytes before it (measured) |
+<!-- END GENERATED -->
+
+How this is known: measured, [first-listening.txt](../evidence/2026-12-30-lidar-raw-bytes/first-listening.txt), with another system than the maker's on the computer. The checksum was worked out again with the code above.
 
 ### The port seen from the container
 
@@ -230,27 +260,13 @@ The lidar, its protocol and its driver are ready-made products, not the maker's 
 
 ## Open questions
 
-The gap that matters most is that no real packet has been stored. Until one is, the layout rests on the manual and on a driver that works, and how the lidar marks a missing reading stays open.
-
-<details>
-<summary>Fields without an example from the robot</summary>
-
-<!-- BEGIN GENERATED unknowns files=data/api/packet-fields.yaml where=protocol:lidar -->
-**Read it from the robot while it is switched on** (18)
-
-- `data/api/packet-fields.yaml` lidar-frame-header, lidar-frame-ver-len, lidar-frame-speed, lidar-frame-start-angle, lidar-frame-distance, lidar-frame-intensity, lidar-frame-end-angle, lidar-frame-timestamp, lidar-frame-crc8, example bytes: no packet of the examined lidar has been stored
-- `data/api/packet-fields.yaml` lidar-frame-header, lidar-frame-ver-len, lidar-frame-speed, lidar-frame-start-angle, lidar-frame-distance, lidar-frame-intensity, lidar-frame-end-angle, lidar-frame-timestamp, lidar-frame-crc8, example value: no packet of the examined lidar has been stored
-<!-- END GENERATED -->
-
-</details>
+Layout, checksum and the number of packets are settled for the examined lidar. Still open are how long it needs after power-on, and whether the other possible models send different packets.
 
 <details>
 <summary>Still to be entered on this page</summary>
 
 - TODO(part-document): if the possible models differ in their packets, enter each difference with the model it applies to.
-- TODO(robot-on): **Timing:** count the packets per second in a recording of the raw bytes.
-- TODO(robot-on): **Packet layout:** stop the lidar's driver, record a few seconds of raw bytes from its port, add one packet under `evidence/`, and fill the example fields of its records.
-- TODO(robot-on): confirm that the packets of the examined lidar match the manual chosen for its model.
+- TODO(robot-on): **Timing:** measure how long after power-on the lidar sends its first packet and reaches its speed.
 
 </details>
 

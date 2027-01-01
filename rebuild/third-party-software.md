@@ -250,7 +250,7 @@ How this is known: the robot's files, read, and their checksums; the behavior of
 
 ## The camera driver
 
-The camera's driver is the one necessary project that you cannot fetch by a commit. The robot has version 0.2.11, built around a compiled library, 1.1.22, that talks to the camera. No public copy has both. Five come near:
+The camera's driver is the one necessary project that you cannot fetch by a commit. The robot has version 0.2.11, built around a compiled library, 1.1.22, that talks to the camera. No public copy has both unchanged. Six come near:
 
 | Copy | What it has | What it lacks |
 |---|---|---|
@@ -259,8 +259,13 @@ The camera's driver is the one necessary project that you cannot fetch by a comm
 | [course archive](../overview/references.md#deptrum-aurora-930-driver-humble-archive) in another folder of Hiwonder | the same as the first, and the right package name already | the same; its launch file is changed |
 | [community copy](../overview/references.md#saioogcn-aurora-930-driver-copy), folder `src/deptrum-ros-driver` | the same as the archive, library 1.1.19 included; the package already has the right name | the same; its launch file is changed |
 | [OriginCar X5 code](../overview/references.md#origincar-x5-source), folder `src/deptrum-ros-driver-aurora930-0.2.11` | the source of 0.2.11 itself | the folder `ext` with the library, glog and gflags |
+| [code of another robot](../overview/references.md#gitwangkai-aurora-930-library-copy), folder `src/aid-ros-driver/src/deptrum-ros-driver-aurora930` | library 1.1.22 itself, equal to the robot's by checksum, in `samples/bin` of its folder in `ext` | the driver unchanged: 13 files differ, and five headers of glog are missing; a license |
 
-**Take the first archive.** If it is gone, take the course archive. The first one's C++ sources, headers, launch files and settings files are equal to the robot's by checksum, and so are the library's own header files. So the archive builds the robot's driver around an older library with the same interface. Whether library 1.1.19 works with this camera's firmware 2.0.8 was not tried. The license note in the files says "all rights reserved", so build from the archive and do not pass it on. The archive also holds the header files with the declarations of every call, which a [library of your own](depth-camera-library.md#the-calls-of-the-original-driver) must be compiled against.
+**Take the first archive.** If it is gone, take the course archive. The first one's C++ sources, headers, launch files and settings files are equal to the robot's by checksum, and so are the library's own header files. So the archive builds the robot's driver around an older library with the same interface. The license note in the files says "all rights reserved", so build from the archive and do not pass it on. The archive also holds the header files with the declarations of every call, which a [library of your own](depth-camera-library.md#the-calls-of-the-original-driver) must be compiled against.
+
+**Library 1.1.19 works with the examined camera,** whose firmware is 2.0.8. A small program on it, without the driver and without ROS, got color, infrared and depth, 10 of each a second with no rate asked for. Asked for 15, it gave up to 14.7. So the older library does not stop you. If you want the robot's exact library, take the file from your own robot. The last copy of the table is named only because its checksum shows that it is the same file; nobody has given a license for it, so do not take it from there. Two things are open: whether the driver of the archive runs as the robot's does, and whether the older library gives the same distances.
+
+How this is known: the files compared by checksum, those of the last copy on 2027-01-01; the library measured on [2026-12-29](../evidence/2026-12-29-camera-public-library/README.md) and [2026-12-30](../evidence/2026-12-30-camera-rates/README.md), while the computer ran [another system than the maker's](../overview/as-examined.md#readings-under-another-system). The firmware version was read the day before.
 
 ### Build it with the public library
 
@@ -480,7 +485,7 @@ Nothing here stops the robot from walking. The first line of the folded list dec
 <details>
 <summary>Still to be entered on this page</summary>
 
-- TODO(robot-on): **The camera driver:** build the public version 0.2.1001 in a second workspace, start its `aurora930_node` in place of the robot's with the same arguments, and compare `ros2 topic hz` and one depth picture of the same scene. This shows whether library 1.1.19 works with camera firmware 2.0.8.
+- TODO(robot-on): **The camera driver:** build the public version 0.2.1001 in a second workspace, start its `aurora930_node` in place of the robot's with the same arguments, and compare `ros2 topic hz` and one depth picture of the same scene. The library 1.1.19 alone works with this camera; this shows whether the driver around it does, and whether the distances are the same.
 - TODO(robot-on): **Building:** read the first lines of `log/latest_build/logger_all.log` in `third_party_ws`, `aurora_ws` and `orbbec_ws`; they hold the exact build command. Read the end of each `install/setup.sh` for the chained workspaces.
 
 </details>
@@ -489,7 +494,7 @@ Nothing here stops the robot from walking. The first line of the folded list dec
 
 <!-- BEGIN GENERATED references -->
 <details>
-<summary>23 documents cited on this page</summary>
+<summary>24 documents cited on this page</summary>
 
 - [ROSOrin code](https://github.com/Hiwonder/ROSOrin/tree/ROS1) ([details](../overview/references.md#maker-rosorin-source))
 - [LDROBOT lidar driver](https://github.com/ldrobotSensorTeam/ldlidar_stl_ros2) ([details](../overview/references.md#ldrobot-ldlidar-ros2-source))
@@ -513,6 +518,7 @@ Nothing here stops the robot from walking. The first line of the folded list dec
 - [YDLIDAR library](https://github.com/YDLIDAR/YDLidar-SDK/tree/b73fe49eafde0b5e8e09c2c747db2d9e5f79c4f8) ([details](../overview/references.md#ydlidar-sdk-source))
 - [Orbbec camera driver](https://github.com/orbbec/OrbbecSDK_ROS2/tree/main) ([details](../overview/references.md#orbbec-sdk-ros2-source))
 - [Community copy of the camera driver](https://github.com/SaiOogcn/dev_ws_DanZhao) ([details](../overview/references.md#saioogcn-aurora-930-driver-copy))
+- [Community copy with the camera library 1.1.22](https://github.com/gitwangkai/Haier_robot_ws) ([details](../overview/references.md#gitwangkai-aurora-930-library-copy))
 - [OriginCar X5 code](https://github.com/HUAT-IAE-OriginCar/OriginCar_X5) ([details](../overview/references.md#origincar-x5-source))
 
 </details>

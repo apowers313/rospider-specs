@@ -1,0 +1,44 @@
+# The maker's programs after a start at which the control board was plugged in by USB but sent nothing
+# 2026-12-29, times in UTC. State of the robot: the maker's system, 4 to 7 minutes after a restart by the watchdog; computer on a supply of its own, main power switch off, so the servos had no power; robot not moving
+# Commands: as named in each part
+# Cleaned as CONTRIBUTING.md says.
+
+## 18:19:03: docker ps -a; systemctl is-active docker start_app_node
+rospider Up 4 minutes
+active
+active
+[...]
+
+## the same minute: ps -eo pid,etimes,args, lines cut at 140 characters; ls -la /dev/rrc /dev/ttyACM0
+[...]
+ 7264     255 /usr/bin/python3 /opt/ros/humble/bin/ros2 launch bringup bringup.launch.py
+ 7660     231 /home/ubuntu/third_party_ros2/third_party_ws/install/imu_calib/lib/imu_calib/apply_calib --ros-args -r __node:=imu_calib --par
+ 7668     231 /usr/bin/python3 /home/ubuntu/ros2_ws/install/ros_robot_controller/lib/ros_robot_controller/ros_robot_controller --ros-args --
+ 7690     231 /usr/bin/python3 /opt/ros/humble/bin/ros2 launch rosbridge_server rosbridge_websocket_launch.xml
+lrwxrwxrwx 1 root root       7 Dec 30 02:14 /dev/rrc -> ttyACM0
+crwxrwxrwx 1 root users 166, 0 Dec 30 02:16 /dev/ttyACM0
+[...]
+
+## the same minute, in the container: ros2 topic list | grep -E "battery|imu"; timeout 15 ros2 topic echo --once /ros_robot_controller/battery; echo code $?
+## (124 is the answer of timeout when the time ran out)
+/imu
+/imu_corrected
+/ros_robot_controller/battery
+/ros_robot_controller/imu_raw
+code 124
+
+## 18:19:39, in the container: timeout 40 ros2 topic echo --once /ros_robot_controller/battery; echo battery code $?
+battery code 124
+[...]
+
+## 18:20:36: ps -o etimes,stat,pcpu,args of the board driver; its open files that are serial ports
+ELAPSED STAT %CPU COMMAND
+    324 Sl    3.2 /usr/bin/python3 /home/ubuntu/ros2_ws/install/ros_robot_controller/lib/r
+lrwx------ 1 ubuntu ubuntu 64 Dec 30 02:20 18 -> /dev/ttyACM0
+
+## 18:21:04, after the maker's stop script and a stop of button_scan.service: a program of the tester's opens /dev/rrc with RTS and DTR off at 1000000 baud and reads for 3 s,
+## then resets the board through RTS and reads for 4 s
+bytes, packets, battery mV: 0 0 None
+reset sent
+bytes, packets, battery mV: 0 0 None
+exit 1

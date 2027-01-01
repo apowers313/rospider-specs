@@ -1,0 +1,26 @@
+# Servo 19 while it is told to hold the place where it stands, 2026-12-31, carpet. From that program's recordings.
+# The examined robot on its battery. Another system than the maker's ran on the computer, and another program than the maker's
+# held the control board's serial port; it sent every servo a new target about 30 times a second.
+# The target in the last column is the one first asked for. One second after coming to rest this servo was sent its own position as its new target;
+# the recording does not hold that second target. Compare servo-19-beside-its-target.txt.
+# Cleaned as CONTRIBUTING.md says.
+utc,state,temperature_c,position_minus_target_counts
+16:53:05,lying,28,-2
+16:53:35,standing,28,-2
+16:54:05,standing,28,-2
+16:54:35,walking,28,-2
+16:55:05,walking,28,-2
+17:03:05,walking,28,-2
+17:03:35,standing,28,-2
+17:04:05,standing,27,-2
+17:05:05,standing,29,-2
+17:05:35,standing,28,-2
+17:06:05,standing,28,-2
+17:06:35,standing,28,-2
+17:07:05,walking,28,-2
+17:07:35,standing,28,-2
+17:08:05,standing,28,-2
+17:08:35,standing,28,-2
+17:09:05,standing,28,-2
+17:09:35,standing,28,-3
+17:10:05,standing,28,-2

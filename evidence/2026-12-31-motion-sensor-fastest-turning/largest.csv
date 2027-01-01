@@ -1,0 +1,13 @@
+# Largest turning rate about each axis, without regard to its sign, by what the robot did, 2026-12-30 and 2026-12-31.
+# State of the robot: on its battery, on a box, on tiles and on carpet; the maker's programs not running, another program held the serial port and ordered the movements.
+# Made from that program's recordings of every packet of the motion sensor, from 2026-12-30, 20:40 UTC, to 2026-12-31, 17:11 UTC.
+# Degrees per second, axes of the sensor, the offset at rest (about -4.9, 3.3 and -0.4) still in them.
+# Cleaned as CONTRIBUTING.md says.
+what_the_robot_did,packets,turn_x,utc_x,turn_y,utc_y,turn_z,utc_z
+lying or resting; servos released,138532,-6.39,12-31 16:55:21.226,4.82,12-31 00:19:26.831,-0.62,12-31 16:49:52.653
+standing and moving by its own orders; mostly walking and turning,101714,-32.99,12-31 17:05:20.710,23.02,12-31 17:05:20.710,45.19,12-31 00:16:08.546
+standing still,96309,-16.90,12-31 17:07:05.891,16.18,12-31 17:07:07.998,-10.02,12-31 00:19:04.854
+standing up or lying down,31022,-16.58,12-31 00:19:24.461,14.03,12-31 00:16:15.593,-7.82,12-31 17:10:17.049
+lying; servos holding,2864,-7.72,12-31 16:45:08.563,3.86,12-31 16:43:11.355,-1.15,12-31 16:45:08.563
+picked up and moved by a person,1241,56.08,12-31 00:16:50.989,44.81,12-31 00:16:57.141,-59.19,12-31 00:16:55.474
+turned although no order had changed,131,-13.88,12-31 00:18:49.809,25.71,12-31 00:18:49.739,28.88,12-31 00:18:49.397

@@ -1,0 +1,38 @@
+# Counts of packets and readings, from the 10 seconds of raw bytes of first-listening.txt (second reading), 2026-12-30.
+# State of the robot: at rest, its main switch off by its owner's report, the computer on a wall supply of its own, the data cable to the
+# control board plugged in. Another system than the maker's ran on the computer, without any program for the lidar.
+# How each value was worked out is in README.md.
+# Cleaned as CONTRIBUTING.md says.
+what,value
+bytes stored,195563
+bytes before the first whole packet,43
+whole packets,4160
+packets with a wrong checksum,0
+breaks in the row of packets,0
+bytes after the last whole packet,0
+packets whose second byte is 2C,4160
+"smallest step of the time stamp, ms",2
+"largest step of the time stamp, ms",3
+"time between first and last packet by the time stamps, ms",9992
+packets in a second,416.2
+readings in a second,4995
+"field speed, smallest, degrees per second",3566
+"field speed, mean, degrees per second",3571
+"field speed, largest, degrees per second",3579
+whole turns,99
+fewest readings in a turn,501
+mean readings in a turn,503.5
+most readings in a turn,505
+readings,49920
+readings with distance 0,1839
+readings with distance 0 and strength 0,1839
+readings with a distance and strength 0,0
+"smallest distance above 0, mm",20
+"largest distance, mm",15958
+readings of more than 12 m,320
+readings of 15 m or more,175
+readings from 120 to 240 degrees,16647
+of these with distance 0,1003
+of these 20 to 80 mm away,14934
+of these more than 200 mm away,24
+"largest distance among these, mm",227

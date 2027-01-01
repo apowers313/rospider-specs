@@ -69,10 +69,10 @@ records:
     log: "nowhere: the unit throws away what its program prints"
     unit_file: "/etc/systemd/system/button_scan.service"
     page: "hardware/expansion-board.md"
-    note: "The program also opens the control board's serial port, to sound the buzzer, and keeps it open beside the robot's driver. A program of your own that needs the port alone must stop this service too. Without the control board on USB the program ends at once and is started again every 5 s, and both buttons are dead (inferred from its code)."
+    note: "The program also opens the control board's serial port, to sound the buzzer, and keeps it open beside the robot's driver. A program of your own that needs the port alone must stop this service too. On 2026-12-29 no program held the port any more after the maker's stop script and a stop of this service, tried twice with the servos without power. Without the control board on USB the program ends at once and is started again every 5 s, and both buttons are dead (inferred from its code)."
     origin: maker-custom
     known_by: measured
-    evidence: ["robot:/etc/systemd/system/button_scan.service", "robot:/home/ubuntu/wifi_manager/button_scan.py"]
+    evidence: ["robot:/etc/systemd/system/button_scan.service", "robot:/home/ubuntu/wifi_manager/button_scan.py", "evidence/2026-12-29-makers-system-after-restarts/control-board-port-after-the-stop.txt"]
 
   - id: find-device
     unit: "find_device.service"
@@ -482,10 +482,10 @@ records:
     stops_working: "Nothing that was noticed."
     unit_file: "/opt/nvidia/l4t-bootloader-config/nv-l4t-bootloader-config.service"
     page: "software/storage-and-boot.md"
-    note: "It failed on 2026-12-29. Its description is about a flash chip of type QSPI. The settings file /etc/nv_boot_control.conf names the set-up for a module with such a chip and a memory card (jetson-nano-qspi-sd), while this module has built-in memory. By NVIDIA's script the service then asks that chip for the version of its start-up code and ends with an error when it gets none; so this is the likely cause, though the messages of the failure were not read."
+    note: "It failed on 2026-12-29. Its description is about a flash chip of type QSPI. The settings file /etc/nv_boot_control.conf names the set-up for a module with such a chip and a memory card (jetson-nano-qspi-sd), while this module has built-in memory. By NVIDIA's script the service then asks that chip for the version of its start-up code and ends with an error when it gets none; so this is the likely cause, though the messages of the failure were not read. It fits that the device file the settings name for the chip, /dev/mtdblock0, does not exist under the maker's system, and that another system got no answer when it looked for the chip."
     origin: off-the-shelf
     known_by: measured
-    evidence: ["robot:systemctl list-unit-files, on the computer, nv-l4t-bootloader-config.service", "robot:systemctl list-units, on the computer, nv-l4t-bootloader-config.service", "robot:systemctl status nv-l4t-bootloader-config.service", "evidence/2026-12-29-computer-and-container/board-release.txt TNSPEC"]
+    evidence: ["robot:systemctl list-unit-files, on the computer, nv-l4t-bootloader-config.service", "robot:systemctl list-units, on the computer, nv-l4t-bootloader-config.service", "robot:systemctl status nv-l4t-bootloader-config.service", "evidence/2026-12-29-computer-and-container/board-release.txt TNSPEC", "evidence/2026-12-29-computer-qspi-controller/maker-system-flash-device.txt", "evidence/2026-12-29-computer-qspi-controller/kernel-messages.txt"]
 
   - id: modem-manager
     unit: "ModemManager.service"

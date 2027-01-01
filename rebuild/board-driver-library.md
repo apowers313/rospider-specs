@@ -18,7 +18,7 @@ position goes to the servos as it is.
 This page rests on the maker's code, `ros_robot_controller_sdk.py`, read completely. The copy on the examined robot is the same
 file as in [Hiwonder's code](../overview/references.md#maker-code). The expected results in the
 [tests](board-driver-tests.md) come from running its functions with a stand-in for the serial port, not from the robot. How fast the real board
-answers was not measured, so one time limit on this page is a choice of this spec. Read first:
+answers was [measured](../api/control-board-serial-protocol.md#timing) on 2026-12-30; the limit of 0.1 s for a servo read on this page is a choice of this spec. Read first:
 [control board serial protocol](../api/control-board-serial-protocol.md) for the packet layout and the checksum.
 
 <!-- BEGIN GENERATED hazards id=serial-port-reset-lines form=short -->
@@ -138,10 +138,13 @@ in the 3.5 s that followed. One of the two readings held four battery reports in
 after 1.05 s, and so could not send four before 4.2 s. So that opening did not restart the board (inferred).
 
 It follows that a copy needs no guard: make the same pySerial calls in the same order. If you open the port without pySerial, switch both lines off in one request,
-and the moment does not arise. Why the maker waits 0.5 s in step 5 is not known; keep it, because the two readings waited as long.
+and the moment does not arise. This was tried: on 2026-12-30 another program opened the port of the examined board 100 times in this way while all servos held. It used one system call directly after each opening (`TIOCMBIC` with `TIOCM_RTS | TIOCM_DTR`) and let closing leave the lines alone (`HUPCL` cleared).
+After each opening the board answered a question to a servo within about 4 ms, and it was never silent for more than 0.3 s, so it had not restarted. No servo let go, and no joint moved more than 0.5 degrees. (The first report came after 0.67 to 1.21 ms, but it can have waited in the USB chip or the computer since before the opening.)
+
+Why the maker waits 0.5 s in step 5 is not known; keep it, because the two readings waited as long.
 
 How this is known: Hiwonder's code, class `Board`; Hiwonder's schematic for the two lines; the port object from the [pySerial manual](../overview/references.md#pyserial-documentation) and the
-[pySerial source](../overview/references.md#pyserial-source); Linux from its [source](../overview/references.md#linux-tty-source), version 4.9; the reports measured on 2026-12-28.
+[pySerial source](../overview/references.md#pyserial-source); Linux from its [source](../overview/references.md#linux-tty-source), version 4.9; the reports measured on 2026-12-28, the [100 openings](../evidence/2026-12-30-control-board-timing/opening-the-port.txt) on 2026-12-30.
 
 ## The receive thread
 
@@ -160,6 +163,11 @@ it fails and the thread ends with an error text (inferred). A rebuild may do the
 
 The original does the same as these four steps but for a fault in step 4. After 5 s without a byte its thread ends by accident, and then no report and no answer arrives any more. What
 exactly happens is under [failures](board-driver-program.md#what-happens-on-a-failure).
+
+How often does that strike? Not while the robot runs: in about an hour of recordings with the power switch on, the longest gap between two motion reports was 40 ms, most likely because the script that read them was late. A fast program saw at most 14.5 ms in 52 minutes. No packet was damaged ([more](../api/control-board-serial-protocol.md#behavior-on-errors)). But with the switch off the board
+[can be silent](../hardware/power.md#with-the-power-switch-off-the-control-board-can-send-nothing-at-all) for hours. A driver that is started then, or that runs while the robot is switched off and on again, must wait and go on, so repair step 4.
+
+How this is known: Hiwonder's code for the library; the gaps and checksums [counted](../evidence/2026-12-30-control-board-timing/line-faults.csv) on 2026-12-30 and 2026-12-31, when another program than the maker's held the port under [another system than the maker's](../overview/as-examined.md#readings-under-another-system).
 
 ### The packet reader
 
@@ -295,7 +303,7 @@ Three rules cover all commands, and a rebuild must follow them to produce the sa
 The 24 servos of the robot share one line, the servo bus, and all its commands have function 0x05. Two of them need care, also when you only test your copy:
 
 <!-- BEGIN GENERATED hazards id=enable-torque-releases-servo form=short -->
-- HAZARD: Setting `enable_torque` to 1 most likely makes the servo go limp; the name is the wrong way round. ([full text](../api/servo-control.md#holding-force))
+- HAZARD: Setting `enable_torque` to 1 makes the servo go limp; the name is the wrong way round. ([full text](../api/servo-control.md#holding-force))
 <!-- END GENERATED -->
 
 <!-- BEGIN GENERATED hazards id=servo-id-write-reaches-all form=short -->
@@ -319,7 +327,7 @@ The table gives the payload in the order of the bytes; "ms" is a time in millise
 `bus_servo_set_position` and `bus_servo_stop` return at once, like all commands to the other parts below. The seven others (`bus_servo_set_id`, `_set_offset`, `_save_offset`, `_set_angle_limit`,
 `_set_vin_limit`, `_set_temp_limit`, `_enable_torque`) wait 20 ms after the write before the call returns.
 
-By the firmware file 0x0B releases the servo and 0x0C makes it hold, so the name `bus_servo_enable_torque` says the reverse of what happens (not tried on the robot). Keep the reversal in a rebuild, because the callers count on it.
+0x0B releases the servo and 0x0C makes it hold, so the name `bus_servo_enable_torque` says the reverse of what happens. Keep the reversal in a rebuild, because the callers count on it.
 
 ### Commands to the other parts
 
@@ -349,7 +357,7 @@ A caller can also hand over an empty list, a list that is too long, or a fractio
   numbers. 1900.0 raises an error too, because Python counts it as a fraction.
 - A motor number may be a fraction. First 1 is taken off, then the rest is cut toward 0. So 1.5 counts as motor 1, and 0.5 does too, while 0 raises an error.
 
-How this is known, for all commands: Hiwonder's code; the meaning of 0x0B and 0x0C from [Hiwonder's firmware file](../overview/references.md#maker-control-board-firmware).
+How this is known, for all commands: Hiwonder's code; the meaning of 0x0B and 0x0C [measured](../evidence/2026-12-30-servo-holding/README.md) with the packets themselves, as in [Hiwonder's firmware file](../overview/references.md#maker-control-board-firmware).
 
 ## Reading a servo
 
@@ -393,18 +401,18 @@ One lost reply is enough to block the original: the call keeps the lock, so ever
 this, so these five rules are this spec's choice and not the maker's:
 
 1. Empty the store of that function before you write the question, so that a late reply to an older question is not taken.
-2. Wait at most 0.1 s in all, and make this limit easy to change, because how long the examined board really takes was not measured. The board gives a servo 5 ms. It first works off the moves that wait before the question,
-   and each move of 24 servos takes at least 20.8 ms ([timing](../api/control-board-serial-protocol.md#timing)). So 0.1 s leaves room for about four such moves. A reading program with a limit of 0.3 s lost
+2. Wait at most 0.1 s in all, and make this limit easy to change. The examined board answered within 4.5 ms, or after 4.8 to 6.7 ms with the status -1, when nothing else waited. It first works off the moves that wait before the question,
+   and each move of 24 servos takes about 24 ms ([timing](../api/control-board-serial-protocol.md#timing)). So 0.1 s leaves room for about four such moves. A reading program with a limit of 0.3 s lost
    no answer of the 24 servos on 2026-12-28, with the robot's programs stopped; take 0.3 s if reads fail on your board although the servos are well.
 3. Take a reply only if its length is right, its subcommand is that of the question, and its ID is the ID that you asked.
 4. For a question to 254, accept every ID. The firmware file repeats the 254, but the examined board probably runs another version (inferred).
-5. Drop any other reply and go on waiting for the rest of the time. When the time is over, return `None`, as for a silent servo. Do not ask again by yourself.
+5. Drop any other reply and go on waiting for the rest of the time. When the time is over, return `None`, as for a silent servo. Do not ask again by yourself, but tell the callers to do it: a healthy servo [misses a question now and then](../api/control-board-serial-protocol.md#behavior-on-errors), about one in some thousands.
 
 Rule 5 works only if the stores for bus servos and pulse-width servos hold several payloads; 16 are plenty. With room for one, as in the original, the right reply can arrive while the wrong one
 still lies in the store. It is then thrown away, and the read returns `None`. The five other stores keep their single place.
 
 How this is known: Hiwonder's code, function `bus_servo_read_and_unpack`; the reply to ID 254 from
-[Hiwonder's firmware file](../overview/references.md#maker-control-board-firmware), address 0x08011960; the answers to the pulse-width reads, and those within 0.3 s, were measured on 2026-12-28. The five rules were run with a stand-in for the port, where
+[Hiwonder's firmware file](../overview/references.md#maker-control-board-firmware), address 0x08011960; the answers to the pulse-width reads, and those within 0.3 s, were measured on 2026-12-28, the [other times](../evidence/2026-12-30-control-board-timing/README.md) on 2026-12-30. The five rules were run with a stand-in for the port, where
 a store with one place lost the right reply in 20 of 20 reads and one with 16 places in none. They were not tried on the robot.
 
 ## Constants
@@ -468,14 +476,14 @@ How this is known: Hiwonder's code; the limit of 23 bytes from Hiwonder's firmwa
 
 ## Open questions
 
-Nothing is open about the library itself. What the board does at the other end, and how fast it answers, is asked on
-[the protocol's page](../api/control-board-serial-protocol.md#open-questions); a measured time would replace the 0.1 s chosen here.
+Nothing is open about the library itself. What the board does at the other end is asked on
+[the protocol's page](../api/control-board-serial-protocol.md#open-questions). One question there, how long a read takes directly behind three moves of all servos, would test the 0.1 s chosen here.
 
 <details>
 <summary>Still to be entered on this page</summary>
 
 - TODO(robot-on): **Reading a servo:** with the robot's programs stopped and one spare servo alone on the servo bus, send the question for the ID to 254 and write down the whole reply. By the published firmware file its first byte is 254; the board's own firmware may be another version.
-- TODO(robot-on): **The receive thread:** record the raw bytes of the port for ten minutes with the programs stopped, and count wrong checksums and pauses longer than 5 s; this tells how often the faults of the original occur.
+- TODO(robot-on): **The receive thread:** under the maker's system, with its programs stopped and the power switch on, record the raw bytes of the port for ten minutes without closing it, and count wrong checksums and pauses longer than 5 s. Under another system there were none in an hour, but the longest unbroken recording of bytes lasted 3.2 minutes.
 
 </details>
 

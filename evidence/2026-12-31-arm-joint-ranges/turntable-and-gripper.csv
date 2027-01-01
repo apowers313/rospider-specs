@@ -1,0 +1,12 @@
+# Ends of two movements in ordinary use, 2026-12-31: the turntable turned to both sides, and the empty gripper opened and closed again twice.
+# State of the robot: standing, on its battery, jaws empty. Another system than the maker's ran on the computer, and another program than the maker's held the control board's serial port.
+# order: the farthest position ordered within 3 seconds (gripper: 1 second) of the reading. position: what the servo reported. servo_20 and servo_21: how the arm stood.
+# Made from that program's recording of orders and answers, 30 times a second.
+# Cleaned as CONTRIBUTING.md says.
+movement,servo,order,position,servo_20,servo_21,battery_v
+turntable,19,26,20,759,67,11.886
+turntable,19,977,980,718,51,11.88
+gripper,24,791,791,896,63,11.806
+gripper,24,381,381,896,62,11.83
+gripper,24,791,791,896,62,11.639
+gripper,24,465,466,896,62,11.629

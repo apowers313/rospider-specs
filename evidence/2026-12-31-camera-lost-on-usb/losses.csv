@@ -1,0 +1,9 @@
+# Times of four more losses of the camera at which a program was receiving pictures, library 1.1.19, 2026-12-31. Times are UTC.
+# A table worked out from the output of that program (journalctl), from each loss to the next picture; no command output. README.md says what each column means.
+# State of the robot: on its battery, in use; another system than the maker's. The program had not called RegisterDeviceConnectedCallback.
+# Cleaned as CONTRIBUTING.md says.
+first_error,first_stopstream_failed,stopstream_error,camera_started,first_picture,rounds_of_looks,looks,rounds_given_up
+00:10:06.178,00:10:11.919,00:10:11.919,00:10:14,00:10:14.351,1,1,0
+00:10:36.537,00:10:42.304,00:10:42.304,00:10:44,00:10:44.736,1,1,0
+00:16:50.144,00:16:55.926,00:16:55.926,00:17:02,00:17:02.543,10,30,5
+00:18:48.701,00:18:53.885,00:18:53.886,00:18:56,00:18:56.496,1,1,0

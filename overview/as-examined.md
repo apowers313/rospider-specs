@@ -14,9 +14,9 @@ nothing. No command can compare the control board, which drives the servos, beca
 firmware, the program inside it. The examined board probably runs another version than the one the maker publishes, so confirm
 on your own robot whatever this spec says from the published one.
 
-What this page rests on: readings of the examined robot on 2026-12-28 and 2026-12-29, and the maker's code, firmware file and
-documents. The printed text on the control board and on the board under the computer module has not been read yet, and no second
-robot was compared. Which value was measured and which was only read somewhere is marked beside each one; [conventions](conventions.md)
+What this page rests on: readings of the examined robot under the maker's system on 2026-12-28 and 2026-12-29, and the maker's code,
+firmware file and documents. Many readings on other pages were taken [under another system](#readings-under-another-system).
+The printed text on the control board and on the board under the computer module has not been read yet, and no second robot was compared. Which value was measured and which was only read somewhere is marked beside each one; [conventions](conventions.md)
 explains the marks.
 
 ## How a robot shows which one it is
@@ -191,33 +191,51 @@ and 1.1.2, for the computers the [product page](references.md#maker-product-page
 
 ## State of the robot during readings
 
-Even on the same kit, a value you read can differ from this spec because the robot was in another state. The examined robot was read on two days, set up
-differently on each. On the first it ran on its battery and walked. On the second its computer had a wall supply, the battery fed neither the
-control board nor the servos, and the robot did not move.
+Even on the same kit, a value you read can differ from this spec because the robot was in another state. The examined robot was read from 2026-12-28 to
+2026-12-31. The table gives the main readings of those days; each capture states its own conditions, which can differ. On the first day the
+computer first ran alone, on a wall outlet and then on a power bank, on which its memories were copied; later the robot ran on its battery and walked. On the second its computer had a wall supply, the battery fed neither the control board nor the servos, and the robot did not
+move. On the last two days the maker's system did not run at all.
 
-| | 2026-12-28 | 2026-12-29 |
-|---|---|---|
-| Computer | in the robot, which ran on its battery | on its own wall supply |
-| Control board | on battery power | alive over USB, without battery power; it reported 3.41 V |
-| Servos | powered | not fed by the battery |
-| The maker's programs | running, except for the direct readings of the control board | running as started at power-on |
-| What was read | servos, motion sensor, battery, camera, lidar, topic rates, and three walks | the computer's hardware and system, the container, and every ROS 2 node, topic, service and parameter |
+| | 2026-12-28 | 2026-12-29 | 2026-12-30 and 2026-12-31 |
+|---|---|---|---|
+| Computer | at first on a supply of its own, also for the copy of its memories; then on the robot's battery | on its own wall supply | on the robot's battery, or on a wall supply |
+| Control board | at first on USB power only; then on battery power | on USB power only; it reported 3.41 to 3.48 V, and from the evening on it sent [nothing at all](../hardware/power.md#with-the-power-switch-off-the-control-board-can-send-nothing-at-all) | on battery power; it sent nothing while it had only USB power |
+| Servos | at first not fed by the battery; then powered | not fed by the battery | powered only while the robot ran on its battery |
+| The maker's programs | running, except for the copy of the memories and the direct readings of the control board | running as started at power-on | not running; [another system](#readings-under-another-system) |
+| What was read | servos, motion sensor, battery, camera, lidar, topic rates, and three walks | the computer's hardware and system, the container, and every ROS 2 node, topic, service and parameter | servos and joint ranges, control board, motion sensor, battery, camera, lidar, the computer's hardware, and walks on tiles and carpet |
 
-Do not use the readings of the second day for the servo states, the motion sensor (it sent nothing) or the battery voltage. The 3.41 V are
+Do not use the readings of the second day for the servo states, the motion sensor (it sent nothing) or the battery voltage. The 3.41 to 3.48 V are
 not a battery voltage: they are what reached the board's supply line from the USB cable, the board's only supply that day. How they got there is inferred, on
 [power](../hardware/power.md).
 
-Only what was read on these two days is called "measured" in this spec. The rest comes from the maker's code, its firmware file, its schematic
+Only what was read on the robot itself is called "measured" in this spec. The rest comes from the maker's code, its firmware file, its schematic
 and documents, and from the part makers' documents, all of which were read without the robot.
 
-You can check much of this yourself. Of the second day the [cleaned reading](../evidence/2026-12-29-computer-and-container/README.md) is
-published; its own page says what it holds. Of the first day only
-[what the walking program sent to the legs](../evidence/2026-12-28-walks/README.md) is published. The data files behind the tables point
-to the source of each fact: a pointer that begins with `robot:` names a file on the robot, and one that begins with `pending:` names a reading that is not
-published yet. Serial numbers, network addresses and other values that identify the unit or its owner are left out of this spec on purpose.
+You can check much of this yourself, because the [evidence index](../evidence/README.md) lists every published capture by date. The data files behind the
+tables point to the source of each fact: a pointer that begins with `robot:` names a file on the robot, and one that begins with `pending:` names a reading
+that is not published yet. Serial numbers, network addresses and other values that identify the unit or its owner are left out of this spec on purpose.
 
-How this is known: measured. The state on the second day is written in its published reading; for the first day, the published extract names the
-battery and the walks.
+How this is known: measured. The state of the robot is written in each published capture.
+
+## Readings under another system
+
+Most of the later readings say that the computer ran "another system than the maker's". It was a newer Linux, started from a second memory
+card. None of the maker's programs ran under it. Where a reading needed the control board, another program than the maker's held the board's serial port.
+Some readings of 2026-12-29 were taken in this way too, with the second card in a USB reader.
+
+What you may conclude from such a reading depends on what the fact is about:
+
+- **A part:** a joint's range, a battery voltage, a packet or the time the control board needs for an answer holds whichever system runs.
+- **The maker's programs:** what they do is never taken from such a reading.
+- **Part and program together:** how far a walk leads, how warm a servo gets or how fast the radio answers also depends on the program or driver in
+  use. Such a value can be different under the maker's system.
+
+The maker's card was taken out of its slot before the readings of 2026-12-30 and kept aside (reported by its owner; nothing has read the
+card since). So this spec describes the maker's software as it was read on 2026-12-28 and 2026-12-29. Nobody has yet recorded a start from that card since. How to
+use a second card yourself is on [storage and boot](../software/storage-and-boot.md#start-another-system-from-a-second-card).
+
+How this is known: measured; the captures in the [evidence index](../evidence/README.md) name the system. The change of cards is in
+[the reading of 2026-12-30](../evidence/2026-12-30-start-from-another-card/README.md).
 
 ## Reference
 

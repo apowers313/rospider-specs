@@ -223,7 +223,7 @@ The fold names the source of every step, for a reader who wants to check one.
 - **Step 7:** run on 2026-12-29.
 - **Step 8:** the value was read on 2026-12-28 by a program; this command itself was not run. The limit is in
   [Hiwonder's manual, chapter 1](references.md#maker-manual-chapter-1) section 1.3.1.1. The start of the beeping is
-  read from [Hiwonder's firmware file](references.md#maker-control-board-firmware) and was not heard on the robot.
+  read from [Hiwonder's firmware file](references.md#maker-control-board-firmware) and was most likely heard once on the examined robot (reported by its owner).
 - **Step 9:** the stop is read from the maker's code and has not been tried in any form.
 - **Steps 10 and 11:** on 2026-12-28 a program sent the stance and the walk with exactly these values, and the robot did this. The
   command lines printed here have not been run. The distance is worked out from the measured length of a step.

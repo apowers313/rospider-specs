@@ -1,0 +1,310 @@
+about: One record per thing measured about how the servos of the examined robot follow their commands, warm up, or report their supply voltage. Settings and single readings of each servo are in data/hardware/servos.yaml.
+fields:
+  name: {type: string, required: true, label: What was measured, meaning: "A few words that name the quantity and the servos it was measured on."}
+  group: {type: string, required: true, values: [position, arm, step, temperature, voltage], meaning: "position: how late, how exactly and with what overshoot a servo reaches its target. arm: the same for the servos of the arm. step: how much of an ordered step the legs make, and how fast they turn for it. temperature: how it warms and cools. voltage: how its own reading of the supply compares with the control board's."}
+  state: {type: string, required: true, label: Robot, values: [feet in the air, standing, walking, standing and walking, lying, not moving, standing or feet in the air], meaning: "What the robot was doing. feet in the air: the body on a box, no weight on the legs. not moving: on a box or on the floor, with no leg carrying or stepping. The other words mean: on the floor."}
+  result: {type: string, required: true, label: Result, meaning: "The result with its unit and its spread. One count of a servo is 0.24 degrees."}
+  conditions: {type: string, required: true, meaning: "How it was measured: date, floor, commands sent, number of readings."}
+records:
+  - id: first-movement-gripper
+    name: from a position command to the first movement seen, empty gripper (servo 24)
+    group: position
+    state: feet in the air
+    result: 41 to 59 ms, middle 49
+    conditions: "2026-12-30, battery 11.6 V. Six moves of 24 counts ordered in 100 ms, sent straight to the serial port of the control board. First movement: a position read that differs by 2 counts."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-servos-following-in-the-air/first-movement.txt"]
+    note: "The time to move 2 counts and to read the position, about 2 ms, are part of it, so the servo itself starts a little sooner. All six moves ended on the target. The maker's ROS programs were not running; they add a delay of their own that has not been measured."
+
+  - id: first-movement-other-joints
+    name: the same, 20 other joints, one at a time
+    group: position
+    state: feet in the air
+    result: 17 to 261 ms, mean 110
+    conditions: "2026-12-30, battery 11.5 V. 40 moves of 24 counts ordered in 500 ms, out and back, sent straight to the serial port of the control board. Servos 4, 9 and 10 were left out."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-servos-following-in-the-air/first-movement.txt"]
+    note: "At the speed ordered the first 2 counts alone take about 40 ms. The body rested on the housings of the hip servos, which can add friction, so these are not clean values for a leg servo."
+
+  - id: single-move-end-error
+    name: distance from the target after a single move, 20 joints
+    group: position
+    state: feet in the air
+    result: 0 to 1.2 degrees (0 to 5 counts), mean 0.4
+    conditions: "The same 40 moves, read 0.35 s after the end of the time ordered."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-servos-following-in-the-air/first-movement.txt"]
+
+  - id: rest-error-in-the-air
+    name: distance from the target at rest, 18 leg servos
+    group: position
+    state: feet in the air
+    result: median of each servo 0 to 0.6 degrees, largest 1.6
+    conditions: "2026-12-30 and 2026-12-31, battery 10.9 to 12.3 V. Holding a stance with the feet free, more than 1 s after the last new target."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-servos-following-in-the-air/standing-still.csv", "evidence/2026-12-31-servos-under-weight/standing-still.csv"]
+
+  - id: rest-error-upper-legs
+    name: distance from the target at rest, the six upper leg servos
+    group: position
+    state: standing
+    result: median of each servo 0 to 2.3 degrees, largest 3.5
+    conditions: "2026-12-31, battery 11.4 to 12.2 V, on tiles (5 minutes in all) and on carpet (7 minutes), all six feet down most of the time, more than 1 s after the last new target."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servos-under-weight/standing-still.csv"]
+    note: "In the median always toward a lower body. Servo 3, left front, gave way most: 2.3 degrees in the median on tiles, 1.3 on carpet. Next came servos 15, 10 and 16 with 1.0 to 1.3; servos 4 and 9 stayed below 0.7. Why servo 3 gives way most is not known. The stance was that of another program than the maker's, and the values come from the servos, so play in the gears is not in them."
+
+  - id: rest-error-hips-lower-legs
+    name: distance from the target at rest, hips and lower legs
+    group: position
+    state: standing
+    result: median of each servo 0 to 0.6 degrees, largest 2.8
+    conditions: "As for the upper legs."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servos-under-weight/standing-still.csv"]
+
+  - id: body-lower-under-weight
+    name: how much nearer to the body the feet are than ordered
+    group: position
+    state: standing
+    result: median of each leg 0 to 3.9 mm, largest 5.6
+    conditions: "Calculated from the angles of upper and lower leg servos at rest, with the lengths of the maker's robot model; no ruler was used."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servos-under-weight/body-lower-by-calculation.csv"]
+    note: "Most at the left front leg. Play in the gears and bending of the metal come on top."
+
+  - id: walking-delay-in-the-air
+    name: delay behind a stream of targets, 18 leg servos, feet in the air
+    group: position
+    state: feet in the air
+    result: 80 to 100 ms; 0.4 to 0.8 degrees (root mean square) remain
+    conditions: "2026-12-30 and 2026-12-31. Stepping in the air with a new target for every leg servo about 30 times a second, straight to the serial port; about 19,000 positions, each compared at the time of its own reading."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-servos-following-in-the-air/walking-delay.csv", "evidence/2026-12-31-servos-under-weight/walking-delay.csv", "evidence/2026-12-30-servos-following-in-the-air/walking-delay-as-a-program-sees-it.txt"]
+    note: "A program that compares the newest position it holds with its targets sees about 165 ms, because the age of the reading comes on top."
+
+  - id: walking-delay-on-the-floor
+    name: delay behind a stream of targets, 18 leg servos, walking
+    group: position
+    state: walking
+    result: 80 to 110 ms; 0.6 to 1.6 degrees (root mean square) remain
+    conditions: "2026-12-31, tiles and carpet, 0.02 to 0.15 m/s with the gait of another program than the maker's, a new target about 30 times a second; about 33,500 positions."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servos-under-weight/walking-delay.csv", "evidence/2026-12-30-servos-following-in-the-air/walking-delay-as-a-program-sees-it.txt"]
+    note: "Without taking out the delay a joint was up to 18.8 degrees from the target last sent, counted at the moment each reading arrived. A program that compares the last reading it holds saw up to 27 degrees, with the feet in the air."
+
+  - id: walking-upper-legs-stand-off
+    name: lasting distance of the upper leg servos from their targets
+    group: position
+    state: walking
+    result: median of each servo 0.3 to 1.6 degrees, toward a lower body
+    conditions: "The same walks, with a delay of 100 ms taken out."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servos-under-weight/walking-delay.csv", "evidence/2026-12-30-servos-following-in-the-air/walking-delay.csv"]
+    note: "On tiles servo 3 stood off most, 1.6 degrees; on carpet servo 15 with 1.3 and servo 3 with 1.1. With the feet in the air the same servos stood off the other way, by less than 0.6, so the weight is the likely cause."
+
+  - id: largest-error-in-motion
+    name: largest distance of a leg servo from its target in motion
+    group: position
+    state: walking
+    result: 4.1 degrees on tiles, 5.3 once on carpet; 95 percent below 2.1
+    conditions: "The same walks, each position compared with the target of 100 ms before it; about 31,000 positions."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servos-under-weight/largest-distance-in-motion.csv", "evidence/2026-12-30-servos-following-in-the-air/largest-distance-in-motion.csv"]
+    note: "With the feet in the air the largest was 3.4 degrees, in standing up and lying down 4.0. No joint was blocked in these recordings."
+
+  - id: past-last-target-in-the-air
+    name: farthest past the last target when a stream of targets stops, leg servos, feet in the air
+    group: position
+    state: feet in the air
+    result: 2.0 degrees (8 counts); 95 percent below 0.9
+    conditions: "2026-12-30 and 2026-12-31, 176 stops of a target that had moved faster than 0.3 rad/s, watched for 0.6 s."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-servos-following-in-the-air/past-the-last-target.csv", "evidence/2026-12-31-servos-under-weight/past-the-last-target.csv"]
+    note: "Each joint was read only about every 0.1 s, so a shorter peak can have been missed: the largest seen, not an upper limit."
+
+  - id: past-last-target-on-the-floor
+    name: farthest past the last target when a stream of targets stops, leg servos, standing and walking
+    group: position
+    state: standing and walking
+    result: 1.1 degrees (5 counts); mostly the joint stops short
+    conditions: "2026-12-31, tiles and carpet, 270 stops, watched in the same way."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servos-under-weight/past-the-last-target.csv"]
+
+  - id: warming-first-walk
+    name: all 18 leg servos
+    group: temperature
+    state: walking
+    result: from 27 to 29 degrees C; highest value of each servo 37 to 47 within 2 minutes
+    conditions: "2026-12-31, tiles, 2 minutes from standing up to lying down, about 1.5 of them walking at up to 0.15 m/s with the gait of another program than the maker's. Battery 12.2 to 11.6 V."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servos-under-weight/temperatures.csv"]
+    note: "The highest values are from readings 30 s apart, so a servo can have been a little warmer in between. At the end, when some had cooled again, they stood at 34 to 47. Hips and lower legs warmed as well as the upper legs. The temperature of the room was not noted."
+
+  - id: warming-standing
+    name: leg servos that carry most
+    group: temperature
+    state: standing
+    result: servo 3 from 32 to 54 degrees C in 2.5 minutes
+    conditions: "2026-12-31, tiles, 2.5 minutes upright without a step while the arm moved now and then. Battery 11.9 V."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servos-under-weight/temperatures.csv"]
+    note: "Servos 4, 10, 12, 15 and 16 warmed by 17 to 19 degrees, servo 9 by 6; the other hips and the lower legs hardly changed or cooled. Most of the rise came in the first minute."
+
+  - id: warming-long-stand
+    name: leg servos in the longest stand recorded
+    group: temperature
+    state: standing and walking
+    result: after 5.5 minutes servos 1, 13, 14 and 18 at 48 to 51 degrees C, 11 at 45, the others at 27 to 35
+    conditions: "2026-12-31, carpet, most of it without a step. Battery 11.9 to 11.6 V."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servos-under-weight/temperatures.csv"]
+    note: "In the first 2.5 minutes others had been the hot ones, servo 3 with 49 degrees; after a few movements they cooled while the robot went on standing. So which servos carry the load depends on how the feet happen to stand."
+
+  - id: servo-19-warming
+    name: servo 19 while it rests 3 counts beside its target
+    group: temperature
+    state: standing and walking
+    result: from 40 to 61 degrees C in 3 minutes; 43 a minute after it was let go
+    conditions: "2026-12-31, tiles, arm raised. Battery 11.5 to 12 V. On 2026-12-30, with the feet in the air and the servo 2 to 3 counts short: from 38 to 53 in 45 s."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servos-under-weight/servo-19-beside-its-target.txt", "evidence/2026-12-30-servos-following-in-the-air/servo-19-beside-its-target.txt"]
+    note: "61 was the highest reading of any servo in these sessions. That the distance causes the heat is likely but not proven: in two short trials with a target 3 counts beside the resting place the servo ended about 1 count short each time; it warmed in one, by 6 degrees in 26 s, and not in the other."
+
+  - id: servo-19-told-to-stay
+    name: servo 19 after its own position was sent as its new target
+    group: temperature
+    state: standing and walking
+    result: 27 to 29 degrees C throughout, in stands of up to 5.5 minutes
+    conditions: "2026-12-31, carpet, arm folded, in three stands. The position was sent about 1 s after the servo had come to rest 2 to 3 counts beside its first target. Battery 11.5 to 12 V."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servos-under-weight/servo-19-told-to-stay.csv", "evidence/2026-12-31-servos-under-weight/temperatures.csv"]
+    note: "That the new target was sent follows from how that program works; the recording does not hold it. The arm was folded here and raised when the servo heated up, so the new target is the likely reason for the difference but not the only one possible."
+
+  - id: arm-second-tilt-rest-error
+    name: distance of servo 21, the arm's second tilt joint (joint3), from its target at rest
+    group: arm
+    state: standing or feet in the air
+    result: "sent up to 130 it stops 4 to 9 counts short (up to 2.2 degrees); sent down to 130, 2 counts too far"
+    conditions: "2026-12-30 and 2026-12-31, empty gripper, on a box, on tiles and on carpet, battery 10.9 to 12.3 V; 55 stretches in which the target stood still for 3 s or more."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-servos-following-in-the-air/elbow-at-rest.csv", "evidence/2026-12-31-servos-under-weight/elbow-at-rest.csv", "evidence/2026-12-31-servos-under-weight/arm-in-five-poses.txt"]
+    note: "The largest single reading was 10 counts (2.4 degrees). Sent from 53 to 62 with the robot on a box it hardly moved, five times of five; sent down to 62 from 500 it stopped within 1 count. Whenever it was off by more than 3 counts it had been sent up, toward the straight arm. Why this joint stops so early was not looked into."
+
+  - id: arm-five-poses
+    name: distance of all arm joints from their targets after a move, five poses, empty gripper
+    group: arm
+    state: standing
+    result: 0 to 1.7 degrees (0 to 7 counts)
+    conditions: "2026-12-31, on carpet, battery 11.8 V. Moves of 4 s, read 0.6 s after the end; the poses reached from folded over stretched ahead to straight up."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servos-under-weight/arm-in-five-poses.txt"]
+    note: "The 1.7 degrees belong to servo 21; every other joint was within 0.7. The body's tilt changed by no more than 0.2 degrees. Read from the servos, so bending and play are not in it, and the gripper held nothing."
+
+  - id: step-share-in-the-air
+    name: share of an ordered step that the leg joints make
+    group: step
+    state: feet in the air
+    result: 94 to 95 percent
+    conditions: "2026-12-31, body on a box, 0.04 to 0.05 m/s and turning, 21 s each, battery 12 V."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servos-under-weight/stroke-the-joints-make.csv"]
+
+  - id: step-share-on-tiles
+    name: the same, on tiles
+    group: step
+    state: walking
+    result: 93 to 96 percent
+    conditions: "2026-12-31, ahead at 0.075 m/s, to both sides at 0.05 m/s and turning; 0.3 to 0.85 m each."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servos-under-weight/stroke-the-joints-make.csv"]
+    note: "Uncertain by about 3 percent. At 0.11 and 0.15 m/s the joints were read too seldom for the quick steps: between 88 and 98 percent. The robot itself covered less of the ordered way, because more is lost between foot and floor (hardware/specifications.md, section \"The floor decides too\")."
+
+  - id: step-share-on-carpet
+    name: the same, on carpet
+    group: step
+    state: walking
+    result: 87 to 90 percent; 78 percent sideways
+    conditions: "2026-12-31, ahead, backward and turning at 0.02 to 0.075 m/s and 0.2 to 0.25 rad/s; sideways to the left at 0.04 m/s, one walk of 0.3 m."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servos-under-weight/stroke-the-joints-make.csv"]
+    note: "Uncertain by about 3 percent. The robot itself covered less of the ordered way, because more is lost between foot and floor (hardware/specifications.md, section \"The floor decides too\")."
+
+  - id: foot-lift-reached
+    name: height to which the feet are lifted, by the angles read
+    group: step
+    state: walking
+    result: 17 to 24 mm where 25 were ordered; 6 to 10 mm where 12 were ordered
+    conditions: "The same walks on tiles and carpet, at up to 0.15 m/s."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servos-under-weight/stroke-the-joints-make.csv"]
+    note: "Calculated from the servos' readings and the lengths of the maker's robot model, above the floor on which the other feet stand. With the feet in the air 21 to 24 and 11 mm."
+
+  - id: fastest-knee-turn
+    name: fastest turn of a lower leg servo, mean over 0.1 to 0.17 s
+    group: step
+    state: walking
+    result: 2.0 to 2.8 rad/s, depending on servo and floor
+    conditions: "2026-12-31, tiles and carpet, up to 0.15 m/s, battery 11.4 to 12.2 V, under no load that is known: the fast moves belong most likely to feet in the air."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servos-under-weight/fastest-turn.csv", "evidence/2026-12-30-servos-following-in-the-air/fastest-turn.csv"]
+    note: "Not the limit of the servo, which was not tried. Each joint was read only about 6 times a second, so a shorter peak does not show."
+
+  - id: distance-from-fast-targets
+    name: distance of the leg servos from a target that moves at 2 to 3.2 rad/s
+    group: step
+    state: walking
+    result: 3.4 degrees at most; 95 percent below 2.5
+    conditions: "The same walks, each position compared with the target of 100 ms before it; about 2,080 positions."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servos-under-weight/keeping-up-with-fast-targets.csv", "evidence/2026-12-30-servos-following-in-the-air/keeping-up-with-fast-targets.csv"]
+
+  - id: temperatures-after-a-rest
+    name: all servos after a rest
+    group: temperature
+    state: not moving
+    result: servo 19 at 26 to 30 degrees C, leg servos at 23 to 28, servos 21 to 24 at 18 to 25
+    conditions: "Six readings on 2026-12-30 and 2026-12-31, battery 11.7 to 12.4 V, servos let go or just told to hold."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-servos-following-in-the-air/rested-temperatures.csv", "evidence/2026-12-31-servos-under-weight/rested-temperatures.csv"]
+    note: "The order was much the same each time: servo 19 highest, twice level with leg servos (once servo 17, once servos 10 and 15), and servo 24 lowest, 6 to 9 degrees below servo 19. Whether servos 21 to 24 are cooler or only read lower is not known. How long the robot had rested, and the temperature of the room, were not noted."
+
+  - id: voltage-against-the-board
+    name: each servo's reading minus the battery voltage that the control board reports
+    group: voltage
+    state: not moving
+    result: from 0.10 V below to 0.17 V above; the mean of all 24 is 0.012 to 0.016 V above
+    conditions: "2026-12-30, four comparisons at 11.6 to 12.4 V, three with the servos let go and one with all holding, feet in the air. In two of them board and servos were read within about 0.4 s; the other two are the newest readings a program showed."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-servos-following-in-the-air/servo-voltages-beside-the-board.csv"]
+    note: "Servo 20 read highest in all four, by about 0.16 V. Neither side was compared with a meter."
+
+  - id: voltage-between-servos
+    name: between the highest and the lowest servo at one moment
+    group: voltage
+    state: not moving
+    result: 0.22 to 0.26 V
+    conditions: "The same four comparisons."
+    known_by: measured
+    evidence: ["evidence/2026-12-30-servos-following-in-the-air/servo-voltages-beside-the-board.csv"]
+    note: "As large with the servos let go as with all holding. A servo that is let go should draw very little, so the differences are most likely errors of the servos' meters and no losses in the cables (inferred)."
+
+  - id: voltage-change-standing
+    name: change of a leg servo's average against the board, from let go to standing
+    group: voltage
+    state: standing
+    result: 0.012 V lower to 0.009 V higher
+    conditions: "2026-12-31, tiles and carpet, battery 11.4 to 12.2 V; about 1,000 readings of each servo."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servos-under-weight/servo-voltages-standing-and-walking.csv"]
+
+  - id: voltage-change-walking
+    name: change of a leg servo's average against the board, from let go to walking
+    group: voltage
+    state: walking
+    result: 0.018 V lower to 0.025 V higher; single readings up to 0.41 V below the board
+    conditions: "The same sessions, about 220 readings of each servo while walking."
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servos-under-weight/servo-voltages-standing-and-walking.csv", "evidence/2026-12-30-servos-following-in-the-air/servo-voltages-standing-and-stepping.csv"]
+    note: "Stepping with the feet in the air, from far fewer readings, the leg servos read 0.01 to 0.07 V higher against the board than let go. All this bounds the average only. The board smooths its value over about a second and the servos do not, so single readings scatter widely and a short dip at one servo would not stand out. No voltmeter was used."

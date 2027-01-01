@@ -1,0 +1,11 @@
+# How far the lidar's hits lie from the middle lines of the robot's own legs and arm, 2026-12-30 and 2026-12-31, while the robot stood or walked.
+# State of the robot: on its battery; another system than the maker's ran on the computer and read the lidar itself.
+# Worked out from private recordings of scans; how, is in README.md.
+# Cleaned as CONTRIBUTING.md says.
+sitting,date,where,scans,scans_with_a_hit_50_mm_or_farther,percent,scans_with_a_hit_70_mm_or_farther,scans_with_a_hit_85_mm_or_farther,farthest_hit_below_85_mm
+1,2026-12-30,"on a box, feet in the air",1067,630,59.0,66,0,72
+2,2026-12-30,"on a box, feet in the air; later",4262,2710,63.6,236,2,84
+3,2026-12-30 to 12-31,"on a box, feet in the air",1147,465,40.5,36,0,73
+4,2026-12-31,"on tiles",1129,832,73.7,37,0,73
+5,2026-12-31,"on a box, then on carpet",8444,5896,69.8,219,0,72
+6,2026-12-31,"on tiles, moving the arm",3779,3005,79.5,317,103,85

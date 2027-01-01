@@ -123,7 +123,7 @@ and in the container alike, because the [number behind /dev/rrc can change](../s
 <!-- BEGIN GENERATED table file=data/hardware/buses.yaml columns=name,speed_bps,settings,host_device,opened_by where=kind:uart notes=no -->
 | Bus | Speed (bit/s) | Settings | Device on the computer | Opened by |
 |---|---|---|---|---|
-| lidar serial link | 230400 (Hiwonder's code) | 8 data bits, no parity, 1 stop bit, no flow control; the lidar only sends (part maker's document) | /dev/lidar, a link to /dev/ttyTHS1 | the lidar driver (ROS 2 node `/LD19`) in the container (Hiwonder's code) |
+| lidar serial link | 230400 (measured) | 8 data bits, no parity, 1 stop bit, no flow control; the lidar only sends (part maker's document) | /dev/lidar, a link to /dev/ttyTHS1 | the lidar driver (ROS 2 node `/LD19`) in the container (Hiwonder's code) |
 | control board serial link | 1000000 (Hiwonder's code) | 8 data bits, no parity, 1 stop bit, both directions; RTS and DTR off (Hiwonder's code) | /dev/rrc, a link to /dev/ttyACM0 | the node `/ros_robot_controller` in the container, and the maker's button program on the computer (measured) |
 | computer serial console | 115200 (measured) | 8 data bits, no parity | /dev/ttyS0 | the system's own console (measured) |
 | computer serial port ttyTHS2 | does not apply | not recorded | /dev/ttyTHS2 | unknown (read it from the robot while it is switched on) |
@@ -153,17 +153,22 @@ computer itself, and two are free for parts of your own. A program opens one by 
 
 Do not write to bus 4, because the chip on it sets the module's supply voltages.
 
-How this is known: measured on 2026-12-29 ([reading](../evidence/2026-12-29-computer-and-container/hardware-inventory.txt)); the header pins and the identity
+These numbers belong to the maker's system; another kernel counts the buses differently. Go by the base address then, which the [folded table of ports](#buses) gives. The power monitor, for example, is on the controller at 0x546C0000, [whatever the number](computer-under-another-system.md#find-a-bus-by-its-address-not-by-its-number).
+
+How this is known: measured on 2026-12-29 ([reading](../evidence/2026-12-29-computer-and-container/hardware-inventory.txt)); the power monitor's controller on 2026-12-30 under [another system than the maker's](../overview/as-examined.md#readings-under-another-system) ([reading](../evidence/2026-12-30-computer-radio-slot-and-power-monitor/power-monitor-bus.txt)); the header pins and the identity
 memory from documents about NVIDIA's own boards.
 
 ### SPI: present but not usable as set up
 
-The last kind of bus on the computer is SPI, which picks a device by a select line instead of an address. The computer has two such
+The last kind of bus on the computer is SPI, which picks a device by a select line instead of an address. The maker's system offers two such
 units, but no program can use them as the robot is set up, because there is no `/dev/spidev` device. To use one, you would have to load
 the kernel module `spidev` and set the [header pins](computer.md#the-40-pin-header) to SPI (not tried on the robot). Two pins of one
 port, 18 and 22, already serve the light and a button of the expansion board, so that port is not free.
 
-How this is known: measured on 2026-12-29; the use of the two pins from the maker's code.
+The processor has one more unit of this kind, QSPI, at 0x70410000. NVIDIA's developer kit keeps its start-up code in a flash chip there. On the examined robot no such chip was found, so do not plan to store anything in it. What another system
+prints when it looks for the chip is on [computer under another system](computer-under-another-system.md#switch-off-the-search-for-a-start-up-chip).
+
+How this is known: measured on 2026-12-29; the use of the two pins from the maker's code; the search on the QSPI unit under another system than the maker's ([reading](../evidence/2026-12-29-computer-qspi-controller/README.md)).
 
 ## Buses that the control board runs
 
@@ -176,11 +181,11 @@ The servo bus is the one that moves the robot. All 24 servos hang on its single 
 commands go out one after another. The bus runs at 115200 bits a second. A command that moves one servo has 10 bytes of 10 bits and
 therefore takes 0.87 ms.
 
-The firmware sends one such command for each servo. Moving all 24 fills the bus for about 21 ms, and the last servo starts about
-20 ms after the first. So if you command all joints at once, do not expect them to start together. The IDs are on [servos](servos.md), the
+The firmware sends one such command for each servo. On the examined board each took 1.00 ms, a little more than the bytes need. Moving all 24 therefore keeps the bus busy for about 24 ms, at most
+about 41 such moves fit in a second, and the last servo starts about 23 ms after the first (inferred). So if you command all joints at once, do not expect them to start together. The IDs are on [servos](servos.md), the
 commands on [servo bus protocol](../api/servo-bus-protocol.md), and the circuit on [control board](control-board.md#servo-bus-circuit).
 
-How this is known: speed and order of the commands from the maker's firmware file; the times are worked out from the speed, not measured.
+How this is known: speed and order of the commands from the maker's firmware file; the 0.87 ms worked out from the speed. The 1.00 ms was [measured](../evidence/2026-12-30-control-board-timing/times.txt) on 2026-12-30 at the computer, not on the wire: a question behind a move of 24 servos was answered 24.1 ms later than one without a move. 41 moves a second were not tried.
 
 ### The I2C bus that motion sensor and display share
 
@@ -257,12 +262,12 @@ cut off. You cannot change this from the computer, because the control board has
 that reads the sensor is on [IMU](imu.md).
 
 Both registers also leave the self-test bit on, and its effect while measuring is not established. At rest the examined robot read
-1.00 g, so the acceleration has the right scale there. The scale of the turning rate has not been checked. If you write firmware of your
-own, [leave the bit off](../rebuild/control-board-firmware-devices.md#what-to-do-better). The board sent about 114 readings a second,
+1.00 g, so the acceleration has the right scale there. Its turns about z came out within about 2 percent of those that the lidar
+showed ([IMU](imu.md#how-far-to-trust-the-numbers)). If you write firmware of your own, [leave the bit off](../rebuild/control-board-firmware-devices.md#what-to-do-better). The board sent about 114 readings a second,
 which fits the rate of the A type.
 
 How this is known: the maker's firmware file, with the meanings from the data sheet. The values of CTRL1, CTRL5 and CTRL7 are inferred, because the firmware changes only some bits and the others keep
-the chip's restart value. The readings at rest and their rate were measured on 2026-12-28.
+the chip's restart value. The readings at rest and their rate were measured on 2026-12-28, the turns on 2026-12-31.
 
 ### Identity register
 
@@ -277,7 +282,7 @@ How this is known: the maker's firmware file and the data sheet, table 22.
 The worst limit is the shared port. The control board has a single serial port for all programs, and a second reader takes bytes from
 the first without a warning ([why](#how-a-reading-crosses-the-buses)). Four more can surprise you:
 
-- **Servo bus:** it needs about 21 ms to move all 24 servos ([why](#servo-bus-one-wire-for-all-servos)).
+- **Servo bus:** it needs about 24 ms to move all 24 servos ([why](#servo-bus-one-wire-for-all-servos)).
 - **Motion sensor, range:** it cannot report turning faster than 64 degrees per second ([why](#register-settings)).
 - **Motion sensor, silence:** it sent nothing while the control board ran from the USB cable alone
   ([what is known](imu.md#the-motion-sensor-sent-nothing-while-the-board-ran-from-the-usb-cable)).
@@ -296,6 +301,7 @@ product's number. Where the address does not apply, the link has only one device
 | Device | Bus | Address | Driver | How to check |
 |---|---|---|---|---|
 | Identity memory of the computer module | computer I2C bus 2 | 0x50 | none attached; read by the start-up firmware | unknown (read it from the robot while it is switched on) |
+| Second small memory on the computer's identity bus | computer I2C bus 2 | 0x57 | none attached under the maker's system | unknown (read it from the robot while it is switched on) |
 | Power management chip of the computer module | computer I2C bus 4 | 0x3C | kernel driver max77620 | `ls /sys/bus/i2c/devices` on the computer lists 4-003c |
 | Power monitor of the computer module | computer I2C bus 6 | 0x40 | kernel driver ina3221x | `ls /sys/bus/i2c/devices` on the computer lists 6-0040 |
 | Ethernet controller of the computer module | computer PCI Express, Ethernet | 10ec:8168 | kernel driver r8168, version 8.045.08-NAPI | `lspci -nn` |
@@ -316,16 +322,17 @@ product's number. Where the address does not apply, the link has only one device
 The last column splits at the USB cable. What the computer reaches on USB and PCI Express shows in its own lists, even with the
 robot's programs stopped. The motion sensor, the gamepad and the lidar show only as topics, so for them the robot's programs must be running.
 
-How this is known: the devices of the computer, the lidar and the gamepad's receiver were seen on the examined robot, except the identity
-memory, whose address is NVIDIA's statement. The addresses of the motion sensor and the display come from the maker's firmware file.
+How this is known: the devices of the computer, the lidar and the gamepad's receiver were seen on the examined robot, the two small memories at 0x50 and 0x57
+under another system than the maker's ([reading](../evidence/2026-12-30-computer-identity-memories/identity-memories.txt)). That the one at 0x50 is the module's identity memory is NVIDIA's statement. The addresses of the motion sensor and the display come from the maker's firmware file.
 
 <details>
-<summary>Board, chip, origin and remarks for each of the 16 devices</summary>
+<summary>Board, chip, origin and remarks for each of the 17 devices</summary>
 
 <!-- BEGIN GENERATED table file=data/hardware/bus-devices.yaml columns=device,board,chip,page,origin,known_by sort=bus -->
 | Device | Board | Chip | Page | Origin | Known by |
 |---|---|---|---|---|---|
-| Identity memory of the computer module | computer-module | computer-module-identity-memory | [hardware/computer.md](computer.md) | off the shelf | part maker's document |
+| Identity memory of the computer module | computer-module | computer-module-identity-memory | [hardware/computer.md](computer.md) | off the shelf | measured |
+| Second small memory on the computer's identity bus | computer-carrier (inferred) | does not apply | [hardware/computer.md](computer.md) | unknown | measured |
 | Power management chip of the computer module | computer-module | computer-module-power-management | [hardware/computer.md](computer.md) | off the shelf | measured |
 | Power monitor of the computer module | computer-module | computer-module-power-monitor | [hardware/computer.md](computer.md) | off the shelf | measured |
 | Ethernet controller of the computer module | computer-module | computer-module-ethernet | [hardware/computer.md](computer.md) | off the shelf | measured |
@@ -342,7 +349,8 @@ memory, whose address is NVIDIA's statement. The addresses of the motion sensor 
 | Receiver of the gamepad | does not apply | does not apply | [hardware/display-and-controls.md](display-and-controls.md) | unknown | measured |
 | Lidar | lidar | does not apply | [hardware/lidar.md](lidar.md) | off the shelf | measured |
 
-- **Identity memory of the computer module:** The address is NVIDIA's statement about the module; the bus was not probed on the robot.
+- **Identity memory of the computer module:** A memory answered at this address on 2026-12-30, under another system than the maker's. That it is the module's identity memory is NVIDIA's statement about the address; the content was not read.
+- **Second small memory on the computer's identity bus:** It answered on 2026-12-30, under another system than the maker's. Its content was not read; it may name the carrier board, and it may hold a serial number, so do not publish it. Some small memories answer at more than one address, so one chip at both addresses is not ruled out until the two contents are compared.
 - **Power management chip of the computer module:** The system reserves a second address, 0x68, on this bus without a driver of its own; it probably belongs to the same chip (its clock).
 - **Memory card from which the robot runs:** A card of 58.2 GiB. It reports the name SD and the manufacturer number 0xBC, which do not tell the brand.
 - **Depth camera Aurora 930:** It is not a standard USB camera: the computer has no `/dev/video` device, and the robot reads it through the manufacturer's driver.
@@ -362,6 +370,7 @@ memory, whose address is NVIDIA's statement. The addresses of the motion sensor 
 | Device | Kind of address | Address set by | USB port |
 |---|---|---|---|
 | Identity memory of the computer module | i2c-7-bit | not recorded | does not apply |
+| Second small memory on the computer's identity bus | i2c-7-bit | not recorded | does not apply |
 | Power management chip of the computer module | i2c-7-bit | unknown (look it up in the part maker's documents) | does not apply |
 | Power monitor of the computer module | i2c-7-bit | unknown (look it up in the part maker's documents) | does not apply |
 | Ethernet controller of the computer module | pci-vendor-device | fixed in the chip | does not apply |
@@ -387,7 +396,7 @@ The sections above name the buses that matter. The two folded tables hold all of
 signal level that is recorded is 3.3 V.
 
 <details>
-<summary>All 27 buses: kind, speed, device names and remarks</summary>
+<summary>All 28 buses: kind, speed, device names and remarks</summary>
 
 <!-- BEGIN GENERATED table file=data/hardware/buses.yaml columns=name,kind,controller,speed_bps,host_device,container_device,known_by -->
 | Bus | Kind | Run by | Speed (bit/s) | Device on the computer | Device in the container | Known by |
@@ -402,7 +411,7 @@ signal level that is recorded is 3.3 V.
 | computer I2C bus 7 | i2c | computer module, Tegra X1 processor | unknown (read it from the robot while it is switched on) | /dev/i2c-7 | /dev/i2c-7 (inferred) | measured |
 | computer I2C bus 8 | i2c | computer module, Tegra X1 processor | unknown (read it from the robot while it is switched on) | /dev/i2c-8 | /dev/i2c-8 (inferred) | measured |
 | computer I2C bus 101 | i2c | computer module, Tegra X1 processor | unknown (read it from the robot while it is switched on) | /dev/i2c-101 | /dev/i2c-101 (inferred) | measured |
-| lidar serial link | uart | computer module, Tegra X1 processor | 230400 (Hiwonder's code) | /dev/lidar, a link to /dev/ttyTHS1 | /dev/lidar (inferred) | measured |
+| lidar serial link | uart | computer module, Tegra X1 processor | 230400 (measured) | /dev/lidar, a link to /dev/ttyTHS1 | /dev/lidar (inferred) | measured |
 | control board serial link | uart | computer, through the USB serial chip on the control board | 1000000 (Hiwonder's code) | /dev/rrc, a link to /dev/ttyACM0 | /dev/rrc (inferred) | measured |
 | computer serial console | uart | computer module, Tegra X1 processor | 115200 (measured) | /dev/ttyS0 | /dev/ttyS0 (inferred) | measured |
 | computer serial port ttyTHS2 | uart | computer module, Tegra X1 processor | does not apply | /dev/ttyTHS2 | /dev/ttyTHS2 (inferred) | measured |
@@ -415,6 +424,7 @@ signal level that is recorded is 3.3 V.
 | computer SD card bus | sdio | computer module, Tegra X1 processor | not recorded | /dev/mmcblk1 | /dev/mmcblk1 (inferred) | measured |
 | computer SPI bus 0 | spi | computer module, Tegra X1 processor | unknown (read it from the robot while it is switched on) | none; /dev/spidev* does not exist | none | measured |
 | computer SPI bus 1 | spi | computer module, Tegra X1 processor | unknown (read it from the robot while it is switched on) | none; /dev/spidev* does not exist | none | measured |
+| computer QSPI bus | spi | computer module, Tegra X1 processor | does not apply | none; /dev/mtd* does not exist | none | measured |
 | servo bus | servo-bus | control board, microcontroller U1 (STM32F407VET6) | 115200 (Hiwonder's firmware file) | does not apply | does not apply | Hiwonder's schematic |
 | control board I2C bus | i2c | control board, microcontroller U1 (STM32F407VET6) | unknown (read it from the robot while it is switched on) | does not apply | does not apply | Hiwonder's schematic |
 | control board second I2C bus | i2c | control board, microcontroller U1 (STM32F407VET6) | does not apply | does not apply | does not apply | Hiwonder's schematic |
@@ -422,14 +432,14 @@ signal level that is recorded is 3.3 V.
 
 - **computer I2C bus 0:** On NVIDIA's carrier this bus is on header pins 27 and 28. A probe of every address on 2026-12-29 found no device.
 - **computer I2C bus 1:** On NVIDIA's carrier this bus is on header pins 3 and 5. A probe of every address on 2026-12-29 found no device.
-- **computer I2C bus 2:** No driver is attached to a device on this bus. NVIDIA places the module's identity memory here. The bus was not probed.
+- **computer I2C bus 2:** Under the maker's system no driver is attached to a device on this bus. NVIDIA places the module's identity memory here. Under another system small memories answered at 0x50 and at 0x57 on 2026-12-30.
 - **computer I2C bus 3:** The control lines of the HDMI socket. The system reserves the addresses 0x3A, 0x50 and 0x54 for a monitor; they are not devices of the robot.
 - **computer I2C bus 4:** Inside the module; do not write to it, it sets the module's supply voltages.
 - **computer I2C bus 5:** No driver is attached to a device on this bus. It was not probed.
-- **computer I2C bus 6:** Also feeds buses 7 and 8 through a selector switch.
+- **computer I2C bus 6:** Also feeds buses 7 and 8 through a selector switch. That the power monitor sits on the controller at 0x546C0000 was seen on 2026-12-30 under another system than the maker's, which looked for the chip there and read it.
 - **computer I2C bus 7, computer I2C bus 8:** One of two branches of bus 6, for the ribbon sockets of a camera. The system looks for an IMX219 camera at address 0x10 when it starts; nothing answered, so no such camera is connected.
 - **computer I2C bus 101:** Belongs to the second display output (tegradc.1). Nothing on the robot is known to use it.
-- **lidar serial link:** The link works at these settings: scans arrived about 10 times a second on 2026-12-29. NVIDIA's data sheet warns that this processor's receiver tolerates little error in the speed when a sender uses only 1 stop bit, as the lidar does. No loss was seen: a lost packet leaves 12 readings out of its turn, and all 4443 scans of 2026-12-28 held 501 to 506.
+- **lidar serial link:** The link works at these settings: scans arrived about 10 times a second on 2026-12-29. NVIDIA's data sheet warns that this processor's receiver tolerates little error in the speed when a sender uses only 1 stop bit, as the lidar does. No loss was seen: a lost packet leaves 12 readings out of its turn, and all 4443 scans of 2026-12-28 held 501 to 506. On 2026-12-30, read by another system than the maker's, 10 seconds of raw bytes held 4160 packets without a gap or a wrong checksum, and the port had counted 1 byte with a wrong stop bit and 2 breaks in 255296 bytes. The same counters showed that the computer had sent nothing on this port since its start, so the lidar needs no order to keep sending, and most likely none to begin (inferred). The packets fill about 85 percent of the line.
 - **control board serial link:** Two programs hold this port after a normal start. The button program (service `button_scan`) opens it only to sound the buzzer; by its code it never reads from it, so it takes no replies away from the node. The maker's firmware file uses the same speed (address 0x08008E2C). By the schematic the lines DTR and RTS also lead to the reset pin and the BOOT0 pin of the microcontroller (sheet 1, Q5 and Q4): a program that holds RTS on while DTR is off stops the board's program, and the chip can start its loader instead. Keep both off, as the maker's library does.
 - **computer serial console:** Where its pins are on this carrier board has not been found.
 - **computer serial port ttyTHS2:** No program of the maker is known to use it. Where its pins are on this carrier board has not been found.
@@ -439,9 +449,10 @@ signal level that is recorded is 3.3 V.
 - **computer PCI Express, radio:** The Wi-Fi half of the radio is on it.
 - **computer PCI Express, Ethernet:** Inside the module.
 - **computer eMMC bus:** Inside the module; leads to the built-in storage.
-- **computer SD card bus:** Leads to the slot of the memory card from which the robot runs.
+- **computer SD card bus:** Leads to the slot of the memory card from which the robot runs. Under another system than the maker's, with the clock at 199.68 MHz, the maker's card was read here at 65 to 70 MB/s on 2026-12-29; at 35.84 MHz it gave 14 to 17 MB/s. The clock under the maker's system was not read. The slot's detect pin is gpio194, and its supply is the rail vdd-3v3-sys.
 - **computer SPI bus 0:** Two devices (chip selects 0 and 1) are declared, but no program can open them until the kernel module `spidev` is loaded and the header pins are set to SPI.
 - **computer SPI bus 1:** Two devices (chip selects 0 and 1) are declared, but no program can open them until the kernel module `spidev` is loaded and the header pins are set to SPI. Pins 18 and 22 of the header, which belong to one of the two SPI ports, serve the light and a button of the expansion board.
+- **computer QSPI bus:** The module of NVIDIA's developer kit has its start-up flash chip here. On the examined robot no such chip was found. The maker's system does not list this controller. Another system than the maker's looked for the chip at four starts from 2026-12-29 to 2026-12-31, and each time the transfer ended with a timeout. A fault of the driver could give the same message, so the chip is not proved to be missing.
 - **servo bus:** One wire reaches all ten servo sockets. The chip U2 connects it to the microcontroller: PE7 high lets the board send, PE8 high lets it listen (firmware file, addresses 0x0801400C and 0x0800A268). The enable levels are the opposite of those of the maker's general-purpose control board, so firmware written for that board does not drive this bus correctly.
 - **control board I2C bus:** Joins the motion sensor and the header P02, to which the firmware writes the display. The computer cannot reach this bus: the control board's commands offer only the display's text and the sensor's readings.
 - **control board second I2C bus:** Leads only to the header P01. Usable only with a firmware of your own.
@@ -452,7 +463,7 @@ signal level that is recorded is 3.3 V.
 </details>
 
 <details>
-<summary>Link settings, signal levels, ports and base addresses of the 27 buses</summary>
+<summary>Link settings, signal levels, ports and base addresses of the 28 buses</summary>
 
 A base address is where the registers of a bus unit begin in the memory of the processor. It is given only for buses that the computer runs; those of the control board are with the
 [units of its microcontroller](control-board-microcontroller.md#units-of-the-microcontroller-in-use).
@@ -466,23 +477,24 @@ A base address is where the registers of a bus unit begin in the memory of the p
 | computer I2C bus 3 | 7-bit addresses | not recorded | the kernel's HDMI driver | unknown (look it up in the part maker's documents) | 0x7000C700 | [hardware/buses-and-registers.md](buses-and-registers.md) |
 | computer I2C bus 4 | 7-bit addresses | not recorded | the kernel's driver max77620 | unknown (look it up in the part maker's documents) | 0x7000D000 | [hardware/buses-and-registers.md](buses-and-registers.md) |
 | computer I2C bus 5 | 7-bit addresses | not recorded | unknown (read it from the robot while it is switched on) | unknown (look it up in the part maker's documents) | 0x7000D100 | [hardware/buses-and-registers.md](buses-and-registers.md) |
-| computer I2C bus 6 | 7-bit addresses | not recorded | the kernel's driver ina3221x | unknown (look it up in the part maker's documents) | 0x546C0000 (inferred) | [hardware/buses-and-registers.md](buses-and-registers.md) |
+| computer I2C bus 6 | 7-bit addresses | not recorded | the kernel's driver ina3221x | VI_I2C, the I2C unit of the video input (part maker's document) | 0x546C0000 (measured) | [hardware/buses-and-registers.md](buses-and-registers.md) |
 | computer I2C bus 7 | 7-bit addresses | not recorded | unknown (read it from the robot while it is switched on) | branch 0 of the switch on bus 6 | does not apply | [hardware/buses-and-registers.md](buses-and-registers.md) |
 | computer I2C bus 8 | 7-bit addresses | not recorded | unknown (read it from the robot while it is switched on) | branch 1 of the switch on bus 6 | does not apply | [hardware/buses-and-registers.md](buses-and-registers.md) |
 | computer I2C bus 101 | 7-bit addresses | not recorded | unknown (read it from the robot while it is switched on) | display unit tegradc.1 | unknown (read it from the robot while it is switched on) | [hardware/buses-and-registers.md](buses-and-registers.md) |
 | lidar serial link | 8 data bits, no parity, 1 stop bit, no flow control; the lidar only sends (part maker's document) | 3300 (part maker's document) | the lidar driver (ROS 2 node `/LD19`) in the container (Hiwonder's code) | UART_2 (inferred) | 0x70006040 | [api/lidar-serial-protocol.md](../api/lidar-serial-protocol.md) |
 | control board serial link | 8 data bits, no parity, 1 stop bit, both directions; RTS and DTR off (Hiwonder's code) | 3300 (Hiwonder's schematic) | the node `/ros_robot_controller` in the container, and the maker's button program on the computer (measured) | USB serial port of the control board, on hub port 3 | does not apply | [api/control-board-serial-protocol.md](../api/control-board-serial-protocol.md) |
-| computer serial console | 8 data bits, no parity | not recorded | the system's own console (measured) | unknown (look it up in the part maker's documents) | 0x70006000 | [hardware/buses-and-registers.md](buses-and-registers.md) |
-| computer serial port ttyTHS2 | not recorded | not recorded | unknown (read it from the robot while it is switched on) | unknown (look it up in the part maker's documents) | 0x70006200 | [hardware/buses-and-registers.md](buses-and-registers.md) |
+| computer serial console | 8 data bits, no parity | not recorded | the system's own console (measured) | UARTA (part maker's document) | 0x70006000 | [hardware/buses-and-registers.md](buses-and-registers.md) |
+| computer serial port ttyTHS2 | not recorded | not recorded | unknown (read it from the robot while it is switched on) | UARTC (part maker's document) | 0x70006200 | [hardware/buses-and-registers.md](buses-and-registers.md) |
 | voice device serial link | 8 data bits, no parity, 1 stop bit; the maker's programs open it with RTS and DTR off | does not apply | wonder_echo_pro_node.py or awake_node.py, only with a voice device plugged in | does not apply | does not apply | [hardware/sound.md](sound.md) |
 | computer USB 2.0 bus | not recorded | not recorded | does not apply | 70090000.xusb (the system's name) | 0x70090000 | [hardware/computer.md](computer.md) |
 | computer USB 3 bus | not recorded | not recorded | does not apply | 70090000.xusb (the system's name) | 0x70090000 | [hardware/computer.md](computer.md) |
 | computer PCI Express, radio | not recorded | not recorded | the kernel's network driver | port 0, up to 4 lanes | 0x01003000 | [hardware/computer.md](computer.md) |
 | computer PCI Express, Ethernet | not recorded | not recorded | the kernel's network driver | port 1, 1 lane | 0x01003000 | [hardware/computer.md](computer.md) |
-| computer eMMC bus | eMMC in the mode HS400 with enhanced strobe | 1800 (part maker's document) | the kernel | sdhci-tegra.3 (the system's name) | unknown (read it from the robot while it is switched on) | [software/storage-and-boot.md](../software/storage-and-boot.md) |
-| computer SD card bus | SD card in the mode SDR104 | 1800 (measured) | the kernel | sdhci-tegra.2 (the system's name) | unknown (read it from the robot while it is switched on) | [software/storage-and-boot.md](../software/storage-and-boot.md) |
+| computer eMMC bus | eMMC in the mode HS400 with enhanced strobe | 1800 (part maker's document) | the kernel | sdhci-tegra.3 (the system's name) | 0x700B0600 (measured) | [software/storage-and-boot.md](../software/storage-and-boot.md) |
+| computer SD card bus | SD card in the mode SDR104 | 1800 (measured) | the kernel | sdhci-tegra.2 (the system's name) | 0x700B0400 (measured) | [software/storage-and-boot.md](../software/storage-and-boot.md) |
 | computer SPI bus 0 | not recorded | not recorded | none | unknown (look it up in the part maker's documents) | 0x7000D400 (inferred) | [hardware/buses-and-registers.md](buses-and-registers.md) |
 | computer SPI bus 1 | not recorded | not recorded | none | unknown (look it up in the part maker's documents) | 0x7000D600 (inferred) | [hardware/buses-and-registers.md](buses-and-registers.md) |
+| computer QSPI bus | not recorded | not recorded | none | QSPI | 0x70410000 (measured) | [hardware/buses-and-registers.md](buses-and-registers.md) |
 | servo bus | 8 data bits, no parity, 1 stop bit; one wire, one direction at a time (Hiwonder's firmware file) | 3300 (inferred) | the control board's firmware | USART6 | does not apply | [api/servo-bus-protocol.md](../api/servo-bus-protocol.md) |
 | control board I2C bus | 7-bit addresses; pulled up with 1 kohm (R7 and R11) | 3300 | the control board's firmware | pins PB10 and PB11, switched by the program; no I2C unit is used (Hiwonder's firmware file) | does not apply | [hardware/buses-and-registers.md](buses-and-registers.md) |
 | control board second I2C bus | pulled up with 1 kohm (R13 and R1) | 3300 | none (Hiwonder's firmware file) | pins PB6 and PB7 | does not apply | [hardware/buses-and-registers.md](buses-and-registers.md) |
@@ -513,7 +525,7 @@ The meaning of each value is under [register settings](#register-settings); this
 - **WHO_AM_I:** The names are those of the data sheet of the A type; the letter on the fitted chip has not been read.
 - **RESET:** Done twice, 0.05 s apart, before the other settings.
 - **CTRL2:** On 2026-12-28 the board sent about 114 readings a second, which fits the rate of the A type. The effect of the self-test bit while measuring is not established; at rest the examined robot read 1.00 g.
-- **CTRL3:** Faster turning than 64 degrees per second about any axis is cut off. Whether the scale is right while the self-test bit is set has not been checked.
+- **CTRL3:** Faster turning than 64 degrees per second about any axis is cut off. With the register as the examined board sets it, turns about z came out within about 2 percent of those that the lidar showed on 2026-12-31 (hardware/imu.md).
 - _This list is not complete yet; a missing row does not mean the robot lacks it._
 <!-- END GENERATED -->
 
@@ -535,23 +547,23 @@ version of the motion sensor are missing, and the register values are those of t
 
 - `data/hardware/bus-devices.yaml` control-board-display-i2c, address set by: the maker and type of the display module
 
-**Read it from the robot while it is switched on** (36)
+**Read it from the robot while it is switched on** (35)
 
-- `data/hardware/bus-devices.yaml` computer-identity-memory, how to check: `i2cdetect -r 2`; it only reads
+- `data/hardware/bus-devices.yaml` computer-identity-memory, computer-identity-memory-second, how to check: `i2cdetect -r 2`; it only reads
 - `data/hardware/bus-devices.yaml` gamepad-receiver-usb, address: plug it into a computer and run `lsusb`; the firmware file accepts only 2563:0526 and 2563:0575
 - `data/hardware/buses.yaml` computer-i2c-0, computer-i2c-1, computer-i2c-2, computer-i2c-3, computer-i2c-4, computer-i2c-5, computer-i2c-6, computer-i2c-7, computer-i2c-8, computer-i2c-101, speed bps: clock-frequency of the bus in the system's device tree
 - `data/hardware/buses.yaml` computer-i2c-0, computer-i2c-1, computer-i2c-2, computer-i2c-5, computer-i2c-7, computer-i2c-8, computer-i2c-101, computer-serial-ttyths2, opened by
-- `data/hardware/buses.yaml` computer-i2c-101, computer-emmc, computer-sd-card, controller address
+- `data/hardware/buses.yaml` computer-i2c-101, controller address
 - `data/hardware/buses.yaml` computer-pcie-radio, computer-pcie-ethernet, speed bps: `lspci -vv` as administrator
 - `data/hardware/buses.yaml` computer-spi-0, computer-spi-1, speed bps
 - `data/hardware/buses.yaml` control-board-i2c, speed bps: with an oscilloscope; the program makes the clock itself
 - `data/hardware/registers.yaml` imu-who-am-i, imu-reset, imu-ctrl1, imu-ctrl2, imu-ctrl3, imu-ctrl5, imu-ctrl7, imu-ctrl8, value read: needs a debug probe on J1; the board has no command that reports it
 
-**Look it up in the part maker's documents** (11)
+**Look it up in the part maker's documents** (8)
 
 - `data/hardware/bus-devices.yaml` computer-power-management, computer-power-monitor, address set by
-- `data/hardware/buses.yaml` computer-i2c-2, computer-i2c-3, computer-i2c-4, computer-i2c-5, computer-i2c-6, controller port: the processor's reference manual
-- `data/hardware/buses.yaml` computer-serial-console, computer-serial-ttyths2, computer-spi-0, computer-spi-1, controller port
+- `data/hardware/buses.yaml` computer-i2c-2, computer-i2c-3, computer-i2c-4, computer-i2c-5, controller port: the processor's reference manual
+- `data/hardware/buses.yaml` computer-spi-0, computer-spi-1, controller port
 <!-- END GENERATED -->
 
 </details>
@@ -562,7 +574,7 @@ version of the motion sensor are missing, and the register values are those of t
 - TODO(robot-on): **Buses:** measure the signal level of each serial line with an oscilloscope, by the rules of [layer 11](../teardown/refitting-and-first-power-on.md#layer-11-powered-measurements-body-open), which also hold for the two lines below: robot on a stand, clips fitted with the battery out.
 - TODO(robot-on): **Identity register:** read the motion sensor's identity on the examined robot, with a logic analyzer on the bus while the control board starts.
 - TODO(robot-on): **Register settings:** record what the firmware in the examined board writes to the motion sensor at start, with a logic analyzer on the bus: range, output rate and filter. It confirms the values read from the published file.
-- TODO(robot-on): **Servo bus:** robot on a stand, its programs stopped: measure how long the servo bus is busy when all servos are commanded, and how many such commands fit in a second. Command each servo to the position it holds already, so that nothing moves.
+- TODO(robot-on): **Servo bus:** robot on a stand, its programs stopped: send commands for all servos faster than about 41 times a second and see whether any is lost; seen from the computer one such command takes about 24 ms. Command each servo to the position it holds already, so that nothing moves.
 - TODO(ask-maker): **Register settings:** which version of the motion sensor is fitted (A or C) and which data rate it is meant to have.
 
 </details>
@@ -571,7 +583,7 @@ version of the motion sensor are missing, and the register values are those of t
 
 <!-- BEGIN GENERATED references -->
 <details>
-<summary>12 documents cited on this page</summary>
+<summary>13 documents cited on this page</summary>
 
 - [Hiwonder's code](https://github.com/Hiwonder/ROSpider) ([details](../overview/references.md#maker-code))
   - src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, class Board
@@ -640,6 +652,10 @@ version of the motion sensor are missing, and the register values are those of t
 - [WonderEcho Pro: writing its firmware](https://drive.google.com/drive/folders/1S47vnylPc1XAn9dw2Fh0oJ-lW4AABC5e#02%20Firmware%20Flashing.pdf) ([details](../overview/references.md#maker-wonderecho-pro-flashing-guide)): page 4
 - [Jetson Nano module data sheet](https://openzeka.com/en/wp-content/uploads/2022/08/JetsonNano_DataSheet_DS09366001v1.1-1.pdf) ([details](../overview/references.md#nvidia-jetson-nano-module-data-sheet)): table 16
 - [Jetson Nano developer kit user guide](https://developer.download.nvidia.com/embedded/L4T/r32-3-1_Release_v1.0/Jetson_Nano_Developer_Kit_User_Guide.pdf) ([details](../overview/references.md#nvidia-jetson-nano-developer-kit-user-guide)): page 4
+- [Linux's Tegra210 description](https://github.com/torvalds/linux/blob/v6.12/arch/arm64/boot/dts/nvidia/tegra210.dtsi) ([details](../overview/references.md#linux-tegra210-device-tree))
+  - line 393
+  - line 615
+  - line 639
 - [Jetson Nano header pinout](https://jetsonhacks.com/nvidia-jetson-nano-j41-header-pinout/) ([details](../overview/references.md#jetsonhacks-jetson-nano-header-pinout))
 - [CH9102 data sheet](https://akizukidenshi.com/goodsaffix/ch9102.pdf) ([details](../overview/references.md#wch-ch9102-data-sheet)): page 4
 - [QMI8658A data sheet](https://www.qstcorp.com/upload/pdf/202512/13-52-25%20QMI8658A%20Datasheet%20Rev%20D.pdf) ([details](../overview/references.md#qst-qmi8658a-data-sheet))

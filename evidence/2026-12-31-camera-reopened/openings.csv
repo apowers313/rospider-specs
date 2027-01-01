@@ -1,0 +1,21 @@
+# Every opening of the camera by one program, 2026-12-30 23:52 to 2026-12-31 00:22 UTC.
+# Worked out from the output of that program and of the camera library 1.1.19 (journalctl); no command output. A sample of the lines is in library-output.txt.
+# stop_before_utc: after an ordinary stop the program's own line, to the second; after a loss on USB the library's first "StopStream failed!".
+# first_picture_utc: the library's line "recv first frame time".
+# State of the robot: as in library-output.txt.
+# Cleaned as CONTRIBUTING.md says.
+number,came_after,stop_before_utc,opened_utc,first_picture_utc
+1,start of the program,,23:52:30,23:52:30.611
+2,ordinary stop,23:53:03,23:58:28,23:58:28.837
+3,loss on USB,00:02:00.756,00:02:03,00:02:03.302
+4,ordinary stop,00:02:08,00:03:28,00:03:28.735
+5,ordinary stop,00:03:57,00:04:08,00:04:09.068
+6,ordinary stop,00:07:31,00:07:52,00:07:52.446
+7,loss on USB,00:10:11.919,00:10:14,00:10:14.351
+8,loss on USB,00:10:42.304,00:10:44,00:10:44.736
+9,ordinary stop,00:11:36,00:12:22,00:12:22.608
+10,ordinary stop,00:13:48,00:15:46,00:15:46.988
+11,loss on USB,00:16:55.926,00:17:02,00:17:02.543
+12,loss on USB,00:18:53.885,00:18:56,00:18:56.496
+13,ordinary stop,00:20:51,00:21:22,00:21:22.914
+14,ordinary stop,00:22:37,00:22:45,00:22:46.058

@@ -10,7 +10,7 @@ group: Hardware
 
 The plugs of the servo cables carry less current than their wires, and the battery gives less than all servos together can ask for. So a copy of the robot works as long as few joints push hard at once, and gets warm at its plugs when one is held fast. This page says which contact reaches its limit first, how to take load off it, what hangs on the computer's supply cable, and what the fuse in the battery lead can and cannot do. Remember one thing: **a blocked joint overloads its plug long before the fuse notices.**
 
-This page rests on data sheets and on the maker's rule of 1 A for each servo. Nobody has measured a current on this robot. Read first: [wire thickness](wiring-harness.md#wire-thickness), which gives the current and the wire for each cable.
+This page rests on data sheets and on the maker's rule of 1 A for each servo. Of the currents on this robot only that of the computer's module has been measured, by its own sensor ([readings](../hardware/computer-supply.md)); nobody has measured the current of the servos or of the battery. Read first: [wire thickness](wiring-harness.md#wire-thickness), which gives the current and the wire for each cable.
 
 <!-- BEGIN GENERATED hazards id=held-joint-overheats-plug form=short -->
 - HAZARD: A leg or arm joint that is held against its command can overheat its plug and wire; no fuse stops that. ([full text](../hardware/wiring.md#limits))
@@ -55,7 +55,7 @@ The other large load is the computer. Camera, lidar, radio, voice device and, ov
 | control board, over the data cable | 0.14 A, declared over USB |
 | radio card, its Wi-Fi half; voice device | no figure known |
 
-They add up to 7.4 A without the last row, but they will hardly meet. At its 10 W the module takes about 2 A, and NVIDIA makes the round socket of its own carrier for a supply of 4 A. So plan the cable for 5 A, and measure the current on your robot (inferred).
+They add up to 7.4 A without the last row, but they will hardly meet. At its 10 W the module takes about 2 A. The examined one took at most 1.05 A on the battery, where full load was not tried. Under full load on a wall supply it took about 1.7 A on average, and at its highest peak no more than about 1.9 A, worked out from 8.7 W and the lowest voltage of 4.52 V ([readings](../hardware/computer-supply.md)). Its sensor does not see what the other parts in the table take. NVIDIA makes the round socket of its own carrier for a supply of 4 A. So plan the cable for 5 A, and measure the current on your robot (inferred).
 
 If this cable is shorted, the computer stays dead after the short is gone, while the servos go on. The converter `U6` that feeds it switches itself off and stays off. Find and mend the short first. To bring the supply back, support the body and the arm, turn `S1` off, pull the data cable, then switch on again ([in full](../hardware/power.md#if-the-computer-goes-dark-while-the-servos-still-hold)).
 
@@ -100,7 +100,7 @@ You can check these limits only on the running robot, with a clamp meter that re
 
 ## Open questions
 
-No current of an original robot is known, so all planning rests on the rule of 1 A for each servo.
+Of an original robot only the current of the computer's module is known, so the planning for the servos rests on the rule of 1 A for each.
 
 <details>
 <summary>Still to be entered on this page</summary>

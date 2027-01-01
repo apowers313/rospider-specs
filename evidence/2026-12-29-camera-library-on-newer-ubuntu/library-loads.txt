@@ -1,0 +1,28 @@
+# The examined robot's camera library 1.1.22 loaded into Python in containers of Ubuntu 24.04 and 26.04, 2026-12-29.
+# Command, in each container, after apt-get install of python3 libusb-1.0-0 libudev1 libstdc++6 libgomp1:
+#   grep PRETTY /etc/os-release; uname -r; ldd --version | head -1; python3 --version; echo 'camera library:';
+#   ldd /cam.so | grep -i 'not found'; python3 -c 'import ctypes;ctypes.CDLL("/cam.so");print("loads")'
+# State of the robot: the computer with the maker's system and its programs running, not moving.
+# Cleaned as CONTRIBUTING.md says.
+[...]
+=== 24.04
+[...]
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+4.9.337-tegra
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.13) 2.39
+Python 3.12.3
+[...]
+camera library:
+loads
+exit 0
+=== 26.04
+[...]
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+4.9.337-tegra
+ldd (Ubuntu GLIBC 2.43-2ubuntu2.7) 2.43
+Python 3.14.4
+[...]
+camera library:
+loads
+exit 0
+[...]

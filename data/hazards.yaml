@@ -52,12 +52,12 @@ records:
     short: Asking through ROS for a servo's voltage or torque state ends the program that drives all 24 servos.
     do_not: Do not call the service `/ros_robot_controller/pwm_servo/get_state` at all, and do not call `/ros_robot_controller/bus_servo/get_state` with `get_voltage` or `get_torque_state` set.
     because: Each of these raises an error that nothing catches, and the error ends the node through which all 24 servos are commanded. The robot's other programs run on, and nothing starts the node again.
-    instead: "Read servos through the control board with the robot's programs stopped: support the body and the arm, stop the programs, then open the control board's port only with RTS and DTR off. If you must ask through ROS, ask `bus_servo/get_state` only for ID, position, offset, temperature and limits, one servo at a time: by the code even these can end the node (a position below 0 does not fit the reply's unsigned field) or block it for good (it waits for each servo's reply without a time limit). For the supply voltage use the battery report."
+    instead: "Read servos through the control board with the robot's programs stopped: support the body and the arm, stop the programs, then open the control board's port only with RTS and DTR off. If you must ask through ROS, ask `bus_servo/get_state` only for ID, position, offset, temperature and limits, one servo at a time: by the code even these can end the node (a position below 0, which a limp leg of the examined robot did report, does not fit the reply's unsigned field) or block it for good (it waits for each servo's reply without a time limit). For the supply voltage use the battery report."
     recover: Rest the body and the arm on a support, not in your hands, then start the robot's programs again or switch the robot off and on; legs and arm then move to the start pose within one second.
     severity: critical
     page: api/servo-control.md
     known_by: maker-code
-    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, functions get_bus_servo_state and get_pwm_servo_state", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, functions bus_servo_read_position and bus_servo_read_and_unpack (and the two functions called that do not exist)", "source:maker-code src/driver/ros_robot_controller_msgs/msg/BusServoState.msg", "source:maker-code-pull-request-3 (open, not merged)", "source:ros2-rclpy-source rclpy/rclpy/executors.py, class SingleThreadedExecutor (an error in a service's program is raised again and ends the node)"]
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_node.py, functions get_bus_servo_state and get_pwm_servo_state", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, functions bus_servo_read_position and bus_servo_read_and_unpack (and the two functions called that do not exist)", "source:maker-code src/driver/ros_robot_controller_msgs/msg/BusServoState.msg", "source:maker-code-pull-request-3 (open, not merged)", "source:ros2-rclpy-source rclpy/rclpy/executors.py, class SingleThreadedExecutor (an error in a service's program is raised again and ends the node)", "evidence/2026-12-30-servo-holding/limp-legs.txt", "evidence/2026-12-31-servo-limits/limp-joints.txt"]
     note: Read from the code; deliberately not tried on the robot.
 
   - id: serial-port-reset-lines
@@ -66,12 +66,12 @@ records:
     do_not: Do not open `/dev/rrc` with the RTS line switched on, and do not read from it while the maker's driver node is running.
     because: By the schematic, RTS switched on while DTR is off holds the microcontroller in reset and selects its bootloader, so its firmware may not start again; and two programs that read one port take bytes from each other.
     instead: "Stop the robot's programs first, then set RTS off and DTR off before opening the port, as the maker's library does. After a normal start a second program holds the port too: `button_scan.service` on the computer, which the container's stop script does not end. By its code it only writes (the beep of KEY1 and KEY2), so it does not take replies away; stop it as well if you need the port alone. KEY1 and KEY2 do nothing until it runs again."
-    recover: Support the body and the arm, then press the button RST on the control board, or switch the robot off, pull the USB cable between computer and control board, and switch on again. The USB cable alone keeps the board running.
+    recover: Support the body and the arm, then press the button RST on the control board, or switch the robot off, pull the USB cable between computer and control board, and switch on again. Pull the cable too, because it alone can keep the board under power. Look for the board's reports with the switch on, because on USB power alone it can stay silent.
     severity: caution
     page: api/control-board-serial-protocol.md
     known_by: maker-schematic
-    evidence: ["source:maker-schematic sheet 1, serial download circuit and buttons", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, class Board", "robot:/home/ubuntu/wifi_manager/button_scan.py", "robot:/home/ubuntu/.stop_ros.sh inside the container"]
-    note: Read from the schematic; the failure was not provoked on the robot.
+    evidence: ["source:maker-schematic sheet 1, serial download circuit and buttons", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, class Board", "robot:/home/ubuntu/wifi_manager/button_scan.py", "robot:/home/ubuntu/.stop_ros.sh inside the container", "evidence/2026-12-30-control-board-timing/opening-the-port.txt"]
+    note: "Read from the schematic; the failure was not provoked on the robot. On 2026-12-30 another program than the maker's opened the port 100 times while all servos held, and switched both lines off with one call directly after each opening: no reset, and no servo let go. RTS on with DTR off was not tried while the servos had power."
 
   - id: servos-go-limp
     title: Servos without power or holding force let the robot fall
@@ -83,21 +83,34 @@ records:
     page: api/servo-control.md
     known_by: inferred
     reason: A servo of this kind has no force without power; the fall itself has not been recorded on the examined robot.
-    evidence: ["pending: two readings of all servos through the control board on 2026-12-28"]
-    note: "Ending the robot's programs did not release the servos: with the programs stopped, all 24 servos still reported their holding force on (two readings on 2026-12-28)."
+    evidence: ["pending: two readings of all servos through the control board on 2026-12-28", "evidence/2026-12-30-servo-holding/release-and-hold.txt", "evidence/2026-12-30-arm-servos-released/releases.csv"]
+    note: "Ending the robot's programs did not release the servos: with the programs stopped, all 24 servos still reported their holding force on (two readings on 2026-12-28). Legs in the air moved by at most 2 counts, half a degree, when they were released, and in the folded start pose of the arm the elbow sank by 4 to 7 degrees; neither says anything about a standing robot or a raised arm."
 
   - id: enable-torque-releases-servo
     title: Asking to enable the holding force releases the servo
-    short: Setting `enable_torque` to 1 most likely makes the servo go limp; the name is the wrong way round.
+    short: Setting `enable_torque` to 1 makes the servo go limp; the name is the wrong way round.
     do_not: Do not send `enable_torque` with the value 1 (`[1, 1]`) on `/ros_robot_controller/bus_servo/set_state`, or call `bus_servo_enable_torque(id, True)`, for a servo that carries weight.
-    because: The maker's library sends command 0x0B for "enable", and the control board's published firmware passes 0x0B on to the servo as "release" (load 0). The maker's protocol documents name it so too. A leg or arm joint would go limp and the robot or the arm would drop.
-    instead: "By the same sources the value 0 (command 0x0C) makes a servo hold. In the message that is `[1, 0]`: the first number says that the field is to be used, the second is the value; `[0, 0]` does nothing. Before you rely on it, try both values on the empty gripper, servo 24, with the robot resting on a support."
-    recover: Support the body and the arm, keep fingers away from the joint, then send the value 0 (`[1, 0]`) to the same servo. Whether it holds where it is or jumps back to its last commanded position is not known.
+    because: The maker's library sends command 0x0B for "enable", and on the examined robot 0x0B released every servo that got it. A leg or arm joint goes limp, and the robot or the arm drops.
+    instead: "The value 0 (command 0x0C) makes a servo hold. In the message that is `[1, 0]`: the first number says that the field is to be used, the second is the value; `[0, 0]` does nothing. Before you rely on the message, try both values on the empty gripper, servo 24, with the robot resting on a support."
+    recover: Support the body and the arm, keep fingers away from the joint, then send the value 0 (`[1, 0]`) to the same servo. Two servos that had hardly moved since their release stayed where they were; whether one that was turned away jumps back to its last commanded position is not known.
     severity: critical
     page: api/servo-control.md
-    known_by: maker-firmware
-    evidence: ["source:maker-control-board-firmware address 0x080118F2 (command 0x0B, load 0) and address 0x08011904 (command 0x0C, load 1); jump table at address 0x0801175E", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_enable_torque", "source:maker-servo-bus-protocol section 4, command 31", "source:maker-rrc-host-protocol pages 14, 15 (sister board: 0x0B unload, 0x0C load)", "robot:/home/ubuntu/software/actionset_editor/bus_servo_control.py, function unloadBusServo (frees a servo by asking for enable)", "robot:/home/ubuntu/software/servo_tool/bus_servo_control.py, function unloadBusServo (sends 0 instead)"]
-    note: "Read from the firmware file, the code and the protocol; not tried on the robot. The examined board probably runs another version than the published file (inferred). One of the maker's files says the opposite: in the program `servo_tool` the function that is to free a servo sends the value 0. Nothing in that program calls it; the same function in the program `actionset_editor`, which is called, sends 1."
+    known_by: maker-code
+    evidence: ["evidence/2026-12-30-servo-holding/release-and-hold.txt", "source:maker-control-board-firmware address 0x080118F2 (command 0x0B, load 0) and address 0x08011904 (command 0x0C, load 1); jump table at address 0x0801175E", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_enable_torque", "source:maker-servo-bus-protocol section 4, command 31", "source:maker-rrc-host-protocol pages 14, 15 (sister board: 0x0B unload, 0x0C load)", "robot:/home/ubuntu/software/actionset_editor/bus_servo_control.py, function unloadBusServo (frees a servo by asking for enable)", "robot:/home/ubuntu/software/servo_tool/bus_servo_control.py, function unloadBusServo (sends 0 instead)"]
+    note: "What 0x0B and 0x0C do was measured on 2026-12-30, with packets that another program than the maker's sent to the control board. That the ROS field and the library call send them is read from the code; neither was run. The published firmware file and the maker's protocol documents agree with the measurement. One of the maker's files says the opposite: in the program `servo_tool` the function that is to free a servo sends the value 0. Nothing in that program calls it; the same function in the program `actionset_editor`, which is called, sends 1."
+
+  - id: limp-joint-beyond-limit-moves
+    title: A limp joint beyond its stored limits moves even when it is ordered to the place where it lies
+    short: A limp joint that lies beyond the limits stored in its servo turns to the limit by itself as soon as it is ordered to the place where it lies.
+    do_not: Do not send a limp servo a position command, not even to the position that it has just reported, while that position is outside its stored limits and a hand, a cable or a part is in the way of the joint.
+    because: The servo cuts the order to its nearer limit and turns there. On the examined robot the elbow of the arm, servo 21, lay limp at count 4, below its limit of 50. Ordered to stay at 4, it turned by about 10 degrees within a quarter of a second, in both of two trials.
+    instead: "Read the position and the stored limits first (control board subcommands 0x05 and 0x32). If the joint lies outside, turn it back inside by hand while it is limp, or keep clear and let it move."
+    recover: The servo stops at its limit by itself. If the joint presses against something, support the body and the arm and release that servo (subcommand 0x0B).
+    severity: caution
+    page: api/servo-control.md
+    known_by: measured
+    evidence: ["evidence/2026-12-31-servo-limits/held-beyond-the-limit.csv", "evidence/2026-12-31-servo-limits/limp-joints.txt"]
+    note: "One servo of one robot, most likely an HX-12H, on 2026-12-31. Another program than the maker's gave the order, with a move time of at most 100 ms; a longer time probably makes the movement slower (not tried). The order was a position command (0x01) to the place where the joint lay; the bare hold command (0x0C) was not tried on a joint beyond its limits, so keep clear with that one too."
 
   - id: launch-file-moves-robot
     title: Starting a launch file can move the robot at once
@@ -187,8 +200,8 @@ records:
     severity: caution
     page: hardware/servos.md
     known_by: maker-document
-    evidence: ["source:maker-servo-bus-protocol section 4, command 22 (voltage limits) and command 24 (temperature limit)", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, temperature and temperature limit of each servo"]
-    note: "On 2026-12-28 the hottest servo, 19, read 66 degrees C shortly after a walk, against a stored limit of 85; servos 21 to 24 have a limit of 70. No servo was seen to let go."
+    evidence: ["source:maker-servo-bus-protocol section 4, command 22 (voltage limits) and command 24 (temperature limit)", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, temperature and temperature limit of each servo", "evidence/2026-12-31-servos-under-weight/temperatures.csv"]
+    note: "On 2026-12-28 the hottest servo, 19, read 66 degrees C shortly after a walk, against a stored limit of 85; servos 21 to 24 have a limit of 70. On 2026-12-31 leg servo 3 warmed from 32 to 54 in 2.5 minutes of standing. No servo was seen to let go."
 
   - id: servo-id-write-reaches-all
     title: One wrong ID write can give many servos the same ID
@@ -214,19 +227,19 @@ records:
     page: hardware/power.md
     known_by: maker-firmware
     evidence: ["source:maker-control-board-firmware address 0x0800F16E", "source:maker-manual-chapter-1 section 1.3.1.1", "pending: reading of 2026-12-28, control-board.json, voltage limits of the servos"]
-    note: "The alarm was not provoked on the robot. The examined board probably runs another version than the published file (inferred). Do not rely on being warned."
+    note: "On 2026-12-28 the examined robot, on its battery, began to beep by itself about an hour after the start, and its owner switched it off (reported by its owner). That this was the alarm is inferred: neither the voltage nor the number of beeps was noted. The examined board probably runs another version than the published file (inferred). Do not rely on being warned."
 
   - id: button-k2-moves-legs
     title: Holding button K2 on the control board can make the legs move
-    short: On the examined robot the legs moved for about 9 seconds after button `K2` of the control board was held for about 2 seconds; no program had ordered it.
+    short: On the examined robot the legs moved for about 7 seconds after button `K2` of the control board was held for about 2 seconds; no program had ordered it.
     do_not: Do not hold button `K2` of the control board while the servos have power.
-    because: The legs moved as in walking although the program at the serial port had sent no new angle, so the motion most likely comes from the control board itself. A program that does not expect it cannot prevent it, and hands or cables near the legs can be caught.
+    because: The legs moved as in walking although the program at the serial port had sent no new angle, so the motion most likely comes from the control board itself. A program that does not expect it cannot prevent it, and it loses sight of the joints, because meanwhile most questions to the servos bring no value. Hands or cables near the legs can be caught.
     instead: Leave `K2` alone. A short press of `K1` was tried, and nothing moved; a long press of `K1` was not tried.
-    recover: Keep away from the legs. The motion ended by itself after about 9 seconds. The power switch ends it at once, but then the robot drops.
+    recover: Keep away from the legs. The motion ended by itself after about 7 seconds. The power switch ends it at once, but then the robot drops. Afterward the legs stand in another stance than before, so read all positions before you order the next move.
     severity: caution
     page: software/control-board-firmware.md
     known_by: measured
-    evidence: ["evidence/2026-12-30-button-k2/leg-angles.csv"]
+    evidence: ["evidence/2026-12-30-button-k2/leg-angles.csv", "evidence/2026-12-30-control-board-after-k2/board-answers.csv", "evidence/2026-12-30-control-board-after-k2/joint-ranges.csv"]
     note: "One press on one robot, on a box. That the board orders the motion is inferred. The published firmware file holds no such reaction to a button, so the examined board probably runs another version."
 
   - id: battery-side-unprotected
@@ -283,13 +296,14 @@ records:
     title: With the switch off, the USB cable still powers the control board
     short: While the computer has its own supply, the USB cable keeps the control board and its servo sockets under voltage.
     do_not: Do not work on the wiring of the servos or the control board with the USB cable to the computer plugged in, even with the power switch off.
-    because: By the schematic the cable supplies the board's 5 V and 3.3 V parts. With the battery not feeding it, the board still reported 3.41 V on the net of the servo sockets.
+    because: By the schematic the cable supplies the board's 5 V and 3.3 V parts. With the battery not feeding it, the board still reported 3.41 to 3.48 V on the net of the servo sockets.
     instead: Switch off, unplug the battery and pull the USB cable between computer and control board.
     severity: caution
     page: hardware/power.md
     known_by: inferred
     reason: The voltage was measured by the board itself on the net that also feeds the servo sockets; the voltage at the sockets was not measured with a meter.
-    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery, first message", "source:maker-schematic sheet 1, UART socket (diode D3)", "source:maker-schematic sheet 2, voltage sensing (R26, R27) and servo sockets (both on net VIN)"]
+    evidence: ["evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery, first message", "source:maker-schematic sheet 1, UART socket (diode D3)", "source:maker-schematic sheet 2, voltage sensing (R26, R27) and servo sockets (both on net VIN)", "evidence/2026-12-29-control-board-on-usb-power/readings.txt"]
+    note: "The board can also send nothing at all in this state, as it did from the evening of 2026-12-29 on. So do not take a silent board for one without voltage."
 
   - id: flashing-control-board
     title: Writing firmware to the control board can leave the robot without servo control
@@ -412,15 +426,15 @@ records:
     title: The gripper can open so far that its gears part
     short: Do not send the gripper, servo 24, above 700 counts, although the servo accepts 800.
     do_not: Do not command servo 24 to more than 700 counts, neither in a test nor to find its end.
-    because: By the robot model the last teeth of the two gear links leave each other when the links stand about 100 degrees from straight ahead. The servo's own upper limit of 800 can turn them that far, so it does not protect the gripper. The right finger is then no longer driven, and the teeth can meet again in a wrong place.
+    because: By the robot model the last teeth of the two gear links leave each other when the links stand about 100 degrees from straight ahead. The servo's own upper limit of 800 can turn them that far, and on the examined robot nothing in the gripper stopped the servo before it, so neither protects the gripper. The right finger is then no longer driven, and the teeth can meet again in a wrong place.
     instead: Stay between 450 and 700, the positions that the maker's programs use. To find the closed end go down in steps of 10 and stop when the servo no longer follows.
     recover: Rest the body and the arm on a support, switch the robot off, and turn both gear links by hand to the same angle before their teeth meet again.
     severity: caution
     page: api/manipulator.md
     known_by: inferred
-    reason: Worked out from the shapes and joints of the maker's robot model. Where the real linkage meets a stop is not known, and it was not tried.
-    evidence: ["source:maker-code src/simulations/rospider_description/urdf/gripper.urdf.xacro, joints and shapes of the gripper; worked out on rebuild/frame-arm-parts.md, section \"How far you may open it\"", "source:maker-code src/example/example/navigation_transport/automatic_pick.py (servo 24 at 450, 500 and 700)", "pending: reading of 2026-12-28, control-board.json, position limits of servo 24"]
-    note: Worked out from the robot model; not tried on the robot.
+    reason: The parting of the teeth is worked out from the shapes and joints of the maker's robot model. Measured is only that the servo of the examined robot, with empty jaws, turned to 799 counts and was not held back before.
+    evidence: ["source:maker-code src/simulations/rospider_description/urdf/gripper.urdf.xacro, joints and shapes of the gripper; worked out on rebuild/frame-arm-parts.md, section \"How far you may open it\"", "source:maker-code src/example/example/navigation_transport/automatic_pick.py (servo 24 at 450, 500 and 700)", "pending: reading of 2026-12-28, control-board.json, position limits of servo 24", "evidence/2026-12-31-arm-joint-ranges/motor-test.csv", "evidence/2026-12-31-arm-joint-ranges/turntable-and-gripper.csv"]
+    note: The parting of the teeth is worked out from the robot model. On the examined robot servo 24 went to 799 counts once and to 791 twice on 2026-12-31, with empty jaws and under another program than the maker's, and followed its orders back. Whether both fingers moved together up there was not looked at.
 
   - id: spoken-walk-loses-its-stop
     title: A spoken walk can lose its stop

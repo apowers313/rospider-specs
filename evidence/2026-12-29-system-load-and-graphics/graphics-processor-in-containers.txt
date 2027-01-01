@@ -1,0 +1,84 @@
+# A small CUDA program tried on the computer's own system, in the maker's container and in two fresh containers
+# Read on 2026-12-29, 16:40 to 17:14 UTC. State of the robot: the maker's system and the maker's programs running; computer on a supply of its own, main power switch off, so the servos had no power; robot not moving
+# The program, in Python, loads libcuda.so.1, fills memory of the graphics processor, lets a small kernel compute 'i times i', and compares every result
+# Cleaned as CONTRIBUTING.md says.
+
+== Ubuntu 18.04 host
+[...]
+cuInit ok
+device ok
+b'NVIDIA Tegra X1' 10020
+[...]
+kernel result right True
+
+== Ubuntu 22.04 container, LD_LIBRARY_PATH=/usr/lib/aarch64-linux-gnu/tegra, as the maker ships it
+3.10.12
+[...]
+OSError: libcuda.so.1: cannot open shared object file: No such file or directory
+
+## docker exec rospider ls -la /usr/lib/aarch64-linux-gnu/tegra (first lines)
+total 28
+drwxr-xr-x 3 root root  4096 Mar  8  2024 .
+drwxr-xr-x 1 root root 20480 Feb  4  2026 ..
+lrwxrwxrwx 1 root root    18 Feb 29  2024 libGLX_indirect.so.0 -> libGLX_nvidia.so.0
+-rw-r--r-- 1 root root     0 Feb 29  2024 libGLX_nvidia.so.0
+lrwxrwxrwx 1 root root    14 Mar  8  2024 libcuda.so -> libcuda.so.1.1
+-rw-r--r-- 1 root root     0 Feb 29  2024 libcuda.so.1.1
+-rw-r--r-- 1 root root     0 Feb 29  2024 libdrm.so.2
+-rw-r--r-- 1 root root     0 Feb 29  2024 libnvapputil.so
+-rw-r--r-- 1 root root     0 Feb 29  2024 libnvargus.so
+[...]
+
+## the computer's own library files copied into the shared folder:
+## cp -aL /usr/lib/aarch64-linux-gnu/tegra/*.so* ~/docker/tmp/gpu-check/; du -sh ~/docker/tmp/gpu-check
+139M	/home/ubuntu/docker/tmp/gpu-check
+
+== then docker exec -i -u ubuntu rospider, LD_LIBRARY_PATH=/home/ubuntu/share/tmp/gpu-check
+PRETTY_NAME="Ubuntu 22.04.4 LTS"
+3.10.12
+cuInit ERROR 100
+
+## ls -ln /dev/nvhost-gpu /dev/nvhost-ctrl-gpu /dev/nvmap; getent group video in the container
+crw-rw---- 1 0 44 506,  2 Dec 29 02:54 /dev/nvhost-ctrl-gpu
+crw-rw---- 1 0 44 506,  0 Dec 29 02:54 /dev/nvhost-gpu
+crw-rw---- 1 0 44  10, 61 Dec 29 02:54 /dev/nvmap
+video:x:44:
+
+== with video group (44): docker exec -i -u 1000:44 rospider, the same LD_LIBRARY_PATH
+3.10.12
+cuInit ok
+device ok
+b'NVIDIA Tegra X1' 10020
+context ok
+alloc ok
+GPU fill ok
+copy back ok
+data right True
+compile kernel ok
+get kernel ok
+launch ok
+sync ok
+kernel result right True
+
+== as the container root: docker exec -i -u root rospider, the same LD_LIBRARY_PATH
+3.10.12
+cuInit ok
+[...]
+kernel result right True
+test files removed
+
+== two fresh containers from Ubuntu's own images, made for this test and removed again: docker run with --memory 700m, --cpus 1, --security-opt seccomp=unconfined and --device for /dev/nvhost* and /dev/nvmap, the computer's library folder shared with them
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+4.9.337-tegra
+[...]
+cuInit ok
+[...]
+kernel result right True
+[...]
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+4.9.337-tegra
+[...]
+cuInit ok
+[...]
+kernel result right True
+[...]

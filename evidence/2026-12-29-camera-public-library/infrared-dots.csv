@@ -1,0 +1,9 @@
+# How many pixels of the infrared picture of infrared-brightness.csv stand out from the 9 x 9 pixels around them, 2026-12-29.
+# Worked out from the picture as README.md says; columns 20 to 619. The last column is from the depth picture of the same number.
+# State of the robot: the computer alone on its own supply and run by another system than the maker's; no ROS, no other program at the camera.
+# Cleaned as CONTRIBUTING.md says.
+rows_from_0,median_brightness,percent_of_pixels_over_1.25_times_their_surroundings,percent_over_1.5_times,percent_with_a_distance
+20 to 119,50,0.067,0.020,59
+120 to 219,55,0.032,0.000,86
+220 to 319,67,0.080,0.000,89
+320 to 379,78,0.731,0.042,97

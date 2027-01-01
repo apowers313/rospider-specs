@@ -82,6 +82,7 @@ _Whole robot_
 _Power and wiring_
 
 - [Power](hardware/power.md) -- Charging, switching on and off, and every supply
+- [Supply of the computer](hardware/computer-supply.md) -- How to feed the computer and test its supply
 - [Wiring](hardware/wiring.md) -- Every cable of the robot and where its two ends go
 
 _Boards and buses_
@@ -89,6 +90,7 @@ _Boards and buses_
 - [Control board](hardware/control-board.md) -- The board that drives the servos
 - [Control board microcontroller](hardware/control-board-microcontroller.md) -- Pins, built-in units and debug header of the control board's processor
 - [Computer](hardware/computer.md) -- The Jetson Nano module and the carrier board under it
+- [Computer under another system](hardware/computer-under-another-system.md) -- What a system of your own must set on the computer
 - [Expansion board](hardware/expansion-board.md) -- The board on the computer's 40-pin header
 - [Display, buzzer, lights, buttons and gamepad](hardware/display-and-controls.md) -- What the robot shows, how it beeps, and what each button and stick does
 - [Buses and registers](hardware/buses-and-registers.md) -- Every address on every data bus, and the registers in use
@@ -96,6 +98,7 @@ _Boards and buses_
 _Servos and mechanics_
 
 - [Servos](hardware/servos.md) -- The 24 serial bus servos
+- [Servos at work](hardware/servos-at-work.md) -- How closely the servos follow their targets, and how warm they get
 - [Mechanical](hardware/mechanical.md) -- The robot's body, legs and arm
 
 _Sensors_

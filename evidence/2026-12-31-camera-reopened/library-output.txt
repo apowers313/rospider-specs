@@ -1,0 +1,16 @@
+# Two samples of the lines behind openings.csv and looks.csv: one opening with its first picture, and one row of five empty looks, 2026-12-30 and 2026-12-31.
+# Command: journalctl, output of one program on the camera library 1.1.19, 23:52 to 00:22 UTC. The line in square brackets stands for a
+# message of the program itself: what it reports, not its words. A mark [...] stands for lines left out.
+# State of the robot: on its battery, in use, partly walking and carried; another system than the maker's. See README.md.
+# Cleaned as CONTRIBUTING.md says.
+[...]
+2026-12-30T23:52:30  [the program reports: camera started]
+2026-12-30T23:52:30  2026-12-30 23:52:30.611 (   1.247s) [        859ED060]deptrum_camera_aurora93:407    ERR| recv first frame time is 1798674750610
+[...]
+2026-12-31T00:01:55  2026-12-31 00:01:55.305 ( 565.942s) [        8E5CF060] device_manager_impl.cc:110    ERR| DeviceConnectedCallback [connect] GetDeviceList 1 size: 0
+2026-12-31T00:01:55  2026-12-31 00:01:55.407 ( 566.044s) [        8E5CF060] device_manager_impl.cc:110    ERR| DeviceConnectedCallback [connect] GetDeviceList 2 size: 0
+2026-12-31T00:01:55  2026-12-31 00:01:55.509 ( 566.146s) [        8E5CF060] device_manager_impl.cc:110    ERR| DeviceConnectedCallback [connect] GetDeviceList 3 size: 0
+2026-12-31T00:01:55  2026-12-31 00:01:55.611 ( 566.247s) [        8E5CF060] device_manager_impl.cc:110    ERR| DeviceConnectedCallback [connect] GetDeviceList 4 size: 0
+2026-12-31T00:01:55  2026-12-31 00:01:55.712 ( 566.349s) [        8E5CF060] device_manager_impl.cc:110    ERR| DeviceConnectedCallback [connect] GetDeviceList 5 size: 0
+2026-12-31T00:01:55  2026-12-31 00:01:55.712 ( 566.349s) [        8E5CF060] device_manager_impl.cc:125    ERR| DeviceConnectedCallback [connect] GetDeviceList 5, return
+[...]

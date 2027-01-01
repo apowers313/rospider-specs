@@ -15,7 +15,7 @@ fields:
   center_count: {type: integer, label: Count at angle zero, meaning: "The position, in counts, that the maker's code commands for a joint angle of zero, with its own known_by. Not the offset stored in a servo, which is in stored_offset."}
   standing_count: {type: integer, label: Count when standing, meaning: "The position that the maker's programs command in the pose the robot takes at the end of its start-up, with its own known_by. It is the command, not a reading of the servo."}
   position_read: {type: integer, label: Position read, meaning: "The position that the servo itself reported on 2026-12-28 while the robot stood still on its battery, from the later of two readings unless the note says otherwise. It differs from the command by up to 10 counts. In neither reading were all joints of the arm in the standing pose; see the notes on servos 20 and 22."}
-  stored_offset: {type: integer, label: Stored offset, meaning: "The correction stored in the servo, in counts, by which its zero was trimmed when the robot was built. It belongs to this one servo on the examined robot: never copy it to another robot."}
+  stored_offset: {type: integer, label: Stored offset, meaning: "The correction stored in the servo, in counts, by which its zero was trimmed when the robot was built. It belongs to this one servo on the examined robot: never copy it to another robot. Read on 2026-12-28 and, with the same result for all 24, on 2026-12-30."}
   limit_low: {type: integer, label: Lowest position, meaning: "Lowest position the servo itself accepts, in counts (0 to 1000), as stored in the servo."}
   limit_high: {type: integer, label: Highest position, meaning: "Highest position the servo itself accepts, in counts."}
   temperature_limit_c: {type: integer, label: Temperature limit (C), meaning: "The temperature at which the servo protects itself, as stored in the servo."}
@@ -132,7 +132,7 @@ records:
     model: {value: "HX-35H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL", "source:maker-hx-35h-3d-model", "source:maker-manual-chapter-1 page 34"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo; labels of this model can be read at four hips in a photograph of another robot in the manual."}
     maker_index: {value: 1, known_by: maker-code, evidence: "source:maker-code src/driver/kinematics/kinematics/config.py SERVOS"}
     direction: {value: -1, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py SERVOS", "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"]}
-    rising_counts_move: {value: "forward", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
+    rising_counts_move: {value: "forward", known_by: maker-document, evidence: ["source:maker-manual-chapter-2 page 44", "evidence/2026-12-31-hip-joint-signs/hips-while-walking-ahead.csv"]}
     housing_in: {value: "body", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
     driven_shaft_faces: {value: "down", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
     center_count: {value: 500, known_by: maker-code, evidence: "source:maker-code src/driver/servo_controller/config/servo_controller.yaml"}
@@ -306,7 +306,7 @@ records:
     role: {value: "hip: swings the whole leg forward and backward", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/urdf/base.urdf.xacro joint coxa_RM_joint"]}
     model: {value: "HX-35H", known_by: inferred, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL", "source:maker-hx-35h-3d-model", "source:maker-manual-chapter-1 page 34"], reason: "The maker's robot model holds a servo housing of this model's shape at this joint, compared with the maker's 3-D model of the servo; labels of this model can be read at four hips in a photograph of another robot in the manual."}
     maker_index: {value: 13, known_by: maker-code, evidence: "source:maker-code src/driver/kinematics/kinematics/config.py SERVOS"}
-    direction: {value: -1, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py SERVOS", "source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL", "source:cosmo0511-rospider-measurements section 2"]}
+    direction: {value: -1, known_by: maker-code, evidence: ["source:maker-code src/driver/kinematics/kinematics/config.py SERVOS", "source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL", "source:cosmo0511-rospider-measurements section 2", "evidence/2026-12-31-hip-joint-signs/hips-while-walking-ahead.csv"]}
     rising_counts_move: {value: "backward", known_by: maker-document, evidence: "source:maker-manual-chapter-2 page 44"}
     housing_in: {value: "body", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
     driven_shaft_faces: {value: "down", known_by: maker-code, evidence: ["source:maker-code src/simulations/rospider_description/meshes/body/base_link.STL"]}
@@ -319,7 +319,7 @@ records:
     temperature_limit_c: 85
     voltage_limit_low_mv: 4500
     voltage_limit_high_mv: 14000
-    note: "The maker's two settings files contradict each other here: the walking code counts down with the angle (-1), as at the other five hips, and the servo program's file counts up (+1). -1 is right: the maker's robot model shows this servo built in the same way as the other five, and a second team saw the leg of its own ROSpider go backward where the servo program's sign says forward. So the angle that the robot publishes for this joint, and the place of this leg in the published frames, turn the wrong way when the hip moves (not looked at on the examined robot)."
+    note: "The maker's two settings files contradict each other here: the walking code counts down with the angle (-1), as at the other five hips, and the servo program's file counts up (+1). -1 is right: the maker's robot model shows this servo built in the same way as the other five, and a second team saw the leg of its own ROSpider go backward where the servo program's sign says forward. The examined robot, too, walked in the ordered directions under another program than the maker's that gives this servo the same sign as the other five hips. So the angle that the robot publishes for this joint, and the place of this leg in the published frames, turn the wrong way when the hip moves (not looked at on the examined robot)."
     origin: off-the-shelf
     known_by: measured
     evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]

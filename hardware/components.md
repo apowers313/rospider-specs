@@ -38,7 +38,7 @@ flowchart TB
   expansion -- "40-pin header" --> carrier
   devices[Camera and voice device, by kit] -- USB --> carrier
   subgraph computer [Computer]
-    carrier[Carrier board] --- module[Computer module] --- fan[Fan, if fitted]
+    carrier[Carrier board] --- module[Computer module] --- fan[Fan]
     carrier --- card[Memory card]
     carrier --- radio[Radio]
   end
@@ -55,7 +55,7 @@ move the legs of the body and six move the arm.
 The computer cannot use the battery's voltage, so the control board makes 5 V for it. That supply enters the carrier board, which gives the computer
 module its sockets, its slot for the memory card and its 40-pin header, a double row of contacts. The module is the computer proper. It runs
 the Ubuntu system on the memory card and, inside that, the [container](../software/container.md), a closed-off second system. The container holds ROS 2, the messaging
-system through which the robot's programs talk to each other. The radio joins the computer to a Wi-Fi network, and the fan, if there is one, cools it.
+system through which the robot's programs talk to each other. The radio joins the computer to a Wi-Fi network, and the fan cools it.
 
 The sensors that look at the surroundings are joined to the computer. The lidar, which measures distances all around, reaches it through the
 expansion board on the header. The camera and the voice device use USB. From what they report, a program decides on a movement, and its command goes
@@ -71,7 +71,7 @@ This has two consequences for a repair:
 
 What talks to what, link by link, is on the [system overview](../overview/system-overview.md).
 
-**How this is known:** the links from the maker's documents and from readings, one by one on the system overview. That a fan is fitted is not proven, and
+**How this is known:** the links from the maker's documents and from readings, one by one on the system overview. That a fan is fitted was measured, and
 whether the radio is a plug-in card or soldered to the carrier board has not been seen. The two consequences are inferred from the links.
 
 ## Parts of the maker's own design
@@ -157,7 +157,7 @@ tell which board you have is on [computer](computer.md#which-carrier-board-you-h
 Two of the parts have a likely source. The maker's shop sells a ring of six microphones alone, and a gamepad with a USB receiver. Whether they are the same as those in the box has not been
 checked. Read [sound](sound.md) and [display and controls](display-and-controls.md) before you order one.
 
-**How this is known:** Hiwonder's documents, unless a cell says otherwise. That the module sits on a separate carrier board, and that there is a fan, is inferred. For the battery the figures are Hiwonder's; no label has been read.
+**How this is known:** Hiwonder's documents, unless a cell says otherwise. That the module sits on a separate carrier board is inferred; that there is a fan was measured. For the battery the figures are Hiwonder's; no label has been read.
 
 ### The color camera of the Starter kit
 
@@ -235,7 +235,7 @@ The first list tells what each part is and how the entry is known, the second wh
 | Expansion board on the computer's 40-pin header | board | Hiwonder (Hiwonder's document) | unknown (photograph it during the teardown) | custom (Hiwonder) | [hardware/expansion-board.md](expansion-board.md) | inferred |
 | Wi-Fi and Bluetooth radio of the computer | board | Realtek (the chip) | chip RTL8822CE (measured) | off the shelf | [hardware/computer.md](computer.md) | measured |
 | Memory card of the computer | storage | unknown (photograph it during the teardown) | SD card, 58.2 GiB (measured) | off the shelf | [software/storage-and-boot.md](../software/storage-and-boot.md) | measured |
-| Cooling fan of the computer | accessory | unknown (photograph it during the teardown) | unknown (photograph it during the teardown) | unknown | [hardware/computer.md](computer.md) | inferred |
+| Cooling fan of the computer | accessory | unknown (photograph it during the teardown) | unknown (photograph it during the teardown) | unknown | [hardware/computer.md](computer.md) | measured |
 | Serial bus servos (24) | actuator | Hiwonder | HX-35H, HTS-20H and HX-12H (Hiwonder's document) | off the shelf | [hardware/servos.md](servos.md) | Hiwonder's document |
 | Battery pack | power | unknown (photograph it during the teardown) | 11.1 V, 6000 mAh (Hiwonder's document) | unknown | [hardware/power.md](power.md) | unknown |
 | Battery charger | power | unknown (photograph it during the teardown) | 12.6 V, 2 A, round plug 5.5 x 2.5 mm (Hiwonder's document) | unknown | [hardware/power.md](power.md) | Hiwonder's document |
@@ -263,9 +263,9 @@ The first list tells what each part is and how the entry is known, the second wh
 | Computer module | Runs the operating system, the container and all ROS 2 programs. | not recorded | does not apply | [Jetson Nano module data sheet](https://openzeka.com/en/wp-content/uploads/2022/08/JetsonNano_DataSheet_DS09366001v1.1-1.pdf) ([entry](../overview/references.md#nvidia-jetson-nano-module-data-sheet)); [Jetson product lifecycle](https://developer.nvidia.com/embedded/lifecycle) ([entry](../overview/references.md#nvidia-jetson-product-lifecycle)) | [evidence/2026-12-29-computer-and-container/board-device-tree.txt](../evidence/2026-12-29-computer-and-container/board-device-tree.txt) compatible; [evidence/2026-12-29-computer-and-container/board-release.txt](../evidence/2026-12-29-computer-and-container/board-release.txt) TNSPEC; [evidence/2026-12-29-computer-and-container/memory.txt](../evidence/2026-12-29-computer-and-container/memory.txt); [evidence/2026-12-29-computer-and-container/storage.txt](../evidence/2026-12-29-computer-and-container/storage.txt) row mmcblk0; pending: reading of 2026-12-29, jetson_release (not published) |
 | Carrier board under the computer module | Gives the module its ports, storage card slot and 40-pin header. | not recorded | not recorded | [How to recognize NVIDIA's carrier board](https://forums.developer.nvidia.com/t/guidance-to-tell-if-you-are-using-a-nv-developer-kit/316012) ([entry](../overview/references.md#nvidia-developer-kit-identification-post)); [Jetson Nano developer kit user guide](https://developer.download.nvidia.com/embedded/L4T/r32-3-1_Release_v1.0/Jetson_Nano_Developer_Kit_User_Guide.pdf) ([entry](../overview/references.md#nvidia-jetson-nano-developer-kit-user-guide)); [Waveshare's Jetson Nano kit](https://www.waveshare.com/wiki/JETSON-NANO-DEV-KIT) ([entry](../overview/references.md#waveshare-jetson-nano-dev-kit-documentation)) | [evidence/2026-12-29-computer-and-container/storage.txt](../evidence/2026-12-29-computer-and-container/storage.txt) rows mmcblk0 and mmcblk1; [evidence/2026-12-29-computer-and-container/board-device-tree.txt](../evidence/2026-12-29-computer-and-container/board-device-tree.txt) compatible; [nvidia-developer-kit-identification-post](../overview/references.md#nvidia-developer-kit-identification-post) section "Background story" |
 | Expansion board on the computer's 40-pin header | Carries buttons and lights for the computer and sockets for the lidar, I2C and general-purpose pins. (Hiwonder's document) | not recorded | no | [Hiwonder's manual, chapter 1](https://wiki.hiwonder.com/projects/ROSpider/en/jetson-nano-version/docs/1_ROSpider_User_Manual.html) ([entry](../overview/references.md#maker-manual-chapter-1)); [Hiwonder's expansion board course](https://github.com/Hiwonder-docs/Jetson-Orin-Nano/blob/Offical-Version/source/docs/5_Hardware_Control_Course.md) ([entry](../overview/references.md#maker-jetson-orin-nano-hardware-course)); [JetAcker manual: expansion board](https://github.com/Hiwonder-docs/JetAcker-vite/blob/main/content/jetacker-jetson-nano/docs/1.getting_ready.md) ([entry](../overview/references.md#maker-jetacker-getting-ready)) | [maker-product-page](../overview/references.md#maker-product-page) section "Specifications"; [maker-code](../overview/references.md#maker-code) src/driver/sdk; [maker-jetacker-getting-ready](../overview/references.md#maker-jetacker-getting-ready) |
-| Wi-Fi and Bluetooth radio of the computer | Connects the computer to a Wi-Fi network, or makes the robot's own; the Bluetooth half is not known to be used by the maker's programs. | not recorded | does not apply | does not apply | [evidence/2026-12-29-computer-and-container/pci.txt](../evidence/2026-12-29-computer-and-container/pci.txt) 01:00.0, kernel module rtl8822ce; [evidence/2026-12-29-computer-and-container/usb-devices.txt](../evidence/2026-12-29-computer-and-container/usb-devices.txt) Bluetooth Radio |
+| Wi-Fi and Bluetooth radio of the computer | Connects the computer to a Wi-Fi network, or makes the robot's own; the Bluetooth half is not known to be used by the maker's programs. | not recorded | does not apply | does not apply | [evidence/2026-12-29-computer-and-container/pci.txt](../evidence/2026-12-29-computer-and-container/pci.txt) 01:00.0, kernel module rtl8822ce; [evidence/2026-12-29-computer-and-container/usb-devices.txt](../evidence/2026-12-29-computer-and-container/usb-devices.txt) Bluetooth Radio; [evidence/2026-12-30-computer-radio-slot-and-power-monitor/wifi-link-and-delay.txt](../evidence/2026-12-30-computer-radio-slot-and-power-monitor/wifi-link-and-delay.txt); [evidence/2026-12-31-computer-radio-two-networks/two-networks-at-once.txt](../evidence/2026-12-31-computer-radio-two-networks/two-networks-at-once.txt) |
 | Memory card of the computer | Holds the running system: Ubuntu, Docker, the container and the maker's programs. | A bought card with the maker's system image written to it. | does not apply | unknown (look it up in the part maker's documents) | [evidence/2026-12-29-computer-and-container/storage.txt](../evidence/2026-12-29-computer-and-container/storage.txt) row mmcblk1 and the device line with type SD |
-| Cooling fan of the computer | Cools the computer module; the kernel sets its speed by the temperature. | not recorded | not recorded | [Jetson Nano power guide](https://docs.nvidia.com/jetson/archives/l4t-archived/l4t-3276/Tegra%20Linux%20Driver%20Package%20Development%20Guide/power_management_nano.html) ([entry](../overview/references.md#nvidia-jetson-nano-power-guide)); [NVIDIA's kernel source for the Nano](https://github.com/OE4T/linux-tegra-4.9/tree/6944a5ce1dae5947ff24ada6b6592d9e3062d38c/nvidia/platform/t210/porg/kernel-dts) ([entry](../overview/references.md#oe4t-linux-tegra-source)); [NVIDIA forum: fan control](https://forums.developer.nvidia.com/t/jeston-nano-devtree-for-fan-temp-control/144363) ([entry](../overview/references.md#nvidia-jetson-nano-fan-thread)) | [evidence/2026-12-29-computer-and-container/hardware-inventory.txt](../evidence/2026-12-29-computer-and-container/hardware-inventory.txt) target_pwm and rpm_measured; [maker-manual-chapter-1](../overview/references.md#maker-manual-chapter-1) page 29 |
+| Cooling fan of the computer | Cools the computer module; the kernel sets its speed by the temperature. | not recorded | not recorded | [Jetson Nano power guide](https://docs.nvidia.com/jetson/archives/l4t-archived/l4t-3276/Tegra%20Linux%20Driver%20Package%20Development%20Guide/power_management_nano.html) ([entry](../overview/references.md#nvidia-jetson-nano-power-guide)); [NVIDIA's kernel source for the Nano](https://github.com/OE4T/linux-tegra-4.9/tree/6944a5ce1dae5947ff24ada6b6592d9e3062d38c/nvidia/platform/t210/porg/kernel-dts) ([entry](../overview/references.md#oe4t-linux-tegra-source)); [NVIDIA forum: fan control](https://forums.developer.nvidia.com/t/jeston-nano-devtree-for-fan-temp-control/144363) ([entry](../overview/references.md#nvidia-jetson-nano-fan-thread)) | [evidence/2026-12-29-computer-fan-load-and-restarts/fan-speed.txt](../evidence/2026-12-29-computer-fan-load-and-restarts/fan-speed.txt); [evidence/2026-12-29-computer-and-container/hardware-inventory.txt](../evidence/2026-12-29-computer-and-container/hardware-inventory.txt) target_pwm and rpm_measured |
 | Serial bus servos (24) | Move the 18 leg joints and the 6 joints of the arm; report position, temperature and voltage. | By the maker's robot model 19 HX-35H (all legs and the first tilt joint of the arm), one HTS-20H (turning joint of the arm) and four HX-12H (inferred; the reason stands with each servo). | no | [Servo bus protocol](https://drive.google.com/file/d/1wR6NWLr1TcPvh_012u4zjvfGjVVfKp0N/view) ([entry](../overview/references.md#maker-servo-bus-protocol)); [HX-35H manual](https://drive.google.com/file/d/1NM7Qvqyyc-qNU054FJVZveecqaI4n8qw/view) ([entry](../overview/references.md#maker-hx-35h-user-manual)); [HTS-20H manual](https://drive.google.com/file/d/1UNgWBTKp3utgtp-Rukco7lT60LEUapnY/view) ([entry](../overview/references.md#maker-hts-20h-user-manual)); [HX-12H manual](https://drive.google.com/file/d/1r_L8-aj1H0S94IMv0RAg3v7i0OkexT0r/view) ([entry](../overview/references.md#maker-hx-12h-user-manual)); [Hiwonder's servo folder](https://drive.google.com/drive/folders/1yaZ8iRYgWncdHPopioo7OYuHoGhrMxCi?usp=sharing) ([entry](../overview/references.md#maker-servo-folder)) | [maker-product-page](../overview/references.md#maker-product-page) section "Specifications"; [maker-manual-chapter-1](../overview/references.md#maker-manual-chapter-1) section 1.8.2.7 |
 | Battery pack | Powers the servos directly and everything else through the control board. | Lithium cells (Hiwonder's document); three round cells side by side in the pack of the maker's video. Whether a protection circuit is inside is not known. | not recorded | [Forum topic 348: battery ratings](https://forum.hiwonder.com/t/rospider-jetson-orin-nx-recommended-bench-power-supply-for-development/348) ([entry](../overview/references.md#maker-forum-topic-348)); [Hiwonder's manual, chapter 1](https://wiki.hiwonder.com/projects/ROSpider/en/jetson-nano-version/docs/1_ROSpider_User_Manual.html) ([entry](../overview/references.md#maker-manual-chapter-1)) | none |
 | Battery charger | Charges the battery pack through the jack on the control board, with the robot switched off. | not recorded | does not apply | [Hiwonder's manual, chapter 1](https://wiki.hiwonder.com/projects/ROSpider/en/jetson-nano-version/docs/1_ROSpider_User_Manual.html) ([entry](../overview/references.md#maker-manual-chapter-1)) | [maker-manual-chapter-1](../overview/references.md#maker-manual-chapter-1) section 1.1.2; [maker-manual-chapter-1](../overview/references.md#maker-manual-chapter-1) section 1.3.1 |
@@ -365,7 +365,7 @@ not by this list.
 - `data/components.yaml` expansion-board, model: the text printed on the board; the manual shows one marked JetsonAdapter V1.0 on another computer (page 94)
 - `data/components.yaml` memory-card, made by: the print on the card
 - `data/components.yaml` computer-fan, buzzer, made by
-- `data/components.yaml` computer-fan, model: look first whether a fan is fitted
+- `data/components.yaml` computer-fan, model: read its label
 - `data/components.yaml` battery: the whole record
 - `data/components.yaml` battery, made by: the label on the pack
 - `data/components.yaml` charger, made by: the label on the charger
@@ -423,12 +423,11 @@ not by this list.
 - [Hiwonder's manual, chapter 1](https://wiki.hiwonder.com/projects/ROSpider/en/jetson-nano-version/docs/1_ROSpider_User_Manual.html) ([details](../overview/references.md#maker-manual-chapter-1))
 
   <details>
-  <summary>8 places cited</summary>
+  <summary>7 places cited</summary>
 
   - section 1.1.2
   - section 1.8.2.7
   - section 1.8.2.6
-  - page 29
   - section 1.3.1
   - page 91
   - section 1.3.5.1

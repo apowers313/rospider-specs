@@ -19,7 +19,7 @@ fields:
   library_function: {type: string, label: Library function, meaning: "The function of the maker's Python library that sends or reads it; 'none' if the library has none."}
   firmware_file: {type: string, label: In the published firmware file, meaning: "What the maker's published firmware file for this board does with it, by its code. The examined board does not run exactly that file, so this is no proof of what a board does."}
   used_on_robot: {type: string, label: Used on the robot, meaning: "How it was used on the examined robot and what came of it; 'none' if it was not used there."}
-  example_frame: {type: string, label: Example packet, meaning: "One or more whole packets in hexadecimal, with what each says in parentheses. Worked out from the layout and the checksum, not captured."}
+  example_frame: {type: string, label: Example packet, meaning: "One or more whole packets in hexadecimal, with what each says in parentheses. Worked out from the layout and the checksum, except where it says captured."}
 records:
   - id: packet-report-sys
     name: "packet_report_sys"
@@ -28,7 +28,7 @@ records:
     direction: board-to-computer
     trigger: "by itself at a fixed interval"
     purpose: "Reports the supply voltage of the control board."
-    rate_hz: {value: 1, known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, packets_per_second"], note: "3 and 4 packets in two readings of 3.5 seconds."}
+    rate_hz: {value: 0.95, known_by: measured, evidence: ["evidence/2026-12-30-control-board-timing/battery-and-gamepad-reports.csv", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, packets_per_second"], note: "One report every 1.05 s: the middle of 849 distances on 2026-12-30, of which all but one lie between 1.005 and 1.089 s. The robot was on its battery with its body on a box, and another program than the maker's held the port. On 2026-12-28 two readings of 3.5 seconds brought 3 and 4 packets."}
     payload_length_bytes: "3"
     payload: "sub_command, voltage"
     reply: n/a
@@ -38,11 +38,11 @@ records:
     risk: "none known"
     library_function: "get_battery"
     firmware_file: {value: "Sent every 1.05 s: every 21st run of a 50 ms timer.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800F0D4"]}
-    used_on_robot: {value: "Received on battery power (11031 to 11296 mV) and on USB power alone (3410 mV).", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, battery_mv", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery"]}
-    example_frame: "AA 55 00 03 04 17 2B 97 (11031 mV)"
+    used_on_robot: {value: "Received on battery power (11031 to 11296 mV) and on USB power alone (3410, 3453 and 3484 mV on 2026-12-29). Later that day and in every later check on USB power alone, to 2026-12-31, nothing came.", known_by: measured, evidence: ["evidence/2026-12-29-control-board-on-usb-power/readings.txt", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, battery_mv", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery"]}
+    example_frame: "AA 55 00 03 04 17 2B 97 (11031 mV); captured on 2026-12-30: AA 55 00 03 04 87 2D 89 (11655 mV)"
     origin: maker-custom
     known_by: measured
-    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_battery", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, battery_mv", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery"]
+    evidence: ["evidence/2026-12-30-control-board-timing/packets.txt", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_battery", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, battery_mv", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/battery"]
     note: "A comment in the library calls the unit mAh; the value is the voltage in mV. The sister board's protocol document does not describe function 0."
 
   - id: set-led
@@ -86,12 +86,12 @@ records:
     risk: "By the published firmware file, with repeat 0 or off_time 0 the tone does not end by itself; send freq 0 and on_time 0 to stop it."
     library_function: "set_buzzer"
     firmware_file: {value: "Handled as the library sends it.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080112A8"]}
-    used_on_robot: {value: "Sent once at every start by the maker's start-up program (1900 Hz, 0.2 s); whether it sounded was not recorded.", known_by: maker-code, evidence: ["source:maker-code src/bringup/bringup/startup_check.py, function main"]}
+    used_on_robot: {value: "Sent once at every start by the maker's start-up program (1900 Hz, 0.2 s); whether it sounded then was not recorded. Sent by another program, it sounded (reported by its owner).", known_by: maker-code, evidence: ["source:maker-code src/bringup/bringup/startup_check.py, function main"]}
     example_frame: "AA 55 02 08 6C 07 C8 00 0A 00 01 00 54 (one beep of 1900 Hz, 200 ms); AA 55 02 08 00 00 00 00 00 00 00 00 D8 (silence)"
     origin: maker-custom
     known_by: maker-code
     evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function set_buzzer", "source:maker-rrc-host-protocol page 4", "source:maker-control-board-firmware address 0x0800F3AC, the click, and 0x0800F16E, the battery alarm"]
-    note: "By the published firmware file the board also sounds without a command: 2000 Hz for 50 ms at a click of K1 or K2, and five tones of 1900 Hz when the battery stays below 9600 mV for about 10 seconds."
+    note: "By the published firmware file the board also sounds without a command: 2000 Hz for 50 ms at a click of K1 or K2, and five tones of 1900 Hz when the battery stays below 9600 mV for about 10 seconds. On the examined robot packets of another program than the maker's gave a very loud beep on 2026-12-30 (sent: 1900 Hz, one tone) and a melody of four tones on 2026-12-31 (reported by its owner; pitch and length were not measured)."
 
   - id: motor-single-speed
     name: "PACKET_FUNC_MOTOR 00"
@@ -336,9 +336,9 @@ records:
     example_frame: "AA 55 05 07 01 E8 03 01 17 F4 01 6E (servo 23 to 500 in 1000 ms; it moves the arm)"
     origin: maker-custom
     known_by: measured
-    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_position", "pending: reading of 2026-12-28, runs/walk-1 to walk-3", "source:maker-rrc-host-protocol page 12"]
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_set_position", "pending: reading of 2026-12-28, runs/walk-1 to walk-3", "evidence/2026-12-30-control-board-timing/times.txt", "source:maker-rrc-host-protocol page 12", "evidence/2026-12-30-servo-holding/after-power-on.txt"]
     conflict: "The maker's published firmware file reads this packet with a different layout. The examined robot walks on the library's packets, so its board does not run exactly that file."
-    note: "There is no answer, and the board does not say whether a servo reached the position. By the published firmware file it sends one packet after another on the servo bus, so many servos do not start together."
+    note: "There is no answer, and the board does not say whether a servo reached the position. By the published firmware file it sends one packet after another on the servo bus, so many servos do not start together. On the examined board each servo in the packet took 1.00 ms, about 24 ms for all 24, and a question sent behind the move was answered only after that (2026-12-30, another program than the maker's, robot on a box). The command also makes a released servo hold: on 2026-12-30 one such packet, sent by another program than the maker's, made all 24 limp servos hold."
 
   - id: bus-servo-stop
     name: "bus_servo_stop"
@@ -382,10 +382,11 @@ records:
     library_function: "bus_servo_read_position"
     firmware_file: {value: "Handled as the library sends it; answers with status -1 when the servo is silent.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011838"]}
     used_on_robot: {value: "Read from all 24 servos in two readings.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]}
-    example_frame: "AA 55 05 02 05 01 6F (servo 1); an answer: AA 55 05 05 01 05 00 F4 01 92 (position 500)"
+    example_frame: "AA 55 05 02 05 01 6F (servo 1); an answer: AA 55 05 05 01 05 00 F4 01 92 (position 500); captured on 2026-12-30: AA 55 05 02 05 05 0E (servo 5) and its answer AA 55 05 05 05 05 00 6D 01 FC (position 365)"
     origin: maker-custom
     known_by: measured
-    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_position", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-rrc-host-protocol page 13"]
+    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_position", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "evidence/2026-12-30-control-board-timing/packets.txt", "evidence/2026-12-30-control-board-timing/times.txt", "evidence/2026-12-30-control-board-timing/three-questions-at-once.txt", "source:maker-rrc-host-protocol page 13"]
+    note: "On the examined board an answer came 2.1 ms after the question (the middle of 4800 tries, half of them with the servos holding; 4.49 ms at most), and for a servo that does not exist one with the status -1 after 5.0 ms (2026-12-30, another program than the maker's). Three questions sent in one piece were answered in their order, 40 of 40 times."
 
   - id: bus-servo-read-vin
     name: "bus_servo_read_vin"
@@ -405,10 +406,10 @@ records:
     library_function: "bus_servo_read_vin"
     firmware_file: {value: "Handled as the library sends it; answers with status -1 when the servo is silent.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011876"]}
     used_on_robot: {value: "Read from all 24 servos in two readings.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]}
-    example_frame: "AA 55 05 02 07 01 FE (servo 1); an answer: AA 55 05 05 01 07 00 F8 2A DB (11000 mV)"
+    example_frame: "AA 55 05 02 07 01 FE (servo 1); an answer: AA 55 05 05 01 07 00 F8 2A DB (11000 mV); captured on 2026-12-30: AA 55 05 02 07 05 9F (servo 5) and its answer AA 55 05 05 05 07 00 92 2D FA (11666 mV)"
     origin: maker-custom
     known_by: measured
-    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_vin", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-rrc-host-protocol page 13 and 14"]
+    evidence: ["evidence/2026-12-30-control-board-timing/packets.txt", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_vin", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-rrc-host-protocol page 13 and 14"]
     note: "The arm servos 21 to 24 reported whole steps of 100 mV only."
 
   - id: bus-servo-read-temp
@@ -429,10 +430,10 @@ records:
     library_function: "bus_servo_read_temp"
     firmware_file: {value: "Handled as the library sends it; answers with status -1 when the servo is silent.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080118B4"]}
     used_on_robot: {value: "Read from all 24 servos in two readings.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]}
-    example_frame: "AA 55 05 02 09 01 22 (servo 1); an answer: AA 55 05 04 01 09 00 28 14 (40 degrees C)"
+    example_frame: "AA 55 05 02 09 01 22 (servo 1); an answer: AA 55 05 04 01 09 00 28 14 (40 degrees C); captured on 2026-12-30: AA 55 05 02 09 05 43 (servo 5) and its answer AA 55 05 04 05 09 00 1B 46 (27 degrees C)"
     origin: maker-custom
     known_by: measured
-    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_temp", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-rrc-host-protocol page 14"]
+    evidence: ["evidence/2026-12-30-control-board-timing/packets.txt", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_temp", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-rrc-host-protocol page 14"]
 
   - id: bus-servo-enable-torque-true
     name: "bus_servo_enable_torque (true)"
@@ -440,23 +441,23 @@ records:
     subcommand_number: "0x0B"
     direction: computer-to-board
     trigger: "a program asks"
-    purpose: {value: "Releases a servo, so that the joint goes limp.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080118F2", "source:maker-rrc-host-protocol page 14 and 15", "source:maker-servo-bus-protocol section 4, command 31"]}
+    purpose: {value: "Releases a servo, so that the joint goes limp.", known_by: measured, evidence: ["evidence/2026-12-30-servo-holding/release-and-hold.txt", "source:maker-control-board-firmware address 0x080118F2", "source:maker-rrc-host-protocol page 14 and 15", "source:maker-servo-bus-protocol section 4, command 31"]}
     rate_hz: n/a
     payload_length_bytes: "2"
     payload: "sub_command, servo_id"
     reply: "none"
-    stored_when_off: {unknown: robot-on, note: "the servo's document gives 0, released, as the default and does not say whether the state is stored"}
+    stored_when_off: {value: false, known_by: inferred, evidence: ["evidence/2026-12-30-servo-holding/after-power-on.txt", "evidence/2026-12-28-servo-readings/servos.txt"], reason: "All 24 servos were released about a minute after the robot was switched on, and all 24 had answered that they were holding on 2026-12-28 under the maker's system. Nobody switched the robot off on purpose to try it."}
     moves_robot: true
     hazards: ["servos-go-limp", "enable-torque-releases-servo"]
     risk: "The joint goes limp and the robot can fall. Undo with subcommand 0x0C."
     library_function: "bus_servo_enable_torque with enable true"
     firmware_file: {value: "Handled: sends servo bus command 31 with 0.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080118F2"]}
-    used_on_robot: "none"
+    used_on_robot: {value: "Sent to servos 1 to 19 on 2026-12-30, with the body on a box: each then answered 0, released. Later sent to all 24 servos, twelve times, with the robot lying.", known_by: measured, evidence: ["evidence/2026-12-30-servo-holding/release-and-hold.txt", "evidence/2026-12-30-arm-servos-released/releases.csv"]}
     example_frame: "AA 55 05 02 0B 01 B3 (servo 1; a leg joint goes limp)"
     origin: maker-custom
     known_by: maker-code
     evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_enable_torque"]
-    note: "The library's name says the opposite of what the packet does: by the published firmware file and the sister board's document 0x0B releases the servo and 0x0C makes it hold. Neither was tried on the robot."
+    note: "The library's name says the opposite of what the packet does: 0x0B releases the servo and 0x0C makes it hold. Both were measured with another program than the maker's; the published firmware file and the sister board's document agree."
 
   - id: bus-servo-enable-torque-false
     name: "bus_servo_enable_torque (false)"
@@ -464,23 +465,23 @@ records:
     subcommand_number: "0x0C"
     direction: computer-to-board
     trigger: "a program asks"
-    purpose: {value: "Makes a servo hold its position again.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011904", "source:maker-rrc-host-protocol page 15", "source:maker-servo-bus-protocol section 4, command 31"]}
+    purpose: {value: "Makes a servo hold its position again.", known_by: measured, evidence: ["evidence/2026-12-30-servo-holding/release-and-hold.txt", "source:maker-control-board-firmware address 0x08011904", "source:maker-rrc-host-protocol page 15", "source:maker-servo-bus-protocol section 4, command 31"]}
     rate_hz: n/a
     payload_length_bytes: "2"
     payload: "sub_command, servo_id"
     reply: "none"
-    stored_when_off: {unknown: robot-on, note: "the servo's document gives 0, released, as the default and does not say whether the state is stored"}
+    stored_when_off: {value: false, known_by: inferred, evidence: ["evidence/2026-12-30-servo-holding/after-power-on.txt", "evidence/2026-12-28-servo-readings/servos.txt"], reason: "All 24 servos were released about a minute after the robot was switched on, and all 24 had answered that they were holding on 2026-12-28 under the maker's system. Nobody switched the robot off on purpose to try it."}
     moves_robot: true
     hazards: n/a
-    risk: "A limp joint becomes stiff; whether it stays where it is or moves to an older target is not known."
+    risk: "A limp joint becomes stiff. One that had hardly moved since its release stayed where it was; whether one that was turned away goes back to an older target is not known."
     library_function: "bus_servo_enable_torque with enable false"
     firmware_file: {value: "Handled: sends servo bus command 31 with 1.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011904"]}
-    used_on_robot: "none"
+    used_on_robot: {value: "Sent twice each to servos 2 and 13 on 2026-12-30, about 0.9 s after their release: each then answered 1, holding, and had not moved.", known_by: measured, evidence: ["evidence/2026-12-30-servo-holding/release-and-hold.txt"]}
     example_frame: "AA 55 05 02 0C 01 DD (servo 1; a leg joint becomes stiff)"
     origin: maker-custom
     known_by: maker-code
     evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_enable_torque"]
-    note: "The library's name says the opposite of what the packet does: by the published firmware file and the sister board's document 0x0B releases the servo and 0x0C makes it hold. Neither was tried on the robot."
+    note: "The library's name says the opposite of what the packet does: 0x0B releases the servo and 0x0C makes it hold. Both were measured with another program than the maker's; the published firmware file and the sister board's document agree."
 
   - id: bus-servo-read-torque-state
     name: "bus_servo_read_torque_state"
@@ -500,10 +501,10 @@ records:
     library_function: "bus_servo_read_torque_state"
     firmware_file: {value: "Handled as the library sends it; answers with status -1 when the servo is silent.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011916"]}
     used_on_robot: {value: "Read from all 24 servos in two readings.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]}
-    example_frame: "AA 55 05 02 0D 01 19 (servo 1); an answer: AA 55 05 04 01 0D 00 01 35 (holds)"
+    example_frame: "AA 55 05 02 0D 01 19 (servo 1); an answer: AA 55 05 04 01 0D 00 01 35 (holds); captured on 2026-12-30: AA 55 05 02 0D 05 78 (servo 5) and its answer AA 55 05 04 05 0D 00 00 65 (0, released)"
     origin: maker-custom
     known_by: measured
-    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_torque_state", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
+    evidence: ["evidence/2026-12-30-control-board-timing/packets.txt", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_torque_state", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]
     note: "The sister board's protocol document does not list this subcommand; the examined board answered it."
 
   - id: bus-servo-set-id
@@ -593,10 +594,10 @@ records:
     library_function: "bus_servo_read_offset"
     firmware_file: {value: "Handled as the library sends it; answers with status -1 when the servo is silent.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x080119AA"]}
     used_on_robot: {value: "Read from all 24 servos in two readings.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]}
-    example_frame: "AA 55 05 02 22 01 C0 (servo 1); an answer: AA 55 05 04 01 22 00 00 A0 (offset 0)"
+    example_frame: "AA 55 05 02 22 01 C0 (servo 1); an answer: AA 55 05 04 01 22 00 00 A0 (offset 0); captured on 2026-12-30: AA 55 05 02 22 05 A1 (servo 5) and its answer AA 55 05 04 05 22 00 FB FA (-5)"
     origin: maker-custom
     known_by: measured
-    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_offset", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-rrc-host-protocol page 16 and 17"]
+    evidence: ["evidence/2026-12-30-control-board-timing/packets.txt", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_offset", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-rrc-host-protocol page 16 and 17"]
 
   - id: bus-servo-save-offset
     name: "bus_servo_save_offset"
@@ -755,10 +756,10 @@ records:
     library_function: "bus_servo_read_temp_limit"
     firmware_file: {value: "Handled as the library sends it; answers with status -1 when the servo is silent.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x08011AA2"]}
     used_on_robot: {value: "Read from all 24 servos in two readings.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos"]}
-    example_frame: "AA 55 05 02 3A 01 5A (servo 1); an answer: AA 55 05 04 01 3A 00 55 2B (85 degrees C)"
+    example_frame: "AA 55 05 02 3A 01 5A (servo 1); an answer: AA 55 05 04 01 3A 00 55 2B (85 degrees C); captured on 2026-12-30: AA 55 05 02 3A 05 3B (servo 5) and its answer AA 55 05 04 05 3A 00 55 25 (85 degrees C)"
     origin: maker-custom
     known_by: measured
-    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_temp_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-rrc-host-protocol page 20"]
+    evidence: ["evidence/2026-12-30-control-board-timing/packets.txt", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function bus_servo_read_temp_limit", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, bus_servos", "source:maker-rrc-host-protocol page 20"]
 
   - id: packet-report-key
     name: "packet_report_key"
@@ -773,16 +774,16 @@ records:
     reply: n/a
     stored_when_off: n/a
     moves_robot: false
-    hazards: n/a
-    risk: "none known"
+    hazards: ["button-k2-moves-legs"]
+    risk: "none from the report; but on the examined robot holding K2 also made the legs move"
     library_function: "get_button"
     firmware_file: {value: "Sent at every event of a button.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800F38C"]}
-    used_on_robot: "none"
+    used_on_robot: {value: "A report came for one short press of K1 and for one long press of K2.", known_by: measured, evidence: ["evidence/2026-12-30-control-board-after-k2/button-events.txt"]}
     example_frame: "AA 55 06 02 01 01 DC (K1 pressed)"
     origin: maker-custom
     known_by: maker-code
     evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_button", "source:maker-rrc-host-protocol page 26"]
-    note: "The library passes on only pressed (as 1) and click (as 0); its comment gives these two the other way round."
+    note: "The library passes on only pressed (as 1) and click (as 0); its comment gives these two the other way round. The report of K2 on 2026-12-30 was the payload 02 02, held: the program that read the line acted on no other report of K2 (inferred; the bytes were not recorded)."
 
   - id: packet-report-imu
     name: "packet_report_imu"
@@ -791,7 +792,7 @@ records:
     direction: board-to-computer
     trigger: "by itself with every sensor sample"
     purpose: "Reports one sample of the motion sensor on the control board."
-    rate_hz: {value: 114, known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_samples"], note: "Two readings brought 401 and 400 packets. The reading program had been collecting for half a second when its count of 3 s began, so they came in 3.5 s."}
+    rate_hz: {value: 113.9, known_by: measured, evidence: ["evidence/2026-12-30-motion-sensor-rate/packets.csv", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_samples"], note: "Two readings brought 401 and 400 packets. The reading program had been collecting for half a second when its count of 3 s began, so they came in 3.5 s. In nine recordings of 24 to 370 s on 2026-12-30 it was 113.9 a second."}
     payload_length_bytes: "24"
     payload: "accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z"
     reply: n/a
@@ -802,11 +803,11 @@ records:
     library_function: "get_imu"
     firmware_file: {value: "Sent for each sample that the sensor announces.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800FB40"]}
     used_on_robot: {value: "Received with the robot on its battery; on 2026-12-29, with the board on USB power alone, none arrived within 8 seconds.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest", "evidence/2026-12-29-computer-and-container/ros-graph.json topic /ros_robot_controller/imu_raw"]}
-    example_frame: "AA 55 07 18 00 00 00 00 00 00 00 00 00 00 80 3F 00 00 00 00 00 00 00 00 00 00 00 00 90 (1 g along z, no turning)"
+    example_frame: "AA 55 07 18 00 00 00 00 00 00 00 00 00 00 80 3F 00 00 00 00 00 00 00 00 00 00 00 00 90 (1 g along z, no turning); captured on 2026-12-30, robot at rest: AA 55 07 18 00 00 26 BD 00 00 E4 3C 00 7C 80 3F 00 60 97 C0 00 40 65 40 00 00 B2 BE 13"
     origin: maker-custom
     known_by: measured
-    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_imu", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest"]
-    note: "The values are raw: at rest the turning rates were about -5.2, 3.3 and -0.3 degrees per second. Why no packets came on USB power is not known."
+    evidence: ["evidence/2026-12-30-control-board-timing/packets.txt", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_imu", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, imu_at_rest"]
+    note: "The values are raw: at rest the turning rates were about -5.2, 3.3 and -0.3 degrees per second, and they move by up to about 0.4 between days and up to 0.33 within one run. The packet captured at rest on 2026-12-30 says -0.0405, 0.0278 and 1.0038 g and -4.73, 3.58 and -0.35 degrees per second. Why no packets came on USB power is not known; on battery they came again the next day."
 
   - id: packet-report-gamepad
     name: "packet_report_gamepad"
@@ -815,7 +816,7 @@ records:
     direction: board-to-computer
     trigger: "by itself while a receiver is plugged in"
     purpose: "Reports the state of the gamepad whose receiver is plugged into the control board."
-    rate_hz: {value: 20, known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, packets_per_second"], note: "71 and 70 packets in two readings of 3.5 s each."}
+    rate_hz: {value: 20, known_by: measured, evidence: ["evidence/2026-12-30-control-board-timing/battery-and-gamepad-reports.csv", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, packets_per_second"], note: "71 and 70 packets in two readings of 3.5 s each; 20.0 a second in two recordings of 99 and 192 s on 2026-12-30, and as many in 26 minutes of 2026-12-31."}
     payload_length_bytes: "7"
     payload: "buttons, hat, lx, ly, rx, ry"
     reply: n/a
@@ -825,11 +826,11 @@ records:
     risk: "none on this line; the maker's program /joystick_control turns these reports into movements"
     library_function: "get_gamepad"
     firmware_file: {value: "Sent for each report of the receiver, from a receiver with the USB numbers 2563:0526 or 2563:0575 only.", known_by: maker-firmware, evidence: ["source:maker-control-board-firmware address 0x0800A944", "source:maker-control-board-firmware address 0x0800AED6 to 0x0800AEFA"]}
-    used_on_robot: {value: "Received with nothing pressed: every byte 0.", known_by: measured, evidence: ["pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex"]}
-    example_frame: "AA 55 08 07 00 00 00 00 00 00 00 8D (nothing pressed); AA 55 08 07 08 00 00 00 00 00 00 7C (START pressed)"
+    used_on_robot: {value: "Received with nothing pressed: every byte 0, in each of about 18,500 packets of 2026-12-30 and 31,300 reports of 2026-12-31.", known_by: measured, evidence: ["evidence/2026-12-30-control-board-timing/battery-and-gamepad-reports.csv", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex"]}
+    example_frame: "AA 55 08 07 00 00 00 00 00 00 00 8D (nothing pressed; captured on 2026-12-30); AA 55 08 07 08 00 00 00 00 00 00 7C (START pressed)"
     origin: maker-custom
     known_by: measured
-    evidence: ["source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_gamepad", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex", "source:maker-rrc-host-protocol page 27 and 28"]
+    evidence: ["evidence/2026-12-30-control-board-timing/packets.txt", "source:maker-code src/driver/ros_robot_controller/ros_robot_controller/ros_robot_controller_sdk.py, function get_gamepad", "pending: reading of 2026-12-28, control-board.json and control-board-after-walk-2.json, wireless_controller_last_hex", "source:maker-rrc-host-protocol page 27 and 28"]
 
   - id: packet-report-sbus
     name: "packet_report_sbus"

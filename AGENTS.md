@@ -35,7 +35,7 @@ Critical. Each link leads to the full text, with what to do instead and how to r
 - HAZARD: A walking command with 0 steps also walks without end. ([full text](api/walking.md#choose-the-values-of-a-counted-walk))
 - HAZARD: Asking through ROS for a servo's voltage or torque state ends the program that drives all 24 servos. ([full text](api/servo-control.md#ask-a-servo-where-it-really-is))
 - HAZARD: A robot whose servos lose power or holding force drops to the floor. ([full text](api/servo-control.md#holding-force))
-- HAZARD: Setting `enable_torque` to 1 most likely makes the servo go limp; the name is the wrong way round. ([full text](api/servo-control.md#holding-force))
+- HAZARD: Setting `enable_torque` to 1 makes the servo go limp; the name is the wrong way round. ([full text](api/servo-control.md#holding-force))
 - HAZARD: Starting one of the maker's launch files can move the legs and the arm at once. ([full text](api/ros2-launch-files.md#starting-a-launch-file-by-hand))
 - HAZARD: A running app mode (line following and others) keeps the robot walking if the program or phone that started it disappears. ([full text](api/maker-applications.md#start-and-leave-a-mode))
 - HAZARD: Never plug the 12.6 V battery charger into the round supply socket of the computer; that input is made for 5 V. ([full text](hardware/power.md#charge))
@@ -47,6 +47,7 @@ Caution:
 
 <!-- BEGIN GENERATED hazards severity=caution form=short -->
 - HAZARD: Opening the control board's serial port the wrong way can stop the board. ([full text](api/control-board-serial-protocol.md#link-settings))
+- HAZARD: A limp joint that lies beyond the limits stored in its servo turns to the limit by itself as soon as it is ordered to the place where it lies. ([full text](api/servo-control.md#take-hold-again-without-a-jump))
 - HAZARD: A message on `/controller/set_pose_euler` whose height is left at 0 lowers the body onto the floor. ([full text](api/walking.md#put-the-body-in-a-posture))
 - HAZARD: The undocumented gait 3 leaves the robot on two feet for part of every step. ([full text](api/walking.md#how-the-feet-take-turns))
 - HAZARD: The gamepad is live whenever the robot's programs run; a touched stick makes the robot walk. ([full text](api/using-display-and-controls.md#gamepad))
@@ -54,7 +55,7 @@ Caution:
 - HAZARD: A servo that gets too hot, or whose supply leaves its limits, drops its holding force without a command. ([full text](hardware/servos.md#what-makes-a-servo-let-go))
 - HAZARD: Writing a servo ID to the broadcast address 254 gives every connected servo that ID. ([full text](hardware/servos.md#replace-a-servo))
 - HAZARD: By the published firmware file the control board only beeps on a low battery; nothing switches off or lowers the robot. ([full text](hardware/power.md#voltages-at-which-something-happens))
-- HAZARD: On the examined robot the legs moved for about 9 seconds after button `K2` of the control board was held for about 2 seconds; no program had ordered it. ([full text](software/control-board-firmware.md#what-the-board-does-by-itself))
+- HAZARD: On the examined robot the legs moved for about 7 seconds after button `K2` of the control board was held for about 2 seconds; no program had ordered it. ([full text](software/control-board-firmware.md#what-the-board-does-by-itself))
 - HAZARD: By the schematic battery input, charger jack and servo sockets have no fuse, and the charger jack always carries battery voltage. ([full text](hardware/power.md#what-is-protected-and-what-is-not))
 - HAZARD: By the schematic the servo sockets carry the battery's voltage, up to 12.6 V; never feed a Jetson Nano or a 5 V part from them. ([full text](hardware/power.md#what-is-protected-and-what-is-not))
 - HAZARD: Plug nothing but the computer's supply cable into the socket 5V5A-OUT. ([full text](hardware/power.md#the-computers-supply-can-rise-above-5-v))
@@ -97,8 +98,9 @@ an error that nothing catches ends one of these programs for good, because nothi
 - **Reports from the control board can end for good after five quiet seconds.** If the control board sends nothing for 5 seconds, battery, motion sensor, button and gamepad messages stop and do not come back, even when the board sends again. Commands to the servos still go out. Do this: Start the robot's programs again. A corrected version was offered to the maker.
 - **The control board library hands out old reports and drops new ones.** A program that asks rarely gets a stale value first. The robot published 36 to 45 motion readings a second on 2026-12-28 although about 114 a second arrive from the board. Do this: Read often, or read once and throw the first value away.
 - **Button messages seldom report the click.** A press of K1 or K2 gives state 1. State 0, the click, should reach the topic only now and then. Do this: Build on state 1.
-- **The motion sensor sent nothing while the board ran from the USB cable.** On 2026-12-29, with the control board fed only by the USB cable, no motion message came in 8 seconds while battery and gamepad messages did. On 2026-12-28, on battery, the sensor worked. Without it `/imu` and `/odom` are silent too. Do this: Check that `/ros_robot_controller/imu_raw` sends before you rely on it. Whether a restart of the board (button RST, robot supported) brings it back has not been tried.
-- **The raw turning rate is not zero at rest.** With the robot at rest the raw values showed turning rates of about -5.2, 3.3 and -0.3 degrees per second. Do this: Use `/imu_corrected` or `/imu`, or subtract the mean of a few seconds at rest.
+- **The motion sensor sent nothing while the board ran from the USB cable.** On 2026-12-29, with the control board fed only by the USB cable, no motion message came in 8 seconds while battery and gamepad messages did. On battery the sensor worked, both on 2026-12-28 and again from 2026-12-30 on. Without it `/imu` and `/odom` are silent too. Do this: Check that `/ros_robot_controller/imu_raw` sends before you rely on it. If it does not, support the robot, switch it on and start it from the battery; the examined sensor sent again after such a start. Whether the button RST brings it back has not been tried.
+- **With the power switch off the control board can send nothing at all.** With the switch off and the computer on a supply of its own, `/dev/rrc` is there, but the control board sends not one byte: no battery, motion sensor or gamepad message, and no servo answers. It is not always so: earlier on 2026-12-29 the board still reported 3410 to 3484 mV in this state. A reset through RTS and DTR, switching the board's USB device off and on, and taking the computer's supply away until the board's lights went out did not help. The button RST was not tried. Do this: Do not take the board or its cable for broken. Support the body and the arm, switch the robot on, start the computer, and look again; the examined board answered after each start with the switch on.
+- **The raw turning rate is not zero at rest.** With the robot at rest the raw values showed turning rates of about -5.2, 3.3 and -0.3 degrees per second. Do this: Use `/imu_corrected` or `/imu`, or subtract the mean of a few seconds at rest. Take that mean anew at every start and whenever the robot rests, because the offset moves by up to 0.4 degrees per second.
 - **The lidar reports nothing behind the robot.** Readings from 120 to 240 degrees are never valid (NaN), so a third of the circle, behind the robot, is missing. On `/scan`, readings below 0.2 m and above 15 m are minus and plus infinity. Do this: Test every reading with a function such as `isfinite`. Do not walk backward on the strength of the lidar.
 - **The lens values published for the depth picture belong to another lens.** Points worked out from the depth picture with the values of `/depth_cam/depth/camera_info` are off by about 13 rows, about 1.8 degrees up or down on the examined camera. Do this: Use the values of `/depth_cam/rgb/camera_info` for the depth picture too, without lens distortion.
 - **Depth pictures are labeled mono16.** Programs that expect the usual label 16UC1 for depth refuse the pictures or treat them as gray pictures. Do this: Take the picture without conversion (for example `passthrough` in `cv_bridge`) and treat the numbers as millimeters.
@@ -127,48 +129,51 @@ little more than headings.
 |---|---|---|---|
 | `overview/system-overview.md` | The whole robot on one page | `data/hazards.yaml`, `data/components.yaml` | 11 records |
 | `overview/quick-start.md` | From switching the robot on to five steps across the floor | `data/hazards.yaml` | 6 records |
-| `overview/hazards.md` | Every known way to hurt someone or damage the robot | `data/hazards.yaml` | 36 records |
+| `overview/hazards.md` | Every known way to hurt someone or damage the robot | `data/hazards.yaml` | 37 records |
 | `overview/as-examined.md` | Which robot this spec describes | `data/as-examined.yaml` | 15 records |
-| `overview/known-problems.md` | What is broken, surprising or wrongly documented | `data/problems.yaml`, `data/hazards.yaml`, `data/api/control-board-commands.yaml`, `data/api/message-fields.yaml` and others | 122 records |
+| `overview/known-problems.md` | What is broken, surprising or wrongly documented | `data/problems.yaml`, `data/hazards.yaml`, `data/api/control-board-commands.yaml`, `data/api/message-fields.yaml` and others | 127 records |
 | `overview/conventions.md` | How to read a fact in this spec | `data/hardware/servos.yaml` | 1 record |
 | `overview/index.md` | Look up a name from A to Z | all of `data/` | text |
-| `overview/references.md` | Data sheets, manuals, the maker's material and source code | `data/references.yaml`, `data/hazards.yaml` | 338 records |
+| `overview/references.md` | Data sheets, manuals, the maker's material and source code | `data/references.yaml`, `data/hazards.yaml` | 340 records |
 | `overview/maker-material.md` | Where the maker's manuals, downloads and code are | `data/hazards.yaml` | 2 records |
 | `overview/open-questions.md` | How much is not known yet | all of `data/` | text |
 | `overview/open-questions-robot-on.md` | What to read from the robot while it runs | all of `data/` | 5 records |
 | `overview/open-questions-teardown.md` | What can only be found by opening the robot | all of `data/` | 3 records |
 | `overview/open-questions-saved-files.md` | What is known from saved files but not written up | all of `data/` | text |
 | `overview/open-questions-other.md` | What to look up in documents or ask the maker | all of `data/` | 1 record |
-| `hardware/specifications.md` | The robot's main figures on one page | `data/hardware/specifications.yaml`, `data/hazards.yaml` | 44 records |
+| `hardware/specifications.md` | The robot's main figures on one page | `data/hardware/specifications.yaml`, `data/hazards.yaml` | 56 records |
 | `hardware/components.md` | The complete list of the robot's hardware parts | `data/hardware/kits.yaml`, `data/components.yaml`, `data/hazards.yaml` | 41 records |
-| `hardware/power.md` | Charging, switching on and off, and every supply | `data/hardware/specifications.yaml`, `data/hardware/rails.yaml`, `data/hardware/power-measurements.yaml`, `data/problems.yaml` and others | 68 records |
+| `hardware/power.md` | Charging, switching on and off, and every supply | `data/hardware/specifications.yaml`, `data/hardware/rails.yaml`, `data/hardware/power-measurements.yaml`, `data/problems.yaml` and others | 77 records |
+| `hardware/computer-supply.md` | How to feed the computer and test its supply | `data/hardware/power-measurements.yaml`, `data/problems.yaml`, `data/hazards.yaml` | 15 records |
 | `hardware/wiring.md` | Every cable of the robot and where its two ends go | `data/hardware/connections.yaml`, `data/hazards.yaml` | 40 records |
 | `hardware/control-board.md` | The board that drives the servos | `data/hardware/connectors.yaml`, `data/hardware/pins.yaml`, `data/hardware/controls-and-lights.yaml`, `data/problems.yaml` and others | 97 records |
 | `hardware/control-board-microcontroller.md` | Pins, built-in units and debug header of the control board's processor | `data/hardware/mcu-pins.yaml`, `data/hardware/peripherals.yaml`, `data/hardware/pins.yaml`, `data/hazards.yaml` | 48 records |
 | `hardware/computer.md` | The Jetson Nano module and the carrier board under it | `data/hardware/connectors.yaml`, `data/hardware/bus-devices.yaml`, `data/problems.yaml`, `data/hardware/chips.yaml` and others | 88 records |
+| `hardware/computer-under-another-system.md` | What a system of your own must set on the computer |  | text |
 | `hardware/expansion-board.md` | The board on the computer's 40-pin header | `data/hardware/controls-and-lights.yaml`, `data/hardware/connectors.yaml`, `data/hardware/pins.yaml`, `data/problems.yaml` and others | 32 records |
-| `hardware/display-and-controls.md` | What the robot shows, how it beeps, and what each button and stick does | `data/hardware/controls-and-lights.yaml`, `data/hazards.yaml`, `data/components.yaml` | 23 records |
-| `hardware/buses-and-registers.md` | Every address on every data bus, and the registers in use | `data/hardware/buses.yaml`, `data/hardware/registers.yaml`, `data/hardware/bus-devices.yaml`, `data/hazards.yaml` | 52 records |
+| `hardware/display-and-controls.md` | What the robot shows, how it beeps, and what each button and stick does | `data/hardware/controls-and-lights.yaml`, `data/hazards.yaml`, `data/components.yaml` | 24 records |
+| `hardware/buses-and-registers.md` | Every address on every data bus, and the registers in use | `data/hardware/buses.yaml`, `data/hardware/registers.yaml`, `data/hardware/bus-devices.yaml`, `data/hazards.yaml` | 54 records |
 | `hardware/servos.md` | The 24 serial bus servos | `data/hardware/servos.yaml`, `data/hardware/servo-models.yaml`, `data/hardware/connectors.yaml`, `data/problems.yaml` and others | 47 records |
+| `hardware/servos-at-work.md` | How closely the servos follow their targets, and how warm they get | `data/hardware/servo-measurements.yaml`, `data/hazards.yaml` | 20 records |
 | `hardware/mechanical.md` | The robot's body, legs and arm | `data/hardware/joints.yaml`, `data/hardware/sensors.yaml`, `data/problems.yaml`, `data/hardware/part-dimensions.yaml` and others | 89 records |
-| `hardware/sensors.md` | Every sensor on the robot, also those inside other parts | `data/hardware/sensor-streams.yaml`, `data/hardware/sensors.yaml`, `data/hardware/sensor-specifications.yaml`, `data/hardware/sensor-settings.yaml` and others | 78 records |
-| `hardware/lidar.md` | The scanner that measures distances all around the robot in one plane | `data/hardware/pins.yaml`, `data/api/parameters.yaml`, `data/problems.yaml`, `data/hardware/sensor-specifications.yaml` and others | 78 records |
-| `hardware/depth-camera.md` | The color and depth camera on the arm | `data/hardware/sensor-streams.yaml`, `data/hardware/sensor-specifications.yaml`, `data/hardware/pins.yaml`, `data/problems.yaml` and others | 108 records |
-| `hardware/imu.md` | The inertial sensor that measures turning and acceleration | `data/hardware/sensors.yaml`, `data/hardware/sensor-specifications.yaml`, `data/hardware/sensor-settings.yaml`, `data/problems.yaml` and others | 61 records |
+| `hardware/sensors.md` | Every sensor on the robot, also those inside other parts | `data/hardware/servo-measurements.yaml`, `data/hardware/sensor-streams.yaml`, `data/hardware/sensors.yaml`, `data/hardware/sensor-specifications.yaml` and others | 82 records |
+| `hardware/lidar.md` | The scanner that measures distances all around the robot in one plane | `data/hardware/pins.yaml`, `data/api/parameters.yaml`, `data/problems.yaml`, `data/hardware/sensor-specifications.yaml` and others | 93 records |
+| `hardware/depth-camera.md` | The color and depth camera on the arm | `data/hardware/sensor-streams.yaml`, `data/hardware/sensor-specifications.yaml`, `data/hardware/pins.yaml`, `data/problems.yaml` and others | 121 records |
+| `hardware/imu.md` | The inertial sensor that measures turning and acceleration | `data/hardware/sensors.yaml`, `data/hardware/sensor-specifications.yaml`, `data/hardware/sensor-settings.yaml`, `data/problems.yaml` and others | 68 records |
 | `hardware/sound.md` | The microphones and loudspeakers of the kits | `data/hardware/sensor-streams.yaml`, `data/hardware/sensors.yaml`, `data/software/settings.yaml`, `data/problems.yaml` and others | 30 records |
 | `api/control-layers.md` | The layers at which a program can command the robot | `data/api/topics.yaml`, `data/api/nodes.yaml`, `data/hazards.yaml` | 88 records |
 | `api/ros2-basics.md` | How to reach ROS 2 on this robot from the robot itself or another computer | `data/software/settings.yaml`, `data/hazards.yaml` | 10 records |
-| `api/walking.md` | How to make the robot walk, turn, stop and take a stance | `data/api/message-fields.yaml`, `data/hardware/specifications.yaml`, `data/api/stored-motions.yaml`, `data/problems.yaml` and others | 78 records |
-| `api/servo-control.md` | How to command and read servos through the maker's ROS 2 interface | `data/api/message-fields.yaml`, `data/api/topics.yaml`, `data/problems.yaml`, `data/api/services.yaml` and others | 75 records |
-| `api/manipulator.md` | How to move the arm and its gripper from a program | `data/hardware/servos.yaml`, `data/problems.yaml`, `data/api/services.yaml`, `data/api/actions.yaml` and others | 68 records |
+| `api/walking.md` | How to make the robot walk, turn, stop and take a stance | `data/api/message-fields.yaml`, `data/hardware/specifications.yaml`, `data/api/stored-motions.yaml`, `data/problems.yaml` and others | 81 records |
+| `api/servo-control.md` | How to command and read servos through the maker's ROS 2 interface | `data/api/message-fields.yaml`, `data/api/topics.yaml`, `data/problems.yaml`, `data/api/services.yaml` and others | 76 records |
+| `api/manipulator.md` | How to move the arm and its gripper from a program | `data/hardware/servos.yaml`, `data/hardware/servo-measurements.yaml`, `data/problems.yaml`, `data/api/services.yaml` and others | 70 records |
 | `api/stored-motions.md` | Which ready-made motions, poses and stances the robot can play by name | `data/api/stored-motions.yaml`, `data/hazards.yaml` | 77 records |
 | `api/sensor-interfaces.md` | How to read the robot's sensors from a program | `data/problems.yaml`, `data/api/topics.yaml`, `data/api/message-fields.yaml`, `data/api/services.yaml` and others | 101 records |
-| `api/using-display-and-controls.md` | Write a text, beep, blink a light, read the buttons and the gamepad | `data/api/message-fields.yaml`, `data/problems.yaml`, `data/hazards.yaml` | 38 records |
+| `api/using-display-and-controls.md` | Write a text, beep, blink a light, read the buttons and the gamepad | `data/api/message-fields.yaml`, `data/problems.yaml`, `data/hazards.yaml` | 39 records |
 | `api/maker-applications.md` | Which ready-made programs the maker supplies | `data/api/applications.yaml`, `data/problems.yaml`, `data/api/services.yaml`, `data/api/parameters.yaml` and others | 151 records |
 | `api/python-libraries.md` | Which of the maker's Python libraries a program can import | `data/api/python-libraries.yaml`, `data/hazards.yaml` | 147 records |
 | `api/python-call-reference.md` | Every call of the maker's Python libraries, one entry each | `data/api/python-libraries.yaml`, `data/hazards.yaml` | 104 records |
-| `api/control-board-serial-protocol.md` | The packets between the computer and the control board | `data/hardware/buses.yaml`, `data/api/packet-fields.yaml`, `data/api/control-board-commands.yaml`, `data/problems.yaml` and others | 204 records |
-| `api/control-board-reports.md` | What the control board tells the computer without being asked | `data/api/control-board-commands.yaml`, `data/api/packet-fields.yaml`, `data/hazards.yaml` | 13 records |
+| `api/control-board-serial-protocol.md` | The packets between the computer and the control board | `data/hardware/buses.yaml`, `data/api/packet-fields.yaml`, `data/api/control-board-commands.yaml`, `data/problems.yaml` and others | 205 records |
+| `api/control-board-reports.md` | What the control board tells the computer without being asked | `data/api/control-board-commands.yaml`, `data/api/packet-fields.yaml`, `data/hazards.yaml` | 14 records |
 | `api/servo-bus-protocol.md` | The packets between the control board and the serial bus servos | `data/hardware/buses.yaml`, `data/api/packet-fields.yaml`, `data/api/servo-bus-commands.yaml`, `data/problems.yaml` and others | 77 records |
 | `api/lidar-serial-protocol.md` | The packets the lidar sends | `data/hardware/buses.yaml`, `data/api/packet-fields.yaml` | 10 records |
 | `api/network-services.md` | How a program or a person uses what the robot offers over the network | `data/api/parameters.yaml`, `data/hazards.yaml` | 19 records |
@@ -183,7 +188,7 @@ little more than headings.
 | `software/operating-system.md` | The computer's own operating system | `data/software/system-packages.yaml`, `data/problems.yaml`, `data/components.yaml` | 30 records |
 | `software/startup.md` | What happens between switching the robot on and all of its programs running | `data/software/startup-steps.yaml`, `data/problems.yaml`, `data/hazards.yaml` | 22 records |
 | `software/systemd-services.md` | The background services on the computer | `data/software/systemd-units.yaml`, `data/hazards.yaml` | 36 records |
-| `software/container.md` | The Docker container in which ROS 2 and all of the robot's programs run | `data/software/containers.yaml`, `data/problems.yaml`, `data/components.yaml` | 5 records |
+| `software/container.md` | The Docker container in which ROS 2 and all of the robot's programs run | `data/software/containers.yaml`, `data/problems.yaml`, `data/components.yaml` | 6 records |
 | `software/scripts.md` | The scripts that run on the computer (Ubuntu) and in the container | `data/software/scripts.yaml`, `data/problems.yaml`, `data/hazards.yaml` | 33 records |
 | `software/ros2-workspace.md` | The maker's ROS 2 packages and those from others | `data/software/ros-packages.yaml`, `data/software/closed-libraries.yaml`, `data/problems.yaml`, `data/hazards.yaml` and others | 83 records |
 | `software/control-board-firmware.md` | The program inside the control board | `data/hazards.yaml`, `data/components.yaml` | 6 records |
@@ -193,7 +198,7 @@ little more than headings.
 | `software/accounts-and-security.md` | How to protect the robot | `data/api/applications.yaml`, `data/software/accounts.yaml`, `data/software/weaknesses.yaml` | 12 records |
 | `rebuild/rebuild-overview.md` | What you buy, make and write to build the robot again | `data/hazards.yaml` | 2 records |
 | `rebuild/bill-of-materials.md` | Everything one robot needs, with type, number and what a replacement must keep | `data/hardware/bill-of-materials.yaml`, `data/hazards.yaml` | 47 records |
-| `rebuild/commissioning-joints.md` | What each joint must do when it first moves | `data/hardware/servos.yaml`, `data/hazards.yaml` | 25 records |
+| `rebuild/commissioning-joints.md` | What each joint must do when it first moves | `data/hardware/servos.yaml`, `data/hardware/joints.yaml`, `data/hazards.yaml` | 49 records |
 | `rebuild/commissioning.md` | The first power-on of a robot made from parts, step by step | `data/hazards.yaml` | 10 records |
 | `rebuild/commissioning-container.md` | The order in which the container gets its content |  | text |
 | `rebuild/acceptance-tests.md` | Tests that tell a faithful copy from a faulty one | `data/hazards.yaml` | 8 records |
@@ -209,7 +214,7 @@ little more than headings.
 | `rebuild/lidar-and-camera-lidar-driver.md` | How to write the lidar's driver again |  | text |
 | `rebuild/lidar-and-camera-camera-driver.md` | How to write the depth camera's driver again |  | text |
 | `rebuild/servo-setup.md` | How to turn 24 new servos into the servos of this robot | `data/hardware/servo-models.yaml`, `data/hardware/part-dimensions.yaml`, `data/hardware/servos.yaml`, `data/hazards.yaml` | 40 records |
-| `rebuild/servo-behavior-and-adapter.md` | How a servo acts on commands, limits and faults, and how to reach it alone | `data/hazards.yaml` | 2 records |
+| `rebuild/servo-behavior-and-adapter.md` | How a servo acts on commands, limits and faults, and how to reach it alone | `data/hardware/servo-measurements.yaml`, `data/hazards.yaml` | 22 records |
 | `rebuild/small-devices-integration.md` | Buy, make, mount and connect the small devices | `data/hazards.yaml` | 4 records |
 | `rebuild/voice-devices.md` | Buy or replace, mount and connect the voice box or the microphone array | `data/hazards.yaml` | 2 records |
 | `rebuild/wiring-harness.md` | Make and lay every cable of the robot | `data/hardware/connections.yaml`, `data/hazards.yaml` | 39 records |
@@ -364,7 +369,7 @@ Can injure someone or damage the robot; read the full text, with the safe way, b
 - HAZARD: A walking command with 0 steps also walks without end. Full text: https://github.com/apowers313/rospider-specs/blob/main/api/walking.md#choose-the-values-of-a-counted-walk
 - HAZARD: Asking through ROS for a servo's voltage or torque state ends the program that drives all 24 servos. Full text: https://github.com/apowers313/rospider-specs/blob/main/api/servo-control.md#ask-a-servo-where-it-really-is
 - HAZARD: A robot whose servos lose power or holding force drops to the floor. Full text: https://github.com/apowers313/rospider-specs/blob/main/api/servo-control.md#holding-force
-- HAZARD: Setting `enable_torque` to 1 most likely makes the servo go limp; the name is the wrong way round. Full text: https://github.com/apowers313/rospider-specs/blob/main/api/servo-control.md#holding-force
+- HAZARD: Setting `enable_torque` to 1 makes the servo go limp; the name is the wrong way round. Full text: https://github.com/apowers313/rospider-specs/blob/main/api/servo-control.md#holding-force
 - HAZARD: Starting one of the maker's launch files can move the legs and the arm at once. Full text: https://github.com/apowers313/rospider-specs/blob/main/api/ros2-launch-files.md#starting-a-launch-file-by-hand
 - HAZARD: A running app mode (line following and others) keeps the robot walking if the program or phone that started it disappears. Full text: https://github.com/apowers313/rospider-specs/blob/main/api/maker-applications.md#start-and-leave-a-mode
 - HAZARD: Never plug the 12.6 V battery charger into the round supply socket of the computer; that input is made for 5 V. Full text: https://github.com/apowers313/rospider-specs/blob/main/hardware/power.md#charge

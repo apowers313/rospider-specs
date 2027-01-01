@@ -1,0 +1,12 @@
+# Pictures of the depth camera a second, counted for 60 seconds beside four programs that each keep one core busy, 2026-12-30.
+# Made by a program that reads the camera through the library 1.1.19, asked for 15 pictures a second at 640 x 400, and by readers that count what it hands on.
+# "color jpeg" and "color+depth raw" are two readers that run at the same time.
+# State of the robot: only the computer powered, robot not moving, another system than the maker's; no ROS between camera and readers.
+# Cleaned as CONTRIBUTING.md says.
+[...]
+load 6.3251953125
+[...]
+color jpeg 14.2/s, longest pause 151 ms
+[...]
+color+depth raw 10.0/s, longest pause 162 ms
+[...]

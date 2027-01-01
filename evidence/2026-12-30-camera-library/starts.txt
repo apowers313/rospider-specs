@@ -1,0 +1,17 @@
+# Five starts of a program on the library 1.1.19, one of them (08:12:22) without the line of the first picture, 2026-12-30.
+# Command: journalctl, output of that program. The time in round brackets is the library's own clock.
+# Words in square brackets after the program's number say what the program itself reported, not in its words.
+# State of the robot: not moving, only the computer powered, from its own supply; another system than the maker's.
+# Cleaned as CONTRIBUTING.md says.
+[...]
+Dec 30 08:12:20 camera-program[1610]: 2026-12-30 08:12:20.196 (   1.163s) [        909CD060]deptrum_camera_aurora93:407    ERR| recv first frame time is 1798618340196
+[...]
+Dec 30 08:12:22 camera-program[1683]: [the program starts the camera]
+Dec 30 08:12:24 camera-program[1683]: [the program stops the camera, nobody asks for pictures]
+[...]
+Dec 30 08:12:25 camera-program[1757]: 2026-12-30 08:12:25.549 (   1.193s) [        B09CD060]deptrum_camera_aurora93:407    ERR| recv first frame time is 1798618345549
+[...]
+Dec 30 08:12:30 camera-program[1786]: 2026-12-30 08:12:30.904 (   1.200s) [        A37EF060]deptrum_camera_aurora93:407    ERR| recv first frame time is 1798618350904
+[...]
+2026-12-30 08:19:53.628 (   1.323s) [        751DD060]deptrum_camera_aurora93:407    ERR| recv first frame time is 1798618793628
+[...]

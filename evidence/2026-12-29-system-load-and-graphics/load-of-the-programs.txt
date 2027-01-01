@@ -1,0 +1,97 @@
+# What the maker's programs use of the computer while the robot is idle
+# Read on 2026-12-29, 16:14 to 16:18 UTC. State of the robot: the maker's system, about 19 hours after its start, the maker's programs running; computer on a supply of its own, main power switch off, so the servos had no power; robot not moving
+# Commands: as named in each part
+# Cleaned as CONTRIBUTING.md says.
+
+## uptime
+ 00:14:08 up 18:52,  1 user,  load average: 3.81, 4.07, 4.04
+
+## nproc
+4
+
+## cat .../scaling_governor .../scaling_cur_freq .../scaling_max_freq; nvpmodel -q
+schedutil
+1479000
+1479000
+[...]
+NV Power Mode: MAXN
+0
+
+## free -m; cat /proc/swaps
+              total        used        free      shared  buff/cache   available
+Mem:           3963        1858         257          16        1847        1890
+Swap:          6077         815        5262
+Filename				Type		Size	Used	Priority
+/swapfile                               file		4194300	0	-1
+/dev/zram0                              partition	507368	208820	5
+/dev/zram1                              partition	507368	208896	5
+/dev/zram2                              partition	507368	208804	5
+/dev/zram3                              partition	507368	208884	5
+
+## docker stats --no-stream
+CONTAINER ID   NAME       CPU %     MEM USAGE / LIMIT     MEM %     NET I/O   BLOCK I/O        PIDS
+[...]   rospider   214.42%   1.368GiB / 3.871GiB   35.35%    0B / 0B   3.68GB / 221kB   393
+
+## memory.stat of the container's control group, in bytes
+cache 846393344
+rss 771780608
+mapped_file 33296384
+[...]
+total_inactive_file 495235072
+
+## ps -eo pid,ppid,user,rss,pcpu,time,comm --sort=-rss, sorted by size in memory; names are cut at 15 letters, %CPU is the average since the program's start; only the programs in the container are listed here, the 28 largest of 29
+  PID  PPID USER       RSS %CPU     TIME COMMAND
+ 7139  6615 ubuntu   86416 93.9 17:43:53 aurora930_node
+ 7229  6615 ubuntu   77952  0.1 00:02:09 hand_trajectory
+ 7236  6615 ubuntu   73464 19.5 03:41:26 intelligent_kic
+ 7210  6615 ubuntu   49272  0.3 00:04:10 line_following
+ 7482  7165 ubuntu   43676  9.8 01:51:33 python3
+ 7194  6615 ubuntu   43028  0.5 00:06:31 perform_actions
+ 7238  6615 ubuntu   42328  1.1 00:13:30 self_balancing
+ 7241  6615 ubuntu   42040 28.7 05:25:28 joystick_contro
+ 7232  6615 ubuntu   41864  0.6 00:07:12 hand_gesture
+ 7133  6615 ubuntu   40464  8.6 01:38:02 servo_controlle
+ 7484  7165 ubuntu   39720  0.1 00:01:58 python3
+ 7137  6615 ubuntu   39632  0.5 00:06:27 move_controller
+ 7243  6615 ubuntu   38568  0.1 00:01:56 init_pose
+ 7204  6615 ubuntu   37008  0.3 00:03:56 lidar_controlle
+ 7174  6615 ubuntu   36276  0.2 00:02:45 web_video_serve
+ 7127  6615 ubuntu   34620  3.8 00:43:58 ros_robot_contr
+ 7135  6615 ubuntu   33564 14.3 02:42:45 search_kinemati
+ 7123  6615 ubuntu   31864 16.5 03:07:11 joint_state_pub
+ 7125  6615 ubuntu   16488  1.3 00:14:46 robot_state_pub
+ 7129  6615 ubuntu   15920  2.1 00:23:53 ekf_node
+ 7165  6615 ubuntu   15508  0.0 00:00:03 ros2
+ 7145  6615 ubuntu   15096  2.6 00:30:25 ldlidar_stl_ros
+ 7119  6615 ubuntu   14940  0.1 00:02:05 apply_calib
+ 7121  6615 ubuntu   14712  0.2 00:02:17 imu_filter_madg
+ 7147  6615 ubuntu   13816  4.4 00:49:56 scan_to_scan_fi
+ 7143  6615 ubuntu   13708  0.1 00:02:04 static_transfor
+ 7141  6615 ubuntu   13540  0.1 00:02:06 static_transfor
+ 6615  5612 ubuntu    8560  0.0 00:00:23 ros2
+
+## top -b -d 10 -n 2, second picture: the average over 10 s; only the programs in the container with a share of 2.5 percent or more are listed here
+top - 00:14:30 up 18:53,  1 user,  load average: 3.68, 4.03, 4.03
+Tasks: 335 total,   4 running, 331 sleeping,   0 stopped,   0 zombie
+%Cpu(s): 45.5 us,  8.5 sy,  0.0 ni, 42.4 id,  0.0 wa,  2.8 hi,  0.7 si,  0.0 st
+KiB Mem :  4058960 total,   298380 free,  1911788 used,  1848792 buff/cache
+KiB Swap:  6223772 total,  5388432 free,   835340 used.  1927840 avail Mem
+
+  PID USER      PR  NI    VIRT    RES    SHR S  %CPU %MEM     TIME+ COMMAND
+ 7139 ubuntu    20   0 1922308  86416   8020 S  94.2  2.1   1064:03 aurora930_node
+ 7241 ubuntu    20   0 1272076  42040   8492 R  28.3  1.0 325:31.06 joystick_contro
+ 7236 ubuntu     1 -19 1815728  76712   9636 S  19.0  1.9 221:28.99 intelligent_kic
+ 7123 ubuntu    20   0  774248  31864   9520 R  16.4  0.8 187:12.78 joint_state_pub
+ 7135 ubuntu    20   0  773448  33564   8224 S  14.4  0.8 162:46.83 search_kinemati
+ 7482 ubuntu    20   0  784244  43676   8732 S   9.9  1.1 111:34.61 python3
+ 7133 ubuntu    20   0 1004440  40464   8976 S   8.6  1.0  98:03.83 servo_controlle
+ 7147 ubuntu    20   0  581956  13816   7300 R   4.4  0.3  49:56.54 scan_to_scan_fi
+ 7127 ubuntu    20   0  923048  34620   8624 S   3.9  0.9  43:59.04 ros_robot_contr
+ 7145 ubuntu    20   0  652464  15096   6608 S   2.8  0.4  30:25.82 ldlidar_stl_ros
+
+## VmRSS and VmSwap of every process, added up by group (shared parts count once for every process); two of the groups
+desktop        procs  65 rss   395 MB swapped   272 MB [...]
+container      procs  29 rss   952 MB swapped   377 MB [...]
+
+## cpuacct.stat of the container's control group, read twice 20 s apart
+container user/sys ticks: 12157234 2238907 -> 12160734 2239559 over 20 s (2000 ticks = one core)

@@ -1,0 +1,26 @@
+# A packing job that failed with damaged data, and the checks that followed, 2026-12-29, 20:27 to 20:42 UTC.
+# State of the robot: computer on a wall supply, servos without supply, robot not moving; another system than the maker's (Linux 7.2.11), started from a memory card in a USB reader. That kernel let the processor run at up to 1555.5 MHz.
+# Commands, in this order:
+# 1. mksquashfs, a program that packs a folder with the method xz on all cores, run in the background by a script; its messages were read afterward.
+# 2. A program of our own that computes on all four cores and checks its results, for 22 seconds at each of three clocks. "temp" is the processor in whole degrees Celsius.
+# 3. A program of our own that fills 2700 MB of the working memory with a pattern, waits 3 seconds and reads it back, 5 times.
+# 4. mksquashfs again, four times on the same folder. The SHA-256 sum of the packed file was compared after each run; it was the same all four times. The fan was left at 64 for the first two and set to 0 before the third.
+# Cleaned as CONTRIBUTING.md says.
+
+===== 1. the job that failed =====
+Tue Dec 29 20:27:59 UTC 2026
+FATAL ERROR: xz uncompress failed with error code 9
+
+===== 2. the processor =====
+1555 MHz (rounds, wrong) per core: [(32, 0), (28, 0), (29, 0), (41, 0)] temp 47
+1224 MHz (rounds, wrong) per core: [(27, 0), (24, 0), (25, 0), (35, 0)] temp 45
+1555 MHz (rounds, wrong) per core: [(32, 0), (28, 0), (29, 0), (40, 0)] temp 49
+
+===== 3. the working memory =====
+2700 MB, 5 rounds, wrong words: 0
+
+===== 4. the same job four times =====
+run 1 code 0 101 s fan 64 temp 53 [the same sum]
+run 2 code 0 99 s fan 64 temp 54 [the same sum]
+run 3 code 0 99 s fan 0 temp 59 [the same sum]
+run 4 code 0 99 s fan 0 temp 61 [the same sum]

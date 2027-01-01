@@ -1,0 +1,16 @@
+# The radio with only a network of its own, 2026-12-31, 09:15 to 09:16 UTC.
+# State of the robot: computer on a wall supply, servos without supply, robot not moving; another system than the maker's (Linux 7.3.11), started from a second card, with the driver rtw88_8822ce.
+# Command: every 3 seconds a program wrote down the type and the channel that iw printed for wlan0.
+# Cleaned as CONTRIBUTING.md says.
+
+== 09:15:07  type managed  [...]
+== 09:15:10  type managed
+[...]
+== 09:15:44  type managed
+== 09:15:47  type AP  channel [...], width: 20 MHz, [...]  wlan0            UP             [...]
+[...]
+== 09:16:42  type AP  channel [...], width: 20 MHz, [...]  wlan0            UP             [...]
+[...]
+== 09:16:45  type managed
+== 09:16:48  type managed
+== 09:16:51  type managed  [...]

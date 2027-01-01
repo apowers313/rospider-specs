@@ -1,0 +1,29 @@
+# What the program printed that turned each joint of the arm by its own servo, two runs, 2026-12-31.
+# State of the robot: lying on the floor, legs without holding force, jaws empty, on its battery. Another system than the maker's ran on the computer, and another program than the maker's held the control board's serial port.
+# Each joint is named by the ID of its servo; servo_24 is the gripper. Degrees from count 500; + is more counts. [...] marks output left out.
+# "held" means that the servo stayed more than 7 degrees (servo 21: 12) behind its order; the program then stopped pushing.
+# Cleaned as CONTRIBUTING.md says.
+volts 11.813 {'servo_19': 0.72, 'servo_20': 52.559999999999995, 'servo_21': -96.0, 'servo_22': -84.24, 'servo_23': 2.88, 'servo_24': -15.6}
+[...]
+servo_22      + end   111.8  nothing in the way
+    held back: servo_22 at -99.8
+servo_22      - end   -99.8  held: servo_22
+servo_21      + end   108.2  nothing in the way
+servo_21      - end  -108.2  nothing in the way
+    held back: servo_20 at 101.5
+servo_20      + end   100.6  held: servo_20
+servo_20      - end  -116.4  nothing in the way
+GAVE UP: Hot: {'servo_19': 58, 'servo_20': 42, 'servo_21': 25, 'servo_22': 23, 'servo_23': 22, 'servo_24': 21}
+[...]
+[second run]
+volts 11.73 {'servo_20': 52.31999999999999, 'servo_21': -96.0, 'servo_22': -84.47999999999999, 'servo_23': 0.0, 'servo_24': -15.6}
+[...]
+    held back: servo_23 at 105.6
+servo_23      + end   105.8  held: servo_23
+    held back: servo_23 at -107.8
+servo_23      - end  -107.8  held: servo_23
+    held back: servo_24 at -28.6
+servo_24 closed end -28.6 held: servo_24
+    held back: servo_24 at 71.8
+servo_24 open end 71.8 held: servo_24
+DONE {'servo_20': 32, 'servo_21': 22, 'servo_22': 22, 'servo_23': 22, 'servo_24': 21} volts 11.693

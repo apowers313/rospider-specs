@@ -1,0 +1,24 @@
+# How fast the leg servos turned in walking, 2026-12-30. Worked out from that program's recordings.
+# The examined robot on its battery. Another system than the maker's ran on the computer, and another program than the maker's
+# held the control board's serial port.
+# The fastest move of each servo between two of its readings that lie 0.05 to 0.2 s apart: a mean over that time, so a shorter peak does not show.
+# Cleaned as CONTRIBUTING.md says.
+place,servo,part,pairs_of_readings,fastest_rad_s,over_ms,from_deg,to_deg
+air,1,left front lower leg,587,2.52,140,-26.6,-46.8
+air,2,right front lower leg,585,2.52,133,-52.6,-33.4
+air,3,left front upper leg,584,2.24,140,59.3,41.3
+air,4,right front upper leg,581,2.08,165,60.2,40.6
+air,5,left front hip,581,1.66,134,4.3,17.0
+air,6,right front hip,581,1.65,130,1.0,-11.3
+air,7,left middle lower leg,580,2.10,136,-9.6,-25.9
+air,8,right middle lower leg,583,2.54,134,-20.9,-40.3
+air,9,left middle upper leg,568,2.05,127,58.3,43.4
+air,10,right middle upper leg,568,2.10,132,58.8,43.0
+air,11,left middle hip,491,1.63,136,-8.6,4.1
+air,12,right middle hip,484,1.79,168,-7.9,9.4
+air,13,left rear lower leg,584,2.52,165,-55.2,-31.4
+air,14,right rear lower leg,585,2.26,160,-23.5,-44.2
+air,15,left rear upper leg,585,2.01,137,46.1,61.9
+air,16,right rear upper leg,583,2.21,104,43.7,56.9
+air,17,left rear hip,580,1.45,156,-22.8,-9.8
+air,18,right rear hip,582,1.57,133,4.8,16.8

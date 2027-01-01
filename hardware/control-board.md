@@ -464,7 +464,8 @@ the port with care ([link settings](../api/control-board-serial-protocol.md#link
 
 How this is known: Hiwonder's schematic, sheet 1; the 1.26 V from the [STM32F407 data sheet](../overview/references.md#st-stm32f407-data-sheet) page 116. The loader and
 its commands are in ST's application notes on the [start-up mode](../overview/references.md#st-stm32-boot-mode-application-note) and the
-[serial loader](../overview/references.md#st-stm32-usart-bootloader-application-note). Nothing of this has been tried on the examined robot.
+[serial loader](../overview/references.md#st-stm32-usart-bootloader-application-note). Neither `RST` nor `BOOT` was tried on the examined robot. A restart and a start of the loader through RTS and DTR
+were tried on 2026-12-29 while the board was [silent on USB power](power.md#what-the-data-cable-keeps-alive); it stayed silent.
 
 ## How this board differs from the maker's general board
 
@@ -628,7 +629,7 @@ Addresses on a bus are on [buses and registers](buses-and-registers.md).
 - **U8:** The drawing marks the part "NC", which means not fitted. The maker's photograph shows bare pads near the computer's supply socket.
 - **U12:** Its DTR and RTS outputs also lead, through Q5 and Q4, to the reset pin and the BOOT0 pin of the microcontroller.
 - **Q2:** It is a pair of diodes although its name begins with Q. The linked data sheet is one maker's for the same type.
-- **D3:** Because of it the board's logic runs as soon as the data cable is plugged in, also with the power switch off. The linked data sheet is one maker's for the same type.
+- **D3:** Because of it the board's logic has voltage as soon as the data cable is plugged in, also with the power switch off; the board may still send nothing then. The linked data sheet is one maker's for the same type.
 - **D8:** The linked data sheet is of the nearest type found, SMBJ3V3. A part of that name has the larger SMB package, so the part in the maker's photograph may be another type.
 - **F1:** By its data sheet (page 2) it holds 0.5 A and trips at 1 A. The part in the maker's photograph is larger than the 0603 size of the type in the drawing.
 - _This list is not complete yet; a missing row does not mean the robot lacks it._

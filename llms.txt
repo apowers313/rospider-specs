@@ -19,13 +19,14 @@ In short; each in full, with the safe way, in [overview/hazards.md](overview/haz
 - HAZARD (critical): A walking command with 0 steps also walks without end.
 - HAZARD (critical): Asking through ROS for a servo's voltage or torque state ends the program that drives all 24 servos.
 - HAZARD (critical): A robot whose servos lose power or holding force drops to the floor.
-- HAZARD (critical): Setting `enable_torque` to 1 most likely makes the servo go limp; the name is the wrong way round.
+- HAZARD (critical): Setting `enable_torque` to 1 makes the servo go limp; the name is the wrong way round.
 - HAZARD (critical): Starting one of the maker's launch files can move the legs and the arm at once.
 - HAZARD (critical): A running app mode (line following and others) keeps the robot walking if the program or phone that started it disappears.
 - HAZARD (critical): Never plug the 12.6 V battery charger into the round supply socket of the computer; that input is made for 5 V.
 - HAZARD (critical): A shorted, damaged, overcharged or wrongly charged lithium battery pack can catch fire.
 - HAZARD (critical): A program that writes a card image or changes a partition erases whatever disk you name, also the one your PC runs from.
 - HAZARD (caution): Opening the control board's serial port the wrong way can stop the board.
+- HAZARD (caution): A limp joint that lies beyond the limits stored in its servo turns to the limit by itself as soon as it is ordered to the place where it lies.
 - HAZARD (caution): A message on `/controller/set_pose_euler` whose height is left at 0 lowers the body onto the floor.
 - HAZARD (caution): The undocumented gait 3 leaves the robot on two feet for part of every step.
 - HAZARD (caution): The gamepad is live whenever the robot's programs run; a touched stick makes the robot walk.
@@ -33,7 +34,7 @@ In short; each in full, with the safe way, in [overview/hazards.md](overview/haz
 - HAZARD (caution): A servo that gets too hot, or whose supply leaves its limits, drops its holding force without a command.
 - HAZARD (caution): Writing a servo ID to the broadcast address 254 gives every connected servo that ID.
 - HAZARD (caution): By the published firmware file the control board only beeps on a low battery; nothing switches off or lowers the robot.
-- HAZARD (caution): On the examined robot the legs moved for about 9 seconds after button `K2` of the control board was held for about 2 seconds; no program had ordered it.
+- HAZARD (caution): On the examined robot the legs moved for about 7 seconds after button `K2` of the control board was held for about 2 seconds; no program had ordered it.
 - HAZARD (caution): By the schematic battery input, charger jack and servo sockets have no fuse, and the charger jack always carries battery voltage.
 - HAZARD (caution): By the schematic the servo sockets carry the battery's voltage, up to 12.6 V; never feed a Jetson Nano or a 5 V part from them.
 - HAZARD (caution): Plug nothing but the computer's supply cable into the socket 5V5A-OUT.
@@ -70,6 +71,7 @@ What to do about each is in [AGENTS.md](AGENTS.md).
 - The control board library hands out old reports and drops new ones
 - Button messages seldom report the click
 - The motion sensor sent nothing while the board ran from the USB cable
+- With the power switch off the control board can send nothing at all
 - The raw turning rate is not zero at rest
 - The lidar reports nothing behind the robot
 - The lens values published for the depth picture belong to another lens
@@ -101,14 +103,17 @@ What to do about each is in [AGENTS.md](AGENTS.md).
 - [Specifications](hardware/specifications.md): The robot's main figures on one page -- size, mass, joints, speed, battery, run time, computer and sensors -- with the maker's stated value beside the value measured on the examined robot.
 - [Components](hardware/components.md): The complete list of the robot's hardware parts -- who makes each, whether it is off the shelf or the maker's own, where it is described -- and which kit contains what.
 - [Power](hardware/power.md): Charging, switching on and off, and every supply -- how the current reaches servos and computer, low-battery limits, reading the battery from a program, battery and charger, supply rails, what stays live with the switch off, what is protected, what was measured.
+- [Supply of the computer](hardware/computer-supply.md): How to feed the computer and test its supply -- a wall supply in place of the battery, what the computer draws at rest and under load, what arrives from a wall supply and from the battery, and how the kernel log shows a supply that is too weak.
 - [Wiring](hardware/wiring.md): Every cable of the robot and where its two ends go -- drawing, table of all cables, servo chains, wires, colors, lengths and plugs.
 - [Control board](hardware/control-board.md): The board that drives the servos -- its connectors with their pins, chips, power stage, buttons and lights, servo bus circuit, restart and loader, limits, and how it differs from the maker's general board.
 - [Control board microcontroller](hardware/control-board-microcontroller.md): Pins, built-in units and debug header of the control board's processor -- for firmware of your own: what each pin leads to, base addresses, clock, free pins, debugger connection.
 - [Computer](hardware/computer.md): The Jetson Nano module and the carrier board under it -- the 40-pin header, supply input, USB devices, connectors, free ports, chips, power modes, fan and temperatures, recovery mode, storage and identity.
+- [Computer under another system](hardware/computer-under-another-system.md): What a system of your own must set on the computer -- clock limit, memory ranges to leave alone, Wi-Fi power saving, bus numbers, and the temperatures that were seen.
 - [Expansion board](hardware/expansion-board.md): The board on the computer's 40-pin header -- its buttons and lights, its sockets with their pins and the header pin behind each one, rules for wiring to it, and how to recognize it.
 - [Display, buzzer, lights, buttons and gamepad](hardware/display-and-controls.md): What the robot shows, how it beeps, and what each button and stick does -- where each is, what it is wired to, what works from a program and what does nothing.
 - [Buses and registers](hardware/buses-and-registers.md): Every address on every data bus, and the registers in use -- drawing, how a reading crosses the buses, commands to list them, device names, speeds, link settings, base addresses, and what the robot's own software sets.
 - [Servos](hardware/servos.md): The 24 serial bus servos -- which ID drives which joint, their models, position units, what each reports, what makes one let go, stored limits, and how to replace one.
+- [Servos at work](hardware/servos-at-work.md): How closely the servos follow their targets, and how warm they get -- the delay, the distance that stays at rest and under the robot's weight, and the temperatures in standing and walking.
 - [Mechanical](hardware/mechanical.md): The robot's body, legs and arm -- joint axes and limits, link lengths, masses, sensor positions, sizes of the parts, fasteners -- and how the maker's robot model compares with the examined robot.
 - [Sensors](hardware/sensors.md): Every sensor on the robot, also those inside other parts -- what each one measures, where it sits, how its reading reaches a program, and what the robot cannot sense.
 - [Lidar](hardware/lidar.md): The scanner that measures distances all around the robot in one plane -- its model, position and scan direction, plug and supply, specified and measured performance, and the filters the robot applies.
@@ -144,8 +149,8 @@ What to do about each is in [AGENTS.md](AGENTS.md).
 ## Software
 
 - [Software stack](software/software-stack.md): All of the robot's software on one page -- the layers from start-up code to the maker's programs, which of the two systems each runs on, who made it, and where to read more.
-- [Storage and boot](software/storage-and-boot.md): The computer's memory devices and what is stored where -- which one holds the running system, the partitions, swap, what the computer starts from, and what a backup must hold.
-- [Operating system](software/operating-system.md): The computer's own operating system -- release, kernel and board support software, the commands to inspect it, the packages worth knowing, updates and the power mode.
+- [Storage and boot](software/storage-and-boot.md): The computer's memory devices and what is stored where -- which one holds the running system, the partitions, swap, what the computer starts from, how to start another system from a second card, what happens without a card, what to check after a loss of power, and what a backup must hold.
+- [Operating system](software/operating-system.md): The computer's own operating system -- release, kernel and board support software, the commands to inspect it, why it last restarted, the power mode, the packages worth knowing, updates, and a newer system in its place.
 - [Start-up](software/startup.md): What happens between switching the robot on and all of its programs running -- how to tell that it is ready, the chain from the first service to the last program, each step in order, and which file starts what.
 - [Systemd services](software/systemd-services.md): The background services on the computer -- what each one carries, which you can stop, the commands to control them, the stock ones that matter, and the ones that do nothing here.
 - [The container](software/container.md): The Docker container in which ROS 2 and all of the robot's programs run -- how to get a shell in it, how it is set up, what the maker added to the official ROS image, and what is lost when it is made again.
@@ -161,7 +166,7 @@ What to do about each is in [AGENTS.md](AGENTS.md).
 
 - [What a rebuild takes](rebuild/rebuild-overview.md): What you buy, make and write to build the robot again -- which code may be used as it is, the order of the work, what each part must keep so that the others work with it, and what this spec cannot tell.
 - [Bill of materials](rebuild/bill-of-materials.md): Everything one robot needs, with type, number and what a replacement must keep -- boards, servos, sensors, power, metal parts, cables, screws, accessories and programs, and what is not known about each.
-- [First movements: directions, travel and a program](rebuild/commissioning-joints.md): What each joint must do when it first moves -- direction and standing count of every servo, how far a joint may go, and a program that moves one joint and reads the state of all 24 servos.
+- [First movements: directions, travel and a program](rebuild/commissioning-joints.md): What each joint must do when it first moves -- direction and standing count of every servo, how far a joint may go, a posture in which the robot can be switched off, and a program that moves one joint and reads the state of all 24 servos.
 - [From parts to a walking robot](rebuild/commissioning.md): The first power-on of a robot made from parts, step by step -- control board, firmware, servo set-up, horns at count 500, assembly, computer, programs, first start on a stand, first steps.
 - [Fill the container](rebuild/commissioning-container.md): The order in which the container gets its content -- base system, account, ROS and Python packages, three workspaces, shell files, the command that makes it, and the list of files that must be there before the robot's first start.
 - [Check a rebuilt robot against the original](rebuild/acceptance-tests.md): Tests that tell a faithful copy from a faulty one -- for each what to do, what the examined robot gave or its code promises, and the limit within which a copy passes, from supplies and servos to a measured walk.
@@ -320,6 +325,7 @@ Exact values, one record per item; each file explains its own fields at the top.
 - [data/hardware/sensor-specifications.yaml](data/hardware/sensor-specifications.yaml): One record per line of a sensor's specification, either stated in a document or measured on the examined robot, never both in one record. Picture sizes, formats and rates as delivered are in data/hardware/sensor-streams.yaml.
 - [data/hardware/sensor-streams.yaml](data/hardware/sensor-streams.yaml): One record per kind of reading that a sensor delivers, such as each picture stream of a camera; a sensor with only one kind has one record.
 - [data/hardware/sensors.yaml](data/hardware/sensors.yaml): One record per sensor on the robot or sold with one of its kits, including the sensors inside other parts, with where it is mounted. What it delivers is in data/hardware/sensor-streams.yaml. Buttons and switches are in data/hardware/controls-and-lights.yaml.
+- [data/hardware/servo-measurements.yaml](data/hardware/servo-measurements.yaml): One record per thing measured about how the servos of the examined robot follow their commands, warm up, or report their supply voltage. Settings and single readings of each servo are in data/hardware/servos.yaml.
 - [data/hardware/servo-models.yaml](data/hardware/servo-models.yaml): One record per model of serial bus servo used on the robot, with the figures that the servo's manufacturer states. Which servo is which model is in data/hardware/servos.yaml, size and mass in data/hardware/part-dimensions.yaml, sockets in data/hardware/connectors.yaml.
 - [data/hardware/servos.yaml](data/hardware/servos.yaml): One record per serial bus servo on the robot.
 - [data/hardware/specifications.yaml](data/hardware/specifications.yaml): One record per headline figure of the whole robot (sensors have their own file, sensor-specifications.yaml), with the maker's stated value and the value measured on the examined robot side by side.

@@ -1,0 +1,26 @@
+# The depth camera before and after a new device rule
+# 2026-12-30, times in UTC. State of the robot: another system than the maker's (Ubuntu 26.04), started from a second card; computer on a supply of its own, main power switch off, so the servos had no power; robot not moving
+# Commands: as named in each part; the test program uses the camera maker's public library
+# Cleaned as CONTRIBUTING.md says.
+
+## 00:57:01, before: uptime; the test program under the ordinary account; ls -l /dev/bus/usb/001
+ 00:57:01 up 1 min,  0 users,  load average: 1.08, 0.42, 0.15
+[...]
+cameras found: 0
+code 1
+[...]
+crw-rw-r-- 1 root root 189, 0 Sep 16 14:55 001
+crw-rw-r-- 1 root root 189, 1 Sep 16 14:55 002
+crw-rw-r-- 1 root root 189, 2 Sep 16 14:55 003
+crw-rw-r-- 1 root root 189, 3 Sep 16 14:55 004
+crw-rw-r-- 1 root root 189, 4 Sep 16 14:55 005
+
+## the rule, written by the tester into a new file in /etc/udev/rules.d
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="3251", ATTR{idProduct}=="1930", MODE="0660", GROUP="video"
+
+## 00:57:14: sudo udevadm control --reload; sudo udevadm trigger -s usb; 3 s later the test program again, for 40 s
+cameras found: 1
+kind 1 (1 color, 2 infrared, 3 depth): 10.1 a second
+kind 2 (1 color, 2 infrared, 3 depth): 10.1 a second
+kind 3 (1 color, 2 infrared, 3 depth): 10.1 a second
+first after 0.4 s, waits that failed: 0

@@ -204,7 +204,7 @@ Jetson Nano, the robot's computer. So the later one is not simply the better one
 One part you can trust: the folders `driver` (walking, servos, control board) and `interfaces` are the same in both. So the public code is a safe guide to
 everything that moves the robot at a low level.
 
-Elsewhere you would notice the difference. The largest has a plain cause: programs in the container [cannot use the graphics processor](container.md#no-graphics-processor). For object detection the robot therefore runs OpenVINO, a
+Elsewhere you would notice the difference. The largest has a plain cause: programs in the container [cannot use the graphics processor](container.md#no-graphics-processor-as-shipped). For object detection the robot therefore runs OpenVINO, a
 program that computes a trained model on the main processor. The public code needs NVIDIA's TensorRT, which the container lacks. Look for the subject that you want to take over:
 
 | Subject | On the robot | In the public copy | If you mix them |
@@ -637,7 +637,7 @@ The purpose of each file stands [further up](#compiled-libraries-without-source)
 | libAngstrongCameraSdk.so and others | none found | none found | measured |
 | libOrbbecSDK.so.1.10.8 | in Orbbec's public repository | none found | measured |
 | libaiui.so | the same file is in Hiwonder's code on GitHub, folder src/xf_mic_asr_offline/lib/x64 | none found | measured |
-| libdeptrum_stream_aurora900.so.1.1.22 | this version: none found; version 1.1.19 is in a public folder of Hiwonder, for 64-bit ARM and for 64-bit PCs, see Documents | none found | measured |
+| libdeptrum_stream_aurora900.so.1.1.22 | this version: none found from its publisher; version 1.1.19 is in a public folder of Hiwonder, for 64-bit ARM and for 64-bit PCs, see Documents | none found | measured |
 | libmsc.so | the same files are in Hiwonder's code on GitHub, folder src/xf_mic_asr_offline/lib, and in its download for the array | none found | measured |
 | liboffline_record_lib.so | the same files are in Hiwonder's code on GitHub, folder src/xf_mic_asr_offline/lib | none found | measured |
 | nanotrack_backbone_exam.engine, nanotrack_backbone_temp.engine and nanotrack_head.engine | files of the same names but other sizes are in Hiwonder's public code | In the forum the maker's staff wrote that there are no other forms of its .engine files than those in the system (see Documents). | measured |
@@ -659,7 +659,7 @@ The purpose of each file stands [further up](#compiled-libraries-without-source)
 - **gesture_recognizer.task, classifier.tflite, detector.tflite, deeplabv3.tflite:** Reasoning: Purpose and maker follow from the file names; a search of the workspace's Python files found no use.
 - **hand_landmarker.task:** The copy in Hiwonder's public code is byte for byte the file that Google publishes for MediaPipe (hand_landmarker, float16, version 1; compared on 2026-12-29). The robot's file has the same size; its checksum was not read.
 - **kinematics.so:** It describes itself as version 0.2.1 of the kinematics for a JetSpider hexapod robot, written in Rust with PyO3.
-- **libdeptrum_stream_aurora900.so.1.1.22:** Header files, sample programs and a guide come with it. The public version 1.1.19 for 64-bit PCs has 21599424 bytes and the SHA-256 1b2b90b5ca5a25444be9f2f026af80539d87148a9654c612dd9e633915b0bdda, the one for 64-bit ARM 15969224 bytes and fbeb115e1a34a5332f73de331d263941760dea26db8bf7690b8f2c6178447d01.
+- **libdeptrum_stream_aurora900.so.1.1.22:** Header files, sample programs and a guide come with it. The public version 1.1.19 for 64-bit PCs has 21599424 bytes and the SHA-256 1b2b90b5ca5a25444be9f2f026af80539d87148a9654c612dd9e633915b0bdda, the one for 64-bit ARM 15969224 bytes and fbeb115e1a34a5332f73de331d263941760dea26db8bf7690b8f2c6178447d01. A file in the public code of another robot, put there by someone other than the publisher, has the size and SHA-256 of the robot's 1.1.22 (compared on 2027-01-01). Nobody has given a license for that copy, so it is named only for the comparison; take the file from your own robot.
 - **libmsc.so:** It works only with an application number and a speech model of your own from iFLYTEK, by the maker's manual.
 - **nanotrack_backbone_sim.onnx and nanotrack_head_sim.onnx:** Compared with the public files by their checksums on 2026-12-29: equal.
 - **palm_detection_full_inf_post_192x192.onnx and hand_landmark_sparse_Nx3x224x224.onnx:** Compared with the public files on 2026-12-29: the palm model has the same checksum, the hand model the same size. That no program uses them comes from a search of the workspace's Python files.
@@ -721,7 +721,7 @@ without error, and whether navigation really misses obstacles. Until that is tes
 
 <!-- BEGIN GENERATED references -->
 <details>
-<summary>37 documents cited on this page</summary>
+<summary>38 documents cited on this page</summary>
 
 - [Hiwonder's code](https://github.com/Hiwonder/ROSpider) ([details](../overview/references.md#maker-code))
 
@@ -808,6 +808,7 @@ without error, and whether navigation really misses obstacles. Until that is tes
 - [Hand gesture recognition with ONNX](https://github.com/PINTO0309/hand-gesture-recognition-using-onnx) ([details](../overview/references.md#pinto0309-hand-gesture-source)): section "model"
 - [NanoTrack](https://github.com/HonglinChu/SiamTrackers/tree/master/NanoTrack) ([details](../overview/references.md#siamtrackers-nanotrack-source)): section "NanoTrack/models/nanotrackv2"
 - [Orbbec camera driver](https://github.com/orbbec/OrbbecSDK_ROS2/tree/main) ([details](../overview/references.md#orbbec-sdk-ros2-source))
+- [Community copy with the camera library 1.1.22](https://github.com/gitwangkai/Haier_robot_ws) ([details](../overview/references.md#gitwangkai-aurora-930-library-copy)): folder samples/bin
 - [MicroROS code](https://github.com/Hiwonder/MicroROS/tree/main/large_models/speech_pkg) ([details](../overview/references.md#maker-microros-source))
   - section "large_models/speech_pkg/speech/jetson_orin"
   - section "large_models/speech_pkg/speech/x86"

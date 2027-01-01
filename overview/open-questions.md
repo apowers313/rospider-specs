@@ -61,13 +61,13 @@ running robot, an opened one, or only documents.
 <!-- BEGIN GENERATED unknowns files=all todos=all count=yes -->
 | How it can be found out | Open points |
 |---|---|
-| Photograph it during the teardown | 290 |
+| Photograph it during the teardown | 289 |
 | Measure it during the teardown | 167 |
-| Read it from the robot while it is switched on | 622 |
-| Write it up from the author's saved copies | 51 |
-| Look it up in the part maker's documents | 41 |
+| Read it from the robot while it is switched on | 640 |
+| Write it up from the author's saved copies | 47 |
+| Look it up in the part maker's documents | 38 |
 | Ask Hiwonder | 100 |
-| Cannot be found without special equipment | 8 |
+| Cannot be found without special equipment | 7 |
 <!-- END GENERATED -->
 
 The row for the robot switched on is the largest, so sessions with a running robot can close the most. The numbers count
@@ -77,7 +77,7 @@ Open points also decide how far you can trust a whole page. A page counts as "ch
 repository and nothing on it is open ([status of a page](conventions.md#status-of-a-page)). This is how far the pages are:
 
 <!-- BEGIN GENERATED progress -->
-155 of the 156 pages outside the overview hold more than an outline, and none is checked against evidence kept here. [1279 open points](open-questions.md) are listed.
+158 of the 159 pages outside the overview hold more than an outline, and none is checked against evidence kept here. [1288 open points](open-questions.md) are listed.
 <!-- END GENERATED -->
 
 So judge a fact by the mark beside it, not by the page it stands on.

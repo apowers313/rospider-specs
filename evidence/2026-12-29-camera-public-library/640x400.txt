@@ -1,0 +1,18 @@
+# A small program that opens the camera through the public library 1.1.19, asks for color, infrared and depth, and counts for 25 seconds, 2026-12-29.
+# Command: time ./cam2 25
+# State of the robot: the computer alone on its own supply and run by another system than the maker's; no ROS, no other program at the camera.
+# Cleaned as CONTRIBUTING.md says.
+mode ir 13 rgb 31 depth 0
+mode ir 17 rgb 32 depth 0
+mode ir 20 rgb 33 depth 0
+kind 1: 640x400 384000 bytes
+kind 2: 640x400 256000 bytes
+kind 3: 640x400 512000 bytes
+kind 1 (1 color, 2 infrared, 3 depth): 10.0 a second
+kind 2 (1 color, 2 infrared, 3 depth): 10.0 a second
+kind 3 (1 color, 2 infrared, 3 depth): 10.0 a second
+first after 0.3 s, waits that failed: 0
+
+real	0m26.384s
+user	0m0.489s
+sys	0m1.095s
